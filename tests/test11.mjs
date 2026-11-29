@@ -1,0 +1,78 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/opt/npm-tools/node_modules/');
+const { chromium, devices } = require('playwright');
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const errs = [];
+page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+page.on('dialog', d => { console.log('DIALOG:', d.message().slice(0, 90)); d.accept(); });
+const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
+const pg = async k => (await S()).projects[0].issues[0].pg[k];
+await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
+await page.fill('input[data-f="pages"]', '4'); await page.locator('input[data-f="pages"]').press('Tab'); await page.waitForTimeout(200);
+await page.locator('.pg[data-p="0"]').tap(); await page.waitForTimeout(300);
+for (let k = 0; k < 3; k++) await page.locator('[data-a="pn-step"][data-d="1"]').tap();
+await page.locator('[data-a="pn-stage"][data-k="0"][data-s="pencils"]').tap();
+await page.locator('[data-a="pn-stage"][data-k="1"][data-s="pencils"]').tap();
+await page.locator('[data-a="pn-stage"][data-k="1"][data-s="inks"]').tap();
+await page.locator('[data-a="stage-toggle"][data-s="thumbs"]').tap();
+await page.waitForTimeout(200);
+let p0 = await pg(0);
+console.log('p0 d', JSON.stringify(p0.d), 'panels', JSON.stringify(p0.pn.map(x => x.d)));
+await page.locator('.stagelist').scrollIntoViewIfNeeded();
+await page.screenshot({ path: 'shots/110-sheet-stages.png' });
+await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.locator('[data-a="pn-open"][data-k="1"]').tap(); await page.waitForTimeout(200);
+await page.fill('form[data-form="fx"][data-k="1"] input', 'Sigil on the robe'); await page.locator('form[data-form="fx"][data-k="1"] input').press('Enter'); await page.waitForTimeout(200);
+await page.fill('form[data-form="fx"]:not([data-k]) input', 'Eye highlights'); await page.locator('form[data-form="fx"]:not([data-k]) input').press('Enter'); await page.waitForTimeout(200);
+await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.screenshot({ path: 'shots/111-sheet-panels.png' });
+// whole-page pencils box marks all panels
+await page.locator('[data-a="stage-toggle"][data-s="pencils"]').tap(); await page.waitForTimeout(200);
+p0 = await pg(0);
+console.log('after page pencils', JSON.stringify(p0.d), JSON.stringify(p0.pn.map(x => x.d)), 'fx', JSON.stringify(p0.fx.map(f => [f.text, f.pl ? 'panel' : 'page'])));
+// remove last panel (has pencils) -> confirm
+await page.locator('[data-a="pn-step"][data-d="-1"]').tap(); await page.waitForTimeout(200);
+p0 = await pg(0);
+console.log('panels now', p0.pn.length, 'pencils page done', !!p0.d.pencils);
+await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
+// page 2: page-level pencils first, then add panels -> inherit
+await page.locator('.pg[data-p="1"]').tap(); await page.waitForTimeout(200);
+await page.locator('[data-a="stage-toggle"][data-s="pencils"]').tap();
+await page.locator('[data-a="pn-step"][data-d="1"]').tap(); await page.locator('[data-a="pn-step"][data-d="1"]').tap(); await page.waitForTimeout(200);
+let p1 = await pg(1);
+console.log('p1 inherit', JSON.stringify(p1.d), JSON.stringify(p1.pn.map(x => x.d)));
+await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
+await page.locator('.pages').screenshot({ path: 'shots/112-grid.png' });
+await page.locator('.sec[data-sec="i-fx"]').screenshot({ path: 'shots/113-fxcard.png' });
+console.log('issue pct', await page.locator('.hero .pct-big').textContent(), 'status', await page.locator('.hero .status').textContent());
+// Settings: inks per panel off
+await page.goto('http://localhost:8765/#/settings'); await page.waitForTimeout(300);
+await page.locator('[data-a="sec-toggle"][data-k="s-stages"]').tap(); await page.waitForTimeout(400);
+await page.locator('.stg li').nth(2).screenshot({ path: 'shots/114-stg-row.png' });
+await page.locator('[data-a="stg-style"][data-s="inks"]').tap(); await page.waitForTimeout(250);
+await page.screenshot({ path: 'shots/115-stage-sheet.png' });
+await page.locator('[data-a="stg-panel"]').tap(); await page.waitForTimeout(200);
+let st = await S();
+console.log('inks panel flag', st.projects[0].stages.find(x => x.id === 'inks').panel);
+await page.locator('[data-a="sheet-close"].round').tap();
+await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
+await page.locator('.pg[data-p="0"]').tap(); await page.waitForTimeout(300);
+await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.screenshot({ path: 'shots/116-sheet-noinks.png' });
+// turning inks per-panel back on copies page value to panels
+await page.locator('[data-a="stage-toggle"][data-s="inks"]').tap(); await page.waitForTimeout(150);
+await page.locator('[data-a="sheet-close"].round').tap();
+await page.goto('http://localhost:8765/#/settings'); await page.waitForTimeout(300);
+await page.locator('[data-a="stg-style"][data-s="inks"]').tap(); await page.waitForTimeout(250);
+await page.locator('[data-a="stg-panel"]').tap(); await page.waitForTimeout(200);
+p0 = await pg(0);
+console.log('inks back per panel', JSON.stringify(p0.d), JSON.stringify(p0.pn.map(x => x.d)));
+// reload persistence
+await page.reload(); await page.waitForTimeout(300);
+p0 = await pg(0);
+console.log('after reload panels', p0.pn.length, 'fx', p0.fx.length, 'v', (await S()).v);
+console.log('ERR', JSON.stringify(errs));
+await browser.close();

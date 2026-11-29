@@ -1,0 +1,67 @@
+// Builds dist/: index.html with the font embedded, plus home-screen icons and the manifest.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+const require = createRequire('/opt/npm-tools/node_modules/');
+const sharp = require('sharp');
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const dist = path.join(root, 'dist');
+fs.mkdirSync(dist, { recursive: true });
+
+const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/home/claude/fontdl/package/files/fredoka-latin-wght-normal.woff2'].find(f => fs.existsSync(f));
+const font = fs.readFileSync(fontPath).toString('base64');
+const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
+fs.writeFileSync(path.join(dist, 'index.html'), html);
+
+// ---- icon art (same ink bottle mascot as the app) ----
+const INK = '#3d2b56';
+const f2 = n => Math.round(n * 100) / 100;
+const sw = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const SW = sw(2.6);
+function face(cx, cy, s = 1) {
+  const e = 4 * s, r = f2(1.75 * s), hl = f2(.6 * s);
+  return `<circle cx="${f2(cx - e)}" cy="${cy}" r="${r}" fill="${INK}"/><circle cx="${f2(cx + e)}" cy="${cy}" r="${r}" fill="${INK}"/>` +
+    `<circle cx="${f2(cx - e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/><circle cx="${f2(cx + e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/>` +
+    `<path d="M${f2(cx - 1.9 * s)} ${f2(cy + 2.3 * s)} Q${cx} ${f2(cy + 4.3 * s)} ${f2(cx + 1.9 * s)} ${f2(cy + 2.3 * s)}" fill="none" ${sw(f2(1.6 * s))}/>` +
+    `<ellipse cx="${f2(cx - 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>` +
+    `<ellipse cx="${f2(cx + 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>`;
+}
+function starPts(cx, cy, R, r) {
+  const p = [];
+  for (let k = 0; k < 10; k++) { const a = (-90 + k * 36) * Math.PI / 180, d = k % 2 ? r : R; p.push(f2(cx + d * Math.cos(a)) + ',' + f2(cy + d * Math.sin(a))); }
+  return p.join(' ');
+}
+const bottle = `<rect x="17" y="3" width="14" height="7.5" rx="3" fill="#ffe55c" ${SW}/><rect x="19.5" y="10" width="9" height="5.5" fill="#e6f6ff" ${SW}/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="#8fd6ff"/><path d="M8 34q8-3.5 16 0t16 0a10 10 0 0 1-10 10H18A10 10 0 0 1 8 34Z" fill="${INK}"/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="none" ${SW}/>${face(24, 24.5, 1)}<path d="M12.5 21.5q0-3 3-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
+
+let dots = '';
+for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+  const cx = 28 + x * 57 + (y % 2 ? 28 : 0), cy = 28 + y * 57;
+  dots += `<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" opacity=".28"/>`;
+}
+const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#8fd6ff"/>${dots}
+<g transform="translate(59 56) scale(8.2)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.1)}/>${face(24, 19.5, 1)}</g>
+<g transform="translate(372 46) scale(2.6) rotate(14 24 24)"><polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${sw(3.2)}/></g>
+<g transform="translate(36 340) scale(1.9) rotate(-16 24 24)"><polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ff8fc1" ${sw(3.6)}/></g>
+</svg>`;
+fs.writeFileSync(path.join(root, 'icon.svg'), iconSvg);
+const buf = Buffer.from(iconSvg);
+await sharp(buf, { density: 300 }).resize(180, 180).flatten({ background: '#8fd6ff' }).png().toFile(path.join(dist, 'apple-touch-icon.png'));
+await sharp(buf, { density: 300 }).resize(192, 192).flatten({ background: '#8fd6ff' }).png().toFile(path.join(dist, 'icon-192.png'));
+await sharp(buf, { density: 300 }).resize(512, 512).flatten({ background: '#8fd6ff' }).png().toFile(path.join(dist, 'icon-512.png'));
+
+fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
+  name: 'Progress Tracker',
+  short_name: 'Progress',
+  start_url: './',
+  scope: './',
+  display: 'standalone',
+  background_color: '#fffbea',
+  theme_color: '#ff8fc1',
+  icons: [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+  ]
+}, null, 2) + '\n');
+console.log('built', fs.readdirSync(dist).map(f => f + ' ' + fs.statSync(path.join(dist, f)).size).join(', '));
