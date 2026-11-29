@@ -150,6 +150,34 @@ svg{display:block}
 .pg .sticker{position:absolute;top:-10px;right:-10px;width:26px;height:26px;transform:rotate(14deg)}
 .pg .sticker svg{width:100%;height:100%}
 .pg .notedot{position:absolute;top:4px;left:4px;width:8px;height:8px;border-radius:50%;background:var(--hot);border:1.5px solid var(--ink)}
+.pg .dots i.part{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
+.pg .pncount{position:absolute;top:4px;right:5px;display:flex;align-items:center;gap:1.5px;font-size:10px;font-weight:700;line-height:1;color:var(--ink2)}
+.pg .pncount svg{width:8px;height:10.5px}
+.pg.done .pncount{display:none}
+.srow .sname small{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
+.srow.part{background:var(--yellowpale)}
+.srow.part .box{background:linear-gradient(90deg,var(--hot) 50%,#fff 50%);color:transparent}
+.pnfield > span small{display:block;margin-top:2px;font-size:13px;font-weight:450;line-height:1.35;color:var(--ink2)}
+.pnstep{display:flex;align-items:center;gap:12px;margin-top:4px}
+.pnstep b{min-width:80px;text-align:center;font-size:16px;font-weight:650}
+.panels{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pnl{background:#fff;border:2px solid var(--ink);border-radius:16px}
+.pnl.open{background:var(--bluepale)}
+.pnrow{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 4px}
+.pnname{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:6px 6px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);text-align:left;background:none;border:none;cursor:pointer}
+.pnchev{width:14px;height:14px;flex:none;color:var(--ink2)}
+.pnchev svg{width:100%;height:100%}
+.pnl.open .pnchev{transform:rotate(180deg)}
+.fxmini{min-width:20px;height:20px;padding:0 5px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px}
+.pnst{display:flex;gap:5px;flex:none}
+.pst{width:40px;height:40px;padding:4px;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:11px;cursor:pointer}
+.pst svg{width:100%;height:100%;opacity:.3;filter:grayscale(1)}
+.pst.on{background:var(--c)}
+.pst.on svg{opacity:1;filter:none}
+.pnbody{padding:0 10px 12px}
+.pnlabel{font-size:13.5px;font-weight:650;color:var(--ink2);margin:2px 0 6px}
+.stgname{flex:1;min-width:0;display:flex;flex-direction:column}
+.stgname small{font-size:12px;color:var(--ink2);padding-left:2px}
 .pg .fxbadge{position:absolute;top:-9px;left:-9px;min-width:22px;height:22px;padding:0 5px;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px}
 .fxfield > span small{display:block;margin-top:2px;font-size:13px;font-weight:450;color:var(--ink2)}
 .items.fx .check{padding:6px 10px;font-size:15px}
@@ -547,11 +575,11 @@ const STAGE_COLORS = ['#fff3b0', '#ffe55c', '#c4ebff', '#8fd6ff', '#ffc2de', '#d
 
 /* ================= data ================= */
 const DEFAULT_STAGES = [
-  { id: 'thumbs', name: 'Thumbnails', icon: 'thumbs', color: '#fff3b0' },
-  { id: 'pencils', name: 'Pencils', icon: 'pencil', color: '#ffe55c' },
-  { id: 'inks', name: 'Inks', icon: 'nib', color: '#c4ebff' },
-  { id: 'letters', name: 'Lettering', icon: 'bubble', color: '#8fd6ff' },
-  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de' }
+  { id: 'thumbs', name: 'Thumbnails', icon: 'thumbs', color: '#fff3b0', panel: false },
+  { id: 'pencils', name: 'Pencils', icon: 'pencil', color: '#ffe55c', panel: true },
+  { id: 'inks', name: 'Inks', icon: 'nib', color: '#c4ebff', panel: true },
+  { id: 'letters', name: 'Lettering', icon: 'bubble', color: '#8fd6ff', panel: true },
+  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true }
 ];
 // Cover sheet = one folded card-stock sheet. Insert = one folded sheet that wraps the story pages.
 // Ids stay fixed (they set each page's spot in the book); names and checklists can be edited in Settings.
@@ -601,8 +629,8 @@ const DEFAULT_PAPERS = [
   ['salmon', 'Salmon', '#ffb7a1'], ['orange', 'Orange', '#ffa552'], ['gray', 'Gray', '#d6d6dc'], ['tan', 'Tan', '#e6cfa3']
 ];
 
-const newPage = () => ({ d: {}, h: 0, note: '', fx: [] });
-const SCHEMA = 4;
+const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [] });
+const SCHEMA = 5;
 function newIssue(n) {
   return { id: uid(), n, title: '', pages: 0, pg: [], xp: [], ex: {}, ck: {}, todos: [],
     colors: { cover: null, story: null, insert: null, match: true, tentative: false },
@@ -644,8 +672,14 @@ function normPage(p) {
   p = p || {};
   const d = {};
   if (p.d && typeof p.d === 'object') for (const k in p.d) if (p.d[k]) d[k] = true;
-  const fx = (Array.isArray(p.fx) ? p.fx : []).filter(i => i && i.text).slice(0, 60).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done }));
-  return { d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx };
+  const pn = (Array.isArray(p.pn) ? p.pn : []).filter(Boolean).slice(0, 40).map(x => {
+    const pd = {};
+    if (x.d && typeof x.d === 'object') for (const k in x.d) if (x.d[k]) pd[k] = true;
+    return { id: String(x.id || uid()), d: pd };
+  });
+  const ids = new Set(pn.map(x => x.id));
+  const fx = (Array.isArray(p.fx) ? p.fx : []).filter(i => i && i.text).slice(0, 120).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done, pl: i.pl && ids.has(String(i.pl)) ? String(i.pl) : null }));
+  return { d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn };
 }
 function normIssue(src, n) {
   const o = Object.assign(newIssue(n), src || {});
@@ -691,7 +725,8 @@ function normProject(s, ver) {
   };
   out.stages = (Array.isArray(s.stages) ? s.stages : []).filter(x => x && x.id).map(x => ({
     id: String(x.id), name: String(x.name || 'Stage').slice(0, 40), icon: ICON[x.icon] && STAGE_ICONS.includes(x.icon) ? x.icon : 'star',
-    color: isHex(x.color) ? x.color : '#ffe55c', on: x.on !== false, custom: !!x.custom }));
+    color: isHex(x.color) ? x.color : '#ffe55c', on: x.on !== false, custom: !!x.custom,
+    panel: x.panel == null ? String(x.id) !== 'thumbs' : !!x.panel }));
   if (!out.stages.length) out.stages = d.stages;
   if (!out.stages.some(x => x.on)) out.stages[0].on = true;
   const saved = {};
@@ -996,7 +1031,18 @@ async function viewerLoad(quiet) {
 /* ================= numbers ================= */
 const enabled = () => P.stages.filter(s => s.on);
 const stageById = id => P.stages.find(s => s.id === id);
-function pageDone(p, st) { let n = 0; for (const s of st) if (p.d[s.id]) n++; return n; }
+// A stage marked "per panel" is done on a page once every panel has it. Pages with no panels use the page box.
+// p.d always mirrors the whole-page answer, so turning panels off later never loses anything.
+const perPanel = (p, s) => !!(s.panel && p.pn && p.pn.length);
+function sDone(p, s) { return perPanel(p, s) ? p.pn.every(x => x.d[s.id]) : !!p.d[s.id]; }
+function sFrac(p, s) { return perPanel(p, s) ? p.pn.filter(x => x.d[s.id]).length / p.pn.length : (p.d[s.id] ? 1 : 0); }
+function sSet(p, s, val) {
+  if (val) p.d[s.id] = true; else delete p.d[s.id];
+  (p.pn || []).forEach(x => { if (val) x.d[s.id] = true; else delete x.d[s.id]; });
+}
+function syncPageFlag(p, s) { if (perPanel(p, s)) { if (sDone(p, s)) p.d[s.id] = true; else delete p.d[s.id]; } }
+function pageDone(p, st) { let n = 0; for (const s of st) if (sDone(p, s)) n++; return n; }
+const pageProgress = (p, st) => st.reduce((a, s) => a + sFrac(p, s), 0);
 function avgPages() {
   const set = P.issues.filter(i => i.pages > 0);
   return set.length ? set.reduce((a, i) => a + i.pages, 0) / set.length : 24;
@@ -1021,7 +1067,7 @@ const storyPaper = iss => iss.pages + iss.xp.length;
 function stats(iss) {
   const st = enabled(), ns = st.length;
   let storyDone = 0, pagesFinished = 0, pageHours = 0;
-  for (const p of iss.pg) { const d = pageDone(p, st); storyDone += d; if (ns && d === ns) pagesFinished++; pageHours += p.h || 0; }
+  for (const p of iss.pg) { storyDone += pageProgress(p, st); if (ns && pageDone(p, st) === ns) pagesFinished++; pageHours += p.h || 0; }
   const storyTotal = (iss.pages || Math.round(avgPages())) * ns;
   let spDone = 0, spTotal = 0, exHours = 0, spLeft = 0;
   const sp = P.extras.map(t => tplPage(iss, t)).concat(iss.xp);
@@ -1030,7 +1076,7 @@ function stats(iss) {
   for (const c of P.checklist) if (iss.ck[c.id]) ckDone++;
   const total = storyTotal + spTotal + P.checklist.length;
   const done = storyDone + spDone + ckDone;
-  const counts = st.map(s => ({ s, n: iss.pg.reduce((a, p) => a + (p.d[s.id] ? 1 : 0), 0) }));
+  const counts = st.map(s => ({ s, n: iss.pg.reduce((a, p) => a + (sDone(p, s) ? 1 : 0), 0) }));
   return { st, counts, storyDone, storyTotal, pagesFinished, pageHours, exHours, spLeft,
     hours: pageHours + exHours + (iss.otherHours || 0), done, total, pct: total ? Math.min(1, done / total) : 0 };
 }
@@ -1094,7 +1140,8 @@ function fxGroups(iss) {
   iss.pg.forEach((p, i) => p.fx.forEach(f => {
     const k = fxKey(f.text);
     if (!m.has(k)) m.set(k, { key: k, text: f.text, open: [], done: [] });
-    m.get(k)[f.done ? 'done' : 'open'].push(i);
+    const pk = f.pl ? p.pn.findIndex(x => x.id === f.pl) : -1;
+    m.get(k)[f.done ? 'done' : 'open'].push({ i, pl: f.pl || null, label: pk >= 0 ? `${i + 1}.${pk + 1}` : String(i + 1) });
   }));
   return [...m.values()];
 }
@@ -1103,10 +1150,11 @@ function fxSuggestions(exclude) {
   P.issues.forEach(iss => iss.pg.forEach(p => p.fx.forEach(f => { const k = fxKey(f.text); const c = count.get(k) || { text: f.text, n: 0 }; c.n++; count.set(k, c); })));
   return [...count.entries()].filter(([k]) => !(exclude && exclude.has(k))).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([, v]) => v.text);
 }
-function addFx(p, text) {
+function addFx(p, text, pl) {
   const k = fxKey(text);
-  if (!k || p.fx.some(f => !f.done && fxKey(f.text) === k)) return false;
-  p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false });
+  pl = pl || null;
+  if (!k || p.fx.some(f => !f.done && (f.pl || null) === pl && fxKey(f.text) === k)) return false;
+  p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false, pl });
   return true;
 }
 function mapLabel(name) {
@@ -1279,12 +1327,13 @@ function storyCard(iss, S, pm) {
 function fxCard(iss) {
   if (!iss.pages) return '';
   const groups = fxGroups(iss), open = groups.filter(g => g.open.length), done = groups.filter(g => !g.open.length);
-  const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} ${plural(g.open.length, 'page')} left</span></div>
-      <div class="fxpages">${g.open.map(i => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Open page ${i + 1}">${i + 1}</button>`).join('')}</div>
+  const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} left</span></div>
+      <div class="fxpages">${g.open.map(o => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${o.i}"${o.pl ? ` data-pl="${o.pl}"` : ''} aria-label="Open page ${o.i + 1}">${o.label}</button>`).join('')}</div>
       <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all of them</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></div></div>`).join('');
   return `<section class="card"><h3>${ICON.brush} Touch-ups</h3>
     ${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once here. They show up as a pink number on the page.'}</p>`}
     ${done.length ? `<p class="fine">Finished: ${done.map(g => esc(g.text)).join(', ')}</p>` : ''}
+    ${groups.some(g => g.open.some(o => o.pl)) ? '<p class="fine">A number like 4.2 means page 4, panel 2.</p>' : ''}
     <div class="btnrow"><button class="btn blue small" data-a="fx-bulk" data-i="${iss.n}">Add a touch-up to several pages</button></div></section>`;
 }
 function xpRow(iss, x) {
@@ -1309,12 +1358,12 @@ function xpCard(iss, pm) {
 function pageTile(iss, p, i, st) {
   const n = pageDone(p, st), all = st.length > 0 && n === st.length;
   let last = null;
-  for (const s of st) if (p.d[s.id]) last = s;
+  for (const s of st) if (sDone(p, s)) last = s;
   const bg = all ? '#ff8fc1' : last ? last.color : '#fff';
   const fxOpen = p.fx.filter(f => !f.done).length;
   return `<button class="pg${all ? ' done' : ''}" style="--c:${bg}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${n} of ${st.length} stages done">
     <span class="num">${i + 1}</span>${last ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
-    <span class="dots">${st.map(s => `<i class="${p.d[s.id] ? 'on' : ''}"></i>`).join('')}</span>
+    <span class="dots">${st.map(s => { const f = sFrac(p, s); return `<i class="${f >= 1 ? 'on' : f > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length ? `<span class="pncount" aria-hidden="true">${p.pn.length}<svg viewBox="0 0 10 13"><rect x=".8" y=".8" width="8.4" height="11.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.8 6.5h8.4M5 .8v5.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>` : ''}
     ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}</button>`;
 }
 function checklistCard(iss) {
@@ -1417,7 +1466,7 @@ function viewSettings() {
   const s = state.settings;
   const stg = P.stages.map((x, k) => `<li class="${x.on ? '' : 'off'}">
       <button class="sic" style="--c:${x.color}" data-a="stg-style" data-s="${x.id}" aria-label="Change icon and color for ${esc(x.name)}">${ICON[x.icon]}</button>
-      <input data-f="stgname" data-s="${x.id}" value="${esc(x.name)}" maxlength="30" aria-label="Stage name">
+      <span class="stgname"><input data-f="stgname" data-s="${x.id}" value="${esc(x.name)}" maxlength="30" aria-label="Stage name"><small>${x.panel ? 'Per panel' : 'Whole page only'}</small></span>
       <button class="round sm white" data-a="stg-up" data-s="${x.id}" ${k === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
       <button class="round sm white" data-a="stg-down" data-s="${x.id}" ${k === P.stages.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
       ${tg('stg-toggle', x.on, '', `data-s="${x.id}" aria-label="${esc(x.name)} on or off"`).replace('class="tg', 'class="tg mini').replace('<span class="tgt"><b></b></span>', '')}
@@ -1460,7 +1509,7 @@ function viewSettings() {
       <label class="field"><span>Default copies per print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="defcopies" value="${P.copies}"></label>
     </section>
     <section class="card"><h3>${ICON.pencil} Page stages</h3>
-      <p class="fine" style="margin-top:0">Story pages go through these in order. Turning one off hides it and keeps whatever you marked. Tap an icon to change it.</p>
+      <p class="fine" style="margin-top:0">Story pages go through these in order. Turning one off hides it and keeps whatever you marked. Tap an icon to change its look or to check it off per panel.</p>
       <ul class="stg">${stg}</ul>
       <form class="addrow" data-form="stage"><input name="sname" placeholder="New stage, like Flats" maxlength="30" autocomplete="off"><button class="btn small" type="submit">Add</button></form></section>
     <section class="card"><h3>${ICON.heart} Cover and insert pages</h3>
@@ -1519,7 +1568,7 @@ function hoursField(h, f, label) {
   return `<div class="field"><span>${label}</span><div class="hrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="${f}" value="${h || ''}" placeholder="0" aria-label="${label}"><button class="chipbtn" data-a="hours-add" data-h="0.25">+15m</button><button class="chipbtn" data-a="hours-add" data-h="0.5">+30m</button><button class="chipbtn" data-a="hours-add" data-h="1">+1h</button></div></div>`;
 }
 function sheetPage(iss, i) {
-  const p = iss.pg[i], st = enabled(), next = st.find(s => !p.d[s.id]);
+  const p = iss.pg[i], st = enabled(), next = st.find(s => !sDone(p, s));
   return `<div class="sh-head">
       <button class="round white" data-a="sheet-prev" ${i === 0 ? 'disabled' : ''} aria-label="Previous page">${ICON.back}</button>
       <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
@@ -1527,18 +1576,36 @@ function sheetPage(iss, i) {
       ${closeBtn}</div>
     ${next ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[next.icon]}</span><span>${esc(next.name)} done!</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}
-    <ul class="stagelist">${st.map(s => `<li><button class="srow${p.d[s.id] ? ' on' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${!!p.d[s.id]}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}</span><span class="box">${ICON.check}</span></button></li>`).join('')}</ul>
+    <ul class="stagelist">${st.map(s => { const on = sDone(p, s), f = sFrac(p, s), pp = perPanel(p, s); return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>
+    ${panelSection(p)}
     ${fxSection(p)}
     ${hoursField(p.h, 'phours', 'Hours on this page')}
     <label class="field"><span>Notes</span><textarea data-f="pnote" rows="3" placeholder="Fixes, reminders, ideas">${esc(p.note)}</textarea></label>`;
 }
-function fxSection(p) {
-  const have = new Set(p.fx.filter(f => !f.done).map(f => fxKey(f.text)));
+function fxList(p, pl, k) {
+  const items = p.fx.filter(f => (f.pl || null) === (pl || null));
+  const have = new Set(items.filter(f => !f.done).map(f => fxKey(f.text)));
   const sugg = fxSuggestions(have);
-  return `<div class="field fxfield"><span>Touch-ups <small>Little things to remember. They don't change the percentage.</small></span>
-    ${p.fx.length ? `<ul class="items fx">${p.fx.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
-    <form class="addrow" data-form="fx"><input name="ftext" placeholder="Like eye highlights" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
-    ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
+  const kk = k == null ? '' : ` data-k="${k}"`;
+  return `${items.length ? `<ul class="items fx">${items.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
+    <form class="addrow" data-form="fx"${kk}><input name="ftext" placeholder="${pl ? 'Touch-up for this panel' : 'Like eye highlights'}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
+    ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>` : ''}`;
+}
+function fxSection(p) {
+  return `<div class="field fxfield"><span>Touch-ups for the whole page <small>Little things to remember. They don't change the percentage.</small></span>${fxList(p, null, null)}</div>`;
+}
+function panelSection(p) {
+  const pst = enabled().filter(s => s.panel), n = p.pn.length, open = ui.sheet && ui.sheet.open;
+  const rows = p.pn.map((x, k) => {
+    const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id;
+    return `<li class="pnl${isOpen ? ' open' : ''}"><div class="pnrow">
+        <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${fxOpen ? `<span class="fxmini">${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
+        <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}</button>`).join('')}</span></div>
+      ${isOpen ? `<div class="pnbody"><div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
+  }).join('');
+  return `<div class="field pnfield"><span>Panels <small>${n ? (pst.length ? `Tap an icon to check off ${pst.map(s => s.name.toLowerCase()).join(', ')} panel by panel. The boxes above still do the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</small></span>
+    <div class="pnstep"><button class="round sm" data-a="pn-step" data-d="-1" ${n ? '' : 'disabled'} aria-label="One fewer panel">${ICON.minus}</button><b>${n} ${plural(n, 'panel')}</b><button class="round sm" data-a="pn-step" data-d="1" aria-label="One more panel">${ICON.plus}</button></div>
+    ${n ? `<ul class="panels">${rows}</ul>` : ''}</div>`;
 }
 function checkItems(p, action, removable) {
   if (!p.items.length) return '';
@@ -1584,7 +1651,7 @@ function sheetBulk(iss) {
   const st = enabled();
   return `<div class="sh-head"><span class="hspace"></span><h3>Every page<small>Issue ${iss.n}, ${iss.pages} story pages</small></h3>${closeBtn}</div>
     <p class="fine" style="margin:0">For catching up on work you already did. Bulk changes don't count toward your weekly steps.</p>
-    <ul class="bulk">${st.map(s => { const n = iss.pg.filter(p => p.d[s.id]).length; return `<li><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>${n} of ${iss.pages} pages</small></span><button class="btn small" data-a="bulk-all" data-s="${s.id}" ${n === iss.pages ? 'disabled' : ''}>All done</button><button class="btn small ghost" data-a="bulk-clear" data-s="${s.id}" ${n === 0 ? 'disabled' : ''}>Clear</button></li>`; }).join('')}</ul>`;
+    <ul class="bulk">${st.map(s => { const n = iss.pg.filter(p => sDone(p, s)).length; return `<li><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>${n} of ${iss.pages} pages</small></span><button class="btn small" data-a="bulk-all" data-s="${s.id}" ${n === iss.pages ? 'disabled' : ''}>All done</button><button class="btn small ghost" data-a="bulk-clear" data-s="${s.id}" ${n === 0 ? 'disabled' : ''}>Clear</button></li>`; }).join('')}</ul>`;
 }
 function sheetFxBulk(iss) {
   const s = ui.sheet, sel = new Set(s.sel), text = s.text || '';
@@ -1621,7 +1688,8 @@ function sheetStage(sid) {
     <div class="icongrid">${STAGE_ICONS.map(k => `<button class="${s.icon === k ? 'on' : ''}" data-a="stg-icon" data-icon="${k}" aria-label="${k}">${ICON[k]}</button>`).join('')}</div>
     <h4 style="margin:18px 0 10px;font-size:15.5px">Tile color</h4>
     <div class="colorgrid">${STAGE_COLORS.map(col => `<button class="${s.color === col ? 'on' : ''}" style="--c:${col}" data-a="stg-color" data-color="${col}" aria-label="Color ${col}"></button>`).join('')}</div>
-    <p class="fine">Page tiles take this color once this stage is the furthest one done.</p>`;
+    <p class="fine">Page tiles take this color once this stage is the furthest one done.</p>
+    <div class="toggles" style="margin-top:16px">${tg('stg-panel', !!s.panel, 'Check off per panel', '', 'On pages with panels, this stage gets a box on every panel. It counts as done for the page once every panel has it.')}</div>`;
 }
 function openSheet(o) { ui.sheet = o; renderSheet(true); }
 function closeSheet() {
@@ -1759,8 +1827,11 @@ function cheer(iss, before, msg, level) {
 function setStage(iss, i, id, val) {
   const p = iss.pg[i], st = enabled(), before = stats(iss).pct;
   const wasAll = st.length > 0 && pageDone(p, st) === st.length;
-  if (val) { if (p.d[id]) return; p.d[id] = true; logAdd(iss.n, `p:${i}:${id}`); }
-  else { delete p.d[id]; logRemove(iss.n, `p:${i}:${id}`); }
+  const stg = stageById(id), was = sDone(p, stg);
+  if (val && was) return;
+  sSet(p, stg, val);
+  if (val && !was) logAdd(iss.n, `p:${i}:${id}`);
+  if (!val && was) logRemove(iss.n, `p:${i}:${id}`);
   commit();
   if (!val) return;
   const s = stageById(id);
@@ -1775,7 +1846,7 @@ function setPages(iss, n) {
   n = clamp(n | 0, 0, 400);
   if (n === iss.pages) { render(); return; }
   if (n < iss.pages) {
-    const gone = iss.pg.slice(n), busy = gone.filter(p => Object.keys(p.d).length || p.note || p.h).length;
+    const gone = iss.pg.slice(n), busy = gone.filter(p => Object.keys(p.d).length || p.note || p.h || p.fx.length || p.pn.some(x => Object.keys(x.d).length)).length;
     if (busy) {
       const what = gone.length === 1 ? `Page ${iss.pages} has` : `Pages ${n + 1} to ${iss.pages} would go away, and ${busy} of them ${busy === 1 ? 'has' : 'have'}`;
       if (!confirm(`${what} progress or notes. Remove ${gone.length === 1 ? 'it' : 'them'} anyway?`)) { render(); return; }
@@ -1786,6 +1857,43 @@ function setPages(iss, n) {
   iss.pages = n;
   if (ui.sheet && ui.sheet.type === 'page' && ui.sheet.i === iss.n && ui.sheet.p >= n) closeSheet();
   commit();
+}
+function setPanels(iss, i, n) {
+  const p = iss.pg[i];
+  n = clamp(n | 0, 0, 40);
+  if (n === p.pn.length) return;
+  if (n < p.pn.length) {
+    const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id));
+    const busy = gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl));
+    if (busy && !confirm(`Panel ${p.pn.length} has progress or touch-ups. Remove it anyway?`)) return;
+    p.pn.length = n;
+    p.fx = p.fx.filter(f => !ids.has(f.pl));
+    if (ui.sheet && ids.has(ui.sheet.open)) ui.sheet.open = null;
+  } else {
+    // New panels start with whatever the whole page already has, so adding panels to a finished stage keeps it finished.
+    const base = {};
+    P.stages.forEach(s => { if (s.panel && p.d[s.id]) base[s.id] = true; });
+    while (p.pn.length < n) p.pn.push({ id: 'n' + uid(), d: Object.assign({}, base) });
+  }
+  P.stages.forEach(s => syncPageFlag(p, s));
+  commit();
+}
+function setPanelStage(iss, i, k, id) {
+  const p = iss.pg[i], x = p.pn[k], s = stageById(id), st = enabled();
+  if (!x || !s) return;
+  const before = stats(iss).pct, wasDone = sDone(p, s), wasAll = st.length > 0 && pageDone(p, st) === st.length;
+  if (x.d[id]) delete x.d[id]; else x.d[id] = true;
+  syncPageFlag(p, s);
+  const nowDone = sDone(p, s);
+  if (nowDone && !wasDone) logAdd(iss.n, `p:${i}:${id}`);
+  if (!nowDone && wasDone) logRemove(iss.n, `p:${i}:${id}`);
+  commit();
+  if (!x.d[id]) return;
+  const S = stats(iss), nowAll = st.length > 0 && pageDone(p, st) === st.length;
+  if (S.pct >= 1 && before < 1) celebrate(3, `Issue ${iss.n} is 100% done!`);
+  else if (nowAll && !wasAll) celebrate(2, `Page ${i + 1} is finished!`);
+  else if (nowDone && !wasDone) celebrate(1, `Page ${i + 1}: ${s.name} done on every panel`);
+  else toast(`Panel ${k + 1}: ${s.name} done`, 1);
 }
 function setColor(iss, part, id) {
   const c = iss.colors;
@@ -1833,12 +1941,12 @@ async function backupSave() {
 
 /* ================= events ================= */
 const A = {
-  'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p }),
+  'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
-  'sheet-prev': () => { ui.sheet.p = Math.max(0, ui.sheet.p - 1); renderSheet(false); $('.panel').scrollTop = 0; },
-  'sheet-next': () => { ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); renderSheet(false); $('.panel').scrollTop = 0; },
-  'stage-next': () => { const iss = curIss(), p = iss.pg[ui.sheet.p], nx = enabled().find(s => !p.d[s.id]); if (nx) setStage(iss, ui.sheet.p, nx.id, true); },
-  'stage-toggle': el => { const iss = curIss(), p = iss.pg[ui.sheet.p], id = el.dataset.s; setStage(iss, ui.sheet.p, id, !p.d[id]); },
+  'sheet-prev': () => { ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; },
+  'sheet-next': () => { ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; },
+  'stage-next': () => { const iss = curIss(), p = iss.pg[ui.sheet.p], nx = enabled().find(s => !sDone(p, s)); if (nx) setStage(iss, ui.sheet.p, nx.id, true); },
+  'stage-toggle': el => { const iss = curIss(), p = iss.pg[ui.sheet.p], s = stageById(el.dataset.s); setStage(iss, ui.sheet.p, s.id, !sDone(p, s)); },
   'hours-add': el => { const t = sheetTarget(); if (!t) return; t.h = Math.round(((t.h || 0) + parseFloat(el.dataset.h)) * 100) / 100; commit(); toast(`${fmtH(t.h)} on this page`, 1); },
   'pages-step': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + (+el.dataset.d)); },
   'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + pmath(storyPaper(iss)).add); if (pmath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages. Every sheet is full!`, 1); },
@@ -1931,8 +2039,8 @@ const A = {
   'todo-toggle': el => { const iss = P.issues[el.dataset.i - 1], t = iss.todos.find(z => z.id === el.dataset.t); if (!t) return; t.done = !t.done; commit(); if (t.done) toast('Crossed off!', 1); },
   'todo-del': el => { const iss = P.issues[el.dataset.i - 1]; iss.todos = iss.todos.filter(z => z.id !== el.dataset.t); commit(); },
   'bulk': el => openSheet({ type: 'bulk', i: +el.dataset.i }),
-  'bulk-all': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id), before = stats(iss).pct; iss.pg.forEach(p => { p.d[id] = true; }); commit(); cheer(iss, before, `${s.name} marked on all ${iss.pages} pages`, 2); },
-  'bulk-clear': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id); if (!confirm(`Clear ${s.name} from every page of Issue ${iss.n}?`)) return; iss.pg.forEach(p => { delete p.d[id]; }); commit(); },
+  'bulk-all': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id), before = stats(iss).pct; iss.pg.forEach(p => sSet(p, s, true)); commit(); cheer(iss, before, `${s.name} marked on all ${iss.pages} pages`, 2); },
+  'bulk-clear': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id); if (!confirm(`Clear ${s.name} from every page of Issue ${iss.n}?`)) return; iss.pg.forEach(p => sSet(p, s, false)); commit(); },
   'color-pick': el => openSheet({ type: 'color', i: +el.dataset.i, part: el.dataset.part }),
   'color-set': el => { const iss = curIss(); setColor(iss, ui.sheet.part, el.dataset.paper || null); closeSheet(); commit(); },
   'match-toggle': el => { const c = P.issues[el.dataset.i - 1].colors; if (c.match) { c.match = false; c.cover = c.story; } else c.match = true; commit(); },
@@ -1952,10 +2060,17 @@ const A = {
   'stg-toggle': el => { const s = stageById(el.dataset.s); s.on = !s.on; if (!P.stages.some(z => z.on)) { s.on = true; toast('Keep at least one stage on', 1); } commit(); },
   'stg-up': el => { moveIn(P.stages, el.dataset.s, -1); commit(); },
   'stg-down': el => { moveIn(P.stages, el.dataset.s, 1); commit(); },
-  'stg-del': el => { const s = stageById(el.dataset.s); if (!s || !confirm(`Delete the ${s.name} stage? Anything marked for it goes too.`)) return; P.stages = P.stages.filter(z => z.id !== s.id); P.issues.forEach(i => i.pg.forEach(p => { delete p.d[s.id]; })); if (!P.stages.some(z => z.on) && P.stages[0]) P.stages[0].on = true; commit(); },
+  'stg-del': el => { const s = stageById(el.dataset.s); if (!s || !confirm(`Delete the ${s.name} stage? Anything marked for it goes too.`)) return; P.stages = P.stages.filter(z => z.id !== s.id); P.issues.forEach(i => i.pg.forEach(p => { delete p.d[s.id]; p.pn.forEach(x => { delete x.d[s.id]; }); })); if (!P.stages.some(z => z.on) && P.stages[0]) P.stages[0].on = true; commit(); },
   'stg-style': el => openSheet({ type: 'stage', s: el.dataset.s }),
   'stg-icon': el => { const s = stageById(ui.sheet.s); s.icon = el.dataset.icon; commit(); },
   'stg-color': el => { const s = stageById(ui.sheet.s); s.color = el.dataset.color; commit(); },
+  'stg-panel': () => {
+    const s = stageById(ui.sheet.s);
+    if (!s) return;
+    if (!s.panel) P.issues.forEach(iss => iss.pg.forEach(p => p.pn.forEach(x => { if (p.d[s.id]) x.d[s.id] = true; else delete x.d[s.id]; })));
+    s.panel = !s.panel;
+    commit();
+  },
   'ck-up': el => { moveIn(P.checklist, el.dataset.c, -1); commit(); },
   'ck-down': el => { moveIn(P.checklist, el.dataset.c, 1); commit(); },
   'ck-del': el => { const c = P.checklist.find(z => z.id === el.dataset.c); if (!c || !confirm(`Delete "${c.name}" from the checklist?`)) return; P.checklist = P.checklist.filter(z => z.id !== c.id); P.issues.forEach(i => { delete i.ck[c.id]; }); commit(); },
@@ -1973,10 +2088,13 @@ const A = {
     commit();
     if (!f.done) return;
     if (!fxOpenCount(iss)) celebrate(2, `All touch-ups done for Issue ${iss.n}!`);
-    else toast(`Page ${i + 1}: ${f.text} done`, 1);
+    else { const pk = f.pl ? p.pn.findIndex(x => x.id === f.pl) : -1; toast(`${pk >= 0 ? `Panel ${pk + 1}` : `Page ${i + 1}`}: ${f.text} done`, 1); }
   },
+  'pn-open': el => { const p = curIss().pg[ui.sheet.p], x = p.pn[+el.dataset.k]; if (!x) return; ui.sheet.open = ui.sheet.open === x.id ? null : x.id; renderSheet(false); },
+  'pn-step': el => setPanels(curIss(), ui.sheet.p, curIss().pg[ui.sheet.p].pn.length + (+el.dataset.d)),
+  'pn-stage': el => setPanelStage(curIss(), ui.sheet.p, +el.dataset.k, el.dataset.s),
   'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
-  'fx-quick': el => { const p = curIss().pg[ui.sheet.p]; if (addFx(p, el.dataset.t)) commit(); },
+  'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
   'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
   'fx-pick': el => { const s = ui.sheet, i = +el.dataset.p, at = s.sel.indexOf(i); if (at >= 0) s.sel.splice(at, 1); else s.sel.push(i); renderSheet(false); },
   'fx-all': () => { ui.sheet.sel = curIss().pg.map((_, i) => i); renderSheet(false); },
@@ -2088,15 +2206,16 @@ document.addEventListener('submit', e => {
     if (!name) return;
     const used = P.stages.map(s => s.color);
     const color = STAGE_COLORS.find(c => !used.includes(c)) || STAGE_COLORS[P.stages.length % STAGE_COLORS.length];
-    P.stages.push({ id: 's' + uid(), name, icon: 'star', color, on: true, custom: true });
+    P.stages.push({ id: 's' + uid(), name, icon: 'star', color, on: true, custom: true, panel: true });
     commit();
     toast(`Added ${name}!`, 1);
   } else if (kind === 'fx') {
     const text = val('ftext'), p = ui.sheet && ui.sheet.type === 'page' ? curIss().pg[ui.sheet.p] : null;
     if (!text || !p) return;
-    if (!addFx(p, text)) { toast('That one is already on this page', 1); return; }
+    const k = form.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null;
+    if (!addFx(p, text, pl)) { toast(pl ? 'That one is already on this panel' : 'That one is already on this page', 1); return; }
     commit();
-    const inp = $('form[data-form="fx"] input');
+    const inp = $(`form[data-form="fx"]${k != null ? `[data-k="${k}"]` : ':not([data-k])'} input`);
     if (inp) inp.focus({ preventScroll: true });
   } else if (kind === 'fxbulk') {
     const iss = curIss(), text = val('ftext');
