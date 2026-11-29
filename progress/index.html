@@ -466,7 +466,7 @@ body.viewonly input:disabled,body.viewonly textarea:disabled{opacity:.75}
 .secinner{min-height:0;overflow:hidden;visibility:visible;transition:visibility 0s}
 .sec.closed .secinner,.brow:not(.open) .secinner{visibility:hidden;transition:visibility 0s linear .3s}
 .secpad{padding:0 16px 16px}
-.tabs{position:sticky;top:var(--hdr-h,110px);z-index:15;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 16px;padding:4px;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh)}
+.tabs{position:sticky;top:var(--hdr-h,110px);z-index:15;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:4px;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh)}
 .tabbtn{padding:9px 4px;font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);background:none;border:none;border-radius:99px;cursor:pointer;white-space:nowrap}
 .tabbtn.on{background:var(--pink);box-shadow:inset 0 0 0 2px var(--ink)}
 .storyrow{background:var(--yellowpale)}
@@ -687,6 +687,34 @@ button.mb:active{transform:translate(1px,1px)}
 #confetti{position:fixed;inset:0;z-index:70;overflow:hidden;pointer-events:none}
 .cf{position:absolute;top:-44px;animation:fall 2s cubic-bezier(.25,.6,.5,1) forwards}
 .cf svg{width:100%;height:100%}
+/* v10: tab count, link buttons, and the Print tab */
+.tabbtn{position:relative}
+.tabcount{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;padding:0 5px;font-size:12px;font-weight:700;line-height:1;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px;vertical-align:1px}
+.linkbtn{display:inline;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:2px;background:none;border:none;cursor:pointer}
+.run{margin-top:16px}
+.run .xhead{flex-wrap:wrap;color:var(--ink)}
+.run .xhead b{font-weight:650}
+.runn{flex-basis:100%;margin-top:-4px;padding-left:22px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+.shlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.shrow{display:grid;grid-template-columns:34px 96px 96px;align-items:start;column-gap:14px}
+.shrow.head{margin-bottom:-4px;font-size:12.5px;font-weight:650;color:var(--ink2)}
+.shrow.head span{text-align:center}
+.shrow.head span:first-child{text-align:left}
+.shn{width:28px;height:28px;margin-top:15px;display:grid;place-items:center;font-size:14px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.shside{display:flex;flex-direction:column;align-items:center;gap:4px}
+.shside small{font-size:12px;line-height:1.2;color:var(--ink2);text-align:center}
+.shlist .mp{width:46px;height:58px;font-size:10px}
+.shlist .mp em{white-space:normal;text-align:center;line-height:1.05}
+.shside.mid .spread{border-radius:7px;box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--hot)}
+.shside.mid small{font-weight:650;color:var(--hot)}
+.setlist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.setlist li{display:grid;grid-template-columns:88px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.setlist b{font-weight:650}
+.dotlist{margin:0;padding-left:20px;font-size:14.5px;line-height:1.45}
+.dotlist li{margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guidelink{display:flex;justify-content:center;margin:2px 0 18px}
+.guidelink .btn svg{width:28px;height:28px;flex:none}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
@@ -865,7 +893,9 @@ const DEFAULT_PAPERS = [
 ];
 
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-const SCHEMA = 9;
+const SCHEMA = 10;
+// The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
+const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7' };
 function newIssue(n) {
   return { id: uid(), n, title: '', pages: 0, pg: [], xp: [], ex: {}, ck: {}, todos: [],
     colors: { cover: null, story: null, insert: null, match: true, tentative: false },
@@ -880,6 +910,7 @@ function newXPage(type) {
 function newProject(name, opts) {
   opts = opts || {};
   const p = { id: opts.id || 'p' + uid(), name: name || 'New project', label: opts.label || '', copies: 50, titles: opts.titles !== false,
+    trimW: opts.trimW || '', trimH: opts.trimH || '', guide: opts.guide || '',
     stages: DEFAULT_STAGES.map(x => Object.assign({ on: true, custom: false }, x)),
     extras: defaultTemplates(), ptypes: defaultPtypes(),
     checklist: DEFAULT_CHECK.map(x => Object.assign({}, x)), issues: [] };
@@ -887,7 +918,7 @@ function newProject(name, opts) {
   return p;
 }
 function cruciblebornProject() {
-  const p = newProject('The Crucibleborn', { id: 'crucibleborn', label: 'Volume One', issues: 18, titles: false });
+  const p = newProject('The Crucibleborn', Object.assign({ id: 'crucibleborn', label: 'Volume One', issues: 18, titles: false }, CB_PRINT));
   p.issues[0].colors = { cover: 'babyblue', story: 'babyblue', insert: 'yellow', match: true, tentative: false };
   p.issues[1].colors = { cover: 'yellow', story: 'yellow', insert: null, match: true, tentative: true };
   p.issues[0].todos.push({ id: uid(), text: 'Reformat pages to the new 6.625 × 10.25 in size', done: false });
@@ -991,6 +1022,11 @@ function normProject(s, ver) {
   if (!out.issues.length) out.issues = d.issues;
   // Version 7 lets a project turn issue titles off. Older projects keep titles only if an issue already has one.
   out.titles = typeof s.titles === 'boolean' ? s.titles : out.issues.some(i => i.title);
+  // Version 10 adds the trimmed page size and a print guide link for the Print tab.
+  const pd = out.id === 'crucibleborn' ? CB_PRINT : { trimW: '', trimH: '', guide: '' };
+  out.trimW = typeof s.trimW === 'string' ? s.trimW.trim().slice(0, 12) : pd.trimW;
+  out.trimH = typeof s.trimH === 'string' ? s.trimH.trim().slice(0, 12) : pd.trimH;
+  out.guide = typeof s.guide === 'string' && (!s.guide || /^https?:\/\/\S+$/i.test(s.guide)) ? s.guide.slice(0, 300) : pd.guide;
   // Version 9 moved the insert switch from the project to each issue. A project that had inserts off keeps them off.
   if (s.inserts === false) out.issues.forEach(i => { i.inserts = false; });
   // Version 6 adds a "Formatted for InDesign" step to every non-story page, so each one has a step that proves it's ready.
@@ -1150,10 +1186,10 @@ async function ghWrite(text, sha) {
 }
 function syncProblem(e) {
   const s = e && e.status;
-  if (s === 0) return "Can't reach GitHub right now. Changes stay on this device and go up once you're back online.";
+  if (s === 0) return "Can't reach GitHub right now. Changes stay on this device and get saved to GitHub once you're back online.";
   if (s === 401) return "GitHub didn't accept the key. It may have expired, so make a new one and connect again.";
   if (s === 403) return "The key can read but not save. Check that it has Contents set to Read and write.";
-  if (s === 404) return "GitHub couldn't find the repo with this key. Check that the key includes TheCrucibleborn repo.";
+  if (s === 404) return "GitHub couldn't find the repo with this key. Check that TheCrucibleborn was picked under Repository access when the key was made.";
   return `GitHub sent back an error (${s || 'unknown'}). The tracker will keep trying.`;
 }
 function setSync(status, err) {
@@ -1409,7 +1445,7 @@ function statusText(iss, S) {
     return fin.length ? `${joinList(fin)} done on every page` : 'Nothing checked off yet';
   }
   const left = S.spLeft;
-  if (left) return `Story pages done! ${left} more ${plural(left, 'page')} to finish`;
+  if (left) return `Story pages done! ${left} other ${plural(left, 'page')} to finish`;
   const next = P.checklist.find(c => !iss.ck[c.id]);
   return next ? `Next up: ${next.name}` : 'Almost there';
 }
@@ -1530,7 +1566,7 @@ function heroBar(pct, color, minis) {
 function issueMinis(iss, S) {
   const rows = iss.pages
     ? S.fracs.map(x => miniRow(ICON[x.s.icon], x.s.color, x.s.name, x.f, iss.pages, plural(iss.pages, 'page'), `data-a="mb-go" data-i="${iss.n}" data-go="stage" data-s="${x.s.id}"`)).join('')
-    : '<p class="mbnote">Add the story page count on the Book tab to see each stage here.</p>';
+    : '<p class="mbnote">Add the story page count on the Print tab to see each stage here.</p>';
   return rows + miniRow(ICON.heart, '#ffc2de', hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras', S.spDone, S.spTotal, plural(S.spTotal, 'step'), `data-a="mb-go" data-i="${iss.n}" data-go="book"`) +
     (P.checklist.length ? miniRow(ICON.script, '#fff6c4', 'Issue checklist', S.ckDone, P.checklist.length, plural(P.checklist.length, 'step'), `data-a="mb-go" data-i="${iss.n}" data-go="list"`) : '') +
     '<p class="mbnote">Tap a bar to go straight to that work.</p>';
@@ -1668,21 +1704,30 @@ function sec(id, icon, title, body, o) {
     ${head}
     <div class="secbody"><div class="secinner"><div class="secpad">${body}</div></div></div></section>`;
 }
-const TABS = [['pages', 'Pages'], ['book', 'Book'], ['print', 'Print'], ['list', 'Checklist']];
+const TABS = [['pages', 'Pages'], ['print', 'Print'], ['list', 'Checklist']];
 let curTab = lsGet(KEY + '-tab') || 'pages';
 let heroView = lsGet(KEY + '-hero') === 'map' ? 'map' : 'bar';
 let pageView = lsGet(KEY + '-pview') === 'list' ? 'list' : 'grid';
 if (curTab === 'panels') { curTab = 'pages'; pageView = 'list'; }
+// Version 10 folded the Book tab into Pages (cover, insert and extras) and Print (page count and sheets).
+if (curTab === 'book') curTab = 'pages';
 if (!TABS.some(t => t[0] === curTab)) curTab = 'pages';
-const tabsBar = () => `<div class="tabs" role="tablist" aria-label="Issue sections">${TABS.map(([id, l]) => `<button class="tabbtn${curTab === id ? ' on' : ''}" role="tab" aria-selected="${curTab === id}" data-a="tab" data-t="${id}">${l}</button>`).join('')}</div>`;
+// The Checklist tab shows how many touch-ups and one-off to-dos are still open, so they stay in sight from the other tabs.
+function tabsBar(iss) {
+  const fx = fxOpenCount(iss), td = iss.todos.filter(t => !t.done).length, n = fx + td;
+  const say = joinList([fx ? `${fx} ${plural(fx, 'touch-up')}` : '', td ? `${td} ${plural(td, 'to-do')}` : ''].filter(Boolean));
+  return `<div class="tabs" role="tablist" aria-label="Issue sections">${TABS.map(([id, l]) => {
+    const k = id === 'list' ? n : 0;
+    return `<button class="tabbtn${curTab === id ? ' on' : ''}" role="tab" aria-selected="${curTab === id}" data-a="tab" data-t="${id}"${k ? ` aria-label="${l}, ${say} left"` : ''}>${l}${k ? `<span class="tabcount" aria-hidden="true">${k}</span>` : ''}</button>`;
+  }).join('')}</div>`;
+}
 
 function viewIssue(iss) {
   const S = stats(iss), c = colorsOf(iss), pm = pmath(storyPaper(iss));
   let body;
-  if (curTab === 'book') body = countCard(iss, pm) + bookCard(iss, c, pm, S);
-  else if (curTab === 'print') body = paperCard(iss, c, pm);
-  else if (curTab === 'list') body = checklistCard(iss) + notesCard(iss, S);
-  else body = storyCard(iss, S, pm) + fxCard(iss);
+  if (curTab === 'print') body = countCard(iss, pm) + sheetsCard(iss, c) + paperCard(iss, c, pm) + copierCard(iss) + trimCard(iss) + guideLink();
+  else if (curTab === 'list') body = checklistCard(iss) + fxCard(iss) + notesCard(iss, S);
+  else body = storyCard(iss, S, pm) + bookCard(iss, c, pm, S);
   return `${banner()}<section class="card hero">
       ${P.titles ? `<input class="title-in" data-f="title" data-i="${iss.n}" value="${esc(iss.title)}" placeholder="Add a title for Issue ${iss.n}" maxlength="80" enterkeyhint="done" aria-label="Issue title">` : ''}
       <div class="hero-top"><span class="status">${esc(statusText(iss, S))}</span><span class="pct-big">${fmtPct1(S.pct)}</span></div>
@@ -1690,14 +1735,14 @@ function viewIssue(iss) {
       ${heroView === 'map' ? `<div class="heromap">${mapHTML(iss, c, pm)}</div>` : heroBar(S.pct, hexOf(c.cover), () => issueMinis(iss, S))}
       ${state.settings.deadlines ? deadlineBlock(iss, S) : ''}
     </section>
-    ${tabsBar()}
+    ${tabsBar(iss)}
     <div class="tabbody">${body}</div>`;
 }
 function deadlineBlock(iss, S) {
   const d = deadlineInfo(iss, S);
   return `<div class="deadline"><label class="field"><span>Target date</span><input type="date" data-f="target" data-i="${iss.n}" value="${iss.target}"></label>
     ${d ? `<p class="pace ${d.cls}"><span class="verdict">${d.verdict}</span><span>${esc(d.text)}</span></p>` : ''}
-    <p class="fine">A step is one stage checked off on one page, or one item checked off on a cover, insert, extras or issue checklist.</p></div>`;
+    <p class="fine">A step is one stage checked off on one page, or one item checked off on any checklist.</p></div>`;
 }
 function printMath(iss, pm) {
   const T = storyPaper(iss), nx = iss.xp.length;
@@ -1705,8 +1750,8 @@ function printMath(iss, pm) {
   if (!T) return `<p class="math">${ICON.papers}<span>Each 11 × 17 sheet folds into 4 pages, so story pages and extras print in groups of 4.</span></p>`;
   if (pm.add === 0) return `<p class="math ok">${ICON.star}<span>${what} fill ${pm.sheets} ${plural(pm.sheets, 'sheet')} exactly. Good to print!</span></p>`;
   const cut = T % 4, low = T - cut;
-  return `<p class="math warn">${ICON.papers}<span>${what} need ${pm.sheets} ${plural(pm.sheets, 'sheet')}, and ${pm.sheets === 1 ? 'that holds' : 'those hold'} ${pm.fit} pages. That leaves <b>${pm.add} open ${plural(pm.add, 'page')}</b>${low > 0 ? `, or you could cut ${cut} to land on ${low}` : ''}.</span></p>
-    <div class="btnrow"><button class="btn" data-a="pages-fill" data-i="${iss.n}">Make it ${iss.pages + pm.add} story pages</button><button class="btn blue" data-a="xp-add" data-i="${iss.n}" data-c="${pm.add}">Use ${pm.add === 1 ? 'it' : 'them'} for extras</button></div>`;
+  return `<p class="math warn">${ICON.papers}<span>${what} need ${pm.sheets} ${plural(pm.sheets, 'sheet')}, and ${pm.sheets === 1 ? 'that holds' : 'those hold'} ${pm.fit} pages. That leaves <b>${pm.add} open ${plural(pm.add, 'page')}</b>. You can fill ${pm.add === 1 ? 'it' : 'them'} with story pages or extras${low > 0 ? `, or cut ${cut} ${plural(cut, 'page')} to land on ${low}` : ''}.</span></p>
+    <div class="btnrow"><button class="btn" data-a="pages-fill" data-i="${iss.n}">Make it ${iss.pages + pm.add} story pages</button></div>`;
 }
 function pagesStepper(iss) {
   return `<div class="pages-row"><label for="pages-${iss.n}">How many story pages?</label>
@@ -1716,18 +1761,22 @@ function pagesStepper(iss) {
         <button class="round" data-a="pages-step" data-d="1" data-i="${iss.n}" aria-label="One more page">${ICON.plus}</button>
       </div></div>`;
 }
-// Book tab: the page count and the sheet math live together, next to the extras buttons.
+// Print tab: the page count, the sheet math and the extras buttons live together, since each one changes the others.
 function countCard(iss, pm) {
   const T = storyPaper(iss);
+  const counts = [0, 1, 2].map(k => pm.add + 4 * k).filter(n => n > 0);
+  const extras = `<h4>Extras pages</h4>
+    <div class="addbtns">${counts.map(n => `<button class="btn ${n === pm.add && pm.add ? 'blue' : 'ghost'} small" data-a="xp-add" data-i="${iss.n}" data-c="${n}">+ ${n} extras ${plural(n, 'page')}</button>`).join('')}</div>
+    <p class="fine">Extras like compendium entries print on the story paper. Each button adds just enough to keep every sheet full. New extras go after the story, and you'll find them on the Pages tab under ${hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras'}.</p>`;
   const whole = T ? `<p class="fine">Cover sheet (4)${hasIns(iss) ? ' + insert (4)' : ''} + story paper (${pm.fit}) = ${pm.fit + wrapPages(iss)} pages in the finished book.</p>` : '';
-  const insTg = `<div class="toggles">${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'The folded sheet in its own paper color that wraps the story pages, with the title page and the letter.')}</div>`;
-  return sec('i-count', ICON.papers, 'Pages and sheets', `${pagesStepper(iss)}${printMath(iss, pm)}${whole}${insTg}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
+  const insTg = `<div class="toggles">${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'A sheet in its own paper color that folds around the story pages. It holds the title page and the letter.')}</div>`;
+  return sec('i-count', ICON.papers, 'Pages and sheets', `${pagesStepper(iss)}${printMath(iss, pm)}${extras}${whole}${insTg}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
 }
 const activeFilter = iss => (ui.filter && ui.filter.p === P.id && ui.filter.i === iss.n ? stageById(ui.filter.s) || null : null);
 function storyCard(iss, S, pm) {
   if (!iss.pages) {
     return sec('i-story', ICON.thumbs, 'Story pages', `${pagesStepper(iss)}
-      <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. Later on, the page count lives on the Book tab.</p>`);
+      <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. After that, you can change it on the Print tab, under Pages and sheets.</p>`);
   }
   const st = S.st, f = activeFilter(iss);
   const miss = f ? iss.pg.filter(p => !sDone(p, f)).length : 0;
@@ -1742,7 +1791,7 @@ function storyCard(iss, S, pm) {
   const body = `${chips}${hint}${note}
     ${pageView === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
     <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button></div>
-    <p class="fine">The page count is on the Book tab.</p>`;
+    <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>.</p>`;
   return sec('i-story', ICON.thumbs, 'Story pages', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
 }
 function fxCard(iss) {
@@ -1751,8 +1800,8 @@ function fxCard(iss) {
   const left = open.reduce((a, g) => a + g.open.length, 0);
   const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} left</span></div>
       <div class="fxpages">${g.open.map(o => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${o.i}"${o.pl ? ` data-pl="${o.pl}"` : ''} aria-label="Open page ${o.i + 1}">${o.label}</button>`).join('')}</div>
-      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all of them</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></div></div>`).join('');
-  const body = `${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once here. They show up as a pink number on the page.'}</p>`}
+      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all these pages</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></div></div>`).join('');
+  const body = `${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Touch-ups are little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once with the button below. Any page that still has one shows a pink number on the Pages tab.'}</p>`}
     ${done.length ? `<p class="fine">Finished: ${done.map(g => esc(g.text)).join(', ')}</p>` : ''}
     ${groups.some(g => g.open.some(o => o.pl)) ? '<p class="fine">A number like 4.2 means page 4, panel 2.</p>' : ''}
     <div class="btnrow"><button class="btn blue small" data-a="fx-bulk" data-i="${iss.n}">Add a touch-up to several pages</button></div>`;
@@ -1772,7 +1821,7 @@ function pageList(iss, S, f) {
   }).join('');
   return `<p class="hint">Type how many panels each page has. Splash pages can stay at 0. Tap a page number to open that page.</p>
     <ul class="plist${f ? ' filtering' : ''}">${rows}</ul>
-    ${empty ? `<form class="fillrow" data-form="pnfill" data-i="${iss.n}"><span>Give every page that has no panels yet this many:</span><input name="pn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="40" placeholder="5" aria-label="Number of panels"><button class="btn small" type="submit">Set</button><small>${empty} ${plural(empty, 'page has', 'pages have')} no panels yet. Pages that already have panels keep theirs.</small></form>` : ''}`;
+    ${empty ? `<form class="fillrow" data-form="pnfill" data-i="${iss.n}"><span>Give each page with no panels this many:</span><input name="pn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="40" placeholder="5" aria-label="Number of panels"><button class="btn small" type="submit">Set</button><small>${empty === 1 ? 'This only changes the one page that has no panels yet.' : `This only changes the ${empty} pages that have no panels yet.`} Pages that already have panels stay the way they are.</small></form>` : ''}`;
 }
 function xpRow(iss, x) {
   const t = ptype(x.type), pill = spPill(x);
@@ -1810,16 +1859,15 @@ function bookCard(iss, c, pm, S) {
   const row = id => bookRow(iss, 'tpl', id), ins = hasIns(iss);
   const head = (label, id) => { const h = hexOf(id), pp = paper(id); return `<div class="xhead"><span class="sw${h ? '' : ' none'}" style="--c:${h || '#fff'}"></span>${label}${pp ? ` · ${esc(pp.name)}` : ''}</div>`; };
   const before = iss.xp.filter(x => x.place === 'before'), after = iss.xp.filter(x => x.place === 'after');
-  const counts = [0, 1, 2].map(k => pm.add + 4 * k).filter(n => n > 0);
   const sh = hexOf(c.story);
-  const storyRow = `<button class="xrow storyrow" data-a="tab" data-t="pages"><span class="sw page${sh ? '' : ' none'}" style="--c:${sh || '#fff'}"></span><span class="xname">${iss.pages ? `${iss.pages} story ${plural(iss.pages, 'page')}` : 'Story pages'}<span class="xsub">On the Pages tab</span></span><span class="pill${S.pagesFinished && S.pagesFinished === iss.pages ? ' s2' : S.storyDone > 0 ? ' s1' : ''}">${iss.pages ? fmtPct(S.storyTotal ? S.storyDone / S.storyTotal : 0) : 'None yet'}</span></button>`;
+  const storyRow = `<button class="xrow storyrow" data-a="goto" data-t="pages" data-k="i-story"><span class="sw page${sh ? '' : ' none'}" style="--c:${sh || '#fff'}"></span><span class="xname">${iss.pages ? `${iss.pages} story ${plural(iss.pages, 'page')}` : 'Story pages'}<span class="xsub">Tap to scroll up to them</span></span><span class="pill${S.pagesFinished && S.pagesFinished === iss.pages ? ' s2' : S.storyDone > 0 ? ' s1' : ''}">${iss.pages ? fmtPct(S.storyTotal ? S.storyDone / S.storyTotal : 0) : 'None yet'}</span></button>`;
   const sp = tpls(iss).map(t => tplPage(iss, t)).concat(iss.xp), spDone = sp.filter(spFinished).length;
-  const body = `<p class="fine" style="margin-top:0">Everything around the story, in the order it sits in the book. Tap a page to open its checklist.</p>
+  const body = `<p class="fine" style="margin-top:0">These are the pages around the story, in the order they sit in the book. Tap one to see its checklist.</p>
     <div class="xgroup">${head('Cover sheet, front', c.cover)}${row('fc')}${row('ifc')}</div>
     ${ins ? `<div class="xgroup">${head('Insert, pages 1 and 2', c.insert)}${row('title')}${row('blank')}</div>` : ''}
     <div class="xgroup">${head('Story paper', c.story)}${before.map(x => bookRow(iss, 'xp', x.id)).join('')}${storyRow}${after.map(x => bookRow(iss, 'xp', x.id)).join('')}
-      <div class="addbtns" style="margin-top:4px">${counts.map(n => `<button class="btn ${n === pm.add && pm.add ? 'blue' : 'ghost'} small" data-a="xp-add" data-i="${iss.n}" data-c="${n}">+ ${n} extras ${plural(n, 'page')}</button>`).join('')}</div>
-      <p class="fine">Extras like compendium entries print on the story paper. Each button keeps every sheet full. Use Edit page to change what a page is or to move it before the story.</p></div>
+      <div class="btnrow" style="margin-top:6px"><button class="btn ghost small" data-a="goto" data-t="print" data-k="i-count">Add extras pages on the Print tab</button></div>
+      <p class="fine">Extras like compendium entries print on the story paper. Edit page on an extra lets you change what it is or move it before the story.</p></div>
     ${ins ? `<div class="xgroup">${head('Insert, pages 3 and 4', c.insert)}${row('letter')}${row('ins4')}</div>` : ''}
     <div class="xgroup" style="margin-bottom:0">${head('Cover sheet, back', c.cover)}${row('ibc')}${row('bc')}</div>
     <p class="fine">Edit page changes a page for this issue only. To change a page for every issue, go to Settings.</p>`;
@@ -1831,7 +1879,7 @@ function checklistCard(iss) {
     ${P.checklist.length ? '' : '<p class="fine">Add checklist steps in Settings.</p>'}
     <h4>One-off to-dos</h4>
     ${iss.todos.length ? `<ul class="checks">${iss.todos.map(t => `<li class="todo"><button class="check${t.done ? ' on' : ''}" data-a="todo-toggle" data-i="${iss.n}" data-t="${t.id}" aria-pressed="${t.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(t.text)}</span></button><button class="x" data-a="todo-del" data-i="${iss.n}" data-t="${t.id}" aria-label="Delete to-do">${ICON.close}</button></li>`).join('')}</ul>` : ''}
-    <form class="addrow" data-form="todo" data-i="${iss.n}"><input name="ttext" placeholder="Add a one-off task" maxlength="140" enterkeyhint="done" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`;
+    <form class="addrow" data-form="todo" data-i="${iss.n}"><input name="ttext" placeholder="Add a one-off to-do" maxlength="140" enterkeyhint="done" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`;
   const todoLeft = iss.todos.filter(t => !t.done).length;
   return sec('i-check', ICON.script, 'Checklist', body, { badge: `${done}/${P.checklist.length}${todoLeft ? ` · ${todoLeft} to-do${todoLeft > 1 ? 's' : ''}` : ''}` });
 }
@@ -1849,8 +1897,117 @@ function paperCard(iss, c, pm) {
   const body = `<div class="swrow${hasIns(iss) ? '' : ' two'}">${swb('cover', 'Cover')}${hasIns(iss) ? swb('insert', 'Insert') : ''}${swb('story', 'Story pages')}</div>
     <div class="toggles">${tg('match-toggle', iss.colors.match, 'Cover matches the story pages', `data-i="${iss.n}"`)}${tg('tentative-toggle', iss.colors.tentative, 'These colors are still a maybe', `data-i="${iss.n}"`)}</div>
     <label class="field"><span>Copies in this print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="copies" data-i="${iss.n}" value="${copies}"></label>
-    <h4>Paper for the run</h4>${need}${hasIns(iss) ? '' : '<p class="fine">This issue has no insert. You can turn it back on with the switch on the Book tab.</p>'}`;
-  return sec('i-paper', ICON.papers, 'Paper and printing', body, { badge: trio(c, iss.colors.tentative, hasIns(iss)) });
+    <h4>Paper for the run</h4>${need}${hasIns(iss) ? '' : '<p class="fine">This issue has no insert. You can turn it back on under Pages and sheets, at the top of this tab.</p>'}`;
+  return sec('i-paper', ICON.papers, 'Paper', body, { badge: trio(c, iss.colors.tentative, hasIns(iss)) });
+}
+
+/* ---- Print tab: what goes on each sheet, the copier settings and the trim, from the InDesign to USB guide ---- */
+// Each paper is its own print run. A run of N pages prints on N/4 sheets, and Print Booklet makes a PDF with one page per side.
+const SLOT_SHORT = { fc: 'Front cover', ifc: 'Inside front', ibc: 'Inside back', bc: 'Back cover' };
+function shortName(name) {
+  const w = String(name).trim().split(/\s+/), a = (w[0] || '').slice(0, 8);
+  return /^inside$/i.test(a) && w[1] ? `${a} ${w[1].slice(0, 6)}` : a;
+}
+function runTile(iss, id) {
+  const t = P.extras.find(x => x.id === id), p = tplPage(iss, t), d = DEFAULT_EXTRAS.find(x => x.id === id);
+  const pt = p.ov && p.type ? ptype(p.type) : null;
+  const lab = pt && pt.short ? pt.short : SLOT_SHORT[id] && d && p.name === d.name ? SLOT_SHORT[id] : shortName(p.name);
+  return { lab, name: p.name, part: t.part };
+}
+function printRuns(iss) {
+  const c = colorsOf(iss), pm = pmath(storyPaper(iss)), runs = [];
+  runs.push({ part: 'cover', title: 'Cover sheet', paper: c.cover, pages: ['fc', 'ifc', 'ibc', 'bc'].map(id => runTile(iss, id)) });
+  if (hasIns(iss)) runs.push({ part: 'insert', title: 'Insert', paper: c.insert, pages: ['title', 'blank', 'letter', 'ins4'].map(id => runTile(iss, id)) });
+  const xt = x => { const t = ptype(x.type), nm = xpName(iss, x), k = nm === x.name ? '' : nm.slice(x.name.length).trim(); return { lab: (t && t.short ? t.short : mapLabel(x.name)) + (k ? ' ' + k : ''), name: nm, part: 'story', xtra: true }; };
+  const st = iss.xp.filter(x => x.place === 'before').map(xt);
+  for (let k = 0; k < iss.pages; k++) st.push({ lab: String(k + 1), name: 'page ' + (k + 1), part: 'story', n: k + 1 });
+  iss.xp.filter(x => x.place === 'after').forEach(x => st.push(xt(x)));
+  for (let k = 0; k < pm.add; k++) st.push({ lab: 'open', name: 'an open page', part: 'story', filler: true });
+  runs.push({ part: 'story', title: 'Story paper', paper: c.story, pages: st });
+  runs.forEach(r => {
+    const N = r.pages.length, pg = r.pages;
+    r.sheets = [];
+    for (let k = 0; k < N / 4; k++) r.sheets.push({ front: [pg[N - 1 - 2 * k], pg[2 * k]], back: [pg[2 * k + 1], pg[N - 2 - 2 * k]] });
+  });
+  return runs;
+}
+// "Pages 12 and 13" when both are story pages, otherwise each page by name.
+const twoPages = (a, b) => (a.n && b.n ? `Pages ${a.n} and ${b.n}` : `${cap(a.name)} and ${b.name}`);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function sheetsCard(iss, c) {
+  const runs = printRuns(iss), story = runs[runs.length - 1];
+  const tile = (o, part, hex) => `<span class="mp ${part}${o.xtra ? ' xtra' : ''}${o.filler ? ' filler' : ''}${hex || o.filler ? '' : ' none'} zero" style="--c:${hex || '#fff'}${onColor(hex)}" title="${esc(cap(o.name))}"><em>${esc(o.lab)}</em></span>`;
+  let pdf = 0;
+  const block = r => {
+    const hex = hexOf(r.paper), pp = paper(r.paper), N = r.pages.length;
+    pdf = 0;
+    const side = (pair, mid) => `<span class="shside${mid ? ' mid' : ''}"><span class="spread">${pair.map(o => tile(o, r.part, hex)).join('')}</span><small>PDF page ${++pdf}${mid ? ', middle' : ''}</small></span>`;
+    const rows = r.sheets.map((s, k) => `<li class="shrow"><span class="shn">${k + 1}</span>${side(s.front)}${side(s.back, r.part === 'story' && k === r.sheets.length - 1)}</li>`).join('');
+    const kind = r.part === 'cover' ? `${pp ? esc(pp.name) + ' ' : ''}card stock` : pp ? esc(pp.name) : 'no color yet';
+    return `<div class="xgroup run"><div class="xhead"><span class="sw${hex ? '' : ' none'}" style="--c:${hex || '#fff'}"></span><span><b>${r.title}</b> · ${kind}</span><span class="runn">${N ? `${N} pages on ${r.sheets.length} ${plural(r.sheets.length, 'sheet')}` : 'No pages yet'}</span></div>
+      ${N ? `<ul class="shlist"><li class="shrow head" aria-hidden="true"><span>Sheet</span><span>Front</span><span>Back</span></li>${rows}</ul>` : '<p class="fine" style="margin-top:0">Add the story page count to see these sheets.</p>'}</div>`;
+  };
+  const sp = story.pages, mid = story.sheets.length ? story.sheets[story.sheets.length - 1].back : null;
+  // Facing pages in the book are 2 and 3, 4 and 5 and so on, counted on the story paper. Extras up front shift the story pages.
+  const pairs = [];
+  for (let i = 1; i + 1 < sp.length && pairs.length < 2; i += 2) if (sp[i].n && sp[i + 1].n) pairs.push(`${sp[i].n} and ${sp[i + 1].n}`);
+  const n = story.sheets.length, cs = hexOf(c.cover);
+  const each = [`1 of card stock for the cover`].concat(hasIns(iss) ? ['1 for the insert'] : [], n ? [`${n} of story paper`] : []);
+  const body = `<p class="fine" style="margin-top:0">Each paper prints as its own run. Here's what lands on both sides of every sheet, and which page of the PDF each side comes from.</p>
+    ${runs.map(block).join('')}
+    <div class="legend"><span><i class="sw stock" style="--c:${cs || '#fff'}"></i>Card stock</span>${iss.xp.length ? `<span><i class="sw xtra" style="--c:${hexOf(c.story) || '#fff'}"></i>Extras</span>` : ''}${sp.some(o => o.filler) ? '<span><i class="sw dash"></i>Open page, prints blank</span>' : ''}</div>
+    ${mid ? `<p class="fine">${pairs.length === 2 ? `Two-page spreads go on pages ${pairs.join(', ')} and so on. ` : ''}${twoPages(mid[0], mid[1])} face each other in the middle of the book, on one sheet, so a spread there prints in one piece. Any other spread lands on two sheets that can shift a hair at the fold, so keep faces and lettering at least 1/4 in from the middle.</p>` : ''}
+    <p class="fine">Each copy takes ${each.length > 1 ? `${1 + (hasIns(iss) ? 1 : 0) + n} sheets: ${joinList(each)}` : '1 sheet of card stock for the cover'}.</p>`;
+  return sec('i-sheets', ICON.book, 'Sheet by sheet', body, { open: false });
+}
+function copierCard(iss) {
+  const copies = iss.copies == null ? P.copies : iss.copies;
+  const runs = printRuns(iss), story = runs[runs.length - 1], N = story.pages.length;
+  const row = (k, v) => `<li><b>${k}</b><span>${v}</span></li>`;
+  const checks = N >= 4 ? [
+    `Fold the story sheets and nest them. ${cap(story.pages[0].name)} should be on the outside, with ${story.pages[N - 1].name} on the back.`,
+    `${cap(story.pages[1].name)} is behind ${story.pages[0].name}, the right way up.`,
+    `${twoPages(story.pages[N / 2 - 1], story.pages[N / 2])} face each other in the middle.`,
+    'On the cover sheet, the inside covers are the right way up too.',
+    'Cut ticks show at the top and bottom of every sheet.'
+  ] : ['The inside covers are the right way up.', 'Cut ticks show at the top and bottom of the sheet.'];
+  const body = `<p class="fine" style="margin-top:0">Load 11 × 17 paper and plug the USB stick into the copier. Press Access Stored Files, then Memory Media, pick the PDF and open its print settings. Button names change a little from one Canon to the next.</p>
+    <ul class="setlist">
+      ${row('Paper', 'The 11 × 17 drawer. Check that the copier lists that drawer as 11x17.')}
+      ${row('Color', 'Black & White. For color pages, use Auto (Color/Black).')}
+      ${row('2-sided', "On, flipping on the short edge. If it asks for Book Type or Calendar Type, pick Calendar Type when the PDF's pages are tall and Book Type when they're wide.")}
+      ${row('Resolution', "1200 dpi (Superfine), if it's offered. Look under Options.")}
+      ${row('Halftones', 'Gradation')}
+      ${row('Scaling', 'Match Paper Size, Fit to Page and Enlarge Print Area all off, so it prints at 100%.')}
+      ${row('Copies', `1 for a test copy. Once that checks out, ${copies} with Collate (or Sort) on, so each copy comes out as a full set.`)}
+    </ul>
+    <h4>Check the test copy</h4>
+    <ul class="dotlist">${checks.map(t => `<li>${t}</li>`).join('')}</ul>
+    <h4>If something's off</h4>
+    <ul class="dotlist"><li>The back of a sheet prints upside down: switch between Book Type and Calendar Type.</li><li>Ticks or edges are missing at the top and bottom: one of the scaling settings is still on.</li></ul>`;
+  return sec('i-copier', ICON.gear, 'At the copier', body, { open: false });
+}
+function trimCard(iss) {
+  const w = P.trimW, h = P.trimH, ins = hasIns(iss);
+  const steps = [
+    'Fold each sheet on its fold ticks, the marks at the top and bottom of the middle of the sheet.',
+    `Nest the story sheets in order with sheet 1 on the outside. Then wrap ${ins ? 'the insert around them, and the cover around the insert' : 'the cover around them'}.`,
+    'Staple through the fold from the outside, about 2 1/2 in from the top and bottom cut lines, so the blade won\'t hit the staples.',
+    'Cut 1, the top: line the blade up with the small tick on the open side of the cover, square to the spine.',
+    'Cut 2, the bottom: the same way, with the bottom tick.',
+    `Cut 3, the open side: ${w ? `${esc(w)} in from the spine` : 'your trimmed page width from the spine'}. Its ticks went with the strips from cuts 1 and 2, so this one gets measured.`
+  ];
+  const body = `<ol class="steps" style="margin-top:0">${steps.map(t => `<li>${t}</li>`).join('')}</ol>
+    <h4>At the guillotine</h4>
+    <ul class="dotlist"><li>Lower the clamp before every cut so the stack can't creep.</li>
+      <li>Make the first cut by the marks, then use the back gauge for the rest. ${h && w ? `Set it to ${esc(h)} in with the cut edge against it for the other end, and to ${esc(w)} in with the spine against it for the open side.` : 'Set it to your trimmed height for the other end, and to your trimmed width with the spine against it for the open side.'}</li>
+      <li>Folded books are thicker at the spine, so a stack of them tilts. Cut a few at a time, or turn every other book around.</li></ul>
+    ${w && h ? '' : '<p class="fine">Add the trimmed page size in Settings, under this project, to see the measurements here.</p>'}`;
+  return sec('i-trim', ICON.ruler, 'Fold and trim', body, { open: false, badge: w && h ? `${esc(w)} × ${esc(h)} in` : '' });
+}
+function guideLink() {
+  if (!/^https?:\/\//i.test(P.guide || '')) return '';
+  return `<div class="guidelink"><a class="btn blue" href="${esc(P.guide)}" target="_blank" rel="noopener">${ICON.script}<span>Open the full print guide</span></a></div>`;
 }
 function mapHTML(iss, c, pm) {
   const st = enabled();
@@ -1874,7 +2031,7 @@ function mapHTML(iss, c, pm) {
   const lg = (id, label, cls) => { const hx = hexOf(id); return `<span><i class="sw${cls ? ' ' + cls : ''}${hx ? '' : ' none'}" style="--c:${hx || '#fff'}"></i>${label}</span>`; };
   return `<div class="map">${h}</div>
     <div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${hasIns(iss) ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
-    <p class="fine">${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, inside a frame of its paper color. Tap a page to open it.</p>`;
+    <p class="fine">Here are all ${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, over its paper color. Tap a page to open it.</p>`;
 }
 function notesCard(iss, S) {
   const hrs = state.settings.hours;
@@ -1937,13 +2094,13 @@ function viewSettings() {
   return `${banner()}${syncCard()}
     ${sec('s-features', ICON.gear, 'Features', `
       <div class="toggles">
-        ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Target dates for each issue, with a countdown and a check on your pace.')}
+        ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Set a target date for each issue and see a countdown, plus whether you\'re on pace.')}
         ${tg('set-toggle', s.hours, 'Hour tracking', 'data-k="hours"', 'Log time on each page and see totals.')}
-        ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'A little burst when you finish a page.')}
-        ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Moving stripes, wiggles and hops. Turning this off keeps everything still, confetti included.')}
+        ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'Shows a little burst when you finish a page.')}
+        ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Covers the moving stripes, the wiggles and the hops. Turning it off keeps everything still, confetti included.')}
       </div>`, { open: false })}
     ${sec('s-buddy', ICON.star, 'Progress bar buddy', `
-      <p class="fine" style="margin-top:0">Who rides the big progress bars. The mini comic wears each issue's cover color.</p>
+      <p class="fine" style="margin-top:0">Pick who rides the big progress bars. The mini comic wears each issue's cover color.</p>
       <div class="mascotpick" style="margin-top:12px">${buddy}</div>`, { open: false })}
     <div class="setup-head"><span>Project setup</span></div>
     ${sec('s-project', bookMascot(hexOf(colorsOf(P.issues[0]).cover) || '#ff8fc1'), esc(P.name), `
@@ -1953,18 +2110,21 @@ function viewSettings() {
       <div class="toggles">${tg('titles-toggle', P.titles, 'Issue titles', '', 'Give each issue its own title. Leave this off if your issues go by number.')}</div>
       <label class="field"><span>Number of issues</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="60" data-f="issuecount" value="${P.issues.length}"></label>
       <label class="field"><span>Default copies per print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="defcopies" value="${P.copies}"></label>
+      <div class="two"><label class="field"><span>Trimmed width</span><input data-f="trimw" value="${esc(P.trimW)}" placeholder="6 5/8" maxlength="12" autocomplete="off"></label><label class="field"><span>Trimmed height</span><input data-f="trimh" value="${esc(P.trimH)}" placeholder="10 1/4" maxlength="12" autocomplete="off"></label></div>
+      <p class="fine">Type the finished page size in inches, after trimming. The cutting steps on the Print tab use it.</p>
+      <label class="field"><span>Link to your print guide (optional)</span><input type="url" inputmode="url" data-f="guide" value="${esc(P.guide)}" placeholder="https://" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     `, { open: true })}
     ${sec('s-stages', ICON.pencil, 'Page stages', `
-      <p class="fine" style="margin-top:0">The stages every story page goes through, in whatever order you work. The order here is how they're listed, and it's what the big button on a page falls back on. Turning one off hides it and keeps whatever you marked. Tap an icon to change its look or to check it off per panel.</p>
+      <p class="fine" style="margin-top:0">These are the stages every story page goes through, and you can do them in any order. The big button on a page suggests the first one left in this list, unless you've already started another one there. Turning a stage off hides it but keeps what you checked off. Tap an icon to change its look or to check it off panel by panel.</p>
       <ul class="stg">${stg}</ul>
       <form class="addrow" data-form="stage"><input name="sname" placeholder="New stage, like Flats" maxlength="30" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
     ${sec('s-tpl', ICON.heart, 'Cover and insert pages', `
-      <p class="fine" style="margin-top:0">Names and checklists for the 8 pages every issue gets. Blue ones are on the card-stock cover sheet and yellow ones are on the insert. Each page keeps its spot in the book. An issue without an insert skips the yellow ones. To change a page for just one issue, use Edit page on that issue's Book tab.</p>${ex}`, { open: false })}
+      <p class="fine" style="margin-top:0">These are the 8 pages every issue gets, with their names and checklists. Blue ones are on the card-stock cover sheet and yellow ones are on the insert. Each page keeps its spot in the book. An issue without an insert skips the yellow ones. To change a page for just one issue, use Edit page on that issue's Pages tab.</p>${ex}`, { open: false })}
     ${sec('s-ptypes', ICON.book, 'Extras page types', `
-      <p class="fine" style="margin-top:0">The kinds of extras pages you can pick for an issue. A new page starts with its type's checklist.</p>${pts}
+      <p class="fine" style="margin-top:0">These are the kinds of extras pages you can add to an issue. A new one starts with its type's checklist.</p>${pts}
       <form class="addrow" data-form="ptype"><input name="ptname" placeholder="New page type, like Creature entry" maxlength="40" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
     ${sec('s-check', ICON.script, 'Issue checklist', `
-      <p class="fine" style="margin-top:0">Steps for each whole issue.</p>
+      <p class="fine" style="margin-top:0">Steps that happen once per issue, like the script and the print run.</p>
       <ul class="stg">${ck}</ul>
       <form class="addrow" data-form="ck"><input name="cname" placeholder="New checklist step" maxlength="60" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
     ${state.projects.length > 1 ? `${sec('s-del', ICON.heart, `Delete ${esc(P.name)}`, `<p class="fine" style="margin-top:0">Removes this project and all of its progress. Your other projects stay.</p><div class="btnrow"><button class="btn warn" data-a="proj-del">Delete this project</button></div>`, { open: false, cls: 'danger' })}` : ''}
@@ -2046,7 +2206,7 @@ function fxList(p, pl, k) {
     ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>` : ''}`;
 }
 function fxSection(p) {
-  return `<div class="field fxfield"><span>Touch-ups for the whole page <small>Little things to remember. They don't change the percentage.</small></span>${fxList(p, null, null)}</div>`;
+  return `<div class="field fxfield"><span>Touch-ups for the whole page <small>Reminders for this page. They don't change the percentage.</small></span>${fxList(p, null, null)}</div>`;
 }
 function panelSection(p) {
   const pst = enabled().filter(s => s.panel && !skipped(p, s)), n = p.pn.length, open = ui.sheet && ui.sheet.open;
@@ -2057,7 +2217,7 @@ function panelSection(p) {
         <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
       ${isOpen ? `<div class="pnbody"><div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
-  return `<div class="field pnfield"><span>Panels <small>${n ? (pst.length ? `Tap an icon to check off ${pst.map(s => s.name.toLowerCase()).join(', ')} panel by panel. The boxes above still do the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</small></span>
+  return `<div class="field pnfield"><span>Panels <small>${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(s => s.name.toLowerCase()))} panel by panel. The boxes above check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</small></span>
     <div class="pnstep"><button class="round sm" data-a="pn-step" data-d="-1" ${n ? '' : 'disabled'} aria-label="One fewer panel">${ICON.minus}</button><b>${n} ${plural(n, 'panel')}</b><button class="round sm" data-a="pn-step" data-d="1" aria-label="One more panel">${ICON.plus}</button></div>
     ${n ? `<ul class="panels">${rows}</ul>` : ''}</div>`;
 }
@@ -2159,7 +2319,7 @@ function sheetColor(iss, part) {
 function sheetBulk(iss) {
   const st = enabled();
   return `<div class="sh-head"><span class="hspace"></span><h3>Catch up<small>Issue ${iss.n}, ${iss.pages} story pages</small></h3>${closeBtn}</div>
-    <p class="fine" style="margin:0">For catching up on work you already did. Bulk changes don't count toward your weekly steps.</p>
+    <p class="fine" style="margin:0">Use this for work you did before you started tracking. Changes made here don't count toward your steps this week.</p>
     <ul class="bulk">${st.map(s => { const n = iss.pg.filter(p => sDone(p, s)).length; return `<li><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>${n} of ${iss.pages} pages</small></span><button class="btn small" data-a="bulk-all" data-s="${s.id}" ${n === iss.pages ? 'disabled' : ''}>All done</button><button class="btn small ghost" data-a="bulk-clear" data-s="${s.id}" ${n === 0 ? 'disabled' : ''}>Clear</button></li>`; }).join('')}</ul>`;
 }
 function sheetFxBulk(iss) {
@@ -2286,9 +2446,9 @@ function undoStep() {
   toast(undo.stack.length ? 'Undone. Tap again to go back further.' : 'Undone', 1);
 }
 
-// Scrolls so the tab you just landed on sits right under the tabs bar.
-function jumpToTabs() {
-  const body = $('.tabbody'), bar = $('.tabs');
+// Scrolls so the tab you just landed on, or one section in it, sits right under the tabs bar.
+function jumpTo(sel) {
+  const body = $(sel || '.tabbody') || $('.tabbody'), bar = $('.tabs');
   if (!body || !bar) return;
   const top = body.getBoundingClientRect().top + window.scrollY - ($('#hdr').getBoundingClientRect().height + bar.offsetHeight + 22);
   window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion || state.settings.motion === false ? 'auto' : 'smooth' });
@@ -2339,7 +2499,7 @@ function render() {
   undoShow();
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything.
-const VIEW_OK = new Set(['mb-go', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -2532,7 +2692,7 @@ const A = {
   'stage-toggle': el => {
     const iss = curIss(), p = iss.pg[ui.sheet.p], s = stageById(el.dataset.s);
     if (!s) return;
-    if (skipped(p, s)) { toast(`${s.name} is marked not needed here. Change that just below.`, 1); return; }
+    if (skipped(p, s)) { toast(`${s.name} is marked as not needed on this page. You can change that just below.`, 1); return; }
     setStage(iss, ui.sheet.p, s.id, !sDone(p, s));
   },
   'skip-toggle': el => {
@@ -2574,7 +2734,16 @@ const A = {
     render();
   },
   'sync-info': () => openSheet({ type: 'sync' }),
-  // A stage bar opens the Pages tab with that stage highlighted. The other bars open the tab where that work lives.
+  // Opens a tab and, if asked, one section on it (opened up if it was closed), then scrolls there.
+  'goto': el => {
+    const k = el.dataset.k;
+    curTab = TABS.some(t => t[0] === el.dataset.t) ? el.dataset.t : 'pages';
+    lsSet(KEY + '-tab', curTab);
+    if (k) { secState[k] = true; lsSet(KEY + '-sections', JSON.stringify(secState)); }
+    render();
+    jumpTo(k ? `.sec[data-sec="${k}"]` : null);
+  },
+  // A stage bar opens the Pages tab with that stage highlighted. The other bars open the section where that work lives.
   'mb-go': el => {
     const go = el.dataset.go, s = el.dataset.s ? stageById(el.dataset.s) : null;
     let iss = el.dataset.i ? P.issues[el.dataset.i - 1] : null;
@@ -2582,18 +2751,17 @@ const A = {
     const waiting = x => (go === 'stage' ? x.pages > 0 && x.pg.some(p => !sDone(p, s)) : go === 'book' ? stats(x).spDone < stats(x).spTotal : P.checklist.some(c => !x.ck[c.id]));
     if (!iss) {
       iss = P.issues.find(waiting);
-      if (!iss) { toast(go === 'stage' ? `Every page so far has ${s.name.toLowerCase()}!` : 'Nothing left there!', 1); return; }
+      if (!iss) { toast(go === 'stage' ? `Every page so far has ${s.name.toLowerCase()}!` : 'Nothing left to do there!', 1); return; }
     } else if (go === 'stage' && !waiting(iss)) { toast(`Every page has ${s.name.toLowerCase()}!`, 1); return; }
-    if (go === 'stage') {
-      ui.filter = { p: P.id, i: iss.n, s: s.id };
-      secState['i-story'] = true;
-      lsSet(KEY + '-sections', JSON.stringify(secState));
-    }
-    curTab = go === 'stage' ? 'pages' : go;
+    if (go === 'stage') ui.filter = { p: P.id, i: iss.n, s: s.id };
+    const k = go === 'stage' ? 'i-story' : go === 'book' ? 'i-book' : 'i-check';
+    secState[k] = true;
+    lsSet(KEY + '-sections', JSON.stringify(secState));
+    curTab = go === 'list' ? 'list' : 'pages';
     lsSet(KEY + '-tab', curTab);
-    const to = H.issue(iss.n);
-    if (location.hash !== to) { ui.jump = true; location.hash = to; }
-    else { render(); jumpToTabs(); }
+    const to = H.issue(iss.n), sel = go === 'book' ? '.sec[data-sec="i-book"]' : null;
+    if (location.hash !== to) { ui.jump = sel || true; location.hash = to; }
+    else { render(); jumpTo(sel); }
   },
   'note-edit': el => {
     ui.noteEdit = el.dataset.k;
@@ -2629,7 +2797,7 @@ const A = {
     const iss = curIss(), t = P.extras.find(z => z.id === ui.sheet.x), e = exOf(iss, t.id), id = el.dataset.t, cur = e.ov ? e.ov.type : null;
     if (!id) {
       if (!e.ov) return;
-      if (e.ov.type && e.ov.items.some(i => i.done) && !confirm(`Go back to the usual ${t.name}? The checks on this page go away.`)) return;
+      if (e.ov.type && e.ov.items.some(i => i.done) && !confirm(`Go back to the usual ${t.name}? Anything checked off on this page gets cleared.`)) return;
       // A page that was only renamed keeps its checks when it goes back.
       if (!e.ov.type) { e.c = {}; e.ov.items.forEach(i => { if (i.done && t.items.some(z => z.id === i.id)) e.c[i.id] = true; }); }
       delete e.ov;
@@ -2656,7 +2824,7 @@ const A = {
     const iss = P.issues[el.dataset.i - 1], c = +el.dataset.c;
     for (let k = 0; k < c; k++) iss.xp.push(newXPage('compendium'));
     commit();
-    toast(`Added ${c} extras ${plural(c, 'page')}`, 1);
+    toast(`Added ${c} extras ${plural(c, 'page')}. ${c === 1 ? 'It\'s' : 'They\'re'} on the Pages tab.`, 1);
   },
   'xp-open': el => openSheet({ type: 'xpage', i: +el.dataset.i, x: el.dataset.x }),
   'xp-type': el => {
@@ -2692,7 +2860,7 @@ const A = {
     const iss = curIss(), x = xpOf(iss, ui.sheet.x), d = +el.dataset.d, L = iss.xp;
     let j = L.indexOf(x) + d;
     while (j >= 0 && j < L.length && L[j].place !== x.place) j += d;
-    if (j < 0 || j >= L.length) { toast(d < 0 ? 'Already first' : 'Already last', 1); return; }
+    if (j < 0 || j >= L.length) { toast(d < 0 ? 'This page is already first' : 'This page is already last', 1); return; }
     const i = L.indexOf(x); L[i] = L[j]; L[j] = x;
     commit();
   },
@@ -2741,7 +2909,7 @@ const A = {
   'todo-toggle': el => { const iss = P.issues[el.dataset.i - 1], t = iss.todos.find(z => z.id === el.dataset.t); if (!t) return; t.done = !t.done; commit(); if (t.done) toast('Crossed off!', 1); },
   'todo-del': el => { const iss = P.issues[el.dataset.i - 1]; iss.todos = iss.todos.filter(z => z.id !== el.dataset.t); commit(); },
   'bulk': el => openSheet({ type: 'bulk', i: +el.dataset.i }),
-  'bulk-all': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id), before = stats(iss).pct; iss.pg.forEach(p => sSet(p, s, true)); commit(); cheer(iss, before, `${s.name} marked on all ${iss.pages} pages`, 2); },
+  'bulk-all': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id), before = stats(iss).pct; iss.pg.forEach(p => sSet(p, s, true)); commit(); cheer(iss, before, `${s.name} checked off on all ${iss.pages} pages`, 2); },
   'bulk-clear': el => { const iss = curIss(), id = el.dataset.s, s = stageById(id); if (!confirm(`Clear ${s.name} from every page of Issue ${iss.n}?`)) return; iss.pg.forEach(p => sSet(p, s, false)); commit(); },
   'color-pick': el => openSheet({ type: 'color', i: +el.dataset.i, part: el.dataset.part }),
   'color-set': el => { const iss = curIss(); setColor(iss, ui.sheet.part, el.dataset.paper || null); closeSheet(); commit(); },
@@ -2762,7 +2930,7 @@ const A = {
   'stg-toggle': el => { const s = stageById(el.dataset.s); s.on = !s.on; if (!P.stages.some(z => z.on)) { s.on = true; toast('Keep at least one stage on', 1); } commit(); },
   'stg-up': el => { moveIn(P.stages, el.dataset.s, -1); commit(); },
   'stg-down': el => { moveIn(P.stages, el.dataset.s, 1); commit(); },
-  'stg-del': el => { const s = stageById(el.dataset.s); if (!s || !confirm(`Delete the ${s.name} stage? Anything marked for it goes too.`)) return; P.stages = P.stages.filter(z => z.id !== s.id); P.issues.forEach(i => i.pg.forEach(p => { delete p.d[s.id]; p.pn.forEach(x => { delete x.d[s.id]; }); })); if (!P.stages.some(z => z.on) && P.stages[0]) P.stages[0].on = true; commit(); },
+  'stg-del': el => { const s = stageById(el.dataset.s); if (!s || !confirm(`Delete the ${s.name} stage? Anything checked off for it goes too.`)) return; P.stages = P.stages.filter(z => z.id !== s.id); P.issues.forEach(i => i.pg.forEach(p => { delete p.d[s.id]; p.pn.forEach(x => { delete x.d[s.id]; }); })); if (!P.stages.some(z => z.on) && P.stages[0]) P.stages[0].on = true; commit(); },
   'stg-style': el => openSheet({ type: 'stage', s: el.dataset.s }),
   'stg-icon': el => { const s = stageById(ui.sheet.s); s.icon = el.dataset.icon; commit(); },
   'stg-color': el => { const s = stageById(ui.sheet.s); s.color = el.dataset.color; commit(); },
@@ -2935,6 +3103,9 @@ document.addEventListener('input', e => {
   }
   else if (f === 'projname') { P.name = el.value.trim() || P.name; }
   else if (f === 'projlabel') { P.label = el.value.trim(); }
+  else if (f === 'trimw') { P.trimW = el.value.trim().slice(0, 12); }
+  else if (f === 'trimh') { P.trimH = el.value.trim().slice(0, 12); }
+  else if (f === 'guide') { const v = el.value.trim(); if (v && !/^https?:\/\/\S+$/i.test(v)) return; P.guide = v; }
   else if (f === 'stgname') { const s = stageById(el.dataset.s); if (s) s.name = el.value.trim() || s.name; }
   else if (f === 'exname') { const x = P.extras.find(z => z.id === el.dataset.x); if (x) x.name = el.value.trim() || x.name; }
   else if (f === 'ckname') { const c = P.checklist.find(z => z.id === el.dataset.c); if (c) c.name = el.value.trim() || c.name; }
@@ -2955,7 +3126,8 @@ document.addEventListener('change', e => {
     case 'target': iss.target = el.value || ''; break;
     case 'defcopies': P.copies = clamp(parseInt(el.value, 10) || 0, 0, 100000); break;
     case 'issuecount': setIssueCount(parseInt(el.value, 10) || P.issues.length); return;
-    case 'title': case 'stgname': case 'exname': case 'ckname': case 'xpname': case 'ptname': case 'projname': case 'projlabel': case 'pename': break;
+    case 'title': case 'stgname': case 'exname': case 'ckname': case 'xpname': case 'ptname': case 'projname': case 'projlabel': case 'pename': case 'trimw': case 'trimh': break;
+    case 'guide': if (el.value.trim() && !/^https?:\/\/\S+$/i.test(el.value.trim())) { toast('A link needs to start with https://', 1); return; } break;
     case 'pnote': case 'xnote': case 'xpnote': case 'inotes': save(); return;
     default: return;
   }
@@ -3085,7 +3257,7 @@ window.addEventListener('hashchange', () => {
   closeSheet();
   render();
   window.scrollTo(0, route().view === 'issue' ? 0 : (scrolls[lastHash] || 0));
-  if (ui.jump) { ui.jump = false; jumpToTabs(); }
+  if (ui.jump) { const j = ui.jump; ui.jump = false; jumpTo(j === true ? null : j); }
 });
 window.addEventListener('pagehide', () => { if (pendingSave) saveNow(); });
 let lastPull = Date.now();
