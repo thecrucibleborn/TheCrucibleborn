@@ -26,7 +26,7 @@ async function open(seed) {
   const { ctx, page } = await open(JSON.stringify(v8));
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn'); await page.waitForTimeout(400);
   const st = await page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
-  ok('inserts that were off stay off on every issue', st.v === 9 && st.projects[0].issues.every(i => i.inserts === false) && !('inserts' in st.projects[0]));
+  ok('inserts that were off stay off on every issue', st.v === 10 && st.projects[0].issues.every(i => i.inserts === false) && !('inserts' in st.projects[0]));
   await ctx.close();
 }
 const { ctx, page } = await open(data);
@@ -35,7 +35,7 @@ const I = async (n = 1) => (await S()).projects[0].issues[n - 1];
 const W = ms => page.waitForTimeout(ms || 220);
 const toastText = () => page.locator('#toast').textContent();
 const hash = () => page.evaluate(() => location.hash);
-const tabOn = () => page.locator('.tabbtn.on').textContent();
+const tabOn = () => page.locator('.tabbtn.on').evaluate(e => e.childNodes[0].textContent);
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 // status line: no set order
@@ -59,7 +59,8 @@ ok('pencils bar opens Pages with 3 pages highlighted', (await tabOn()) === 'Page
 await page.locator('[data-a="mb-go"][data-s="thumbs"]').tap(); await W(200);
 ok('a finished stage bar just cheers', (await toastText()).includes('Every page has thumbnails') && await page.locator('.pages .pg.hit').count() === 3);
 await page.locator('[data-a="mb-go"][data-go="book"]').tap(); await W(600);
-ok('extras bar opens the Book tab', (await tabOn()) === 'Book');
+ok('extras bar opens Pages at Cover, insert and extras', (await tabOn()) === 'Pages' && !(await page.locator('.sec[data-sec="i-book"]').evaluate(e => e.classList.contains('closed'))));
+ok('scrolled to that section', Math.abs(await page.locator('.sec[data-sec="i-book"]').evaluate(e => e.getBoundingClientRect().top - document.querySelector('.tabs').getBoundingClientRect().bottom)) < 40);
 await page.locator('[data-a="mb-go"][data-go="list"]').tap(); await W(600);
 ok('checklist bar opens the Checklist tab', (await tabOn()) === 'Checklist');
 // confetti sits on top of the icon
@@ -79,9 +80,9 @@ await page.locator('[data-a="pn-step"][data-d="1"]').tap(); await W(150);
 await page.locator('[data-a="pn-stage"][data-k="0"][data-s="tones"]').tap(); await W(250);
 ok('big button picks the stage already started', (await page.locator('[data-a="stage-next"]').textContent()).includes('Panel 2: Screen tones done!'));
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
-// Book tab: per-issue insert switch and Notes & more
-await page.locator('.tabbtn[data-t="book"]').tap(); await W();
-ok('Book rows say Notes & more', (await page.locator('.brow [data-a="extra"]').first().textContent()) === 'Notes & more');
+// Pages tab rows say Notes & more; the insert switch is per issue, on the Print tab
+ok('rows say Notes & more', (await page.locator('.brow [data-a="extra"]').first().textContent()) === 'Notes & more');
+await page.locator('.tabbtn[data-t="print"]').tap(); await W();
 await page.locator('[data-a="inserts-toggle"][data-i="1"]').tap(); await W();
 ok('insert switch turns off just this issue', (await I()).inserts === false && (await I(2)).inserts === true);
 await page.locator('[data-a="inserts-toggle"][data-i="1"]').tap(); await W();

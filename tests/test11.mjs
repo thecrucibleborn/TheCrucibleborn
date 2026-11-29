@@ -46,7 +46,9 @@ let p1 = await pg(1);
 console.log('p1 inherit', JSON.stringify(p1.d), JSON.stringify(p1.pn.map(x => x.d)));
 await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
 await page.locator('.pages').screenshot({ path: 'shots/112-grid.png' });
+await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200);
 await page.locator('.sec[data-sec="i-fx"]').screenshot({ path: 'shots/113-fxcard.png' });
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 console.log('issue pct', await page.locator('.hero .pct-big').textContent(), 'status', await page.locator('.hero .status').textContent());
 // Settings: inks per panel off
 await page.goto('http://localhost:8765/#/settings'); await page.waitForTimeout(300);

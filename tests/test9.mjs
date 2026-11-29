@@ -65,7 +65,7 @@ console.log('after A edit: remote issue2 pages', remoteState().projects[0].issue
 // 4. visitor reloads: sees it, cannot edit
 await V.reload(); await V.waitForTimeout(700);
 await V.goto(URL0 + '#/p/crucibleborn/i/2'); await V.waitForTimeout(400);
-await V.locator('.tabbtn[data-t="book"]').tap(); await V.waitForTimeout(200);
+await V.locator('.tabbtn[data-t="print"]').tap(); await V.waitForTimeout(200);
 console.log('V sees issue2 pages', (await S(V)).projects[0].issues[1].pages, 'input disabled', await V.locator('input[data-f="pages"]').isDisabled(), 'heart', await V.locator('.syncheart').getAttribute('class'));
 await V.locator('.tabbtn[data-t="pages"]').tap(); await V.waitForTimeout(200);
 await V.locator('.morebtn').tap(); await V.waitForTimeout(250);

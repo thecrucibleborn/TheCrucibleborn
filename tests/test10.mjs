@@ -11,7 +11,9 @@ page.on('dialog', d => { console.log('DIALOG:', d.message().slice(0, 90)); d.acc
 const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
 await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
 await page.fill('input[data-f="pages"]', '12'); await page.locator('input[data-f="pages"]').press('Tab'); await page.waitForTimeout(200);
+await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200);
 await page.locator('.sec[data-sec="i-fx"]').screenshot({ path: 'shots/100-fxcard-empty.png' });
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 await page.locator('.pg[data-p="0"]').tap(); await page.waitForTimeout(300);
 await page.fill('input[name="ftext"]', 'Eye highlights'); await page.locator('input[name="ftext"]').press('Enter'); await page.waitForTimeout(200);
 await page.fill('input[name="ftext"]', 'Fix the hand in panel 2'); await page.locator('input[name="ftext"]').press('Enter'); await page.waitForTimeout(200);
@@ -20,7 +22,7 @@ await page.locator('[data-a="fx-quick"]').first().tap(); await page.waitForTimeo
 await page.locator('.fxfield').scrollIntoViewIfNeeded();
 await page.screenshot({ path: 'shots/101-sheet-fx.png' });
 await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
-await page.locator('[data-a="fx-bulk"]').tap(); await page.waitForTimeout(300);
+await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200); await page.locator('[data-a="fx-bulk"]').tap(); await page.waitForTimeout(300);
 await page.fill('input[data-f="fxtext"]', 'Sigils on robes');
 for (const k of [2, 3, 4, 7]) { await page.locator(`[data-a="fx-pick"][data-p="${k}"]`).tap(); }
 await page.waitForTimeout(200);
@@ -29,7 +31,9 @@ await page.screenshot({ path: 'shots/102-bulk.png' });
 await page.locator('form[data-form="fxbulk"] button[type="submit"]').tap(); await page.waitForTimeout(300);
 let st = await S();
 console.log('fx', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.fx.map(f => f.text + (f.done ? '✓' : '')))));
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 await page.locator('.pages').screenshot({ path: 'shots/103-grid-badges.png' });
+await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200);
 await page.locator('.sec[data-sec="i-fx"]').screenshot({ path: 'shots/104-fxcard.png' });
 // check one off from card chip
 await page.locator('.fxgroup').filter({ hasText: 'Sigils' }).locator('.pgchip').first().tap(); await page.waitForTimeout(300);

@@ -31,15 +31,17 @@ await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(2
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await page.waitForTimeout(250);
 await page.locator('.pages').screenshot({ path: 'shots/122-tiles.png' });
 // collapse story section, check persistence
-await page.locator('[data-a="sec-toggle"][data-k="i-fx"]').tap(); await page.waitForTimeout(400);
+await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200); await page.locator('[data-a="sec-toggle"][data-k="i-fx"]').tap(); await page.waitForTimeout(400);
 await page.screenshot({ path: 'shots/123-collapsed.png' });
 await page.reload(); await page.waitForTimeout(400);
-console.log('fx closed after reload', await page.locator('.sec[data-sec="i-fx"]').evaluate(e => e.classList.contains('closed')), 'tab', await page.locator('.tabbtn.on').textContent());
+console.log('fx closed after reload', await page.locator('.sec[data-sec="i-fx"]').evaluate(e => e.classList.contains('closed')), 'tab', await page.locator('.tabbtn.on').evaluate(e => e.childNodes[0].textContent));
 // Book tab
-await page.locator('[data-a="tab"][data-t="book"]').tap(); await page.waitForTimeout(250);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await page.waitForTimeout(250);
 await page.screenshot({ path: 'shots/124-book-tab.png' });
 await page.locator('.sec[data-sec="i-book"]').screenshot({ path: 'shots/125-book-list.png' });
+await page.locator('.tabbtn[data-t="print"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="xp-add"]').first().tap(); await page.waitForTimeout(200);
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 await page.locator('.sec[data-sec="i-book"]').screenshot({ path: 'shots/126-book-list2.png' });
 // Checklist tab
 await page.locator('[data-a="tab"][data-t="list"]').tap(); await page.waitForTimeout(250);

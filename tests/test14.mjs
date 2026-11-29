@@ -37,7 +37,7 @@ for (const [k, n] of [[0, 5], [1, 3], [2, 2], [3, 1]]) { await page.locator(`.pg
 await page.locator('[data-a="hero-view"][data-v="map"]').tap(); await page.waitForTimeout(300);
 await page.locator('.card.hero').screenshot({ path: 'shots/141-hero-map.png' });
 // book tab: inline twirl
-await page.locator('.tabbtn[data-t="book"]').tap(); await page.waitForTimeout(250);
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(250);
 await page.locator('[data-a="bk-toggle"][data-k="row:ifc"]').tap(); await page.waitForTimeout(350);
 await page.locator('[data-a="bk-item"][data-x="ifc"]').first().tap(); await page.waitForTimeout(250);
 console.log('ifc row still open', await page.locator('[data-a="bk-toggle"][data-k="row:ifc"]').evaluate(e => e.closest('.brow').classList.contains('open')));

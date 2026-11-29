@@ -23,12 +23,12 @@ const toastText = () => page.locator('#toast').textContent();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 9, st.v);
+ok('migrates to the newest version', st.v === 10, st.v);
 ok('titles off for her project', st.projects[0].titles === false);
 ok('pages get an empty skip map', st.projects[0].issues[0].pg.every(p => p.sk && !Object.keys(p.sk).length));
 ok('old Panels tab opens Pages in list view', await page.locator('.tabbtn.on').textContent() === 'Pages' && await page.locator('.plist').count() === 1);
 ok('no title box when titles are off', await page.locator('input[data-f="title"]').count() === 0);
-ok('four tabs', (await page.locator('.tabbtn').allTextContents()).join(',') === 'Pages,Book,Print,Checklist');
+ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
 
 // big bar shows a decimal and opens stage bars
 const pct = await page.locator('.card.hero .pct-big').textContent();
@@ -118,16 +118,16 @@ await page.locator('[data-a="sheet-close"].round').tap(); await W();
 ok('pencils chip counts it', (await page.locator('.chip[data-s="pencils"]').textContent()).includes('19/21'));
 ok('tile dot shows the skip', await page.locator('.pg[data-p="17"] .dots i.na').count() === 1);
 
-// book: numbered extras, page count lives here
-await page.locator('.tabbtn[data-t="book"]').tap(); await W();
+// Pages tab: numbered extras. The page count lives on the Print tab.
+await page.locator('.tabbtn[data-t="pages"]').tap(); await W();
 const names = await page.locator('.brow .xname').evaluateAll(els => els.map(e => e.childNodes[0].textContent.trim()).filter(t => t.startsWith('Compendium')));
 ok('extras get numbers', names.join('|') === 'Compendium entry 1|Compendium entry 2|Compendium entry 3', names);
-ok('page count is on the Book tab', await page.locator('input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"]').count() === 1);
 await page.locator('.brow [data-a="xp-open"]').first().evaluate(e => e.click()); await W(300);
 ok('extras pop-up opens on its checklist', await page.locator('#sheet .panel > ul.items').count() === 1 && await page.locator('#sheet [data-a="pe-open"]').count() === 1);
 ok('pop-up title is numbered', (await page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim())) === 'Compendium entry 1');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.tabbtn[data-t="print"]').tap(); await W();
+ok('page count is on the Print tab', await page.locator('input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"]').count() === 1);
 ok('print tab has the paper card', await page.locator('.sec[data-sec="i-paper"]').count() === 1);
 
 // map pages open
@@ -166,7 +166,7 @@ ok('title box is back', await page.locator('input[data-f="title"]').count() === 
 // reload keeps everything
 await page.reload(); await W(400);
 st = await S();
-ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 9);
+ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 10);
 ok('undo starts empty after a reload', await page.locator('#undo.show').count() === 0);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

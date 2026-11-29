@@ -22,7 +22,7 @@ const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PAS
 const h3 = () => page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim());
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
-ok('version 9 with inserts on each issue', (await S()).v === 9 && (await I()).inserts === true);
+ok('version 10 with inserts on each issue', (await S()).v === 10 && (await I()).inserts === true);
 // A: finished stages get confetti
 const done = await page.locator('.minibars .mb.done .mbtop span').allTextContents();
 ok('finished stage bars get confetti', done.join(',') === 'Thumbnails,Lettering' && await page.locator('.mb.done .burst svg').count() === 2, done);
@@ -46,7 +46,7 @@ ok('Stop highlighting turns it off', await page.locator('.pages.filtering').coun
 // G: panel counts, fill row under the list
 await page.locator('.sectools [data-a="pview"][data-v="list"]').tap(); await W();
 ok('fill row comes after the list', await page.locator('.plist ~ form[data-form="pnfill"]').count() === 1);
-ok('fill row says what it does', (await page.locator('form[data-form="pnfill"]').textContent()).includes('Give every page that has no panels yet this many'));
+ok('fill row says what it does', (await page.locator('form[data-form="pnfill"]').textContent()).includes('Give each page with no panels this many') && (await page.locator('form[data-form="pnfill"]').textContent()).includes('Pages that already have panels stay the way they are'));
 await page.locator('.sectools [data-a="pview"][data-v="grid"]').tap(); await W();
 // C: map pages keep a frame of their paper color
 await page.locator('[data-a="hero-view"][data-v="map"]').tap(); await W();
@@ -75,7 +75,7 @@ ok('Undo brings cleared notes back', (await I()).pg[0].note.startsWith('Add sigi
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 
 // D: Edit page on a cover or insert page, from the row and from the pop-up
-await page.locator('.tabbtn[data-t="book"]').tap(); await W();
+await page.locator('.tabbtn[data-t="pages"]').tap(); await W();
 await page.locator('[data-a="bk-toggle"][data-k="row:letter"]').tap(); await W(400);
 await page.locator('[data-a="bk-item"][data-x="letter"]').first().tap(); await W();
 await page.locator('[data-a="pe-open"][data-x="letter"]').tap(); await W(300);
@@ -123,11 +123,12 @@ await page.locator('[data-a="pe-done"]').tap(); await W(300);
 ok('Done from a row closes the sheet', await page.locator('#sheet.open').count() === 0);
 
 // J: insert pages off and on, one issue at a time
-await page.locator('.tabbtn[data-t="book"]').tap(); await W();
+await page.locator('.tabbtn[data-t="print"]').tap(); await W();
 await page.locator('[data-a="inserts-toggle"][data-i="1"]').tap(); await W();
 ok('insert switch is per issue', (await I()).inserts === false && (await I(2)).inserts === true);
-ok('no insert rows on the Book tab', await page.locator('[data-k="row:title"], [data-k="row:letter"]').count() === 0 && await page.locator('[data-k="row:fc"]').count() === 1);
 ok('book math leaves out the insert', (await page.locator('.sec[data-sec="i-count"]').textContent()).includes('Cover sheet (4) + story paper (24) = 28 pages'));
+await page.locator('.tabbtn[data-t="pages"]').tap(); await W();
+ok('no insert rows on the Pages tab', await page.locator('[data-k="row:title"], [data-k="row:letter"]').count() === 0 && await page.locator('[data-k="row:fc"]').count() === 1);
 await page.locator('[data-a="hero-view"][data-v="map"]').tap(); await W();
 ok('map has 28 pages', await page.locator('.map .mp:not(.spacer)').count() === 28);
 await page.locator('[data-a="hero-view"][data-v="bar"]').tap(); await W();
@@ -138,8 +139,9 @@ ok('issue 1 card shows two colors, issue 2 shows three', await page.locator('.ic
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/paper'); await W(300);
 ok('paper screen says no insert for issue 1', (await page.locator('.prow').nth(1).textContent()).includes('No insert'));
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(300);
-await page.locator('.tabbtn[data-t="book"]').tap(); await W();
+await page.locator('.tabbtn[data-t="print"]').tap(); await W();
 await page.locator('[data-a="inserts-toggle"][data-i="1"]').tap(); await W();
+await page.locator('.tabbtn[data-t="pages"]').tap(); await W();
 ok('insert rows come back', await page.locator('[data-k="row:title"]').count() === 1);
 
 // K: every icon can be the bar buddy
