@@ -26,7 +26,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--cream);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,25.40 31.23,28.30 34.37,28.58 32.00,30.65 32.70,33.72 30.00,32.10 27.30,33.72 28.00,30.65 25.63,28.58 28.77,28.30' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:40px 40px;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--cream);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:40px 40px;-webkit-tap-highlight-color:transparent}
 button,a,input,textarea{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -34,7 +34,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 svg{display:block}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;display:block;padding:calc(var(--safe-t) + 10px) 14px 12px;background-color:var(--pink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,15.00 18.79,16.91 20.85,17.07 19.28,18.42 19.76,20.43 18.00,19.35 16.24,20.43 16.72,18.42 15.15,17.07 17.21,16.91' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");background-size:24px 24px;border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
+#hdr{position:sticky;top:0;z-index:20;display:block;padding:calc(var(--safe-t) + 10px) 14px 12px;background-color:var(--pink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");background-size:24px 24px;border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
 .htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
 .htitle small{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .htitle span{font-size:22px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -643,18 +643,23 @@ details.tpl[open]{background:var(--bluepale)}
 .pgfill::before{background-size:34px 34px}
 
 /* book map: the stripes fill inside a frame of the page's own paper color */
-.mp::before{left:3px;right:3px;bottom:3px;height:calc((100% - 6px) * var(--fr,0));border:1.5px solid var(--ink);border-radius:3px;background-size:20px 20px}
-.mp.full::before{border-top:1.5px solid var(--ink)}
+.mp::before{left:0;right:0;bottom:0;height:calc(100% * var(--fr,0));border:0;border-top:2px solid var(--ink);border-radius:0;background-size:18px 18px;opacity:.6}
+.mp.full::before{border-top:none}
 .mp.zero::before{display:none}
 
 /* finished stage bars get a little confetti burst */
 .mb .sicwrap{position:relative;flex:none;width:34px;height:34px}
-.mb .burst{position:absolute;left:-11px;top:-12px;width:56px;height:56px;pointer-events:none}
+.mb .burst{position:absolute;z-index:2;left:-6px;top:-6px;width:46px;height:46px;pointer-events:none}
 .minibars{padding-left:16px}
 .mb .burst svg{width:100%;height:100%;overflow:visible}
 .mb.done .mbtop small{color:var(--ink);font-weight:700}
 .bar.tint.full .fill{background-color:transparent;background-image:linear-gradient(45deg,var(--pink) 16.67%,var(--yellow) 16.67% 33.33%,var(--blue) 33.33% 50%,var(--pink) 50% 66.67%,var(--yellow) 66.67% 83.33%,var(--blue) 83.33%);background-size:22px 22px}
 .mb .sicwrap .sic{position:relative;z-index:1}
+.mb .sicwrap{z-index:0}
+button.mb{width:100%;margin:0;padding:3px 2px 3px 0;font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:12px;cursor:pointer}
+button.mb:active{transform:translate(1px,1px)}
+.mb .mbgo{flex:none;width:20px;height:20px;margin-left:-2px;color:var(--ink2)}
+.mb .mbgo svg{width:100%;height:100%}
 
 /* notes: read them, then tap Edit to change them */
 .noteview{min-height:48px;padding:10px 12px;font-size:16px;font-weight:450;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px solid var(--ink);border-radius:14px}
@@ -669,6 +674,7 @@ details.tpl[open]{background:var(--bluepale)}
 .typechips button .usual{font-weight:500;color:var(--ink2)}
 
 .swrow.two{grid-template-columns:repeat(2,1fr)}
+.swbtn.noins{justify-content:center;min-height:62px;color:var(--ink2);background:repeating-linear-gradient(45deg,#fff 0 5px,var(--lilac) 5px 10px);border-style:dashed}
 .prows.two .prow{grid-template-columns:36px repeat(2,minmax(0,1fr))}
 .book.noins .edge.s{right:-9px;top:5px;bottom:5px;width:8px}
 /* toast + confetti */
@@ -683,6 +689,7 @@ details.tpl[open]{background:var(--bluepale)}
 .cf svg{width:100%;height:100%}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -709,6 +716,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
 const plural = (n, one, many) => n === 1 ? one : (many || one + 's');
+const joinList = a => (a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ================= icons ================= */
@@ -857,11 +865,11 @@ const DEFAULT_PAPERS = [
 ];
 
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-const SCHEMA = 8;
+const SCHEMA = 9;
 function newIssue(n) {
   return { id: uid(), n, title: '', pages: 0, pg: [], xp: [], ex: {}, ck: {}, todos: [],
     colors: { cover: null, story: null, insert: null, match: true, tentative: false },
-    copies: null, otherHours: 0, target: '', notes: '' };
+    copies: null, otherHours: 0, target: '', notes: '', inserts: true };
 }
 const defaultTemplates = () => DEFAULT_EXTRAS.map(x => ({ id: x.id, name: x.name, part: x.part, items: x.items.map((t, k) => ({ id: x.id + '-' + k, text: t })) }));
 const defaultPtypes = () => DEFAULT_PTYPES.map(([id, name, short, items]) => ({ id, name, short, items: items.slice() }));
@@ -871,7 +879,7 @@ function newXPage(type) {
 }
 function newProject(name, opts) {
   opts = opts || {};
-  const p = { id: opts.id || 'p' + uid(), name: name || 'New project', label: opts.label || '', copies: 50, titles: opts.titles !== false, inserts: true,
+  const p = { id: opts.id || 'p' + uid(), name: name || 'New project', label: opts.label || '', copies: 50, titles: opts.titles !== false,
     stages: DEFAULT_STAGES.map(x => Object.assign({ on: true, custom: false }, x)),
     extras: defaultTemplates(), ptypes: defaultPtypes(),
     checklist: DEFAULT_CHECK.map(x => Object.assign({}, x)), issues: [] };
@@ -888,7 +896,7 @@ function cruciblebornProject() {
 function freshState() {
   return {
     v: SCHEMA,
-    settings: { deadlines: false, hours: true, celebrate: true, mascot: 'book' },
+    settings: { deadlines: false, hours: true, celebrate: true, motion: true, mascot: 'book' },
     papers: DEFAULT_PAPERS.map(([id, name, hex]) => ({ id, name, hex, builtin: true })),
     projects: [cruciblebornProject()],
     log: [], lastBackup: 0, updatedAt: 0
@@ -946,6 +954,7 @@ function normIssue(src, n) {
   o.otherHours = Math.max(0, +o.otherHours || 0);
   o.target = /^\d{4}-\d{2}-\d{2}$/.test(o.target || '') ? o.target : '';
   o.notes = String(o.notes || '');
+  o.inserts = o.inserts !== false;
   return o;
 }
 function normProject(s, ver) {
@@ -982,8 +991,8 @@ function normProject(s, ver) {
   if (!out.issues.length) out.issues = d.issues;
   // Version 7 lets a project turn issue titles off. Older projects keep titles only if an issue already has one.
   out.titles = typeof s.titles === 'boolean' ? s.titles : out.issues.some(i => i.title);
-  // Version 8 lets a project go without insert pages.
-  out.inserts = s.inserts !== false;
+  // Version 9 moved the insert switch from the project to each issue. A project that had inserts off keeps them off.
+  if (s.inserts === false) out.issues.forEach(i => { i.inserts = false; });
   // Version 6 adds a "Formatted for InDesign" step to every non-story page, so each one has a step that proves it's ready.
   if (ver < 6) {
     const LAY = /^(lay out|laid out|layout)$/i, HAS = /indesign/i;
@@ -1020,7 +1029,7 @@ function normalize(s) {
   else throw new Error('not a tracker file');
   const out = { v: SCHEMA };
   const st = Object.assign({ deadlines: false, hours: true, celebrate: true, mascot: 'book' }, s.settings || {});
-  out.settings = { deadlines: !!st.deadlines, hours: st.hours !== false, celebrate: st.celebrate !== false,
+  out.settings = { deadlines: !!st.deadlines, hours: st.hours !== false, celebrate: st.celebrate !== false, motion: st.motion !== false,
     mascot: ver >= 2 && MASCOTS.some(m => m[0] === st.mascot) ? st.mascot : 'book' };
   out.papers = Array.isArray(s.papers) ? s.papers.filter(p => p && p.id && isHex(p.hex)).map(p => ({ id: String(p.id), name: String(p.name || 'Paper').slice(0, 40), hex: p.hex, builtin: !!p.builtin })) : freshState().papers;
   const seen = new Set();
@@ -1297,12 +1306,12 @@ function sDone(p, s) { if (skipped(p, s)) return true; return perPanel(p, s) ? p
 function sFrac(p, s) { if (skipped(p, s)) return 1; return perPanel(p, s) ? p.pn.filter(x => x.d[s.id]).length / p.pn.length : (p.d[s.id] ? 1 : 0); }
 // The next thing to check off on a page: the first unfinished stage, and on pages with panels, the first panel without it.
 function nextStep(p, st) {
-  for (const s of st) {
-    if (sDone(p, s)) continue;
-    if (perPanel(p, s)) { const k = p.pn.findIndex(x => !x.d[s.id]); if (k >= 0) return { s, k }; }
-    return { s, k: -1 };
-  }
-  return null;
+  const open = st.filter(s => !sDone(p, s));
+  if (!open.length) return null;
+  // Finish what's already started on this page first, then fall back on the order in Settings.
+  const s = open.find(x => sFrac(p, x) > 0) || open[0];
+  if (perPanel(p, s)) { const k = p.pn.findIndex(x => !x.d[s.id]); if (k >= 0) return { s, k }; }
+  return { s, k: -1 };
 }
 // The panel stage a page is on right now, and how many panels have it. Feeds the little 2/4 on each tile.
 function panelNow(p, st) {
@@ -1340,9 +1349,10 @@ function tplToggle(iss, t, id) {
   return now;
 }
 // The cover and insert pages this project uses. Turning inserts off leaves just the cover sheet.
-const tpls = () => P.extras.filter(t => P.inserts !== false || t.part !== 'insert');
-const slotOn = id => P.inserts !== false || !INSERT_SLOTS.includes(id);
-const wrapPages = () => (P.inserts !== false ? 8 : 4);
+const hasIns = iss => !iss || iss.inserts !== false;
+const tpls = iss => P.extras.filter(t => hasIns(iss) || t.part !== 'insert');
+const slotOn = (iss, id) => hasIns(iss) || !INSERT_SLOTS.includes(id);
+const wrapPages = iss => (hasIns(iss) ? 8 : 4);
 // What this issue calls a cover or insert page, after any change made just for this issue.
 const tplName = (iss, t) => { const e = iss.ex[t.id]; return e && e.ov ? e.ov.name : t.name; };
 function spProgress(p) {
@@ -1363,7 +1373,7 @@ function stats(iss) {
   for (const p of iss.pg) { storyDone += pageProgress(p, st); if (ns && pageDone(p, st) === ns) pagesFinished++; pageHours += p.h || 0; }
   const storyTotal = (iss.pages || Math.round(avgPages())) * ns;
   let spDone = 0, spTotal = 0, exHours = 0, spLeft = 0;
-  const sp = tpls().map(t => tplPage(iss, t)).concat(iss.xp);
+  const sp = tpls(iss).map(t => tplPage(iss, t)).concat(iss.xp);
   for (const p of sp) { const g = spProgress(p); spDone += g.done; spTotal += g.total; exHours += p.h || 0; if (g.done < g.total) spLeft++; }
   let ckDone = 0;
   for (const c of P.checklist) if (iss.ck[c.id]) ckDone++;
@@ -1390,7 +1400,14 @@ const H = { home: '#/', settings: '#/settings', proj: p => `#/p/${(p || P).id}`,
 function statusText(iss, S) {
   if (S.pct >= 1) return 'All done!';
   if (!iss.pages) return 'Add the story page count to start';
-  for (const c of S.counts) if (c.n < iss.pages) return `${c.s.name}: ${c.n} of ${iss.pages} pages`;
+  // Stages have no set order, so this shows the unfinished stage that's closest to done.
+  const open = S.fracs.filter(x => x.f < iss.pages - 1e-9);
+  if (open.length) {
+    const best = open.reduce((a, x) => (x.f > a.f ? x : a), open[0]);
+    if (best.f > 0) return `${best.s.name}: ${fmtN(best.f)} of ${iss.pages} pages`;
+    const fin = S.fracs.filter(x => x.f >= iss.pages - 1e-9).map(x => x.s.name);
+    return fin.length ? `${joinList(fin)} done on every page` : 'Nothing checked off yet';
+  }
   const left = S.spLeft;
   if (left) return `Story pages done! ${left} more ${plural(left, 'page')} to finish`;
   const next = P.checklist.find(c => !iss.ck[c.id]);
@@ -1479,9 +1496,9 @@ function mascotHTML(color, which) {
 function tg(action, on, label, attrs, sub) {
   return `<button class="tg${on ? ' on' : ''}" data-a="${action}" ${attrs || ''} role="switch" aria-checked="${on}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
 }
-function trio(c, maybe) {
+function trio(c, maybe, ins) {
   const one = id => { const h = hexOf(id); return `<span class="sw${h ? '' : ' none'}" style="--c:${h || '#fff'}"></span>`; };
-  if (P.inserts === false) return `<span class="trio${maybe ? ' maybe' : ''}" aria-label="Paper colors: cover, story">${one(c.cover)}${one(c.story)}</span>`;
+  if (ins === false) return `<span class="trio${maybe ? ' maybe' : ''}" aria-label="Paper colors: cover, story">${one(c.cover)}${one(c.story)}</span>`;
   return `<span class="trio${maybe ? ' maybe' : ''}" aria-label="Paper colors: cover, insert, story">${one(c.cover)}${one(c.insert)}${one(c.story)}</span>`;
 }
 function stat(icon, value, label) { return `<div class="stat">${icon}<div><b>${value}</b><span>${label}</span></div></div>`; }
@@ -1494,13 +1511,14 @@ const BURST = (() => {
   const st = (x, y, r, fill) => `<polygon points="${starPts(x, y, r, r * .47)}" fill="${fill}" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/>`;
   const ht = (x, y, k, fill) => `<path d="${HEART}" transform="translate(${x} ${y}) scale(${k})" fill="${fill}" stroke="${INK}" stroke-width="${f2(1.1 / k)}" stroke-linejoin="round"/>`;
   const dot = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="1"/>`;
-  const ray = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 60 60" aria-hidden="true" focusable="false">${ray(30, 1.5, 30, 6.5, '#ff5ca8')}${ray(53, 31, 58, 31, '#47b2f0')}${ray(7, 52, 3.5, 55.5, '#ffc93c')}` +
-    `${st(51, 9, 5.2, '#ffe55c')}${ht(2.5, 4, .17, '#ff8fc1')}${dot(5, 31, 2.6, '#8fd6ff')}${st(11, 51, 4.2, '#ff8fc1')}${dot(52, 51, 2.4, '#ffe55c')}${ht(46.5, 20, .13, '#8fd6ff')}${dot(19, 3.5, 1.7, '#ffe55c')}${dot(40, 57, 1.8, '#ff8fc1')}</svg>`;
+  const ray = (x1, y1, x2, y2, c) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
+  // Sized to sit right on the edges of the icon, so it never spills into the row above or below.
+  return `<svg viewBox="0 0 46 46" aria-hidden="true" focusable="false">${ray(23, 1.2, 23, 4.6, '#ff5ca8')}${ray(1.2, 30, 4.4, 30, '#47b2f0')}` +
+    `${st(39.5, 6.5, 5.6, '#ffe55c')}${ht(.6, 1.2, .17, '#ff8fc1')}${st(6.5, 39.5, 4.4, '#ff8fc1')}${dot(43.4, 24, 2.3, '#8fd6ff')}${dot(39, 42.4, 2.2, '#ffe55c')}${ht(33.5, 33.5, .12, '#8fd6ff')}</svg>`;
 })();
-function miniRow(icon, color, name, f, total, unit) {
-  const done = total > 0 && f >= total - 1e-9;
-  return `<div class="mb${done ? ' done' : ''}"><span class="sicwrap">${done ? `<span class="burst">${BURST}</span>` : ''}<span class="sic" style="--c:${color}">${icon}</span></span><div class="mbbody"><div class="mbtop"><span>${esc(name)}</span><small>${done ? `All ${total} ${unit}!` : `${fmtN(f)} of ${total} ${unit}`}</small></div>${tbar(total ? f / total : 0, color)}</div></div>`;
+function miniRow(icon, color, name, f, total, unit, go) {
+  const done = total > 0 && f >= total - 1e-9, tag = go ? 'button' : 'div';
+  return `<${tag} class="mb${done ? ' done' : ''}"${go ? ` ${go}` : ''}><span class="sicwrap">${done ? `<span class="burst">${BURST}</span>` : ''}<span class="sic" style="--c:${color}">${icon}</span></span><span class="mbbody"><span class="mbtop"><span>${esc(name)}</span><small>${done ? `All ${total} ${unit}!` : `${fmtN(f)} of ${total} ${unit}`}</small></span>${tbar(total ? f / total : 0, color)}</span>${go ? `<span class="mbgo" aria-hidden="true">${ICON.chevR}</span>` : ''}</${tag}>`;
 }
 // The big bar. Tapping it opens a thin bar for every stage underneath.
 let heroMore = lsGet(KEY + '-heromore') === '1';
@@ -1511,21 +1529,22 @@ function heroBar(pct, color, minis) {
 }
 function issueMinis(iss, S) {
   const rows = iss.pages
-    ? S.fracs.map(x => miniRow(ICON[x.s.icon], x.s.color, x.s.name, x.f, iss.pages, plural(iss.pages, 'page'))).join('')
+    ? S.fracs.map(x => miniRow(ICON[x.s.icon], x.s.color, x.s.name, x.f, iss.pages, plural(iss.pages, 'page'), `data-a="mb-go" data-i="${iss.n}" data-go="stage" data-s="${x.s.id}"`)).join('')
     : '<p class="mbnote">Add the story page count on the Book tab to see each stage here.</p>';
-  return rows + miniRow(ICON.heart, '#ffc2de', P.inserts !== false ? 'Cover, insert and extras' : 'Cover and extras', S.spDone, S.spTotal, plural(S.spTotal, 'step')) +
-    (P.checklist.length ? miniRow(ICON.script, '#fff6c4', 'Issue checklist', S.ckDone, P.checklist.length, plural(P.checklist.length, 'step')) : '');
+  return rows + miniRow(ICON.heart, '#ffc2de', hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras', S.spDone, S.spTotal, plural(S.spTotal, 'step'), `data-a="mb-go" data-i="${iss.n}" data-go="book"`) +
+    (P.checklist.length ? miniRow(ICON.script, '#fff6c4', 'Issue checklist', S.ckDone, P.checklist.length, plural(P.checklist.length, 'step'), `data-a="mb-go" data-i="${iss.n}" data-go="list"`) : '') +
+    '<p class="mbnote">Tap a bar to go straight to that work.</p>';
 }
 function volumeMinis(all) {
   const st = enabled(), withPages = all.filter(x => x.iss.pages), pages = withPages.reduce((a, x) => a + x.iss.pages, 0);
   const rows = pages
-    ? st.map(s => miniRow(ICON[s.icon], s.color, s.name, withPages.reduce((a, x) => a + x.S.fracs.find(z => z.s.id === s.id).f, 0), pages, plural(pages, 'page'))).join('')
+    ? st.map(s => miniRow(ICON[s.icon], s.color, s.name, withPages.reduce((a, x) => a + x.S.fracs.find(z => z.s.id === s.id).f, 0), pages, plural(pages, 'page'), `data-a="mb-go" data-go="stage" data-s="${s.id}"`)).join('')
     : '<p class="mbnote">Add page counts to your issues to see each stage here.</p>';
   const sp = all.reduce((a, x) => [a[0] + x.S.spDone, a[1] + x.S.spTotal], [0, 0]);
   const ck = all.reduce((a, x) => a + x.S.ckDone, 0), ckT = P.checklist.length * all.length;
-  return rows + miniRow(ICON.heart, '#ffc2de', P.inserts !== false ? 'Covers, inserts and extras' : 'Covers and extras', sp[0], sp[1], plural(sp[1], 'step')) +
-    (ckT ? miniRow(ICON.script, '#fff6c4', 'Issue checklists', ck, ckT, plural(ckT, 'step')) : '') +
-    (pages && withPages.length < all.length ? `<p class="mbnote">The stage bars count the ${pages} pages in issues that have a page count so far.</p>` : '');
+  return rows + miniRow(ICON.heart, '#ffc2de', all.some(x => hasIns(x.iss)) ? 'Covers, inserts and extras' : 'Covers and extras', sp[0], sp[1], plural(sp[1], 'step'), 'data-a="mb-go" data-go="book"') +
+    (ckT ? miniRow(ICON.script, '#fff6c4', 'Issue checklists', ck, ckT, plural(ckT, 'step'), 'data-a="mb-go" data-go="list"') : '') +
+    `<p class="mbnote">${pages && withPages.length < all.length ? `The stage bars count the ${pages} pages in issues that have a page count so far. ` : ''}Tap a bar to jump to the first issue that still needs it.</p>`;
 }
 // The heart in the top corner shows whether this device is synced.
 function syncState() { return sync.viewOnly ? 'view' : !sync.token ? 'off' : (sync.status || 'synced'); }
@@ -1607,7 +1626,7 @@ function viewProject() {
     <div class="hero-top"><h2>${esc(P.label || P.name)}</h2><span class="pct-big">${fmtPct1(pct)}</span></div>
     ${heroBar(pct, hexOf(colorsOf(P.issues[0]).cover), () => volumeMinis(all))}
     <div class="stats">
-      ${stat(ICON.thumbs, `${Math.floor(stageDone)}<small>/${pagesSet * st.length || '?'}</small>`, 'stages done')}
+      ${stat(ICON.thumbs, `${Math.floor(stageDone)}<small>/${pagesSet * st.length || '?'}</small>`, 'steps done on story pages')}
       ${state.settings.hours ? stat(ICON.clock, fmtH(hours), 'hours logged') : ''}
       ${stat(ICON.star, week, 'steps this week')}
       ${done ? stat(ICON.book, `${done}<small>/${all.length}</small>`, plural(all.length, 'issue') + ' done') : stat(ICON.book, `${cards.length}<small>/${all.length}</small>`, plural(all.length, 'issue') + ' started')}
@@ -1619,7 +1638,7 @@ function viewProject() {
 }
 function bookLink(iss) {
   const c = colorsOf(iss), cv = hexOf(c.cover), iv = hexOf(c.insert), sv = hexOf(c.story);
-  const ins = P.inserts !== false;
+  const ins = hasIns(iss);
   return `<a class="book${iss.colors.tentative ? ' maybe' : ''}${cv ? '' : ' none'}${ins ? '' : ' noins'}" href="${H.issue(iss.n)}" style="--c:${cv || '#fff'};--i:${iv || '#eee8f4'};--s:${sv || '#eee8f4'}" aria-label="Issue ${iss.n}: cover ${esc(pname(c.cover))}${ins ? `, insert ${esc(pname(c.insert))}` : ''}, story ${esc(pname(c.story))}">${ins ? '<span class="edge i"></span>' : ''}<span class="edge s"></span><span class="bn">${iss.n}</span></a>`;
 }
 function issueCard(iss, S) {
@@ -1630,7 +1649,7 @@ function issueCard(iss, S) {
     <span class="ibody">
       <span class="irow"><b>${iss.title && P.titles ? esc(iss.title) : 'Issue ' + iss.n}</b><span class="ipct">${fmtPct(S.pct)}</span></span>
       ${bar(S.pct, 'small')}
-      <span class="irow sub"><span>${esc(statusText(iss, S))}</span>${trio(c, iss.colors.tentative)}</span>
+      <span class="irow sub"><span>${esc(statusText(iss, S))}</span>${trio(c, iss.colors.tentative, hasIns(iss))}</span>
       ${d || fxOpenCount(iss) ? `<span class="pills">${d ? `<span class="dl ${d.cls === 'ok' ? 'ok' : d.cls === 'late' ? 'late' : ''}">${esc(d.short)}</span>` : ''}${fxOpenCount(iss) ? `<span class="dl fx">${fxOpenCount(iss)} ${plural(fxOpenCount(iss), 'touch-up')}</span>` : ''}</span>` : ''}
     </span></a>`;
 }
@@ -1678,7 +1697,7 @@ function deadlineBlock(iss, S) {
   const d = deadlineInfo(iss, S);
   return `<div class="deadline"><label class="field"><span>Target date</span><input type="date" data-f="target" data-i="${iss.n}" value="${iss.target}"></label>
     ${d ? `<p class="pace ${d.cls}"><span class="verdict">${d.verdict}</span><span>${esc(d.text)}</span></p>` : ''}
-    <p class="fine">A step is one stage on one page, one cover or insert page, or one checklist item.</p></div>`;
+    <p class="fine">A step is one stage checked off on one page, or one item checked off on a cover, insert, extras or issue checklist.</p></div>`;
 }
 function printMath(iss, pm) {
   const T = storyPaper(iss), nx = iss.xp.length;
@@ -1700,8 +1719,9 @@ function pagesStepper(iss) {
 // Book tab: the page count and the sheet math live together, next to the extras buttons.
 function countCard(iss, pm) {
   const T = storyPaper(iss);
-  const whole = T ? `<p class="fine">Cover sheet (4)${P.inserts !== false ? ' + insert (4)' : ''} + story paper (${pm.fit}) = ${pm.fit + wrapPages()} pages in the finished book.</p>` : '';
-  return sec('i-count', ICON.papers, 'Pages and sheets', `${pagesStepper(iss)}${printMath(iss, pm)}${whole}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
+  const whole = T ? `<p class="fine">Cover sheet (4)${hasIns(iss) ? ' + insert (4)' : ''} + story paper (${pm.fit}) = ${pm.fit + wrapPages(iss)} pages in the finished book.</p>` : '';
+  const insTg = `<div class="toggles">${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'The folded sheet in its own paper color that wraps the story pages, with the title page and the letter.')}</div>`;
+  return sec('i-count', ICON.papers, 'Pages and sheets', `${pagesStepper(iss)}${printMath(iss, pm)}${whole}${insTg}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
 }
 const activeFilter = iss => (ui.filter && ui.filter.p === P.id && ui.filter.i === iss.n ? stageById(ui.filter.s) || null : null);
 function storyCard(iss, S, pm) {
@@ -1721,9 +1741,9 @@ function storyCard(iss, S, pm) {
   const tools = `<div class="heroseg" role="tablist" aria-label="What to show"><button class="${pageView === 'grid' ? 'on' : ''}" data-a="pview" data-v="grid" role="tab" aria-selected="${pageView === 'grid'}">Pages</button><button class="${pageView === 'list' ? 'on' : ''}" data-a="pview" data-v="list" role="tab" aria-selected="${pageView === 'list'}">Panel counts</button></div>`;
   const body = `${chips}${hint}${note}
     ${pageView === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
-    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small" data-a="bulk" data-i="${iss.n}">Mark a stage on every page</button></div>
+    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button></div>
     <p class="fine">The page count is on the Book tab.</p>`;
-  return sec('i-story', ICON.thumbs, 'Story pages', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} stages`, tools });
+  return sec('i-story', ICON.thumbs, 'Story pages', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
 }
 function fxCard(iss) {
   if (!iss.pages) return '';
@@ -1784,16 +1804,16 @@ function bookRow(iss, kind, id) {
     : `<div class="seg">${['To do', 'Working on it', 'Done'].map((l, k) => `<button class="segb s${k}${p.s === k ? ' on' : ''}" data-a="bk-status" data-i="${iss.n}" data-kind="${kind}" data-x="${id}" data-v="${k}">${l}</button>`).join('')}</div>`;
   return `<div class="brow${open ? ' open' : ''}">
     <button class="xrow" data-a="bk-toggle" data-k="${key}" aria-expanded="${open}"><span class="sw page${hex ? '' : ' none'}" style="--c:${hex || '#fff'}"></span><span class="xname">${esc(name)}<span class="xsub">${esc(sub)}</span></span>${p.note ? '<span class="inlinedot" aria-label="has notes"></span>' : ''}<span class="pill ${pill.cls}">${pill.label}</span><span class="twirl">${ICON.down}</span></button>
-    <div class="secbody"><div class="secinner"><div class="browbody">${list}<div class="rowbtns"><button class="btn ghost small" data-a="${kind === 'tpl' ? 'extra' : 'xp-open'}" data-i="${iss.n}" data-x="${id}">Notes, hours and more</button><button class="btn blue small end" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div></div></div></div></div>`;
+    <div class="secbody"><div class="secinner"><div class="browbody">${list}<div class="rowbtns"><button class="btn ghost small" data-a="${kind === 'tpl' ? 'extra' : 'xp-open'}" data-i="${iss.n}" data-x="${id}">Notes &amp; more</button><button class="btn blue small end" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div></div></div></div></div>`;
 }
 function bookCard(iss, c, pm, S) {
-  const row = id => bookRow(iss, 'tpl', id), ins = P.inserts !== false;
+  const row = id => bookRow(iss, 'tpl', id), ins = hasIns(iss);
   const head = (label, id) => { const h = hexOf(id), pp = paper(id); return `<div class="xhead"><span class="sw${h ? '' : ' none'}" style="--c:${h || '#fff'}"></span>${label}${pp ? ` · ${esc(pp.name)}` : ''}</div>`; };
   const before = iss.xp.filter(x => x.place === 'before'), after = iss.xp.filter(x => x.place === 'after');
   const counts = [0, 1, 2].map(k => pm.add + 4 * k).filter(n => n > 0);
   const sh = hexOf(c.story);
   const storyRow = `<button class="xrow storyrow" data-a="tab" data-t="pages"><span class="sw page${sh ? '' : ' none'}" style="--c:${sh || '#fff'}"></span><span class="xname">${iss.pages ? `${iss.pages} story ${plural(iss.pages, 'page')}` : 'Story pages'}<span class="xsub">On the Pages tab</span></span><span class="pill${S.pagesFinished && S.pagesFinished === iss.pages ? ' s2' : S.storyDone > 0 ? ' s1' : ''}">${iss.pages ? fmtPct(S.storyTotal ? S.storyDone / S.storyTotal : 0) : 'None yet'}</span></button>`;
-  const sp = tpls().map(t => tplPage(iss, t)).concat(iss.xp), spDone = sp.filter(spFinished).length;
+  const sp = tpls(iss).map(t => tplPage(iss, t)).concat(iss.xp), spDone = sp.filter(spFinished).length;
   const body = `<p class="fine" style="margin-top:0">Everything around the story, in the order it sits in the book. Tap a page to open its checklist.</p>
     <div class="xgroup">${head('Cover sheet, front', c.cover)}${row('fc')}${row('ifc')}</div>
     ${ins ? `<div class="xgroup">${head('Insert, pages 1 and 2', c.insert)}${row('title')}${row('blank')}</div>` : ''}
@@ -1823,26 +1843,26 @@ function paperCard(iss, c, pm) {
   };
   const li = (id, n, what) => { const h = hexOf(id); return `<li><b>${n}</b><span class="sw page${h ? '' : ' none'}" style="--c:${h || '#fff'}"></span><span>${esc(pname(id))} ${what}</span></li>`; };
   const need = storyPaper(iss)
-    ? `<ul class="need">${li(c.cover, copies, 'card stock, for covers')}${P.inserts !== false ? li(c.insert, copies, 'for inserts') : ''}${li(c.story, copies * pm.sheets, `for story pages${iss.xp.length ? ' and extras' : ''} (${pm.sheets} per copy)`)}</ul>
+    ? `<ul class="need">${li(c.cover, copies, 'card stock, for covers')}${hasIns(iss) ? li(c.insert, copies, 'for inserts') : ''}${li(c.story, copies * pm.sheets, `for story pages${iss.xp.length ? ' and extras' : ''} (${pm.sheets} per copy)`)}</ul>
        <p class="fine">All 11 × 17 sheets. Grab a few extra for test prints.</p>`
     : '<p class="fine">Add the story page count to see how much paper a print run takes.</p>';
-  const body = `<div class="swrow${P.inserts !== false ? '' : ' two'}">${swb('cover', 'Cover')}${P.inserts !== false ? swb('insert', 'Insert') : ''}${swb('story', 'Story pages')}</div>
+  const body = `<div class="swrow${hasIns(iss) ? '' : ' two'}">${swb('cover', 'Cover')}${hasIns(iss) ? swb('insert', 'Insert') : ''}${swb('story', 'Story pages')}</div>
     <div class="toggles">${tg('match-toggle', iss.colors.match, 'Cover matches the story pages', `data-i="${iss.n}"`)}${tg('tentative-toggle', iss.colors.tentative, 'These colors are still a maybe', `data-i="${iss.n}"`)}</div>
     <label class="field"><span>Copies in this print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="copies" data-i="${iss.n}" value="${copies}"></label>
-    <h4>Paper for the run</h4>${need}`;
-  return sec('i-paper', ICON.papers, 'Paper and printing', body, { badge: trio(c, iss.colors.tentative) });
+    <h4>Paper for the run</h4>${need}${hasIns(iss) ? '' : '<p class="fine">This issue has no insert. You can turn it back on with the switch on the Book tab.</p>'}`;
+  return sec('i-paper', ICON.papers, 'Paper and printing', body, { badge: trio(c, iss.colors.tentative, hasIns(iss)) });
 }
 function mapHTML(iss, c, pm) {
   const st = enabled();
   const ex = id => P.extras.find(x => x.id === id);
   const exT = id => { const x = ex(id), p = tplPage(iss, x), t = p.ov && p.type ? ptype(p.type) : null; return { lab: t && t.short ? t.short : mapLabel(p.name), part: x.part, f: spFrac(p), title: p.name, a: `data-a="extra" data-i="${iss.n}" data-x="${id}"` }; };
   const xT = x => { const t = ptype(x.type); return { lab: t && t.short ? t.short : mapLabel(x.name), part: 'story', xtra: true, f: spFrac(x), title: xpName(iss, x), a: `data-a="xp-open" data-i="${iss.n}" data-x="${x.id}"` }; };
-  const seq = FRONT.filter(slotOn).map(exT);
+  const seq = FRONT.filter(id => slotOn(iss, id)).map(exT);
   iss.xp.filter(x => x.place === 'before').forEach(x => seq.push(xT(x)));
   for (let k = 0; k < iss.pages; k++) seq.push({ lab: String(k + 1), part: 'story', f: st.length ? pageProgress(iss.pg[k], st) / st.length : 0, title: 'Page ' + (k + 1), a: `data-a="page" data-i="${iss.n}" data-p="${k}"` });
   iss.xp.filter(x => x.place === 'after').forEach(x => seq.push(xT(x)));
   for (let k = 0; k < pm.add; k++) seq.push({ lab: '+', part: 'story', filler: true, f: 0, title: 'Page to fill' });
-  BACK.filter(slotOn).forEach(id => seq.push(exT(id)));
+  BACK.filter(id => slotOn(iss, id)).forEach(id => seq.push(exT(id)));
   const t = o => {
     const hex = o.filler ? null : hexOf(c[o.part]), pc = Math.round(o.f * 100);
     const tag = o.a ? 'button' : 'span';
@@ -1853,8 +1873,8 @@ function mapHTML(iss, c, pm) {
   h += `<div class="spread single">${t(seq[seq.length - 1])}<span class="mp spacer"></span></div>`;
   const lg = (id, label, cls) => { const hx = hexOf(id); return `<span><i class="sw${cls ? ' ' + cls : ''}${hx ? '' : ' none'}" style="--c:${hx || '#fff'}"></i>${label}</span>`; };
   return `<div class="map">${h}</div>
-    <div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${P.inserts !== false ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
-    <p class="fine">${pm.fit + wrapPages()} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, inside a frame of its paper color. Tap a page to open it.</p>`;
+    <div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${hasIns(iss) ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
+    <p class="fine">${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, inside a frame of its paper color. Tap a page to open it.</p>`;
 }
 function notesCard(iss, S) {
   const hrs = state.settings.hours;
@@ -1873,13 +1893,13 @@ function viewPaper() {
   };
   const rows = P.issues.map(iss => {
     const c = colorsOf(iss);
-    return `<div class="prow"><a class="pnum${iss.colors.tentative ? ' maybe' : ''}" href="${H.issue(iss.n)}" aria-label="Open Issue ${iss.n}">${iss.n}</a>${swb(iss, 'cover', c.cover)}${P.inserts !== false ? swb(iss, 'insert', c.insert) : ''}${swb(iss, 'story', c.story)}</div>`;
+    return `<div class="prow"><a class="pnum${iss.colors.tentative ? ' maybe' : ''}" href="${H.issue(iss.n)}" aria-label="Open Issue ${iss.n}">${iss.n}</a>${swb(iss, 'cover', c.cover)}${hasIns(iss) ? swb(iss, 'insert', c.insert) : '<span class="swbtn mini noins" aria-label="No insert in this issue"><b>No insert</b></span>'}${swb(iss, 'story', c.story)}</div>`;
   }).join('');
   return `${banner()}${sec('p-shelf', ICON.book, /volume/i.test(P.label) ? 'The whole volume' : 'All issues', `
       <div class="shelf">${books}</div>
-      <p class="fine">Each booklet is an issue in its cover color. ${P.inserts !== false ? 'The first strip sticking out is the insert and the second is the story paper.' : 'The strip sticking out is the story paper.'} A dashed outline means the colors are still a maybe.</p>`)}
+      <p class="fine">Each booklet is an issue in its cover color. The first strip sticking out is the insert and the second is the story paper. A dashed outline means the colors are still a maybe.</p>`)}
     ${sec('p-rows', ICON.papers, 'Colors by issue', `
-      <div class="prows${P.inserts !== false ? '' : ' two'}"><div class="prow head"><span></span><span>Cover</span>${P.inserts !== false ? '<span>Insert</span>' : ''}<span>Story</span></div>${rows}</div>
+      <div class="prows"><div class="prow head"><span></span><span>Cover</span><span>Insert</span><span>Story</span></div>${rows}</div>
       <p class="fine">Tap any color to change it. A yellow number means that issue's colors are still a maybe.</p>`)}
     ${sec('p-lib', ICON.heart, 'Your papers', `
       <div class="plib">${state.papers.map(p => `<span class="ppill"><span class="sw" style="--c:${p.hex}"></span>${esc(p.name)}<button class="x" data-a="paper-del" data-paper="${p.id}" aria-label="Remove ${esc(p.name)}">${ICON.close}</button></span>`).join('')}</div>
@@ -1900,7 +1920,7 @@ function viewSettings() {
       <button class="round sm white" data-a="ck-up" data-c="${c.id}" ${k === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
       <button class="round sm white" data-a="ck-down" data-c="${c.id}" ${k === P.checklist.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
       <button class="x" data-a="ck-del" data-c="${c.id}" aria-label="Delete ${esc(c.name)}">${ICON.close}</button></li>`).join('');
-  const order = ['fc', 'ifc', 'title', 'blank', 'letter', 'ins4', 'ibc', 'bc'].filter(slotOn);
+  const order = ['fc', 'ifc', 'title', 'blank', 'letter', 'ins4', 'ibc', 'bc'];
   const ex = order.map(id => P.extras.find(x => x.id === id)).map(x => `<details class="tpl" data-key="x:${x.id}" ${openSet.has('x:' + x.id) ? 'open' : ''}>
       <summary><span class="sw page" style="--c:${x.part === 'cover' ? '#bfe4fa' : '#fff07a'}"></span><span>${esc(x.name)}<span class="xsub">${SLOT[x.id]}</span></span><span class="cnt">${x.items.length} ${plural(x.items.length, 'step')}</span></summary>
       <div class="tplbody"><label class="field" style="margin-top:4px"><span>Name</span><input data-f="exname" data-x="${x.id}" value="${esc(x.name)}" maxlength="40"></label>
@@ -1920,6 +1940,7 @@ function viewSettings() {
         ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Target dates for each issue, with a countdown and a check on your pace.')}
         ${tg('set-toggle', s.hours, 'Hour tracking', 'data-k="hours"', 'Log time on each page and see totals.')}
         ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'A little burst when you finish a page.')}
+        ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Moving stripes, wiggles and hops. Turning this off keeps everything still, confetti included.')}
       </div>`, { open: false })}
     ${sec('s-buddy', ICON.star, 'Progress bar buddy', `
       <p class="fine" style="margin-top:0">Who rides the big progress bars. The mini comic wears each issue's cover color.</p>
@@ -1929,16 +1950,16 @@ function viewSettings() {
       ${switcher}
       <label class="field"><span>Project name</span><input data-f="projname" value="${esc(P.name)}" maxlength="60" autocomplete="off"></label>
       <label class="field"><span>Label under the name (optional)</span><input data-f="projlabel" value="${esc(P.label)}" maxlength="40" placeholder="Like Volume One" autocomplete="off"></label>
-      <div class="toggles">${tg('titles-toggle', P.titles, 'Issue titles', '', 'Give each issue its own title. Leave this off if your issues go by number.')}${tg('inserts-toggle', P.inserts !== false, 'Insert pages', '', 'A folded sheet in its own paper color that wraps the story pages, with the title page and the letter. Turn this off if your issues don\'t have one.')}</div>
+      <div class="toggles">${tg('titles-toggle', P.titles, 'Issue titles', '', 'Give each issue its own title. Leave this off if your issues go by number.')}</div>
       <label class="field"><span>Number of issues</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="60" data-f="issuecount" value="${P.issues.length}"></label>
       <label class="field"><span>Default copies per print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="defcopies" value="${P.copies}"></label>
     `, { open: true })}
     ${sec('s-stages', ICON.pencil, 'Page stages', `
-      <p class="fine" style="margin-top:0">Story pages go through these in order. Turning one off hides it and keeps whatever you marked. Tap an icon to change its look or to check it off per panel.</p>
+      <p class="fine" style="margin-top:0">The stages every story page goes through, in whatever order you work. The order here is how they're listed, and it's what the big button on a page falls back on. Turning one off hides it and keeps whatever you marked. Tap an icon to change its look or to check it off per panel.</p>
       <ul class="stg">${stg}</ul>
       <form class="addrow" data-form="stage"><input name="sname" placeholder="New stage, like Flats" maxlength="30" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
-    ${sec('s-tpl', ICON.heart, P.inserts !== false ? 'Cover and insert pages' : 'Cover pages', `
-      <p class="fine" style="margin-top:0">Names and checklists for the ${order.length} pages every issue gets. ${P.inserts !== false ? 'Blue ones are on the card-stock cover sheet and yellow ones are on the insert. ' : ''}Each page keeps its spot in the book. To change a page for just one issue, use Edit page on that issue's Book tab.</p>${ex}`, { open: false })}
+    ${sec('s-tpl', ICON.heart, 'Cover and insert pages', `
+      <p class="fine" style="margin-top:0">Names and checklists for the 8 pages every issue gets. Blue ones are on the card-stock cover sheet and yellow ones are on the insert. Each page keeps its spot in the book. An issue without an insert skips the yellow ones. To change a page for just one issue, use Edit page on that issue's Book tab.</p>${ex}`, { open: false })}
     ${sec('s-ptypes', ICON.book, 'Extras page types', `
       <p class="fine" style="margin-top:0">The kinds of extras pages you can pick for an issue. A new page starts with its type's checklist.</p>${pts}
       <form class="addrow" data-form="ptype"><input name="ptname" placeholder="New page type, like Creature entry" maxlength="40" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
@@ -2049,10 +2070,10 @@ function statusSeg(p, action) {
 }
 // Cover, insert and extras pages in the order they sit in the book (story pages have their own arrows).
 function bookSeq(iss) {
-  const seq = FRONT.filter(slotOn).map(x => ({ type: 'extra', x }));
+  const seq = FRONT.filter(id => slotOn(iss, id)).map(x => ({ type: 'extra', x }));
   iss.xp.filter(x => x.place === 'before').forEach(x => seq.push({ type: 'xpage', x: x.id }));
   iss.xp.filter(x => x.place === 'after').forEach(x => seq.push({ type: 'xpage', x: x.id }));
-  BACK.filter(slotOn).forEach(x => seq.push({ type: 'extra', x }));
+  BACK.filter(id => slotOn(iss, id)).forEach(x => seq.push({ type: 'extra', x }));
   return seq;
 }
 function bookHead(iss, title, sub) {
@@ -2084,7 +2105,7 @@ const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue s
 function sheetExtra(iss, xid) {
   const t = P.extras.find(e => e.id === xid), p = tplPage(iss, t);
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
-  const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under ${P.inserts !== false ? 'Cover and insert pages' : 'Cover pages'}.</p>`;
+  const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
     ${pageBar(spFrac(p), hexOf(c.cover))}
     ${p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status')}
@@ -2119,7 +2140,7 @@ function sheetPEdit(iss) {
   return `<div class="sh-head">${back}<h3>Edit page<small>${esc(SLOT[t.id])}, Issue ${iss.n}</small></h3>${closeBtn}</div>
     <label class="field" style="margin-top:0"><span>Name</span><input data-f="pename" value="${esc(ov ? ov.name : t.name)}" maxlength="60" autocomplete="off"></label>
     <div class="field"><span>What kind of page</span><div class="typechips"><button class="${cur ? '' : 'on'}" data-a="pe-type" data-t="">${esc(t.name)} <span class="usual">(usual)</span></button>${P.ptypes.map(z => `<button class="${cur === z.id ? 'on' : ''}" data-a="pe-type" data-t="${z.id}">${esc(z.name)}</button>`).join('')}</div></div>
-    <p class="fine">This only changes Issue ${iss.n}. To change this page in every issue, go to Settings, under ${P.inserts !== false ? 'Cover and insert pages' : 'Cover pages'}.</p>
+    <p class="fine">This only changes Issue ${iss.n}. To change this page in every issue, go to Settings, under Cover and insert pages.</p>
     ${ov ? `<div class="btnrow"><button class="btn ghost small" data-a="pe-type" data-t="">Go back to the usual ${esc(t.name)}</button></div>` : ''}
     <div class="pebtn"><button class="btn" data-a="pe-done">Done</button></div>`;
 }
@@ -2137,7 +2158,7 @@ function sheetColor(iss, part) {
 }
 function sheetBulk(iss) {
   const st = enabled();
-  return `<div class="sh-head"><span class="hspace"></span><h3>Every page<small>Issue ${iss.n}, ${iss.pages} story pages</small></h3>${closeBtn}</div>
+  return `<div class="sh-head"><span class="hspace"></span><h3>Catch up<small>Issue ${iss.n}, ${iss.pages} story pages</small></h3>${closeBtn}</div>
     <p class="fine" style="margin:0">For catching up on work you already did. Bulk changes don't count toward your weekly steps.</p>
     <ul class="bulk">${st.map(s => { const n = iss.pg.filter(p => sDone(p, s)).length; return `<li><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>${n} of ${iss.pages} pages</small></span><button class="btn small" data-a="bulk-all" data-s="${s.id}" ${n === iss.pages ? 'disabled' : ''}>All done</button><button class="btn small ghost" data-a="bulk-clear" data-s="${s.id}" ${n === 0 ? 'disabled' : ''}>Clear</button></li>`; }).join('')}</ul>`;
 }
@@ -2265,6 +2286,14 @@ function undoStep() {
   toast(undo.stack.length ? 'Undone. Tap again to go back further.' : 'Undone', 1);
 }
 
+// Scrolls so the tab you just landed on sits right under the tabs bar.
+function jumpToTabs() {
+  const body = $('.tabbody'), bar = $('.tabs');
+  if (!body || !bar) return;
+  const top = body.getBoundingClientRect().top + window.scrollY - ($('#hdr').getBoundingClientRect().height + bar.offsetHeight + 22);
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion || state.settings.motion === false ? 'auto' : 'smooth' });
+}
+
 /* ================= render ================= */
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -2302,6 +2331,7 @@ function render() {
   document.querySelectorAll('.tab').forEach(t => { const on = t.dataset.view === tab; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); });
   document.title = r.view === 'issue' ? `Issue ${r.n} · ${P.name}` : r.view === 'project' || r.view === 'paper' ? P.name : 'Progress tracker';
   document.body.classList.toggle('viewonly', sync.viewOnly);
+  document.body.classList.toggle('still', state.settings.motion === false);
   document.documentElement.style.setProperty('--hdr-h', $('#hdr').getBoundingClientRect().height + 'px');
   if (ui.sheet) renderSheet(false);
   growAll($('#main'));
@@ -2309,7 +2339,7 @@ function render() {
   undoShow();
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything.
-const VIEW_OK = new Set(['page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['mb-go', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -2356,11 +2386,11 @@ function confetti(n) {
     setTimeout(() => e.remove(), 2900);
   }
 }
-function hop() { document.querySelectorAll('.mascot').forEach(m => { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); }); }
+function hop() { if (state.settings.motion === false) return; document.querySelectorAll('.mascot').forEach(m => { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); }); }
 function celebrate(level, msg) {
   toast(msg, level);
   hop();
-  if (state.settings.celebrate && !reduceMotion && level >= 2) confetti(level >= 3 ? 46 : 20);
+  if (state.settings.celebrate && state.settings.motion !== false && !reduceMotion && level >= 2) confetti(level >= 3 ? 46 : 20);
 }
 function cheer(iss, before, msg, level) {
   if (stats(iss).pct >= 1 && before < 1) celebrate(3, `Issue ${iss.n} is 100% done!`);
@@ -2544,6 +2574,27 @@ const A = {
     render();
   },
   'sync-info': () => openSheet({ type: 'sync' }),
+  // A stage bar opens the Pages tab with that stage highlighted. The other bars open the tab where that work lives.
+  'mb-go': el => {
+    const go = el.dataset.go, s = el.dataset.s ? stageById(el.dataset.s) : null;
+    let iss = el.dataset.i ? P.issues[el.dataset.i - 1] : null;
+    if (go === 'stage' && !s) return;
+    const waiting = x => (go === 'stage' ? x.pages > 0 && x.pg.some(p => !sDone(p, s)) : go === 'book' ? stats(x).spDone < stats(x).spTotal : P.checklist.some(c => !x.ck[c.id]));
+    if (!iss) {
+      iss = P.issues.find(waiting);
+      if (!iss) { toast(go === 'stage' ? `Every page so far has ${s.name.toLowerCase()}!` : 'Nothing left there!', 1); return; }
+    } else if (go === 'stage' && !waiting(iss)) { toast(`Every page has ${s.name.toLowerCase()}!`, 1); return; }
+    if (go === 'stage') {
+      ui.filter = { p: P.id, i: iss.n, s: s.id };
+      secState['i-story'] = true;
+      lsSet(KEY + '-sections', JSON.stringify(secState));
+    }
+    curTab = go === 'stage' ? 'pages' : go;
+    lsSet(KEY + '-tab', curTab);
+    const to = H.issue(iss.n);
+    if (location.hash !== to) { ui.jump = true; location.hash = to; }
+    else { render(); jumpToTabs(); }
+  },
   'note-edit': el => {
     ui.noteEdit = el.dataset.k;
     const inSheet = !!el.closest('#sheet');
@@ -2595,7 +2646,7 @@ const A = {
     commit();
     toast(`Now a ${pt.name} page`, 1);
   },
-  'inserts-toggle': () => { P.inserts = P.inserts === false; commit(); },
+  'inserts-toggle': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; iss.inserts = !hasIns(iss); commit(); toast(hasIns(iss) ? `Issue ${iss.n} has an insert again` : `Issue ${iss.n} has no insert now`, 1); },
   'undo': () => undoStep(),
   'titles-toggle': () => { P.titles = !P.titles; commit(); },
   'hours-add': el => { const t = sheetTarget(); if (!t) return; t.h = Math.round(((t.h || 0) + parseFloat(el.dataset.h)) * 100) / 100; commit(); toast(`${fmtH(t.h)} on this page`, 1); },
@@ -3034,6 +3085,7 @@ window.addEventListener('hashchange', () => {
   closeSheet();
   render();
   window.scrollTo(0, route().view === 'issue' ? 0 : (scrolls[lastHash] || 0));
+  if (ui.jump) { ui.jump = false; jumpToTabs(); }
 });
 window.addEventListener('pagehide', () => { if (pendingSave) saveNow(); });
 let lastPull = Date.now();
