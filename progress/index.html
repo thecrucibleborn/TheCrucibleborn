@@ -150,6 +150,26 @@ svg{display:block}
 .pg .sticker{position:absolute;top:-10px;right:-10px;width:26px;height:26px;transform:rotate(14deg)}
 .pg .sticker svg{width:100%;height:100%}
 .pg .notedot{position:absolute;top:4px;left:4px;width:8px;height:8px;border-radius:50%;background:var(--hot);border:1.5px solid var(--ink)}
+.pg .fxbadge{position:absolute;top:-9px;left:-9px;min-width:22px;height:22px;padding:0 5px;display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px}
+.fxfield > span small{display:block;margin-top:2px;font-size:13px;font-weight:450;color:var(--ink2)}
+.items.fx .check{padding:6px 10px;font-size:15px}
+.items.fx .box{width:24px;height:24px;border-radius:8px}
+.items.fx .box svg{width:15px;height:15px}
+.items.fx .x{width:30px;height:30px}
+.fxfield .addrow{margin-top:8px}
+.fxsugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fxsugg .chipbtn{padding:6px 11px;font-size:13.5px;background:#fff}
+.fxsugg .chipbtn.on{background:var(--yellow)}
+.fxgroup{padding:10px 12px 12px;margin-top:10px;background:var(--pinkpale);border:2px solid var(--ink);border-radius:16px}
+.fxgroup:first-of-type{margin-top:0}
+.fxtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fxtop b{font-size:16px;font-weight:650}
+.fxtop span{flex:none;font-size:13px;color:var(--ink2)}
+.fxpages,.pickgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pgchip{min-width:38px;height:38px;padding:0 6px;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;cursor:pointer}
+.pgchip.on{background:var(--hot);color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.dl.fx{background:var(--pinkpale)}
 .pg.filler{cursor:default;box-shadow:none;border-style:dashed;color:var(--ink2);background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(61,43,86,.07) 6px 12px)}
 .pg.filler:active{transform:none}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -581,7 +601,8 @@ const DEFAULT_PAPERS = [
   ['salmon', 'Salmon', '#ffb7a1'], ['orange', 'Orange', '#ffa552'], ['gray', 'Gray', '#d6d6dc'], ['tan', 'Tan', '#e6cfa3']
 ];
 
-const newPage = () => ({ d: {}, h: 0, note: '' });
+const newPage = () => ({ d: {}, h: 0, note: '', fx: [] });
+const SCHEMA = 4;
 function newIssue(n) {
   return { id: uid(), n, title: '', pages: 0, pg: [], xp: [], ex: {}, ck: {}, todos: [],
     colors: { cover: null, story: null, insert: null, match: true, tentative: false },
@@ -611,7 +632,7 @@ function cruciblebornProject() {
 }
 function freshState() {
   return {
-    v: 3,
+    v: SCHEMA,
     settings: { deadlines: false, hours: true, celebrate: true, mascot: 'book' },
     papers: DEFAULT_PAPERS.map(([id, name, hex]) => ({ id, name, hex, builtin: true })),
     projects: [cruciblebornProject()],
@@ -623,7 +644,8 @@ function normPage(p) {
   p = p || {};
   const d = {};
   if (p.d && typeof p.d === 'object') for (const k in p.d) if (p.d[k]) d[k] = true;
-  return { d, h: Math.max(0, +p.h || 0), note: String(p.note || '') };
+  const fx = (Array.isArray(p.fx) ? p.fx : []).filter(i => i && i.text).slice(0, 60).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done }));
+  return { d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx };
 }
 function normIssue(src, n) {
   const o = Object.assign(newIssue(n), src || {});
@@ -705,7 +727,7 @@ function normalize(s) {
   else if (Array.isArray(s.issues)) src = [{ id: 'crucibleborn', name: 'The Crucibleborn', label: 'Volume One', copies: s.settings && s.settings.copies,
     stages: s.stages, extras: s.extras, ptypes: s.ptypes, checklist: s.checklist, issues: s.issues }];
   else throw new Error('not a tracker file');
-  const out = { v: 3 };
+  const out = { v: SCHEMA };
   const st = Object.assign({ deadlines: false, hours: true, celebrate: true, mascot: 'book' }, s.settings || {});
   out.settings = { deadlines: !!st.deadlines, hours: st.hours !== false, celebrate: st.celebrate !== false,
     mascot: ver >= 2 && MASCOTS.some(m => m[0] === st.mascot) ? st.mascot : 'book' };
@@ -887,7 +909,17 @@ async function syncPush() {
   if (conflict) return syncConflict();
   if (sync.again || (sync.meta.dirty && sync.version !== v && sync.status !== 'error')) { sync.again = false; clearTimeout(sync.timer); sync.timer = setTimeout(syncPush, 1500); }
 }
+// A device still running an older copy of the tracker reloads to pick up the new one before it touches newer data.
+function newerThanMe(data) {
+  if (!data || !(+data.v > SCHEMA)) return false;
+  let tried = false;
+  try { tried = sessionStorage.getItem(KEY + '-reloaded') === String(data.v); sessionStorage.setItem(KEY + '-reloaded', String(data.v)); } catch (e) {}
+  if (!tried) location.reload();
+  else toast('Close the tracker and open it again to get the newest version', 1);
+  return true;
+}
 function takeRemote(remote) {
+  if (newerThanMe(remote.data)) return;
   setState(normalize(remote.data));
   sync.meta.sha = remote.sha;
   sync.meta.dirty = false;
@@ -928,6 +960,7 @@ async function syncConnect(key) {
   let remote;
   try { remote = await ghRead(); }
   catch (e) { sync.token = prev; setSync(prev ? 'synced' : 'off'); toast(syncProblem(e), 1); render(); return; }
+  if (remote && +remote.data.v > SCHEMA) { sync.token = prev; newerThanMe(remote.data); return; }
   lsSet(TOKEN_KEY, key);
   sync.meta = {};
   saveMeta();
@@ -952,6 +985,7 @@ async function syncConnect(key) {
 async function viewerLoad(quiet) {
   try {
     const remote = await ghRead();
+    if (remote && newerThanMe(remote.data)) return;
     if (remote) { setState(normalize(remote.data)); sync.status = 'view'; }
     else sync.status = 'empty';
   } catch (e) { sync.status = 'viewerror'; sync.error = syncProblem(e); }
@@ -1052,6 +1086,29 @@ function dark(hex) { if (!hex) return false; const n = parseInt(hex.slice(1), 16
 const onColor = hex => (hex && dark(hex) ? ';color:#fff' : '');
 function exOf(iss, id) { const e = iss.ex[id] || (iss.ex[id] = { s: 0, h: 0, note: '', c: {} }); if (!e.c) e.c = {}; return e; }
 const xpOf = (iss, id) => iss.xp.find(x => x.id === id) || null;
+// Touch-ups: little per-page reminders (eye highlights, sigils on robes). They never change the percentage.
+const fxKey = t => String(t).trim().toLowerCase();
+const fxOpenCount = iss => iss.pg.reduce((a, p) => a + p.fx.filter(f => !f.done).length, 0);
+function fxGroups(iss) {
+  const m = new Map();
+  iss.pg.forEach((p, i) => p.fx.forEach(f => {
+    const k = fxKey(f.text);
+    if (!m.has(k)) m.set(k, { key: k, text: f.text, open: [], done: [] });
+    m.get(k)[f.done ? 'done' : 'open'].push(i);
+  }));
+  return [...m.values()];
+}
+function fxSuggestions(exclude) {
+  const count = new Map();
+  P.issues.forEach(iss => iss.pg.forEach(p => p.fx.forEach(f => { const k = fxKey(f.text); const c = count.get(k) || { text: f.text, n: 0 }; c.n++; count.set(k, c); })));
+  return [...count.entries()].filter(([k]) => !(exclude && exclude.has(k))).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([, v]) => v.text);
+}
+function addFx(p, text) {
+  const k = fxKey(text);
+  if (!k || p.fx.some(f => !f.done && fxKey(f.text) === k)) return false;
+  p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false });
+  return true;
+}
 function mapLabel(name) {
   const w = (String(name).trim().split(/\s+/)[0] || '').toLowerCase();
   return w.length > 7 ? w.slice(0, 6) : w;
@@ -1160,7 +1217,7 @@ function issueCard(iss, S) {
       <span class="irow"><b>${iss.title ? esc(iss.title) : 'Issue ' + iss.n}</b><span class="ipct">${fmtPct(S.pct)}</span></span>
       ${bar(S.pct, 'small')}
       <span class="irow sub"><span>${esc(statusText(iss, S))}</span>${trio(c, iss.colors.tentative)}</span>
-      ${d ? `<span class="dl ${d.cls === 'ok' ? 'ok' : d.cls === 'late' ? 'late' : ''}">${esc(d.short)}</span>` : ''}
+      ${d || fxOpenCount(iss) ? `<span class="pills">${d ? `<span class="dl ${d.cls === 'ok' ? 'ok' : d.cls === 'late' ? 'late' : ''}">${esc(d.short)}</span>` : ''}${fxOpenCount(iss) ? `<span class="dl fx">${fxOpenCount(iss)} ${plural(fxOpenCount(iss), 'touch-up')}</span>` : ''}</span>` : ''}
     </span></a>`;
 }
 
@@ -1173,6 +1230,7 @@ function viewIssue(iss) {
       ${state.settings.deadlines ? deadlineBlock(iss, S) : ''}
     </section>
     ${storyCard(iss, S, pm)}
+    ${fxCard(iss)}
     ${xpCard(iss, pm)}
     ${checklistCard(iss)}
     ${extrasCard(iss, c)}
@@ -1218,6 +1276,17 @@ function storyCard(iss, S, pm) {
     : `<p class="empty" style="margin-top:14px">Type in the page count and your pages show up here.</p>`}
   </section>`;
 }
+function fxCard(iss) {
+  if (!iss.pages) return '';
+  const groups = fxGroups(iss), open = groups.filter(g => g.open.length), done = groups.filter(g => !g.open.length);
+  const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} ${plural(g.open.length, 'page')} left</span></div>
+      <div class="fxpages">${g.open.map(i => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Open page ${i + 1}">${i + 1}</button>`).join('')}</div>
+      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all of them</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></div></div>`).join('');
+  return `<section class="card"><h3>${ICON.brush} Touch-ups</h3>
+    ${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once here. They show up as a pink number on the page.'}</p>`}
+    ${done.length ? `<p class="fine">Finished: ${done.map(g => esc(g.text)).join(', ')}</p>` : ''}
+    <div class="btnrow"><button class="btn blue small" data-a="fx-bulk" data-i="${iss.n}">Add a touch-up to several pages</button></div></section>`;
+}
 function xpRow(iss, x) {
   const t = ptype(x.type), pill = spPill(x);
   const sub = t && t.name !== x.name ? t.name : '';
@@ -1242,10 +1311,11 @@ function pageTile(iss, p, i, st) {
   let last = null;
   for (const s of st) if (p.d[s.id]) last = s;
   const bg = all ? '#ff8fc1' : last ? last.color : '#fff';
+  const fxOpen = p.fx.filter(f => !f.done).length;
   return `<button class="pg${all ? ' done' : ''}" style="--c:${bg}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${n} of ${st.length} stages done">
     <span class="num">${i + 1}</span>${last ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
     <span class="dots">${st.map(s => `<i class="${p.d[s.id] ? 'on' : ''}"></i>`).join('')}</span>
-    ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}</button>`;
+    ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}</button>`;
 }
 function checklistCard(iss) {
   return `<section class="card"><h3>${ICON.script} Issue checklist</h3>
@@ -1458,8 +1528,17 @@ function sheetPage(iss, i) {
     ${next ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[next.icon]}</span><span>${esc(next.name)} done!</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}
     <ul class="stagelist">${st.map(s => `<li><button class="srow${p.d[s.id] ? ' on' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${!!p.d[s.id]}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}</span><span class="box">${ICON.check}</span></button></li>`).join('')}</ul>
+    ${fxSection(p)}
     ${hoursField(p.h, 'phours', 'Hours on this page')}
     <label class="field"><span>Notes</span><textarea data-f="pnote" rows="3" placeholder="Fixes, reminders, ideas">${esc(p.note)}</textarea></label>`;
+}
+function fxSection(p) {
+  const have = new Set(p.fx.filter(f => !f.done).map(f => fxKey(f.text)));
+  const sugg = fxSuggestions(have);
+  return `<div class="field fxfield"><span>Touch-ups <small>Little things to remember. They don't change the percentage.</small></span>
+    ${p.fx.length ? `<ul class="items fx">${p.fx.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
+    <form class="addrow" data-form="fx"><input name="ftext" placeholder="Like eye highlights" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
+    ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
 }
 function checkItems(p, action, removable) {
   if (!p.items.length) return '';
@@ -1507,6 +1586,19 @@ function sheetBulk(iss) {
     <p class="fine" style="margin:0">For catching up on work you already did. Bulk changes don't count toward your weekly steps.</p>
     <ul class="bulk">${st.map(s => { const n = iss.pg.filter(p => p.d[s.id]).length; return `<li><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>${n} of ${iss.pages} pages</small></span><button class="btn small" data-a="bulk-all" data-s="${s.id}" ${n === iss.pages ? 'disabled' : ''}>All done</button><button class="btn small ghost" data-a="bulk-clear" data-s="${s.id}" ${n === 0 ? 'disabled' : ''}>Clear</button></li>`; }).join('')}</ul>`;
 }
+function sheetFxBulk(iss) {
+  const s = ui.sheet, sel = new Set(s.sel), text = s.text || '';
+  const sugg = fxSuggestions();
+  return `<div class="sh-head"><span class="hspace"></span><h3>Add a touch-up<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
+    <form data-form="fxbulk">
+      <label class="field" style="margin-top:0"><span>What needs doing</span><input name="ftext" data-f="fxtext" value="${esc(text)}" placeholder="Like sigils on robes" maxlength="80" autocomplete="off"></label>
+      ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button type="button" class="chipbtn${fxKey(t) === fxKey(text) ? ' on' : ''}" data-a="fx-fill" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      <div class="field"><span>Which pages</span>
+        <div class="pickgrid">${iss.pg.map((p, i) => `<button type="button" class="pgchip${sel.has(i) ? ' on' : ''}" data-a="fx-pick" data-p="${i}" aria-pressed="${sel.has(i)}">${i + 1}</button>`).join('')}</div>
+        <div class="btnrow" style="margin-top:10px"><button type="button" class="btn ghost small" data-a="fx-all">All pages</button><button type="button" class="btn ghost small" data-a="fx-none">None</button></div></div>
+      <button class="btn big" type="submit" style="margin-top:16px" ${sel.size ? '' : 'disabled'}>Add to ${sel.size} ${plural(sel.size, 'page')}</button>
+    </form>`;
+}
 function sheetChoice() {
   const c = ui.choice, rd = c.remote.data || {};
   const rt = rd.updatedAt ? fmtWhen(rd.updatedAt) : 'a while ago';
@@ -1551,6 +1643,7 @@ function renderSheet(first) {
   else if (s.type === 'bulk') { if (!iss.pages) { closeSheet(); return; } body = sheetBulk(iss); }
   else if (s.type === 'stage') { if (!stageById(s.s)) { closeSheet(); return; } body = sheetStage(s.s); }
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
+  else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   const old = $('.panel', el);
   if (first || !old) {
     el.innerHTML = `<div class="backdrop" data-a="sheet-close"></div><div class="panel" role="dialog" aria-modal="true">${body}</div>`;
@@ -1873,6 +1966,37 @@ const A = {
     setState(freshState()); persist(); closeSheet(); location.hash = '#/'; render(); toast('Fresh start', 1);
   },
   'set-cur': el => { useProject(el.dataset.p); render(); },
+  'fx-toggle': el => {
+    const iss = curIss(), i = ui.sheet.p, p = iss.pg[i], f = p.fx.find(z => z.id === el.dataset.it);
+    if (!f) return;
+    f.done = !f.done;
+    commit();
+    if (!f.done) return;
+    if (!fxOpenCount(iss)) celebrate(2, `All touch-ups done for Issue ${iss.n}!`);
+    else toast(`Page ${i + 1}: ${f.text} done`, 1);
+  },
+  'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
+  'fx-quick': el => { const p = curIss().pg[ui.sheet.p]; if (addFx(p, el.dataset.t)) commit(); },
+  'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
+  'fx-pick': el => { const s = ui.sheet, i = +el.dataset.p, at = s.sel.indexOf(i); if (at >= 0) s.sel.splice(at, 1); else s.sel.push(i); renderSheet(false); },
+  'fx-all': () => { ui.sheet.sel = curIss().pg.map((_, i) => i); renderSheet(false); },
+  'fx-none': () => { ui.sheet.sel = []; renderSheet(false); },
+  'fx-fill': el => { ui.sheet.text = el.dataset.t; renderSheet(false); },
+  'fx-group-done': el => {
+    const iss = P.issues[el.dataset.i - 1], k = decodeURIComponent(el.dataset.k);
+    let n = 0;
+    iss.pg.forEach(p => p.fx.forEach(f => { if (!f.done && fxKey(f.text) === k) { f.done = true; n++; } }));
+    commit();
+    if (!fxOpenCount(iss)) celebrate(2, `All touch-ups done for Issue ${iss.n}!`);
+    else toast(`Checked off on ${n} ${plural(n, 'page')}`, 1);
+  },
+  'fx-group-del': el => {
+    const iss = P.issues[el.dataset.i - 1], k = decodeURIComponent(el.dataset.k);
+    const g = fxGroups(iss).find(x => x.key === k);
+    if (!g || !confirm(`Remove "${g.text}" from every page in Issue ${iss.n}?`)) return;
+    iss.pg.forEach(p => { p.fx = p.fx.filter(f => fxKey(f.text) !== k); });
+    commit();
+  },
   'proj-del': () => {
     if (state.projects.length < 2) return;
     if (!confirm(`Delete ${P.name} and all of its progress? This can't be undone unless you have a backup.`)) return;
@@ -1913,6 +2037,7 @@ document.addEventListener('input', e => {
   else if (f === 'xnote' || f === 'xpnote') { const t = sheetTarget(); if (t) t.note = el.value; }
   else if (f === 'xpname') { const t = sheetTarget(); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
+  else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
   else if (f === 'projname') { P.name = el.value.trim() || P.name; }
   else if (f === 'projlabel') { P.label = el.value.trim(); }
   else if (f === 'stgname') { const s = stageById(el.dataset.s); if (s) s.name = el.value.trim() || s.name; }
@@ -1966,6 +2091,22 @@ document.addEventListener('submit', e => {
     P.stages.push({ id: 's' + uid(), name, icon: 'star', color, on: true, custom: true });
     commit();
     toast(`Added ${name}!`, 1);
+  } else if (kind === 'fx') {
+    const text = val('ftext'), p = ui.sheet && ui.sheet.type === 'page' ? curIss().pg[ui.sheet.p] : null;
+    if (!text || !p) return;
+    if (!addFx(p, text)) { toast('That one is already on this page', 1); return; }
+    commit();
+    const inp = $('form[data-form="fx"] input');
+    if (inp) inp.focus({ preventScroll: true });
+  } else if (kind === 'fxbulk') {
+    const iss = curIss(), text = val('ftext');
+    if (!text) { toast('Type what needs doing first', 1); return; }
+    if (!ui.sheet.sel.length) { toast('Pick at least one page', 1); return; }
+    let n = 0;
+    ui.sheet.sel.forEach(i => { if (iss.pg[i] && addFx(iss.pg[i], text)) n++; });
+    closeSheet();
+    commit();
+    toast(n ? `Added to ${n} ${plural(n, 'page')}` : 'Those pages already have it', 1);
   } else if (kind === 'sync') {
     syncConnect(val('key'));
   } else if (kind === 'project') {
