@@ -54,6 +54,7 @@ console.log('A viewOnly', await A.evaluate(() => window.__cbp.sync.viewOnly));
 await A.fill('input[name="key"]', BAD); await A.locator('input[name="key"]').press('Enter'); await A.waitForTimeout(500);
 console.log('A after bad key token?', await A.evaluate(() => !!window.__cbp.sync.token), 'remote exists', remote.exists);
 await A.fill('input[name="key"]', GOOD); await A.locator('input[name="key"]').press('Enter'); await A.waitForTimeout(900);
+console.log('A heart', await A.locator('.syncheart').getAttribute('class'));
 console.log('A connected', await A.evaluate(() => window.__cbp.sync.status), 'remote pages', remote.exists && remoteState().projects[0].issues[0].pages, 'token in remote?', remote.text.includes(GOOD));
 await A.locator('#main > section.card').first().screenshot({ path: 'shots/90-sync-connected.png' });
 // 3. A edits; push after ~4s
@@ -64,7 +65,12 @@ console.log('after A edit: remote issue2 pages', remoteState().projects[0].issue
 // 4. visitor reloads: sees it, cannot edit
 await V.reload(); await V.waitForTimeout(700);
 await V.goto(URL0 + '#/p/crucibleborn/i/2'); await V.waitForTimeout(400);
-console.log('V sees issue2 pages', (await S(V)).projects[0].issues[1].pages, 'input disabled', await V.locator('input[data-f="pages"]').isDisabled());
+await V.locator('.tabbtn[data-t="book"]').tap(); await V.waitForTimeout(200);
+console.log('V sees issue2 pages', (await S(V)).projects[0].issues[1].pages, 'input disabled', await V.locator('input[data-f="pages"]').isDisabled(), 'heart', await V.locator('.syncheart').getAttribute('class'));
+await V.locator('.tabbtn[data-t="pages"]').tap(); await V.waitForTimeout(200);
+await V.locator('.morebtn').tap(); await V.waitForTimeout(250);
+console.log('V can open stage bars', await V.locator('.minibars').count(), 'undo hidden for viewer', await V.locator('#undo.show').count());
+await V.locator('.morebtn').tap(); await V.waitForTimeout(200);
 await V.locator('.pg[data-p="0"]').tap(); await V.waitForTimeout(300);
 await V.locator('[data-a="stage-next"]').tap(); await V.waitForTimeout(300);
 console.log('V page0 after tap', JSON.stringify((await S(V)).projects[0].issues[1].pg[0].d), 'V local saved?', await V.evaluate(() => !!localStorage.getItem('crucibleborn-progress-v1')));

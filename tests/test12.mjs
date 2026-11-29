@@ -15,7 +15,7 @@ await page.screenshot({ path: 'shots/120-issue-top.png' });
 // make some progress
 for (const k of [0, 1, 2]) { await page.locator(`.pg[data-p="${k}"]`).tap(); await page.waitForTimeout(150); await page.locator('[data-a="stage-next"]').tap(); await page.locator('[data-a="sheet-close"].round').tap(); }
 // Panels tab
-await page.locator('[data-a="tab"][data-t="panels"]').tap(); await page.waitForTimeout(250);
+await page.locator('[data-a="pview"][data-v="list"]').tap(); await page.waitForTimeout(250);
 await page.fill('input[data-f="pncount"][data-p="0"]', '5'); await page.locator('input[data-f="pncount"][data-p="0"]').press('Tab'); await page.waitForTimeout(200);
 console.log('focus after typing p0:', await page.evaluate(() => document.activeElement && document.activeElement.dataset && document.activeElement.dataset.p));
 await page.fill('input[data-f="pncount"][data-p="1"]', '3'); await page.locator('input[data-f="pncount"][data-p="1"]').press('Tab'); await page.waitForTimeout(200);
@@ -27,7 +27,8 @@ await page.screenshot({ path: 'shots/121-panels-tab.png' });
 await page.locator('.plnum').first().tap(); await page.waitForTimeout(250);
 for (let k = 0; k < 4; k++) for (const sid of ['pencils', 'inks', 'letters', 'tones']) await page.locator(`[data-a="pn-stage"][data-k="${k}"][data-s="${sid}"]`).tap();
 await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
-await page.locator('[data-a="tab"][data-t="pages"]').tap(); await page.waitForTimeout(250);
+await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(250);
+await page.locator('[data-a="pview"][data-v="grid"]').tap(); await page.waitForTimeout(250);
 await page.locator('.pages').screenshot({ path: 'shots/122-tiles.png' });
 // collapse story section, check persistence
 await page.locator('[data-a="sec-toggle"][data-k="i-fx"]').tap(); await page.waitForTimeout(400);
@@ -50,7 +51,7 @@ await page.locator('[data-a="sec-toggle"][data-k="s-stages"]').tap(); await page
 await page.locator('.sec[data-sec="s-stages"]').screenshot({ path: 'shots/129-settings-stages.png' });
 // sticky tabs check while scrolled
 await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
-await page.locator('[data-a="tab"][data-t="pages"]').tap();
+await page.locator('.tabbtn[data-t="pages"]').tap();
 await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(300);
 await page.screenshot({ path: 'shots/130-sticky.png' });
 console.log('ERR', JSON.stringify(errs));

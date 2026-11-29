@@ -45,7 +45,7 @@ st = await S();
 console.log('ifc checks', JSON.stringify(st.projects[0].issues[0].ex.ifc));
 await page.locator('.sec[data-sec="i-book"]').screenshot({ path: 'shots/142-book-rows.png' });
 // sheet arrows through book order
-await page.locator('[data-a="extra"][data-x="ifc"]').tap(); await page.waitForTimeout(250);
+await page.locator('.brow [data-a="extra"][data-x="ifc"]').tap(); await page.waitForTimeout(250);
 const seen = [];
 for (let k = 0; k < 9; k++) { seen.push(await page.locator('#sheet .sh-head h3').evaluate(e => e.childNodes[0].textContent.trim())); const nx = page.locator('[data-a="bk-step"][data-d="1"]'); if (await nx.isDisabled()) break; await nx.tap(); await page.waitForTimeout(120); }
 console.log('order', seen.join(' > '));
