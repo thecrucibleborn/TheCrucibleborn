@@ -1,6 +1,6 @@
 {
-  "name": "Crucibleborn Progress",
-  "short_name": "Crucibleborn",
+  "name": "Progress Tracker",
+  "short_name": "Progress",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
