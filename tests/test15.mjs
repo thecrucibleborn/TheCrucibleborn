@@ -23,7 +23,7 @@ const toastText = () => page.locator('#toast').textContent();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to v7', st.v === 7, st.v);
+ok('migrates to the newest version', st.v === 8, st.v);
 ok('titles off for her project', st.projects[0].titles === false);
 ok('pages get an empty skip map', st.projects[0].issues[0].pg.every(p => p.sk && !Object.keys(p.sk).length));
 ok('old Panels tab opens Pages in list view', await page.locator('.tabbtn.on').textContent() === 'Pages' && await page.locator('.plist').count() === 1);
@@ -50,7 +50,7 @@ ok('page 3 tile is filled to 80%', fill3.includes('80.0%'), fill3);
 await page.locator('.chip[data-s="pencils"]').tap(); await W();
 const hits = await page.locator('.pages .pg.hit').evaluateAll(els => els.map(e => +e.dataset.p + 1));
 ok('pencils filter finds pages 18, 19 and 21', hits.join(',') === '18,19,21', hits);
-ok('filter note says 3 pages', (await page.locator('.filternote').textContent()).includes('These 3 pages still need pencils'));
+ok('filter note says 3 pages', (await page.locator('.filternote').textContent()).includes('3 pages that still need pencils'));
 await page.locator('.chip[data-s="pencils"]').tap(); await W();
 ok('tapping the chip again clears it', await page.locator('.pages.filtering').count() === 0);
 await page.locator('.chip[data-s="thumbs"]').tap(); await W(150);
@@ -76,11 +76,13 @@ ok('then moves to panel 3', (await page.locator('[data-a="stage-next"]').textCon
 ok('undo button shows up', await page.locator('#undo.show').count() === 1);
 
 // notes to touch-ups
+await page.locator('[data-a="note-edit"]').tap(); await W(300);
 ok('notes box grows to fit all four lines', await page.locator('textarea[data-f="pnote"]').evaluate(e => e.scrollHeight <= e.clientHeight + 4), await page.locator('textarea[data-f="pnote"]').evaluate(e => [e.scrollHeight, e.clientHeight]));
 await page.locator('[data-a="note-fx"]').tap(); await W(300);
 p1 = (await I()).pg[0];
 ok('each line became a touch-up', p1.fx.map(f => f.text).join('|') === 'Add sigils|Add lines to Hymni habit|Sun sunnier|Aim eyelashes' && p1.note === '', [p1.fx.map(f => f.text), p1.note]);
 ok('convert button goes away with the notes', await page.locator('[data-a="note-fx"]').count() === 0);
+await page.locator('[data-a="note-done"]').tap(); await W(250);
 
 // undo, twice
 await page.locator('#undo').tap(); await W(300);
@@ -93,6 +95,7 @@ await page.locator('#undo').tap(); await W(300);
 ok('third undo takes back the panel count', (await I()).pg[1].pn.length === 0);
 ok('undo button hides when nothing is left', await page.locator('#undo.show').count() === 0);
 // typing is one undo step
+await page.locator('[data-a="note-edit"]').tap(); await W(300);
 await page.locator('textarea[data-f="pnote"]').click();
 await page.locator('textarea[data-f="pnote"]').evaluate(e => e.setSelectionRange(e.value.length, e.value.length));
 await page.keyboard.type('\nCheck the hands', { delay: 20 }); await W(400);
@@ -121,7 +124,7 @@ const names = await page.locator('.brow .xname').evaluateAll(els => els.map(e =>
 ok('extras get numbers', names.join('|') === 'Compendium entry 1|Compendium entry 2|Compendium entry 3', names);
 ok('page count is on the Book tab', await page.locator('input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"]').count() === 1);
 await page.locator('.brow [data-a="xp-open"]').first().evaluate(e => e.click()); await W(300);
-ok('extras pop-up opens on its checklist', await page.locator('#sheet .panel > ul.items').count() === 1 && await page.locator('#sheet details[data-key="xpsetup"]:not([open])').count() === 1);
+ok('extras pop-up opens on its checklist', await page.locator('#sheet .panel > ul.items').count() === 1 && await page.locator('#sheet [data-a="pe-open"]').count() === 1);
 ok('pop-up title is numbered', (await page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim())) === 'Compendium entry 1');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.tabbtn[data-t="print"]').tap(); await W();
@@ -163,7 +166,7 @@ ok('title box is back', await page.locator('input[data-f="title"]').count() === 
 // reload keeps everything
 await page.reload(); await W(400);
 st = await S();
-ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 7);
+ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 8);
 ok('undo starts empty after a reload', await page.locator('#undo.show').count() === 0);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

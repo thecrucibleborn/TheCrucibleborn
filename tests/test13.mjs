@@ -18,6 +18,7 @@ console.log('pages', (await I()).pages);
 await page.locator('[data-a="tab"][data-t="list"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="check"][data-c="script"]').tap();
 await page.fill('input[name="ttext"]', 'Order yellow paper'); await page.locator('input[name="ttext"]').press('Enter'); await page.waitForTimeout(200);
+await page.locator('[data-a="note-edit"]').tap(); await page.waitForTimeout(250);
 await page.fill('textarea[data-f="inotes"]', 'Ashcan first'); await page.locator('textarea[data-f="inotes"]').blur(); await page.waitForTimeout(300);
 let iss = await I();
 console.log('checklist', JSON.stringify(iss.ck), 'todos', iss.todos.map(t => t.text).join('|'), 'notes', iss.notes);
@@ -28,7 +29,7 @@ await page.locator('[data-a="tp-item"]').first().tap(); await page.locator('[dat
 await page.locator('[data-a="xp-add"]').first().tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="bk-toggle"][data-k^="row:x"]').first().tap(); await page.waitForTimeout(400);
 await page.locator('[data-a="xp-open"]').first().tap(); await page.waitForTimeout(200);
-await page.locator('details[data-key="xpsetup"] summary').tap(); await page.waitForTimeout(200);
+await page.locator('#sheet [data-a="pe-open"]').tap(); await page.waitForTimeout(250);
 await page.locator('[data-a="xp-place"][data-v="before"]').tap(); await page.locator('[data-a="sheet-close"].round').tap();
 await page.locator('.tabbtn[data-t="print"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="color-pick"][data-part="insert"]').tap(); await page.waitForTimeout(200);
