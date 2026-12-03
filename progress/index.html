@@ -595,6 +595,24 @@ body.viewonly #undo{display:none!important}
 .srow.na .box{color:var(--ink2);background:#fff;border-style:dashed}
 .srow.na .sname small{display:block;font-size:13px;font-weight:500;color:var(--ink2)}
 details.tpl.inpop{margin-top:16px}
+details.psec{margin-top:10px}
+details.psec > summary{font-size:16px;font-weight:650}
+details.psec > .tplbody{padding:0 10px 14px}
+details.psec .pnst{gap:4px}
+details.psec .pst{width:36px;height:36px;padding:3px}
+details.psec .pnname{gap:5px;padding:6px 4px}
+.pnname > span:first-child{white-space:nowrap}
+details.psec .stagelist{margin-top:0}
+details.psec .pnstep{margin-top:10px}
+details.psec .fxsugg{margin-top:8px}
+.noteblock.bare{display:flex;flex-direction:column;gap:6px}
+details.mini{margin-top:10px}
+details.mini > summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:2px 0;font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer}
+details.mini > summary::-webkit-details-marker{display:none}
+details.mini > summary::after{content:"";width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 18l11 11 11-11' fill='none' stroke='%233d2b56' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;transform:rotate(-90deg);transition:transform .2s ease,background-color .2s ease}
+details.mini[open] > summary::after{background-color:var(--pink);transform:none}
+details.mini .legend{margin-top:8px}
+details.mini .fine{margin-top:8px}
 
 /* book map pages open when tapped */
 button.mp{margin:0;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -1501,16 +1519,40 @@ function fxGroups(iss) {
   }));
   return [...m.values()];
 }
-function fxSuggestions(exclude) {
+// How many times each touch-up is used across the project.
+function fxCounts() {
   const count = new Map();
   P.issues.forEach(iss => iss.pg.forEach(p => p.fx.forEach(f => { const k = fxKey(f.text); const c = count.get(k) || { text: f.text, n: 0 }; c.n++; count.set(k, c); })));
-  return [...count.entries()].filter(([k]) => !(exclude && exclude.has(k))).sort((a, b) => b[1].n - a[1].n).slice(0, 8).map(([, v]) => v.text);
+  return count;
+}
+// Touch-ups you added lately on this device, newest first. Without these, a brand-new touch-up never made it into the
+// suggestions, because they used to be just the 8 most-used ones.
+const fxRecent = (() => { try { const a = JSON.parse(lsGet(KEY + '-fxrecent') || '[]'); return Array.isArray(a) ? a.filter(t => typeof t === 'string').slice(0, 20) : []; } catch (e) { return []; } })();
+function noteFx(text) {
+  const k = fxKey(text), j = fxRecent.findIndex(t => fxKey(t) === k);
+  if (j >= 0) fxRecent.splice(j, 1);
+  fxRecent.unshift(String(text).trim().slice(0, 80));
+  if (fxRecent.length > 20) fxRecent.length = 20;
+  lsSet(KEY + '-fxrecent', JSON.stringify(fxRecent));
+}
+// Suggested touch-ups for a page or panel: the last one you added comes first, then the ones already used on this page
+// (newest first), then the rest you added lately, then the most-used. Anything already open here is left out, and so is
+// anything you've since deleted everywhere.
+function fxSuggest(p, have, max) {
+  const count = fxCounts(), out = [], seen = new Set(have || []);
+  const add = t => { const k = fxKey(t); if (k && count.has(k) && !seen.has(k)) { seen.add(k); out.push(String(t).trim()); } };
+  if (fxRecent[0]) add(fxRecent[0]);
+  if (p) for (let j = p.fx.length - 1; j >= 0; j--) add(p.fx[j].text);
+  fxRecent.forEach(add);
+  [...count.values()].sort((a, b) => b.n - a.n).forEach(v => add(v.text));
+  return out.slice(0, max || 12);
 }
 function addFx(p, text, pl) {
   const k = fxKey(text);
   pl = pl || null;
   if (!k || p.fx.some(f => !f.done && (f.pl || null) === pl && fxKey(f.text) === k)) return false;
   p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false, pl });
+  noteFx(text);
   return true;
 }
 function mapLabel(name) {
@@ -2030,8 +2072,8 @@ function mapHTML(iss, c, pm) {
   h += `<div class="spread single">${t(seq[seq.length - 1])}<span class="mp spacer"></span></div>`;
   const lg = (id, label, cls) => { const hx = hexOf(id); return `<span><i class="sw${cls ? ' ' + cls : ''}${hx ? '' : ' none'}" style="--c:${hx || '#fff'}"></i>${label}</span>`; };
   return `<div class="map">${h}</div>
-    <div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${hasIns(iss) ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
-    <p class="fine">Here are all ${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, over its paper color. Tap a page to open it.</p>`;
+    ${miniTwirl('mapkey', 'Map key', `<div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${hasIns(iss) ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
+    <p class="fine">Here are all ${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, over its paper color. Tap a page to open it.</p>`)}`;
 }
 function notesCard(iss, S) {
   const hrs = state.settings.hours;
@@ -2170,10 +2212,18 @@ function sheetTarget() {
   if (ui.sheet.type === 'pedit') return ui.sheet.kind === 'xp' ? xpOf(iss, ui.sheet.x) : exOf(iss, ui.sheet.x);
   return null;
 }
-function hoursField(h, f, label) {
+/* Sections in a page pop-up twirl open and closed. One you fold away stays folded on every page, until you open it
+   again. The suggested touch-ups and the book map's key remember their twirl the same way. */
+const PSEC_DEF = { skip: false };
+const psecState = (() => { try { const o = JSON.parse(lsGet(KEY + '-psec') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
+const psecOpen = k => (Object.prototype.hasOwnProperty.call(psecState, k) ? !!psecState[k] : PSEC_DEF[k] !== false);
+const psec = (k, title, body, cnt) => `<details class="tpl inpop psec" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</summary><div class="tplbody">${body}</div></details>`;
+const miniTwirl = (k, title, body) => `<details class="mini" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+function hoursSec(h, f) {
   if (!state.settings.hours) return '';
-  return `<div class="field"><span>${label}</span><div class="hrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="${f}" value="${h || ''}" placeholder="0" aria-label="${label}"><button class="chipbtn" data-a="hours-add" data-h="0.25">+15m</button><button class="chipbtn" data-a="hours-add" data-h="0.5">+30m</button><button class="chipbtn" data-a="hours-add" data-h="1">+1h</button></div></div>`;
+  return psec('hours', 'Hours on this page', `<div class="hrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="${f}" value="${h || ''}" placeholder="0" aria-label="Hours on this page"><button class="chipbtn" data-a="hours-add" data-h="0.25">+15m</button><button class="chipbtn" data-a="hours-add" data-h="0.5">+30m</button><button class="chipbtn" data-a="hours-add" data-h="1">+1h</button></div>`, h ? fmtH(h) : '');
 }
+const notesCnt = v => (String(v || '').trim() ? 'Has notes' : '');
 function sheetPage(iss, i) {
   const p = iss.pg[i], st = enabled(), nx = nextStep(p, st), nsk = st.filter(s => skipped(p, s)).length;
   return `<div class="sh-head">
@@ -2184,29 +2234,29 @@ function sheetPage(iss, i) {
     ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover))}
     ${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)} done!</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}
-    <ul class="stagelist">${st.map(s => {
+    ${psec('stages', 'Stages', `<ul class="stagelist">${st.map(s => {
       if (skipped(p, s)) return `<li><button class="srow na" data-a="stage-toggle" data-s="${s.id}" aria-disabled="true"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>Not needed on this page</small></span><span class="box">${ICON.minus}</span></button></li>`;
       const on = sDone(p, s), f = sFrac(p, s), pp = perPanel(p, s);
-      return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>
-    <details class="tpl inpop" data-key="skip" ${openSet.has('skip') ? 'open' : ''}><summary><span>Not needed on this page</span><span class="cnt">${nsk ? `${nsk} skipped` : ''}</span></summary><div class="tplbody">
-      <p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
-      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div></div></details>
+      return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>`, `${st.filter(s => sDone(p, s)).length} of ${st.length} done`)}
+    ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
+      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
     ${panelSection(p)}
     ${fxSection(p)}
-    ${hoursField(p.h, 'phours', 'Hours on this page')}
-    ${noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true })}`;
+    ${hoursSec(p.h, 'phours')}
+    ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true }), notesCnt(p.note))}`;
 }
 function fxList(p, pl, k) {
   const items = p.fx.filter(f => (f.pl || null) === (pl || null));
   const have = new Set(items.filter(f => !f.done).map(f => fxKey(f.text)));
-  const sugg = fxSuggestions(have);
+  const sugg = fxSuggest(p, have);
   const kk = k == null ? '' : ` data-k="${k}"`;
   return `${items.length ? `<ul class="items fx">${items.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
     <form class="addrow" data-form="fx"${kk}><input name="ftext" placeholder="${pl ? 'Touch-up for this panel' : 'Like eye highlights'}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
-    ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>` : ''}`;
+    ${sugg.length ? miniTwirl('sugg', 'Suggested touch-ups', `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>`) : ''}`;
 }
 function fxSection(p) {
-  return `<div class="field fxfield"><span>Touch-ups for the whole page <small>Reminders for this page. They don't change the percentage.</small></span>${fxList(p, null, null)}</div>`;
+  const left = p.fx.filter(f => !f.pl && !f.done).length;
+  return psec('fx', 'Touch-ups', `<p class="fine" style="margin-top:0">These are for the whole page. Touch-ups for one panel go under that panel, up in Panels. None of them change the percentage.</p>${fxList(p, null, null)}`, left ? `${left} left` : '');
 }
 function panelSection(p) {
   const pst = enabled().filter(s => s.panel && !skipped(p, s)), n = p.pn.length, open = ui.sheet && ui.sheet.open;
@@ -2217,9 +2267,10 @@ function panelSection(p) {
         <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
       ${isOpen ? `<div class="pnbody"><div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
-  return `<div class="field pnfield"><span>Panels <small>${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(s => s.name.toLowerCase()))} panel by panel. The boxes above check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</small></span>
+  const pfx = p.fx.filter(f => f.pl && !f.done).length;
+  return psec('panels', 'Panels', `<p class="fine" style="margin-top:0">${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(s => s.name.toLowerCase()))} panel by panel. The boxes in Stages check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</p>
     <div class="pnstep"><button class="round sm" data-a="pn-step" data-d="-1" ${n ? '' : 'disabled'} aria-label="One fewer panel">${ICON.minus}</button><b>${n} ${plural(n, 'panel')}</b><button class="round sm" data-a="pn-step" data-d="1" aria-label="One more panel">${ICON.plus}</button></div>
-    ${n ? `<ul class="panels">${rows}</ul>` : ''}</div>`;
+    ${n ? `<ul class="panels">${rows}</ul>` : ''}`, n ? `${n} ${plural(n, 'panel')}${pfx ? ` · ${pfx} ${plural(pfx, 'touch-up')}` : ''}` : '');
 }
 function checkItems(p, action, removable) {
   if (!p.items.length) return '';
@@ -2252,15 +2303,18 @@ const spFrac = p => { const g = spProgress(p); return g.total ? g.done / g.total
 function noteBlock(key, f, value, placeholder, o) {
   o = o || {};
   const has = !!String(value || '').trim();
+  const open = o.bare ? '<div class="noteblock bare">' : '<div class="field noteblock"><span>Notes</span>';
   if (ui.noteEdit !== key) {
-    return `<div class="field noteblock"><span>Notes</span>
+    return `${open}
       ${has ? `<div class="noteview">${esc(value)}</div>` : '<div class="noteview empty">No notes yet.</div>'}
       <div class="notebar"><button class="btn small ${has ? 'ghost' : 'blue'} end" data-a="note-edit" data-k="${esc(key)}">${has ? 'Edit' : 'Add notes'}</button></div></div>`;
   }
-  return `<div class="field noteblock"><span>Notes</span>
+  return `${open}
     <textarea class="grow" data-f="${f}"${o.attrs || ''} rows="3" placeholder="${esc(placeholder)}">${esc(value)}</textarea>
     <div class="notebar">${has && o.fx ? '<button class="btn ghost small" data-a="note-fx">Make each line a touch-up</button>' : ''}${has ? '<button class="btn ghost small" data-a="note-clear">Clear</button>' : ''}<button class="btn small end" data-a="note-done">Done</button></div></div>`;
 }
+// What a closed Checklist section on a cover, insert or extras page shows: steps done, or where the page stands.
+const listCnt = p => (p.items.length ? `${p.items.filter(t => t.done).length} of ${p.items.length} done` : ['To do', 'Working on it', 'Done'][p.s] || '');
 const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>`;
 function sheetExtra(iss, xid) {
   const t = P.extras.find(e => e.id === xid), p = tplPage(iss, t);
@@ -2268,19 +2322,19 @@ function sheetExtra(iss, xid) {
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
     ${pageBar(spFrac(p), hexOf(c.cover))}
-    ${p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status')}
-    ${hoursField(p.h, 'xhours', 'Hours on this page')}
-    ${noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders')}
+    ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
+    ${hoursSec(p.h, 'xhours')}
+    ${psec('notes', 'Notes', noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders', { bare: true }), notesCnt(p.note))}
     ${editBtn(iss, 'tpl', t.id)}`;
 }
 function sheetXPage(iss, id) {
   const x = xpOf(iss, id);
   return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
     ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover))}
-    ${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
-    <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>
-    ${hoursField(x.h, 'xphours', 'Hours on this page')}
-    ${noteBlock(`xp:${P.id}:${iss.n}:${x.id}`, 'xpnote', x.note, 'Word count, sources, ideas')}
+    ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
+      <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
+    ${hoursSec(x.h, 'xphours')}
+    ${psec('notes', 'Notes', noteBlock(`xp:${P.id}:${iss.n}:${x.id}`, 'xpnote', x.note, 'Word count, sources, ideas', { bare: true }), notesCnt(x.note))}
     ${editBtn(iss, 'xp', x.id)}`;
 }
 // Edit page: what a cover, insert or extras page is. Changes to cover and insert pages stay with this issue.
@@ -2324,7 +2378,7 @@ function sheetBulk(iss) {
 }
 function sheetFxBulk(iss) {
   const s = ui.sheet, sel = new Set(s.sel), text = s.text || '';
-  const sugg = fxSuggestions();
+  const sugg = fxSuggest(null, null, 12);
   return `<div class="sh-head"><span class="hspace"></span><h3>Add a touch-up<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
     <form data-form="fxbulk">
       <label class="field" style="margin-top:0"><span>What needs doing</span><input name="ftext" data-f="fxtext" value="${esc(text)}" placeholder="Like sigils on robes" maxlength="80" autocomplete="off"></label>
@@ -3247,7 +3301,14 @@ $('#importfile').addEventListener('change', e => {
   };
   rd.readAsText(file);
 });
-document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.key) { if (d.open) openSet.add(d.dataset.key); else openSet.delete(d.dataset.key); } }, true);
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d || !d.dataset) return;
+  if (d.dataset.key) { if (d.open) openSet.add(d.dataset.key); else openSet.delete(d.dataset.key); }
+  const k = d.dataset.pkey;
+  if (k && psecOpen(k) !== d.open) { psecState[k] = d.open; lsSet(KEY + '-psec', JSON.stringify(psecState)); }
+  if (d.open) growAll(d);
+}, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
 const scrolls = {};
 let lastHash = location.hash || '#/';
