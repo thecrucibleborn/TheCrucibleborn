@@ -106,7 +106,7 @@ ok('one undo takes back the whole bit of typing', (await I()).pg[0].note === 'Ad
 // not needed on this page
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.pg[data-p="17"]').tap(); await W(300);
-await page.locator('details[data-key="skip"] summary').tap(); await W(200);
+await page.locator('details[data-pkey="skip"] summary').tap(); await W(200);
 await page.locator('[data-a="skip-toggle"][data-s="pencils"]').tap(); await W(300);
 let p18 = (await I()).pg[17];
 ok('pencils marked not needed on page 18', p18.sk.pencils === true);
@@ -123,7 +123,7 @@ await page.locator('.tabbtn[data-t="pages"]').tap(); await W();
 const names = await page.locator('.brow .xname').evaluateAll(els => els.map(e => e.childNodes[0].textContent.trim()).filter(t => t.startsWith('Compendium')));
 ok('extras get numbers', names.join('|') === 'Compendium entry 1|Compendium entry 2|Compendium entry 3', names);
 await page.locator('.brow [data-a="xp-open"]').first().evaluate(e => e.click()); await W(300);
-ok('extras pop-up opens on its checklist', await page.locator('#sheet .panel > ul.items').count() === 1 && await page.locator('#sheet [data-a="pe-open"]').count() === 1);
+ok('extras pop-up opens on its checklist', await page.locator('#sheet details[data-pkey="list"][open] ul.items').count() === 1 && await page.locator('#sheet [data-a="pe-open"]').count() === 1);
 ok('pop-up title is numbered', (await page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim())) === 'Compendium entry 1');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.tabbtn[data-t="print"]').tap(); await W();

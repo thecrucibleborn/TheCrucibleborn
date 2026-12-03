@@ -19,7 +19,7 @@ await page.fill('input[name="ftext"]', 'Eye highlights'); await page.locator('in
 await page.fill('input[name="ftext"]', 'Fix the hand in panel 2'); await page.locator('input[name="ftext"]').press('Enter'); await page.waitForTimeout(200);
 await page.locator('[data-a="sheet-next"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="fx-quick"]').first().tap(); await page.waitForTimeout(200);
-await page.locator('.fxfield').scrollIntoViewIfNeeded();
+await page.locator('details[data-pkey="fx"]').scrollIntoViewIfNeeded();
 await page.screenshot({ path: 'shots/101-sheet-fx.png' });
 await page.locator('[data-a="sheet-close"].round').tap(); await page.waitForTimeout(200);
 await page.locator('.tabbtn[data-t="list"]').tap(); await page.waitForTimeout(200); await page.locator('[data-a="fx-bulk"]').tap(); await page.waitForTimeout(300);

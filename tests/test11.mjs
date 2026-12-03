@@ -23,11 +23,11 @@ let p0 = await pg(0);
 console.log('p0 d', JSON.stringify(p0.d), 'panels', JSON.stringify(p0.pn.map(x => x.d)));
 await page.locator('.stagelist').scrollIntoViewIfNeeded();
 await page.screenshot({ path: 'shots/110-sheet-stages.png' });
-await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.locator('details[data-pkey="panels"]').scrollIntoViewIfNeeded();
 await page.locator('[data-a="pn-open"][data-k="1"]').tap(); await page.waitForTimeout(200);
 await page.fill('form[data-form="fx"][data-k="1"] input', 'Sigil on the robe'); await page.locator('form[data-form="fx"][data-k="1"] input').press('Enter'); await page.waitForTimeout(200);
 await page.fill('form[data-form="fx"]:not([data-k]) input', 'Eye highlights'); await page.locator('form[data-form="fx"]:not([data-k]) input').press('Enter'); await page.waitForTimeout(200);
-await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.locator('details[data-pkey="panels"]').scrollIntoViewIfNeeded();
 await page.screenshot({ path: 'shots/111-sheet-panels.png' });
 // whole-page pencils box marks all panels
 await page.locator('[data-a="stage-toggle"][data-s="pencils"]').tap(); await page.waitForTimeout(200);
@@ -62,7 +62,7 @@ console.log('inks panel flag', st.projects[0].stages.find(x => x.id === 'inks').
 await page.locator('[data-a="sheet-close"].round').tap();
 await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
 await page.locator('.pg[data-p="0"]').tap(); await page.waitForTimeout(300);
-await page.locator('.pnfield').scrollIntoViewIfNeeded();
+await page.locator('details[data-pkey="panels"]').scrollIntoViewIfNeeded();
 await page.screenshot({ path: 'shots/116-sheet-noinks.png' });
 // turning inks per-panel back on copies page value to panels
 await page.locator('[data-a="stage-toggle"][data-s="inks"]').tap(); await page.waitForTimeout(150);
