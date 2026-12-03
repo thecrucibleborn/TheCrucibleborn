@@ -606,6 +606,15 @@ details.psec .stagelist{margin-top:0}
 details.psec .pnstep{margin-top:10px}
 details.psec .fxsugg{margin-top:8px}
 .noteblock.bare{display:flex;flex-direction:column;gap:6px}
+.vh{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;overflow:hidden;pointer-events:none}
+label.filebtn{position:relative;cursor:pointer}
+.picbox{display:flex;justify-content:center;padding:6px;background:#fff;border:2px solid var(--ink);border-radius:14px}
+.picbox a{display:block;max-width:100%;line-height:0}
+.picbox img{display:block;width:auto;height:auto;max-width:100%;max-height:360px;border-radius:8px}
+.picbox .picgone{display:none;margin:0;padding:18px 10px;font-size:14px;line-height:1.4;color:var(--ink2);text-align:center}
+.picbox.gone a{display:none}
+.picbox.gone .picgone{display:block}
+details.psec .picbox + .fine{margin-top:8px}
 details.mini{margin-top:10px}
 details.mini > summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:2px 0;font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer}
 details.mini > summary::-webkit-details-marker{display:none}
@@ -911,7 +920,8 @@ const DEFAULT_PAPERS = [
 ];
 
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-const SCHEMA = 10;
+// Version 11 adds a picture to any page. Older copies reload before they save, so they can't drop pictures they don't know about.
+const SCHEMA = 11;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7' };
 function newIssue(n) {
@@ -952,6 +962,12 @@ function freshState() {
   };
 }
 const isHex = h => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
+// A picture of a page lives on the tracker-pictures branch. The page only keeps where the file is and GitHub's id for it.
+function normPic(x) {
+  if (!x || typeof x !== 'object' || typeof x.path !== 'string' || x.path.length > 200 || x.path.includes('..') || !/^pictures\/[\w.\/-]+\.(jpe?g|png|webp)$/i.test(x.path)) return null;
+  return { path: x.path, sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '', w: clamp(parseInt(x.w, 10) || 0, 0, 10000), h: clamp(parseInt(x.h, 10) || 0, 0, 10000), at: +x.at || 0 };
+}
+const withPic = (o, src) => { const pic = normPic(src && src.pic); if (pic) o.pic = pic; return o; };
 function normPage(p) {
   p = p || {};
   const d = {};
@@ -966,7 +982,7 @@ function normPage(p) {
   // sk marks stages a page doesn't need (a silent page with no lettering). They count as done.
   const sk = {};
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
-  return { d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk };
+  return withPic({ d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
 }
 function normIssue(src, n) {
   const o = Object.assign(newIssue(n), src || {});
@@ -981,17 +997,17 @@ function normIssue(src, n) {
     const e = o.ex[k] || {};
     const c = {};
     if (e.c && typeof e.c === 'object') for (const j in e.c) if (e.c[j]) c[j] = true;
-    ex[k] = { s: clamp(parseInt(e.s, 10) || 0, 0, 2), h: Math.max(0, +e.h || 0), note: String(e.note || ''), c };
+    ex[k] = withPic({ s: clamp(parseInt(e.s, 10) || 0, 0, 2), h: Math.max(0, +e.h || 0), note: String(e.note || ''), c }, e);
     // ov: this issue uses a different page in this spot (a Feedback page instead of the letter, say).
     if (e.ov && typeof e.ov === 'object') ex[k].ov = { type: e.ov.type ? String(e.ov.type) : null, name: String(e.ov.name || 'Page').slice(0, 60),
       items: (Array.isArray(e.ov.items) ? e.ov.items : []).filter(i => i && i.text).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done })) };
   }
   o.ex = ex;
-  o.xp = (Array.isArray(o.xp) ? o.xp : []).filter(x => x && x.id).slice(0, 200).map(x => ({
+  o.xp = (Array.isArray(o.xp) ? o.xp : []).filter(x => x && x.id).slice(0, 200).map(x => withPic({
     id: String(x.id), type: String(x.type || 'other'), name: String(x.name || 'Extra page').slice(0, 60),
     place: x.place === 'before' ? 'before' : 'after',
     items: (Array.isArray(x.items) ? x.items : []).filter(i => i && i.text).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done })),
-    s: clamp(parseInt(x.s, 10) || 0, 0, 2), h: Math.max(0, +x.h || 0), note: String(x.note || '') }));
+    s: clamp(parseInt(x.s, 10) || 0, 0, 2), h: Math.max(0, +x.h || 0), note: String(x.note || '') }, x));
   const ck = {};
   if (o.ck && typeof o.ck === 'object') for (const k in o.ck) if (o.ck[k]) ck[k] = true;
   o.ck = ck;
@@ -1187,11 +1203,11 @@ async function ghRead() {
   if (!j.content && j.download_url) { const raw = await ghFetch(j.download_url, { cache: 'no-store' }); return { sha: j.sha, data: JSON.parse(await raw.text()) }; }
   return { sha: j.sha, data: JSON.parse(b64dec(j.content)) };
 }
-async function ghMakeBranch() {
+async function ghMakeBranch(name) {
   const m = await ghFetch(ghApi('git/ref/heads/main'), { headers: ghHeaders(), cache: 'no-store' });
   if (!m.ok) throw ghError(m.status);
   const sha = (await m.json()).object.sha;
-  const c = await ghFetch(ghApi('git/refs'), { method: 'POST', headers: ghHeaders(true), body: JSON.stringify({ ref: 'refs/heads/' + GH.branch, sha }) });
+  const c = await ghFetch(ghApi('git/refs'), { method: 'POST', headers: ghHeaders(true), body: JSON.stringify({ ref: 'refs/heads/' + (name || GH.branch), sha }) });
   if (!c.ok && c.status !== 422) throw ghError(c.status);
 }
 async function ghWrite(text, sha) {
@@ -1201,6 +1217,36 @@ async function ghWrite(text, sha) {
   if (r.status === 404 && !sync.branchTried) { sync.branchTried = true; await ghMakeBranch(); return ghWrite(text, sha); }
   if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
   return (await r.json()).content.sha;
+}
+/* Page pictures go on their own branch, so they never get in the way of saving progress. Anyone can see them there,
+   like the progress file. The page keeps the file's path, and every device loads the picture straight from GitHub. */
+const PIC_BRANCH = 'tracker-pictures';
+const picUrl = path => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${PIC_BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`;
+const picLocal = {};   // pictures this device just saved, shown from memory so they appear right away
+async function picPut(path, b64, message) {
+  const go = () => ghFetch(ghApi(`contents/${path}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message, content: b64, branch: PIC_BRANCH }) });
+  let r = await go();
+  // A missing branch comes back as a 404, or as a 422 that names the branch. Either way, make it and try once more.
+  if (r.status === 404 || r.status === 422) {
+    let msg = '';
+    try { msg = (await r.clone().json()).message || ''; } catch (e) {}
+    if (r.status === 404 || /branch/i.test(msg)) { await ghMakeBranch(PIC_BRANCH); r = await go(); }
+  }
+  if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
+  return (await r.json()).content.sha;
+}
+// Deleting is best effort. If it fails, the old file just stays on the branch and nothing in the tracker points to it.
+async function picDel(pic) {
+  if (!pic || !sync.token) return;
+  try {
+    let sha = pic.sha;
+    if (!sha) {
+      const g = await ghFetch(ghApi(`contents/${pic.path}?ref=${PIC_BRANCH}`), { headers: ghHeaders(), cache: 'no-store' });
+      if (!g.ok) return;
+      sha = (await g.json()).sha;
+    }
+    await ghFetch(ghApi(`contents/${pic.path}`), { method: 'DELETE', headers: ghHeaders(true), body: JSON.stringify({ message: 'Remove a page picture', sha, branch: PIC_BRANCH }) });
+  } catch (e) {}
 }
 function syncProblem(e) {
   const s = e && e.status;
@@ -1390,8 +1436,8 @@ function avgPages() {
 // Cover, insert and extras pages all work the same way: a checklist, or a plain status when the list is empty.
 function tplPage(iss, t) {
   const e = iss.ex[t.id] || { s: 0, h: 0, note: '', c: {} };
-  if (e.ov) return { kind: 'tpl', id: t.id, name: e.ov.name, part: t.part, items: e.ov.items.map(i => ({ id: i.id, text: i.text, done: i.done })), s: e.s, h: e.h, note: e.note, ov: true, type: e.ov.type };
-  return { kind: 'tpl', id: t.id, name: t.name, part: t.part, items: t.items.map(i => ({ id: i.id, text: i.text, done: !!(e.c && e.c[i.id]) })), s: e.s, h: e.h, note: e.note };
+  if (e.ov) return { kind: 'tpl', id: t.id, name: e.ov.name, part: t.part, items: e.ov.items.map(i => ({ id: i.id, text: i.text, done: i.done })), s: e.s, h: e.h, note: e.note, ov: true, type: e.ov.type, pic: e.pic || null };
+  return { kind: 'tpl', id: t.id, name: t.name, part: t.part, items: t.items.map(i => ({ id: i.id, text: i.text, done: !!(e.c && e.c[i.id]) })), s: e.s, h: e.h, note: e.note, pic: e.pic || null };
 }
 // Checks or unchecks one item on a cover or insert page. Returns the new state, or null if the item is gone.
 function tplToggle(iss, t, id) {
@@ -2224,6 +2270,88 @@ function hoursSec(h, f) {
   return psec('hours', 'Hours on this page', `<div class="hrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="${f}" value="${h || ''}" placeholder="0" aria-label="Hours on this page"><button class="chipbtn" data-a="hours-add" data-h="0.25">+15m</button><button class="chipbtn" data-a="hours-add" data-h="0.5">+30m</button><button class="chipbtn" data-a="hours-add" data-h="1">+1h</button></div>`, h ? fmtH(h) : '');
 }
 const notesCnt = v => (String(v || '').trim() ? 'Has notes' : '');
+
+/* ---- a picture of the page ---- */
+const fmtDay = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const slugify = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+// Which page the open pop-up is about, written so it still finds the page if the data reloads during an upload.
+function picDesc() {
+  const s = ui.sheet, iss = curIss();
+  if (!s || !iss) return null;
+  if (s.type === 'page' && iss.pg[s.p]) return { pid: P.id, n: iss.n, kind: 'page', id: s.p, slug: `page-${String(s.p + 1).padStart(2, '0')}`, label: `page ${s.p + 1}` };
+  if (s.type === 'extra') { const t = P.extras.find(e => e.id === s.x); if (!t) return null; const nm = tplPage(iss, t).name; return { pid: P.id, n: iss.n, kind: 'tpl', id: t.id, slug: slugify(nm) || t.id, label: nm }; }
+  if (s.type === 'xpage') { const x = xpOf(iss, s.x); if (!x) return null; const nm = xpName(iss, x); return { pid: P.id, n: iss.n, kind: 'xp', id: x.id, slug: slugify(nm) || 'extra', label: nm }; }
+  return null;
+}
+const picKey = d => `${d.pid}:${d.n}:${d.kind}:${d.id}`;
+function picTarget(d) {
+  const proj = d && state.projects.find(x => x.id === d.pid), iss = proj && proj.issues.find(x => x.n === d.n);
+  if (!iss) return null;
+  const o = d.kind === 'page' ? iss.pg[d.id] : d.kind === 'tpl' ? exOf(iss, d.id) : d.kind === 'xp' ? iss.xp.find(x => x.id === d.id) : null;
+  return o ? { get: () => o.pic || null, set: v => { if (v) o.pic = v; else delete o.pic; } } : null;
+}
+// Shrinks a picture on this device before it goes up: 1400 pixels on the long side, saved as a JPEG of a few hundred KB.
+async function shrinkPic(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    cx.drawImage(img, 0, 0, w, h);
+    let data = cv.toDataURL('image/jpeg', 0.8);
+    if (data.length > 600000) data = cv.toDataURL('image/jpeg', 0.66);
+    return { data, w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addPic(d, file) {
+  if (!d) return;
+  if (!sync.token) { toast('Connect this device to GitHub in Settings to add pictures', 1); return; }
+  const key = picKey(d);
+  ui.picBusy = key;
+  renderSheet(false);
+  try {
+    let img;
+    try { img = await shrinkPic(file); } catch (e) { throw ghError(-1, 'image'); }
+    const path = `pictures/${d.pid}/issue-${d.n}/${d.slug}-${uid()}.jpg`;
+    const sha = await picPut(path, img.data.slice(img.data.indexOf(',') + 1), `Add a picture for Issue ${d.n}, ${d.label}`);
+    picLocal[path] = img.data;
+    const t = picTarget(d);
+    if (!t) { picDel({ path, sha }); return; }
+    const old = t.get();
+    t.set({ path, sha, w: img.w, h: img.h, at: Date.now() });
+    undo.hint = 'pic';
+    if (ui.picBusy === key) ui.picBusy = null;
+    commit();
+    if (old && old.path !== path) picDel(old);
+    toast(old ? 'Picture replaced' : 'Picture saved', 1);
+  } catch (e) {
+    const st = e && e.status;
+    toast(st === -1 ? "That file didn't open as a picture" : st === 0 ? "Couldn't reach GitHub. Try again once you're online." : st === 401 || st === 403 ? "GitHub didn't let this key save the picture. Check the key in Settings." : "Couldn't save the picture. Try again in a minute.", 1);
+  } finally {
+    if (ui.picBusy === key) { ui.picBusy = null; if (ui.sheet) renderSheet(false); }
+  }
+}
+function picSec(d, pic) {
+  if (!d || (!pic && sync.viewOnly)) return '';
+  const edit = !sync.viewOnly && !!sync.token, busy = ui.picBusy === picKey(d);
+  const pick = label => `<label class="btn ${pic ? 'ghost' : 'blue'} small filebtn">${label}<input type="file" accept="image/*" data-pic="1" class="vh"></label>`;
+  let body;
+  if (pic) {
+    body = `<div class="picbox"><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the picture of ${esc(d.label)} full size"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Picture of ${esc(d.label)}"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}></a>
+      <p class="picgone">This picture didn't load. You might be offline, or it was removed from GitHub.</p></div>
+      <p class="fine">${busy ? 'Saving the new picture…' : `Added ${fmtDay(pic.at)}. Tap it to see it full size.`}</p>
+      ${edit && !busy ? `<div class="notebar">${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
+  } else if (edit) {
+    body = busy ? '<p class="fine" style="margin-top:0">Saving the picture…</p>' : `${pick('Add a picture')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
+  } else {
+    body = '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
+  }
+  return psec('pic', 'Picture', body, pic ? `Added ${fmtDay(pic.at)}` : '');
+}
 function sheetPage(iss, i) {
   const p = iss.pg[i], st = enabled(), nx = nextStep(p, st), nsk = st.filter(s => skipped(p, s)).length;
   return `<div class="sh-head">
@@ -2240,6 +2368,7 @@ function sheetPage(iss, i) {
       return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>`, `${st.filter(s => sDone(p, s)).length} of ${st.length} done`)}
     ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
       <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
+    ${picSec(picDesc(), p.pic)}
     ${panelSection(p)}
     ${fxSection(p)}
     ${hoursSec(p.h, 'phours')}
@@ -2323,6 +2452,7 @@ function sheetExtra(iss, xid) {
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
     ${pageBar(spFrac(p), hexOf(c.cover))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
+    ${picSec(picDesc(), p.pic)}
     ${hoursSec(p.h, 'xhours')}
     ${psec('notes', 'Notes', noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders', { bare: true }), notesCnt(p.note))}
     ${editBtn(iss, 'tpl', t.id)}`;
@@ -2333,6 +2463,7 @@ function sheetXPage(iss, id) {
     ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
       <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
+    ${picSec(picDesc(), x.pic)}
     ${hoursSec(x.h, 'xphours')}
     ${psec('notes', 'Notes', noteBlock(`xp:${P.id}:${iss.n}:${x.id}`, 'xpnote', x.note, 'Word count, sources, ideas', { bare: true }), notesCnt(x.note))}
     ${editBtn(iss, 'xp', x.id)}`;
@@ -3083,6 +3214,14 @@ const A = {
   'pn-step': el => setPanels(curIss(), ui.sheet.p, curIss().pg[ui.sheet.p].pn.length + (+el.dataset.d)),
   'pn-stage': el => setPanelStage(curIss(), ui.sheet.p, +el.dataset.k, el.dataset.s),
   'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
+  'pic-del': () => {
+    const d = picDesc(), t = d && picTarget(d), old = t && t.get();
+    if (!old || !confirm('Remove this picture? It goes away on your other devices too.')) return;
+    t.set(null);
+    commit();
+    picDel(old);
+    toast('Picture removed', 1);
+  },
   'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
   'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
   'fx-pick': el => { const s = ui.sheet, i = +el.dataset.p, at = s.sel.indexOf(i); if (at >= 0) s.sel.splice(at, 1); else s.sel.push(i); renderSheet(false); },
@@ -3168,6 +3307,12 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target, f = el.dataset && el.dataset.f;
+  if (el.dataset && el.dataset.pic) {
+    const file = el.files && el.files[0];
+    el.value = '';
+    if (file && !sync.viewOnly) addPic(picDesc(), file);
+    return;
+  }
   if (!f) return;
   if (!/note|name|title|label/.test(f)) undo.hint = 'chg:' + f;
   const iss = el.dataset.i ? P.issues[el.dataset.i - 1] : null;
@@ -3301,6 +3446,7 @@ $('#importfile').addEventListener('change', e => {
   };
   rd.readAsText(file);
 });
+document.addEventListener('error', e => { const t = e.target, b = t && t.tagName === 'IMG' && t.closest('.picbox'); if (b) b.classList.add('gone'); }, true);
 document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d || !d.dataset) return;
