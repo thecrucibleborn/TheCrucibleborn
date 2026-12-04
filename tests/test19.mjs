@@ -35,7 +35,10 @@ ok('map key stays folded after a reload', !(await page.locator('.hero details[da
 
 // page pop-up sections
 await openPage(0);
-ok('page pop-up sections, Not needed starts closed', (await secs()) === 'stages,skip(closed),pic,panels,fx,notes', await secs());
+ok('page pop-up sections, Not needed starts closed', (await secs()) === 'stages,skip(closed),panels,fx,notes', await secs());
+ok('the big done button sits inside Stages', await page.locator('#sheet details[data-pkey="stages"] [data-a="stage-next"]').count() === 1 && await page.locator('#sheet .panel > [data-a="stage-next"]').count() === 0);
+ok('progress card has no label and the percentage beside the bar', await page.locator('#sheet .pgbar-top').count() === 0 && /^\d+(\.\d)?%$/.test(await page.locator('#sheet .pgbar-row > .pgpct').textContent()) && !(await page.locator('#sheet .pgbar').textContent()).includes('This page'));
+ok('the picture twirl lives in the progress card, closed at first', await page.locator('#sheet .pgbar > details[data-pkey="pic"]:not([open])').count() === 1);
 ok('closed sections still say what is inside', (await page.locator('#sheet details[data-pkey="panels"] .cnt').textContent()) === '4 panels · 8 touch-ups' && /^\d of 5 done$/.test(await page.locator('#sheet details[data-pkey="stages"] .cnt').textContent()));
 await twirl('panels');
 ok('Panels folds', !(await isOpen('panels')) && !(await page.locator('#sheet .pnstep').isVisible()));
@@ -85,17 +88,17 @@ await twirl('notes');
 ok('Notes folds', !(await isOpen('notes')));
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.mp[data-a="extra"][data-x="fc"]').tap(); await W(400);
-ok('cover pop-up has a Checklist, Picture and Notes', (await secs()) === 'list,pic,notes(closed)', await secs());
+ok('cover pop-up has a Checklist and Notes', (await secs()) === 'list,notes(closed)' && await page.locator('#sheet .pgbar > details[data-pkey="pic"]').count() === 1, await secs());
 ok('closed checklist count', /^\d+ of \d+ done$/.test(await page.locator('#sheet details[data-pkey="list"] .cnt').textContent()));
 await twirl('notes');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.mp[data-a="xp-open"]').first().tap(); await W(400);
-ok('extras pop-up keeps its add-a-step box in the checklist', await page.locator('#sheet details[data-pkey="list"] form[data-form="xpitem"]').count() === 1 && (await secs()) === 'list,pic,notes');
+ok('extras pop-up keeps its add-a-step box in the checklist', await page.locator('#sheet details[data-pkey="list"] form[data-form="xpitem"]').count() === 1 && (await secs()) === 'list,notes');
 
 // hours get their own twirl when hour tracking is on
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.evaluate(() => { window.__cbp.state.settings.hours = true; });
 await openPage(0);
-ok('hours section with hour tracking on', (await secs()) === 'stages,skip(closed),pic,panels,fx,hours,notes', await secs());
+ok('hours section with hour tracking on', (await secs()) === 'stages,skip(closed),panels,fx,hours,notes', await secs());
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

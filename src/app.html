@@ -488,10 +488,15 @@ body.viewonly input:disabled,body.viewonly textarea:disabled{opacity:.75}
 .fillrow input{width:64px;padding:8px 4px;text-align:center;font:inherit;font-size:17px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px}
 
 /* page bars, book rows, hero map */
-.pgbar{margin:0 0 14px;padding:10px 14px 12px;background:#fff;border:2px solid var(--ink);border-radius:18px}
-.pgbar-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:15px;font-weight:650}
-.pgbar-top b{font-size:24px;font-weight:700}
-.pgbar .bar.big{margin:46px 4px 2px}
+.pgbar{margin:0 0 14px;padding:8px 14px 12px;background:#fff;border:2px solid var(--ink);border-radius:18px}
+.pgbar-row{display:flex;align-items:center;gap:12px;padding-top:42px}
+.pgbar .bar.big{flex:1;min-width:0;margin:0 0 0 4px}
+.pgpct{flex:none;min-width:58px;font-size:22px;font-weight:700;line-height:1;text-align:right}
+.pgbar details.pictw{margin-top:12px}
+.pgbar details.pictw > summary .cnt{font-weight:500}
+.pictw-body{margin-top:10px}
+.pictw-body > .fine:first-child{margin-top:0}
+details.psec .btn.big,details.psec .alldone{margin-bottom:12px}
 .brow{margin-bottom:7px;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .brow > .xrow{margin:0;border:none;background:none}
 .brow .twirl{width:16px;height:16px;transition:transform .25s ease}
@@ -614,7 +619,7 @@ label.filebtn{position:relative;cursor:pointer}
 .picbox .picgone{display:none;margin:0;padding:18px 10px;font-size:14px;line-height:1.4;color:var(--ink2);text-align:center}
 .picbox.gone a{display:none}
 .picbox.gone .picgone{display:block}
-details.psec .picbox + .fine{margin-top:8px}
+.pictw-body .picbox + .fine{margin-top:8px}
 details.mini{margin-top:10px}
 details.mini > summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:2px 0;font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer}
 details.mini > summary::-webkit-details-marker{display:none}
@@ -2260,7 +2265,7 @@ function sheetTarget() {
 }
 /* Sections in a page pop-up twirl open and closed. One you fold away stays folded on every page, until you open it
    again. The suggested touch-ups and the book map's key remember their twirl the same way. */
-const PSEC_DEF = { skip: false };
+const PSEC_DEF = { skip: false, pic: false };
 const psecState = (() => { try { const o = JSON.parse(lsGet(KEY + '-psec') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
 const psecOpen = k => (Object.prototype.hasOwnProperty.call(psecState, k) ? !!psecState[k] : PSEC_DEF[k] !== false);
 const psec = (k, title, body, cnt) => `<details class="tpl inpop psec" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</summary><div class="tplbody">${body}</div></details>`;
@@ -2335,13 +2340,14 @@ async function addPic(d, file) {
     if (ui.picBusy === key) { ui.picBusy = null; if (ui.sheet) renderSheet(false); }
   }
 }
+// The page's picture, folded into the progress card. It only loads once you open the twirl.
 function picSec(d, pic) {
   if (!d || (!pic && sync.viewOnly)) return '';
   const edit = !sync.viewOnly && !!sync.token, busy = ui.picBusy === picKey(d);
   const pick = label => `<label class="btn ${pic ? 'ghost' : 'blue'} small filebtn">${label}<input type="file" accept="image/*" data-pic="1" class="vh"></label>`;
   let body;
   if (pic) {
-    body = `<div class="picbox"><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the picture of ${esc(d.label)} full size"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Picture of ${esc(d.label)}"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}></a>
+    body = `<div class="picbox"><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the picture of ${esc(d.label)} full size"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Picture of ${esc(d.label)}" loading="lazy"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}></a>
       <p class="picgone">This picture didn't load. You might be offline, or it was removed from GitHub.</p></div>
       <p class="fine">${busy ? 'Saving the new picture…' : `Added ${fmtDay(pic.at)}. Tap it to see it full size.`}</p>
       ${edit && !busy ? `<div class="notebar">${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
@@ -2350,7 +2356,7 @@ function picSec(d, pic) {
   } else {
     body = '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
   }
-  return psec('pic', 'Picture', body, pic ? `Added ${fmtDay(pic.at)}` : '');
+  return `<details class="mini pictw" data-pkey="pic"${psecOpen('pic') ? ' open' : ''}><summary>Picture${pic ? `<span class="cnt">Added ${fmtDay(pic.at)}</span>` : ''}</summary><div class="pictw-body">${body}</div></details>`;
 }
 function sheetPage(iss, i) {
   const p = iss.pg[i], st = enabled(), nx = nextStep(p, st), nsk = st.filter(s => skipped(p, s)).length;
@@ -2359,16 +2365,14 @@ function sheetPage(iss, i) {
       <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
       <button class="round white" data-a="sheet-next" ${i >= iss.pages - 1 ? 'disabled' : ''} aria-label="Next page">${ICON.chevR}</button>
       ${closeBtn}</div>
-    ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover))}
-    ${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)} done!</span></button>`
-      : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}
-    ${psec('stages', 'Stages', `<ul class="stagelist">${st.map(s => {
+    ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), picSec(picDesc(), p.pic))}
+    ${psec('stages', 'Stages', `${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)} done!</span></button>`
+      : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}<ul class="stagelist">${st.map(s => {
       if (skipped(p, s)) return `<li><button class="srow na" data-a="stage-toggle" data-s="${s.id}" aria-disabled="true"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>Not needed on this page</small></span><span class="box">${ICON.minus}</span></button></li>`;
       const on = sDone(p, s), f = sFrac(p, s), pp = perPanel(p, s);
       return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>`, `${st.filter(s => sDone(p, s)).length} of ${st.length} done`)}
     ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
       <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
-    ${picSec(picDesc(), p.pic)}
     ${panelSection(p)}
     ${fxSection(p)}
     ${hoursSec(p.h, 'phours')}
@@ -2424,8 +2428,8 @@ function bookHead(iss, title, sub) {
       <button class="round white" data-a="bk-step" data-d="1" ${k >= 0 && k < seq.length - 1 ? '' : 'disabled'} aria-label="Next page">${ICON.chevR}</button>
       ${closeBtn}</div>`;
 }
-function pageBar(frac, color) {
-  return `<div class="pgbar"><div class="pgbar-top"><span>${frac >= 1 ? 'This page is finished!' : 'This page'}</span><b>${fmtPct(frac)}</b></div>${bar(frac, 'big', color)}</div>`;
+function pageBar(frac, color, extra) {
+  return `<div class="pgbar" role="group" aria-label="How much of this page is done"><div class="pgbar-row">${bar(frac, 'big', color)}<b class="pgpct">${fmtPct(frac)}</b></div>${extra || ''}</div>`;
 }
 const spFrac = p => { const g = spProgress(p); return g.total ? g.done / g.total : 0; };
 // Notes read like text until you tap Edit. Done turns them back into text.
@@ -2450,9 +2454,8 @@ function sheetExtra(iss, xid) {
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
-    ${pageBar(spFrac(p), hexOf(c.cover))}
+    ${pageBar(spFrac(p), hexOf(c.cover), picSec(picDesc(), p.pic))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
-    ${picSec(picDesc(), p.pic)}
     ${hoursSec(p.h, 'xhours')}
     ${psec('notes', 'Notes', noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders', { bare: true }), notesCnt(p.note))}
     ${editBtn(iss, 'tpl', t.id)}`;
@@ -2460,10 +2463,9 @@ function sheetExtra(iss, xid) {
 function sheetXPage(iss, id) {
   const x = xpOf(iss, id);
   return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
-    ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover))}
+    ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), picSec(picDesc(), x.pic))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
       <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
-    ${picSec(picDesc(), x.pic)}
     ${hoursSec(x.h, 'xphours')}
     ${psec('notes', 'Notes', noteBlock(`xp:${P.id}:${iss.n}:${x.id}`, 'xpnote', x.note, 'Word count, sources, ideas', { bare: true }), notesCnt(x.note))}
     ${editBtn(iss, 'xp', x.id)}`;

@@ -110,7 +110,7 @@ await page.locator('details[data-pkey="skip"] summary').tap(); await W(200);
 await page.locator('[data-a="skip-toggle"][data-s="pencils"]').tap(); await W(300);
 let p18 = (await I()).pg[17];
 ok('pencils marked not needed on page 18', p18.sk.pencils === true);
-ok('page 18 is now 60%', (await page.locator('.pgbar-top b').textContent()) === '60%');
+ok('page 18 is now 60%', (await page.locator('.pgbar-row .pgpct').textContent()) === '60%');
 ok('stage row says not needed', (await page.locator('.srow.na').textContent()).includes('Not needed on this page'));
 await page.locator('[data-a="stage-toggle"][data-s="pencils"]').evaluate(e => e.click()); await W(150);
 ok('tapping a skipped stage leaves it alone', (await I()).pg[17].d.pencils !== true && (await toastText()).includes('not needed'));
