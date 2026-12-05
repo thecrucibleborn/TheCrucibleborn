@@ -17,9 +17,10 @@ on the `tracker-data` branch.
 - `tests/` has the Playwright checks used while building it. They expect the
   built page served on `localhost:8765`, and older copies in `old/` are used to
   test that saved progress from earlier versions still loads. `test22.mjs`
-  also reads `fixtures/issue3-script.txt`, a real script that is left out of
-  this branch on purpose because the repo is public. Any script in the same
-  format works in its place.
+  and `test23.mjs` also read `fixtures/issue3-script.txt` and
+  `old/her-data-1204b.json`, which hold a real unpublished script, so they are
+  left out of this branch on purpose. Any script in the same format works in
+  their place.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 
@@ -40,8 +41,9 @@ as:
 2. Run `python3 guide/convert.py`. It skips suggestions nobody has accepted,
    turns the cutting diagram into a drawing (from `guide/embed.json`) and
    writes `body.html`.
-3. Run `python3 guide/build_page.py`. It adds the contents list and the page
-   around it from `guide/template.html` and writes `index.html`.
+3. Run `python3 guide/build_page.py`. It groups the steps into boxes that
+   open and close (the groups are listed in the script) and puts them in the
+   page from `guide/template.html`, writing `index.html`.
 4. Copy `index.html` into `print-guide/` on `main`, with `fredoka.woff2` and
    `LICENSE-Fredoka.txt` next to it.
 
@@ -51,6 +53,10 @@ as:
   on `tracker-pictures`. Both branches are public like the rest of the repo.
 - Page scripts sync with the progress. The tracker hides them from visitors,
   but they can be read on GitHub.
-- The whole-script paste splits a script at lines like `PAGE 5` or
-  `PAGE 16 & 17` and counts lines that start with `P1`, `P2.5` and so on as
-  panels. Notes above the first page line are left out.
+- The whole-script paste lives on the Script tab of Story. It splits a
+  script at lines like `PAGE 5` or `PAGE 16 & 17` and counts lines that start
+  with `P1`, `P2.5` and so on as panels. Above the first page line, lines like
+  `Page 20: ...` go into that page's Notes, a line like `CHAPTER 3` is checked
+  against the issue, and the rest is left out.
+- Clear this page and Clear this issue let you pick what goes, then ask for
+  the word CLEAR. Stage checks, hours and pictures stay unless switched on.

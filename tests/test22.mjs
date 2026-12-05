@@ -1,4 +1,5 @@
-// Version 13: paste a whole issue's script (pages, panel counts, switches), swipe between pages, and the print guide on the site.
+// Versions 13 and 14: paste a whole issue's script on the Script tab of Story (pages, panel counts, notes, switches),
+// swipe between pages, and the print guide on the site.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire('/opt/npm-tools/node_modules/');
@@ -39,7 +40,7 @@ const mid = async sel => { const b = await page.locator(sel).first().boundingBox
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
 let st = await S();
-ok('newest version', st.v === 13, st.v);
+ok('newest version', st.v === 14, st.v);
 ok('the old guide link moves to the site', st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/', st.projects[0].guide);
 
 // The parser on her Issue 3 script
@@ -54,6 +55,9 @@ ok('it spots the doubled and skipped panel numbers', JSON.stringify(flags) === J
 ok('"P3 thru p6 a small squares" is a note, not a panel', parsed.pages.find(b => b.nums[0] === 16).text.includes('P3 thru p6 a small squares'));
 ok('a spread keeps its heading, single pages lose theirs', parsed.pages.find(b => b.nums[0] === 16).text.startsWith('PAGE 16 & 17\n(TWO PAGE SPREAD') && parsed.pages[0].text.startsWith('P1 FULL\nScarlet, Dudley and Patty'));
 ok('the rhymes after page 1 stay with page 1', parsed.pages[0].text.includes('NAME IT') && parsed.pages[0].text.endsWith('You name it, you name it!'));
+ok('it reads CHAPTER 3 from the top', parsed.chapter === 3 && parsed.chapterLine === 'CHAPTER 3');
+ok('page notes up top are found, with their pages', JSON.stringify(parsed.notes.map(n => n.nums)) === JSON.stringify([[5], [6, 7, 8], [20], [21], [23]]), parsed.notes.map(n => n.nums));
+ok('a note keeps its panel, a range keeps its pages', parsed.notes[0].text.startsWith('P2: As Aim starts to rise') && parsed.notes[1].text.startsWith('Pages 6 to 8: In the panels where') && parsed.notes[2].text === 'When Pemo cries, Toll grows them a flower from the patch.');
 const other = await page.evaluate(() => {
   const P = window.__cbp.parseScript;
   const a = P('PAGE ONE\nPANEL 1\nWide shot\nPANEL 2\n\nPage Two\nPanel 1\nPAGE TWENTY-ONE (3 panels)\nP1\nP2\nP3');
@@ -62,108 +66,119 @@ const other = await page.evaluate(() => {
 });
 ok('PAGE ONE, Panel 1 and ranges work too', JSON.stringify(other) === JSON.stringify([['1:2', '2:1', '21:3'], ['6&7&8:2', '9&10:1'], false, false]), other);
 
-// Paste the whole script into Issue 3 from the Pages tab
-ok('Pages tab has the button', await page.locator('#main [data-a="imp-open"][data-i="3"]').count() === 1);
-await page.locator('#main [data-a="imp-open"][data-i="3"]').tap(); await W(350);
-ok('the sheet opens', (await head()) === 'Paste the whole script');
-ok('before pasting: both switches on, the button waits', await page.locator('#sheet .tg[data-k="script"].on').count() === 1 && await page.locator('#sheet .tg[data-k="panels"].on').count() === 1 && await page.locator('#sheet .tg[data-k="grow"]').count() === 0 && await page.locator('#sheet [data-a="imp-go"]').isDisabled());
+// Paste the whole script into Issue 3 from the Script tab of Story
+const M = sel => page.locator('#main ' + sel);
+const B = sel => page.locator('#main .impbox ' + sel);
+const chip = async n => (await M('.impc').nth(n).allTextContents())[0];
+const storyName = await page.locator('.sec[data-sec="i-story"] .sectitle').first().textContent();
+ok('the section is called Story', storyName.trim() === 'Story', storyName);
+ok('Story has three tabs', JSON.stringify(await page.locator('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panel counts', 'Script']));
+await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(350);
+ok('the Script tab has the paste box', await M('.imptext[data-i="3"]').count() === 1 && await M('[data-a="imp-paste"][data-i="3"]').count() === 1);
+ok('before pasting: switches on, the button waits, no pages yet', await B('.tg[data-k="script"].on').count() === 1 && await B('.tg[data-k="panels"].on').count() === 1 && await B('.tg[data-k="grow"]').count() === 0 && await B('[data-a="imp-go"]').isDisabled() && (await M('.scriptpane, .field > span').allTextContents()).some(t => t.includes('No pages have a script yet')));
 await page.evaluate(t => navigator.clipboard.writeText(t), script.replace(/\n/g, '\r\n'));
-await page.locator('#sheet [data-a="imp-paste"]').tap(); await W(400);
-const sum = await page.locator('#sheet .impsum').textContent();
-ok('the preview counts the pages and the spread', sum === 'Found 24 pages in the script, with 16 & 17 as a spread. The notes above the first page stay out.', sum);
-ok('one chip per heading, four flagged', await page.locator('#sheet .impc').count() === 23 && await page.locator('#sheet .impc.flag').count() === 4);
-const chip = async n => (await page.locator('#sheet .impc').nth(n).allTextContents())[0];
+await M('[data-a="imp-paste"]').tap(); await W(400);
+const sum = await M('.impsum').textContent();
+ok('the preview counts the pages, the spread and the notes', sum === 'Found 24 pages in the script, with 16 & 17 as a spread. Your page notes go in the Notes on pages 5, 6, 7, 8, 20, 21 and 23. The rest of your notes up top stay out.', sum);
+ok('it is the right issue, so no warning', await M('.impwarn').count() === 0);
+ok('one chip per heading, four flagged', await M('.impc').count() === 23 && await M('.impc.flag').count() === 4);
 ok('chips read like "2 · 9 panels" and the spread says so', (await chip(1)) === '29 panels' && (await chip(15)) === '16 & 17spread', [await chip(1), await chip(15)]);
-const looks = await page.locator('#sheet .impcheck li').allTextContents();
+const looks = await M('.impcheck li').allTextContents();
 ok('Worth a look lists the four', JSON.stringify(looks) === JSON.stringify(['Page 2 has P5 twice.', 'Page 8 skips P3.', 'Page 19 skips P2.', 'Page 23 has P3 twice.']), looks);
-ok('the box holds the script with plain line breaks', (await page.locator('#sheet .imptext').inputValue()) === script);
-ok('the spread note sits under the panel switch', (await page.locator('#sheet .tg[data-k="panels"] small').textContent()).includes('Spreads like 16 & 17 stay at 0'));
-await page.locator('#sheet .tg[data-k="panels"]').tap(); await W();
-ok('turning panels off says so and is remembered', (await page.locator('#sheet .tg[data-k="panels"] small').textContent()) === 'Panel counts stay the way they are.' && JSON.parse(await page.evaluate(k => localStorage.getItem(k + '-imp'), KEY)).panels === false);
-ok('the box keeps its text when a switch flips', (await page.locator('#sheet .imptext').inputValue()) === script);
-await page.locator('#sheet .tg[data-k="panels"]').tap(); await W();
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
+ok('the box holds the script with plain line breaks', (await M('.imptext').inputValue()) === script);
+ok('the spread note sits under the panel switch', (await B('.tg[data-k="panels"] small').textContent()).includes('Spreads like 16 & 17 stay at 0'));
+ok('the notes switch shows an example from the script', (await B('.tg[data-k="notes"].on small').textContent()) === 'Lines up top like "Page 5, P2: As Aim starts to rise…" go in that page\'s Notes.', await B('.tg[data-k="notes"] small').textContent());
+await B('.tg[data-k="panels"]').tap(); await W();
+ok('turning panels off says so and is remembered', (await B('.tg[data-k="panels"] small').textContent()) === 'Panel counts stay the way they are.' && JSON.parse(await page.evaluate(k => localStorage.getItem(k + '-imp'), KEY)).panels === false);
+ok('the box keeps its text when a switch flips', (await M('.imptext').inputValue()) === script);
+await B('.tg[data-k="panels"]').tap(); await W();
+await B('[data-a="imp-go"]').tap(); await W(400);
 let i3 = await iss(3);
 ok('every page gets its script', i3.pg.every(p => p.script) && i3.pg[0].script.startsWith('P1 FULL') && i3.pg[23].script.startsWith('P1 RA\nLATER THAT NIGHT'));
 ok('both spread pages get the spread', i3.pg[15].script === i3.pg[16].script && i3.pg[15].script.startsWith('PAGE 16 & 17'));
 ok('panel counts land, spreads stay at 0', JSON.stringify(i3.pg.map(p => p.pn.length)) === JSON.stringify([4, 9, 10, 6, 10, 6, 4, 5, 6, 4, 8, 5, 3, 6, 6, 0, 0, 4, 5, 6, 7, 6, 9, 8]), i3.pg.map(p => p.pn.length));
 ok('new panels start with the stages the page already had', i3.pg.every(p => p.pn.every(x => JSON.stringify(Object.keys(x.d).sort()) === JSON.stringify(Object.keys(p.d).filter(k => st.projects[0].stages.find(s => s.id === k && s.panel)).sort()))));
-ok('the toast says what happened', (await toastText()).includes('Script on 24 pages, panels on 22. Undo takes it back.'), await toastText());
-ok('the sheet closes', await page.locator('#sheet.open').count() === 0);
+ok('the page notes land on their pages', i3.pg[4].note.startsWith('P2: As Aim starts to rise, Toll reaches down') && [5, 6, 7].every(k => i3.pg[k].note.startsWith('Pages 6 to 8: In the panels where Aim and Pemo')) && i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.' && i3.pg[20].note.startsWith('Toll watches the sibling argument') && i3.pg[22].note.startsWith('When Pik copies') && i3.pg.filter(p => p.note).length === 7);
+ok('the toast says what happened', (await toastText()).includes('Script on 24 pages, panels on 22 and notes on 7. Undo takes it back.'), await toastText());
+ok('the paste box empties and the page list fills in', (await M('.imptext').inputValue()) === '' && await M('.pickgrid .pgchip.on').count() === 24 && (await M('.field > span').allTextContents()).includes('Pages with a script: 24 of 24'));
 await page.locator('#undo').tap(); await W(300);
 i3 = await iss(3);
-ok('one Undo takes it all back', i3.pg.every(p => !p.script && !p.pn.length));
+ok('one Undo takes it all back', i3.pg.every(p => !p.script && !p.pn.length && !p.note));
 
 // Typing or pasting into the box works the same, and switches can leave scripts alone
-await page.locator('#main [data-a="imp-open"][data-i="3"]').tap(); await W(350);
-await page.locator('#sheet .imptext').fill(script); await W(300);
-ok('the preview follows the box', await page.locator('#sheet .impc').count() === 23 && !(await page.locator('#sheet [data-a="imp-go"]').isDisabled()));
-await page.locator('#sheet .tg[data-k="script"]').tap(); await W();
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
+await M('.imptext').fill(script); await W(300);
+ok('the preview follows the box', await M('.impc').count() === 23 && !(await B('[data-a="imp-go"]').isDisabled()));
+await B('.tg[data-k="script"]').tap(); await W();
+await B('[data-a="imp-go"]').tap(); await W(400);
 i3 = await iss(3);
-ok('scripts off: only panel counts change', i3.pg.every(p => !p.script) && i3.pg[1].pn.length === 9);
-ok('and the toast only mentions panels', (await toastText()).includes('Panels on 22.'), await toastText());
+ok('scripts off: only panel counts and notes change', i3.pg.every(p => !p.script) && i3.pg[1].pn.length === 9 && i3.pg[19].note);
+ok('and the toast says so', (await toastText()).includes('Panels on 22 and notes on 7.'), await toastText());
 
-// Pages that already have panels: kept unless you say so, with a check before losing progress
+// Pages that already have panels: kept unless you say so, with a check before losing progress. Notes never double up.
 await page.evaluate(() => { const p = window.__cbp.state.projects[0].issues[2].pg[0]; while (p.pn.length < 6) p.pn.push({ id: 'n' + p.pn.length + 'x', d: {} }); p.pn[5].d = { ink: true }; });
-await page.locator('#main [data-a="imp-open"][data-i="3"]').tap(); await W(350);
-await page.locator('#sheet .imptext').fill(script); await W(300);
-ok('the script switch stays off from last time', await page.locator('#sheet .tg[data-k="script"]:not(.on)').count() === 1);
-await page.locator('#sheet .tg[data-k="script"]').tap(); await W();
-ok('a page with a different count shows "keeps 6" and a new switch appears', (await chip(0)) === '1keeps 6' && await page.locator('#sheet .impc.keep').count() === 1 && await page.locator('#sheet .tg[data-k="redo"]').count() === 1, await chip(0));
-ok('the new switch explains itself', (await page.locator('#sheet .tg[data-k="redo"] small').textContent()) === '1 page has a different number now. Panels with progress get a check first.');
-await page.locator('#sheet .tg[data-k="redo"]').tap(); await W();
+await M('.imptext').fill(script); await W(300);
+ok('the script switch stays off from last time', await B('.tg[data-k="script"]:not(.on)').count() === 1);
+await B('.tg[data-k="script"]').tap(); await W();
+ok('a page with a different count shows "keeps 6" and a new switch appears', (await chip(0)) === '1keeps 6' && await M('.impc.keep').count() === 1 && await B('.tg[data-k="redo"]').count() === 1, await chip(0));
+ok('the new switch explains itself', (await B('.tg[data-k="redo"] small').textContent()) === '1 page has a different number now. Panels with progress get a check first.');
+ok('notes already there are not counted again', !(await M('.impsum').textContent()).includes('Your page notes go'));
+await B('.tg[data-k="redo"]').tap(); await W();
 ok('with it on, page 1 would go to 4', (await chip(0)) === '14 panels');
 answer = false; dialogs = [];
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
+await B('[data-a="imp-go"]').tap(); await W(400);
 i3 = await iss(3);
 ok('one check before losing a panel with progress', dialogs.length === 1 && dialogs[0] === 'Page 1 would lose panels that have progress or touch-ups. Change it anyway?', dialogs);
 ok('saying no keeps that page, the rest still happen', i3.pg[0].pn.length === 6 && i3.pg[0].script && i3.pg[1].script);
+ok('notes did not double up', i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.');
 answer = true;
-await page.locator('#main [data-a="imp-open"][data-i="3"]').tap(); await W(350);
-await page.locator('#sheet .imptext').fill(script); await W(300);
-ok('the change-them-too switch was remembered', await page.locator('#sheet .tg[data-k="redo"].on').count() === 1);
-ok('scripts that match already are not counted as replaced', (await page.locator('#sheet .tg[data-k="script"] small').textContent()) === 'It goes on the Script tab of each page.');
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
+await M('.imptext').fill(script); await W(300);
+ok('the change-them-too switch was remembered', await B('.tg[data-k="redo"].on').count() === 1);
+ok('scripts that match already are not counted as replaced', (await B('.tg[data-k="script"] small').textContent()) === 'It goes on the Script tab of each page.');
+await B('[data-a="imp-go"]').tap(); await W(400);
 i3 = await iss(3);
 ok('saying yes changes it', i3.pg[0].pn.length === 4);
 
 // An issue with no pages yet takes its page count from the script
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/4'); await W(500);
-ok('an empty issue offers the paste too', await page.locator('#main [data-a="imp-open"][data-i="4"]').count() === 1);
-await page.locator('#main [data-a="imp-open"][data-i="4"]').tap(); await W(350);
-await page.locator('#sheet .imptext').fill(script); await W(300);
-ok('it offers to make the pages', (await page.locator('#sheet .tg[data-k="grow"].on b').textContent()) === 'Give this issue 24 pages');
-await page.locator('#sheet .tg[data-k="grow"]').tap(); await W();
-ok('without them everything is past the end and nothing can be added', await page.locator('#sheet .impc.past').count() === 23 && await page.locator('#sheet [data-a="imp-go"]').isDisabled());
-await page.locator('#sheet .tg[data-k="grow"]').tap(); await W();
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
+ok('an empty issue shows the paste box on the Script tab', await M('.scriptpane .imptext[data-i="4"]').count() === 1);
+await M('.imptext').fill(script); await W(300);
+ok('it notices the script says CHAPTER 3', (await M('.impwarn b').textContent()) === 'This script says CHAPTER 3, and this is Issue 4.' && await M('.impwarn [data-a="imp-move"][data-to="3"]').count() === 1);
+ok('it offers to make the pages, switched on', (await B('.tg[data-k="grow"].on b').textContent()) === 'Give this issue 24 pages');
+await B('.tg[data-k="grow"]').tap(); await W();
+ok('without them everything is past the end and nothing can be added', await M('.impc.past').count() === 23 && await B('[data-a="imp-go"]').isDisabled());
+await B('.tg[data-k="grow"]').tap(); await W();
+await B('[data-a="imp-go"]').tap(); await W(400);
 let i4 = await iss(4);
-ok('Issue 4 now has 24 pages with scripts and panels', i4.pages === 24 && i4.pg.length === 24 && i4.pg.every(p => p.script) && i4.pg[4].pn.length === 10);
-ok('the toast counts the new pages', (await toastText()).includes('24 new pages, script on 24 pages, panels on 22.'), await toastText());
+ok('Issue 4 now has 24 pages with scripts, panels and notes', i4.pages === 24 && i4.pg.length === 24 && i4.pg.every(p => p.script) && i4.pg[4].pn.length === 10 && i4.pg[19].note);
+ok('the toast counts the new pages', (await toastText()).includes('24 new pages, script on 24 pages, panels on 22 and notes on 7.'), await toastText());
 
-// A shorter issue gets an offer to add pages; a partial script lists what's missing
+// From a page's empty Script tab to the Script tab of Story; the wrong issue gets a warning and a way over
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
+await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 await page.locator('.pg[data-p="4"]').tap(); await W(400);
 await page.locator('#sheet .ctab[data-t="script"]').tap(); await W(300);
-ok('an empty Script tab offers the whole-issue paste', await page.locator('#sheet .ctabbody [data-a="imp-open"][data-i="2"]').count() === 1);
-await page.locator('#sheet .ctabbody [data-a="imp-open"]').tap(); await W(350);
-ok('it opens with a way back to the page', (await head()) === 'Paste the whole script' && await page.locator('#sheet [data-a="imp-close"]').count() === 1);
-await page.locator('#sheet [data-a="imp-close"]').tap(); await W(300);
-ok('back goes to page 5', (await head()) === 'Page 5');
-await page.locator('#sheet .ctabbody [data-a="imp-open"]').tap(); await W(350);
-await page.locator('#sheet .imptext').fill(script); await W(300);
-ok('Issue 2 is 22 pages, so it offers 2 more', (await page.locator('#sheet .tg[data-k="grow"] b').textContent()) === 'Add 2 pages so this issue has 24' && (await page.locator('#sheet .tg[data-k="grow"] small').textContent()) === 'The script goes up to page 24 and this issue has 22 now.');
-await page.locator('#sheet .tg[data-k="grow"]').tap(); await W();
-const looks2 = await page.locator('#sheet .impcheck li').allTextContents();
-ok('with that off, the extra pages are noted', looks2.includes('Pages 23 and 24 are past the end of this issue, so they stay out.') && await page.locator('#sheet .impc.past').count() === 2, looks2);
-await page.locator('#sheet .imptext').fill('PAGE 5\nP1\nAim waits.\nP2\nPemo yells.\n\nPAGE 6\nP1'); await W(300);
-const looks3 = await page.locator('#sheet .impcheck li').allTextContents();
+ok('an empty Script tab offers the whole-issue paste', await page.locator('#sheet .ctabbody [data-a="script-view"][data-i="2"]').count() === 1);
+await page.locator('#sheet .ctabbody [data-a="script-view"]').tap(); await W(400);
+ok('it goes to the Script tab of Story', await page.locator('#sheet.open').count() === 0 && await M('.imptext[data-i="2"]').count() === 1 && await page.locator('[data-a="pview"][data-v="script"].on').count() === 1);
+await M('.imptext').fill(script); await W(300);
+ok('Issue 2 gets the CHAPTER 3 warning', (await M('.impwarn b').textContent()) === 'This script says CHAPTER 3, and this is Issue 2.');
+ok('Issue 2 is 22 pages, and adding 2 starts off', (await B('.tg[data-k="grow"]:not(.on) b').textContent()) === 'Add 2 pages so this issue has 24' && (await B('.tg[data-k="grow"] small').textContent()) === 'The script goes up to page 24 and this issue has 22 now.');
+const looks2 = await M('.impcheck li').allTextContents();
+ok('so the extra pages are noted', looks2.includes('Pages 23 and 24 are past the end of this issue, so they stay out.') && await M('.impc.past').count() === 2, looks2);
+await M('.impwarn [data-a="imp-move"]').tap(); await W(500);
+ok('Go to Issue 3 takes the script along', (await page.evaluate(() => location.hash)) === '#/p/crucibleborn/i/3' && (await M('.imptext[data-i="3"]').inputValue()) === script && await M('.impwarn').count() === 0);
+await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
+ok('and Issue 2 is left with an empty box', (await M('.imptext[data-i="2"]').inputValue()) === '');
+await M('.imptext').fill('PAGE 5\nP1\nAim waits.\nP2\nPemo yells.\n\nPAGE 6\nP1'); await W(300);
+const looks3 = await M('.impcheck li').allTextContents();
 ok('a short paste lists how many pages it skips', looks3.includes('The script has nothing for 20 pages.'), looks3);
-await page.locator('#sheet [data-a="imp-go"]').tap(); await W(400);
-ok('after adding, you land back on page 5 with its script', (await head()) === 'Page 5' && (await page.locator('#sheet .noteview.script').textContent()) === 'P1\nAim waits.\nP2\nPemo yells.');
+await B('[data-a="imp-go"]').tap(); await W(400);
 const i2 = await iss(2);
-ok('page 5 got 2 panels and page 6 got 1, nothing else changed', i2.pages === 22 && i2.pg[4].pn.length === 2 && i2.pg[5].pn.length === 1 && i2.pg.filter(p => p.script).length === 2);
+ok('page 5 got 2 panels and page 6 got 1, nothing else changed', i2.pages === 22 && i2.pg[4].pn.length === 2 && i2.pg[5].pn.length === 1 && i2.pg.filter(p => p.script).length === 2 && i2.pg[4].script === 'P1\nAim waits.\nP2\nPemo yells.');
+await M('.pickgrid [data-a="script-page"][data-p="4"]').tap(); await W(400);
+ok('a page number on the Script tab opens that page with its script', (await head()) === 'Page 5' && (await page.locator('#sheet .noteview.script').textContent()) === 'P1\nAim waits.\nP2\nPemo yells.');
+await page.locator('#sheet .sh-head .close').tap(); await W(300);
+await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 
 // Swiping between pages
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
@@ -228,8 +243,7 @@ ok('the Print tab links to the new guide page', await page.locator('a[href="http
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(300);
   await page.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await page.locator('[data-a="tab"][data-t="pages"]').first().tap(); await W(300);
-  await page.locator('#main [data-a="imp-open"]').first().tap(); await W(300);
-  ok('a visitor can not paste a script', await page.locator('#sheet.open').count() === 0 && (await toastText()).includes('view only'));
+  ok('a visitor gets no Script tab and no Clear button', await page.locator('[data-a="pview"][data-v="script"]').count() === 0 && await M('.imptext').count() === 0 && await page.locator('[data-a="clr-open"]').count() === 0);
   await page.locator('.pg[data-p="4"]').tap(); await W(400);
   await swipe(320, (await mid('#sheet .pgbar-row')).y, 110, (await mid('#sheet .pgbar-row')).y);
   ok('a visitor can swipe pages', (await head()) === 'Page 6');

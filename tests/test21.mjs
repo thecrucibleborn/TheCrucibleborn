@@ -38,7 +38,7 @@ const onTab = () => page.locator('#sheet .ctab.on').evaluateAll(els => els.map(e
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 
 let st = await S();
-ok('newest version', st.v === 13, st.v);
+ok('newest version', st.v === 14, st.v);
 ok('a blank script is dropped and a real one kept', !('script' in st.projects[0].issues[1].pg[3]) && st.projects[0].issues[1].pg[4].script === 'PAGE FIVE\nPANEL 1\nAim waits.');
 ok('a crop that runs off the picture is dropped', !st.projects[0].issues[1].pg[2].pic.crop && st.projects[0].issues[1].pg[2].pic.path.endsWith('ccc.jpg'));
 

@@ -4,78 +4,155 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ff8fc1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#17101f">
 <title>Print guide | The Crucibleborn</title>
 <link rel="icon" type="image/png" href="/progress/icon-192.png">
 <style>
 @font-face{font-family:"Fredoka";src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
-:root{--ink:#3d2b56;--ink2:#6b5a85;--pink:#ff8fc1;--hot:#ff5ca8;--pinkpale:#ffe1ef;--blue:#8fd6ff;--bluepale:#dff3ff;--yellow:#ffe55c;--yellowpale:#fff6c4;--cream:#fffbea;--b:2.5px solid var(--ink);--sh:3px 3px 0 var(--ink)}
+/* Night colors, so it never looks like the tracker */
+:root{--bg:#21182f;--top:#17101f;--card:#2f2445;--card2:#3b2e57;--deep:#271d3a;--cream:#fff3d6;--text:#fff6e3;--quiet:#cdbfe6;--yellow:#ffe55c;--pink:#ff8fc1;--hot:#ff5ca8;--blue:#8fd6ff;--ink:#2a1f3d}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:16px}
-body{margin:0;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;font-weight:450;font-size:17px;line-height:1.55;color:var(--ink);background:var(--cream)}
-a{color:var(--ink);text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:2px}
-header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 20px;background:var(--pink);border-bottom:var(--b)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
+body{margin:0;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;font-weight:420;font-size:17px;line-height:1.55;color:var(--text);background:var(--bg)}
+a{color:var(--blue);text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:2px}
+header{padding:calc(env(safe-area-inset-top,0px) + 20px) 18px 22px;background:var(--top);border-bottom:3px solid var(--hot)}
 .wrap{max-width:780px;margin:0 auto}
-h1{margin:0;font-size:30px;line-height:1.15;font-weight:650}
-.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);text-decoration:none;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);cursor:pointer}
-.btn:active{transform:translate(2px,2px);box-shadow:none}
-.btn.yellow{background:var(--yellow)}
-main{padding:22px 18px 40px}
-.toc{margin:0 0 30px;padding:16px 18px 18px;background:#fff;border:var(--b);border-radius:20px;box-shadow:var(--sh)}
-.tochead{margin:0 0 8px;font-size:19px;border:none;padding:0}
-.toc ul{margin:0;padding-left:20px}
-.toc li{margin:3px 0}
-.toc li.grp{list-style:none;margin:10px 0 2px -20px}
-.toc li.grp b{display:block;margin-bottom:2px;font-size:14px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--ink2)}
-h2{margin:40px 0 12px;padding-top:18px;font-size:24px;line-height:1.2;font-weight:650;border-top:2.5px dashed rgba(61,43,86,.25)}
-main > h2:first-of-type{margin-top:8px}
+.kick{margin:0 0 4px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+h1{margin:0;font-size:30px;line-height:1.15;font-weight:650;color:var(--yellow)}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font:inherit;font-size:15.5px;font-weight:650;color:var(--cream);text-decoration:none;background:transparent;border:2.5px solid var(--cream);border-radius:99px;cursor:pointer}
+.btn:active{transform:translate(1px,1px)}
+.btn.yellow{color:var(--ink);background:var(--yellow);border-color:var(--yellow)}
+.btn.small{padding:5px 13px;font-size:14.5px;border-width:2px}
+main{padding:20px 14px 44px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 2px 16px}
+.tools span{flex-basis:100%;font-size:14.5px;color:var(--quiet)}
+/* Big boxes and the sections inside them */
+details.box{margin:0 0 18px;background:var(--card);border:2.5px solid var(--cream);border-radius:22px;box-shadow:4px 4px 0 var(--hot)}
+details.box > summary{display:flex;align-items:center;gap:12px;padding:16px 16px 16px 20px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.box > summary .bt{flex:1;min-width:0}
+details.box > summary b{display:block;font-size:22px;line-height:1.2;font-weight:650;color:var(--cream)}
+details.box > summary small{display:block;margin-top:2px;font-size:14px;color:var(--quiet)}
+details.sub > summary{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;list-style:none;font-size:17px;font-weight:600;line-height:1.3;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+details.sub > summary > span:first-child{flex:1;min-width:0}
+summary::-webkit-details-marker{display:none}
+summary::marker{content:""}
+.tw{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yellow);transition:transform .2s ease}
+.tw svg{width:18px;height:18px}
+details.sub .tw{width:28px;height:28px;background:var(--pink)}
+details.sub .tw svg{width:15px;height:15px}
+details[open] > summary .tw{transform:rotate(180deg)}
+.boxbody{padding:0 14px 16px}
+.boxbody.solo{padding:0 20px 18px}
+details.sub{margin:0 0 10px;background:var(--card2);border:2px solid rgba(255,243,214,.5);border-radius:16px}
+details.sub:last-child{margin-bottom:0}
+details.sub[open]{border-color:var(--cream)}
+.subbody{padding:2px 16px 16px}
+summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:14px}
 p{margin:0 0 12px}
 p,li,td{overflow-wrap:break-word}
 ol,ul{margin:0 0 14px;padding-left:24px}
 li{margin:0 0 7px}
 li > p{margin:0 0 6px}
-strong{font-weight:650}
-code{font-size:.92em;padding:1px 5px;background:var(--yellowpale);border-radius:6px}
-.tablewrap{margin:0 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:var(--b);border-radius:16px}
+li::marker{color:var(--yellow);font-weight:650}
+strong{font-weight:650;color:#fff}
+code{font-size:.92em;padding:1px 5px;color:var(--yellow);background:var(--deep);border-radius:6px}
+.tablewrap{margin:0 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--deep);border:2px solid rgba(255,243,214,.45);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
-th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1.5px solid rgba(61,43,86,.18)}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1.5px solid rgba(255,243,214,.14)}
 tr:last-child td{border-bottom:none}
-th{font-weight:650;background:var(--bluepale)}
+th{font-weight:650;color:var(--yellow);background:#3d2f5a}
 td:first-child{font-weight:550}
-.fig{margin:6px 0 18px;padding:12px;background:#fff;border:var(--b);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* The cutting drawing stays on paper colors */
+.fig{margin:6px 0 18px;padding:12px;color:#3d2b56;background:#fffbea;border:2px solid var(--cream);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fig svg{display:block;width:100%;height:auto}
-.fighint{display:none;margin:-10px 0 16px;font-size:14px;color:var(--ink2)}
-.fig figcaption{margin-top:6px;font-size:14px;color:var(--ink2)}
-footer{padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 30px);font-size:14.5px;color:var(--ink2);border-top:var(--b);background:#fff}
+.fig figcaption{margin-top:6px;font-size:14px;color:#6b5a85}
+.fighint{display:none;margin:-10px 0 16px;font-size:14px;color:var(--quiet)}
+footer{padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 30px);font-size:14.5px;color:var(--quiet);background:var(--top);border-top:3px solid var(--hot)}
 footer p{margin:0 0 6px}
-@media (max-width:480px){body{font-size:16.5px}h1{font-size:26px}h2{font-size:21px}table{font-size:14.5px}}
+@media (max-width:480px){body{font-size:16.5px}h1{font-size:26px}details.box > summary b{font-size:20px}table{font-size:14.5px}main{padding:16px 10px 40px}.subbody{padding:2px 13px 14px}.boxbody{padding:0 10px 12px}}
 @media (max-width:640px){.fig svg{min-width:600px}.fighint{display:block}.fig figcaption{position:sticky;left:0}}
+@media (prefers-reduced-motion:reduce){.tw{transition:none}}
 @media print{
-  header{background:none;border-bottom:2px solid #000;padding:0 0 10px}
-  .hbtns,footer .top,.fighint{display:none}
-  .fig svg{min-width:0}
-  body{background:#fff;font-size:11pt;color:#000}
-  main{padding:12px 0}
-  .toc,.tablewrap,.fig{box-shadow:none;break-inside:avoid}
-  h2{break-after:avoid;border-top:1px solid #999}
+  :root{--text:#000;--quiet:#444}
+  body{color:#000;background:#fff;font-size:11pt}
+  header,footer{color:#000;background:none;border-color:#999;padding:0 0 10px}
+  h1{color:#000}
+  .kick{color:#555}
+  .hbtns,.tools,.tw,.fighint,footer .top{display:none}
+  main{padding:10px 0}
+  details.box,details.sub{color:#000;background:none;border:none;box-shadow:none;margin:0}
+  details.box > summary{padding:16px 0 4px;border-bottom:2px solid #000}
+  details.box > summary b,details.box > summary small{color:#000}
+  details.sub > summary{padding:12px 0 4px;color:#000;font-size:13pt;break-after:avoid}
+  .boxbody,.boxbody.solo,.subbody{padding:0}
+  strong{color:#000}
+  li::marker{color:#000}
+  code{color:#000;background:#eee}
   a{color:#000;text-decoration:none}
-  footer{border-top:1px solid #999;background:none;padding:10px 0}
+  .tablewrap{background:none;border:1px solid #999;overflow:visible}
+  tr{break-inside:avoid}
+  th{color:#000;background:#eee}
+  th,td{border-color:#ccc}
+  .fig{border:1px solid #999;break-inside:avoid}
+  .fig svg{min-width:0}
 }
 </style>
 </head>
 <body>
 <header id="top"><div class="wrap">
   <h1>__TITLE__</h1>
-  <div class="hbtns"><a class="btn" href="/progress/">Back to the progress tracker</a><button class="btn yellow" type="button" onclick="window.print()">Print or save as a PDF</button></div>
+  <div class="hbtns"><a class="btn" href="/progress/">Back to the progress tracker</a><button class="btn yellow" type="button" data-act="print">Print or save as a PDF</button></div>
 </div></header>
 <main class="wrap">
-__TOC__
+<div class="tools"><span>Tap a box to open it.</span><button class="btn small" type="button" data-act="open">Open everything</button><button class="btn small" type="button" data-act="close">Close everything</button></div>
 __BODY__
 </main>
 <footer><div class="wrap">
-  <p>Updated December 4, 2026.</p>
+  <p>Updated __DATE__.</p>
   <p class="top"><a href="#top">Back to the top</a></p>
 </div></footer>
+<script>
+(function () {
+  // Boxes you open stay open next time, so you can pick up where you were at the copier.
+  var KEY = 'cb-print-guide-open', open = {};
+  try { open = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { open = {}; }
+  function all() { return Array.prototype.slice.call(document.querySelectorAll('details[data-key]')); }
+  all().forEach(function (d) { if (open[d.dataset.key]) d.open = true; });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || !d.dataset || !d.dataset.key) return;
+    if (d.open) open[d.dataset.key] = 1; else delete open[d.dataset.key];
+    try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (er) {}
+  }, true);
+  // A link to a step opens the boxes around it first.
+  function reveal(id, scroll) {
+    var el = id && document.getElementById(id);
+    if (!el) return;
+    for (var n = el; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+    if (scroll) el.scrollIntoView({ block: 'start' });
+  }
+  function fromHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; } }
+  window.addEventListener('hashchange', function () { reveal(fromHash(), true); });
+  if (location.hash) reveal(fromHash(), true);
+  var saved = null;
+  function openAll() { saved = all().map(function (d) { return d.open; }); all().forEach(function (d) { d.open = true; }); }
+  function putBack() { if (!saved) return; var s = saved; saved = null; all().forEach(function (d, k) { d.open = s[k]; }); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) { var id = a.getAttribute('href').slice(1); if (id !== 'top') reveal(id, false); }
+    var b = e.target.closest && e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'print') { openAll(); setTimeout(function () { window.print(); }, 60); return; }
+    var want = b.dataset.act === 'open';
+    saved = null;
+    all().forEach(function (d) { d.open = want; });
+  });
+  // Printing shows everything, then puts the boxes back the way they were.
+  window.addEventListener('beforeprint', function () { if (!saved) openAll(); });
+  window.addEventListener('afterprint', function () { setTimeout(putBack, 300); });
+})();
+</script>
 </body>
 </html>
