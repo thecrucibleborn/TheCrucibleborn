@@ -82,11 +82,11 @@ const waitFor = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now
 const A = await device('A', { '': seed, '-github-key': GOOD });
 await A.page.goto(SITE + '#/p/crucibleborn/i/1'); await W(A.page, 600);
 await A.page.evaluate(() => window.__cbp.push()); await W(A.page, 400);
-ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 11, remote.exists && JSON.parse(remote.text).v);
+ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 12, remote.exists && JSON.parse(remote.text).v);
 await A.page.locator('.pg[data-p="0"]').tap(); await W(A.page, 400);
-ok('the picture twirl is in the progress card, closed at first', await A.page.locator('#sheet .pgbar > details[data-pkey="pic"]:not([open])').count() === 1 && (await A.page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).join(','))) === 'stages,skip,panels,fx,notes');
-await A.page.locator('#sheet details[data-pkey="pic"] > summary').tap(); await W(A.page);
-ok('empty picture section offers to add one', (await A.page.locator('#sheet details[data-pkey="pic"]').textContent()).includes('Add a picture'));
+ok('the Picture tab is in the progress card, closed at first', await A.page.locator('#sheet .pgbar .ctab[data-t="pic"]:not(.on)').count() === 1 && await A.page.locator('#sheet .ctabbody').count() === 0);
+await A.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(A.page);
+ok('empty picture tab offers to add one', (await A.page.locator('#sheet .ctabbody').textContent()).includes('Add a picture'));
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/page-big.png');
 ok('picture saved on the page', await waitFor(async () => !!(await pic(A.page))));
 let p1 = await pic(A.page);
@@ -96,7 +96,7 @@ ok('small enough', files[p1.path].bytes.length < 450000, files[p1.path].bytes.le
 ok('the page keeps GitHub\'s id for the file', p1.sha === files[p1.path].sha);
 ok('this device shows it right away', (await A.page.locator('#sheet .picbox img').getAttribute('src')).startsWith('data:image/jpeg'));
 ok('tapping it opens the full picture', (await A.page.locator('#sheet .picbox a').getAttribute('href')) === `https://raw.githubusercontent.com/thecrucibleborn/thecrucibleborn/tracker-pictures/${p1.path}` && (await A.page.locator('#sheet .picbox a').getAttribute('target')) === '_blank');
-ok('closed section says when it was added', /^Added \w{3} \d{1,2}$/.test(await A.page.locator('#sheet details[data-pkey="pic"] .cnt').textContent()));
+ok('the Picture tab gets a dot', await A.page.locator('#sheet .ctab[data-t="pic"] .cdot').count() === 1 && /^Added \w{3} \d{1,2}\./.test(await A.page.locator('#sheet .ctabbody .picbox + .fine').textContent()));
 await A.page.evaluate(() => window.__cbp.push()); await W(A.page, 400);
 ok('progress on GitHub points to the picture', JSON.parse(remote.text).projects[0].issues[0].pg[0].pic.path === p1.path);
 
@@ -104,8 +104,8 @@ ok('progress on GitHub points to the picture', JSON.parse(remote.text).projects[
 const B = await device('B', { '-github-key': GOOD });
 await B.page.goto(SITE + '#/p/crucibleborn/i/1'); await W(B.page, 900);
 await B.page.locator('.pg[data-p="0"]').tap(); await W(B.page, 600);
-ok('closed twirl shows the date', /^Added \w{3} \d{1,2}$/.test(await B.page.locator('#sheet details[data-pkey="pic"] .cnt').textContent()));
-await B.page.locator('#sheet details[data-pkey="pic"] > summary').tap(); await W(B.page, 600);
+ok('the other device shows a dot on the Picture tab', await B.page.locator('#sheet .ctab[data-t="pic"]:not(.on) .cdot').count() === 1);
+await B.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(B.page, 600);
 ok('the other device shows it from GitHub', (await B.page.locator('#sheet .picbox img').getAttribute('src')).startsWith('https://raw.githubusercontent.com/') && await B.page.locator('#sheet .picbox img').evaluate(i => i.complete && i.naturalWidth === 933));
 ok('and can replace or remove it', await B.page.locator('#sheet .picbox ~ .notebar label.filebtn').count() === 1 && await B.page.locator('#sheet [data-a="pic-del"]').count() === 1);
 
@@ -118,7 +118,7 @@ ok('a wide picture keeps its shape, white behind see-through parts', p2.w === 90
 // removing
 await A.page.locator('#sheet [data-a="pic-del"]').tap(); await W(A.page, 400);
 ok('removed from the page and from GitHub', !(await pic(A.page)) && !files[p2.path] && log.some(l => l.startsWith('DELETE ' + p2.path)));
-ok('back to Add a picture', await A.page.locator('#sheet details[data-pkey="pic"] label.filebtn').textContent() === 'Add a picture');
+ok('back to Add a picture', await A.page.locator('#sheet .ctabbody label.filebtn').textContent() === 'Add a picture');
 // a file that isn't a picture
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/not-a-picture.png'); await W(A.page, 600);
 ok('a file that isn\'t a picture gets a clear message', (await A.page.locator('#toast').textContent()) === "That file didn't open as a picture" && !(await pic(A.page)));
@@ -128,7 +128,7 @@ await A.page.locator('[data-a="sheet-close"].round').tap(); await W(A.page);
 branchGone = true;
 await A.page.locator('.tabbtn[data-t="pages"]').tap(); await W(A.page);
 await A.page.locator('.brow [data-a="xp-open"]').first().evaluate(e => e.click()); await W(A.page, 400);
-ok('extras pop-up has the picture twirl in its progress card', (await A.page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).join(','))) === 'list,notes' && await A.page.locator('#sheet .pgbar > details[data-pkey="pic"][open]').count() === 1);
+ok('extras pop-up has just a Picture tab, already open', (await A.page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).join(','))) === 'list,notes' && (await A.page.locator('#sheet .pgbar .ctab').allTextContents()).join(',') === 'Picture' && await A.page.locator('#sheet .ctab.on').count() === 1);
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/page-wide.png');
 ok('extras page picture saved after making the branch', await waitFor(async () => !!(await S(A.page)).projects[0].issues[0].xp[0].pic) && branchMade === 1);
 const xpic = (await S(A.page)).projects[0].issues[0].xp[0].pic;
@@ -157,18 +157,19 @@ await V.page.goto(SITE + '#/p/crucibleborn/i/1'); await W(V.page, 900);
 await V.page.locator('.tabbtn[data-t="pages"]').tap(); await W(V.page);
 await V.page.locator('.brow [data-a="bk-toggle"][data-k="row:fc"]').tap(); await W(V.page, 300);
 await V.page.locator('.brow.open [data-a="extra"]').first().tap(); await W(V.page, 600);
-await V.page.locator('#sheet details[data-pkey="pic"] > summary').tap(); await W(V.page, 600);
+await V.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(V.page, 600);
 ok('a visitor sees the picture', await V.page.evaluate(() => window.__cbp.sync.viewOnly) && await V.page.locator('#sheet .picbox img').evaluate(i => i.complete && i.naturalWidth > 0));
 ok('without the buttons', await V.page.locator('#sheet input[data-pic], #sheet [data-a="pic-del"]').count() === 0);
 await V.page.locator('[data-a="sheet-close"].round').tap(); await W(V.page);
 await V.page.locator('.pg[data-p="1"]').tap(); await W(V.page, 400);
-ok('and no empty picture section', await V.page.locator('#sheet details[data-pkey="pic"]').count() === 0);
+ok('and no empty tabs', await V.page.locator('#sheet .ctab').count() === 0);
 
 // a device that isn't connected is told how to add pictures
 const L = await device('L', { '': seed });
 await L.page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(L.page, 500);
 await L.page.locator('.pg[data-p="0"]').tap(); await W(L.page, 400);
-ok('unconnected device points to Settings', (await L.page.locator('#sheet details[data-pkey="pic"]').textContent()).includes('connect this device to GitHub in Settings first') && await L.page.locator('#sheet input[data-pic]').count() === 0);
+await L.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(L.page);
+ok('unconnected device points to Settings', (await L.page.locator('#sheet .ctabbody').textContent()).includes('connect this device to GitHub in Settings first') && await L.page.locator('#sheet input[data-pic]').count() === 0);
 
 // bad picture paths in saved data are dropped
 const bad = JSON.parse(seed);

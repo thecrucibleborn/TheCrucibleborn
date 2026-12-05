@@ -492,10 +492,6 @@ body.viewonly input:disabled,body.viewonly textarea:disabled{opacity:.75}
 .pgbar-row{display:flex;align-items:center;gap:12px;padding-top:42px}
 .pgbar .bar.big{flex:1;min-width:0;margin:0 0 0 4px}
 .pgpct{flex:none;min-width:58px;font-size:22px;font-weight:700;line-height:1;text-align:right}
-.pgbar details.pictw{margin-top:12px}
-.pgbar details.pictw > summary .cnt{font-weight:500}
-.pictw-body{margin-top:10px}
-.pictw-body > .fine:first-child{margin-top:0}
 details.psec .btn.big,details.psec .alldone{margin-bottom:12px}
 .brow{margin-bottom:7px;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .brow > .xrow{margin:0;border:none;background:none}
@@ -613,17 +609,33 @@ details.psec .fxsugg{margin-top:8px}
 .noteblock.bare{display:flex;flex-direction:column;gap:6px}
 .vh{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;overflow:hidden;pointer-events:none}
 label.filebtn{position:relative;cursor:pointer}
-.picbox{display:flex;justify-content:center;padding:6px;background:#fff;border:2px solid var(--ink);border-radius:14px}
-.picbox a{display:block;max-width:100%;line-height:0}
-.picbox img{display:block;width:auto;height:auto;max-width:100%;max-height:360px;border-radius:8px}
+.picbox{position:relative;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:14px}
+.picbox a{display:block;line-height:0}
+.picbox img{display:block;width:100%;height:auto}
+.picbox.cropped a{position:absolute;inset:0;overflow:hidden}
+.picbox.cropped img{position:absolute;max-width:none;height:auto}
+.ctabs{display:flex;gap:8px;margin-top:14px}
+.ctab{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:0 2px 0 var(--ink);cursor:pointer}
+.ctab.on{background:var(--pink)}
+.ctab .cdot{width:8px;height:8px;flex:none;background:var(--hot);border:1.5px solid var(--ink);border-radius:50%}
+.ctab.on .cdot{background:#fff}
+.ctabbody{margin-top:12px}
+.ctabbody > .fine:first-child{margin-top:0}
+.ctabbody .picbox + .fine{margin-top:8px}
+.noteview.script{font-size:15px;line-height:1.5}
+.cropwrap{position:relative;margin-top:12px;line-height:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.cropwrap img{display:block;width:100%;height:auto;pointer-events:none}
+.cropframe{position:absolute;box-sizing:border-box;border:3px solid var(--hot);border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(61,43,86,.45);touch-action:none;cursor:move}
+.btnrow.col{flex-direction:column;align-items:stretch}
+.field input[type=range]{width:100%;padding:0;accent-color:var(--hot);background:none;border:none;box-shadow:none}
 .picbox .picgone{display:none;margin:0;padding:18px 10px;font-size:14px;line-height:1.4;color:var(--ink2);text-align:center}
 .picbox.gone a{display:none}
 .picbox.gone .picgone{display:block}
-.pictw-body .picbox + .fine{margin-top:8px}
+
 details.mini{margin-top:10px}
-details.mini > summary{list-style:none;display:inline-flex;align-items:center;gap:8px;padding:2px 0;font-size:14px;font-weight:650;color:var(--ink2);cursor:pointer}
+details.mini > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:2px 0;font-size:14.5px;font-weight:650;color:var(--ink2);cursor:pointer}
 details.mini > summary::-webkit-details-marker{display:none}
-details.mini > summary::after{content:"";width:22px;height:22px;flex:none;border:2px solid var(--ink);border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 18l11 11 11-11' fill='none' stroke='%233d2b56' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;transform:rotate(-90deg);transition:transform .2s ease,background-color .2s ease}
+details.mini > summary::after{content:"";width:30px;height:30px;flex:none;border:2px solid var(--ink);border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 18l11 11 11-11' fill='none' stroke='%233d2b56' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat;transform:rotate(-90deg);transition:transform .2s ease,background-color .2s ease}
 details.mini[open] > summary::after{background-color:var(--pink);transform:none}
 details.mini .legend{margin-top:8px}
 details.mini .fine{margin-top:8px}
@@ -638,14 +650,15 @@ button.mp:active{transform:translate(1px,1px)}
 .twirl svg{width:17px;height:17px}
 .sec.closed .twirl{transform:rotate(-90deg);background:var(--yellow)}
 .card.sec.closed{background:var(--pinkpale)}
-.brow .twirl{width:27px;height:27px}
-.brow .twirl svg{width:15px;height:15px}
+.brow .twirl{width:30px;height:30px}
+.brow .twirl svg{width:17px;height:17px}
 .brow:not(.open) .twirl{transform:rotate(-90deg);background:var(--yellow)}
-.morebtn .twirl{width:25px;height:25px}
-.morebtn .twirl svg{width:14px;height:14px}
+.morebtn .twirl{width:30px;height:30px}
+.morebtn .twirl svg{width:17px;height:17px}
 .morebtn[aria-expanded="true"] .twirl{transform:none}
 .morebtn[aria-expanded="false"] .twirl{transform:rotate(-90deg);background:var(--yellow)}
-details.tpl summary::after{width:27px;height:27px;margin:0;border:2px solid var(--ink);border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 18l11 11 11-11' fill='none' stroke='%233d2b56' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat;transform:rotate(-90deg);transition:transform .25s ease}
+details.tpl summary > span:not(.sw):not(.cnt),details.mini > summary > span:not(.cnt){flex:1;min-width:0}
+details.tpl summary::after{width:30px;height:30px;margin:0;border:2px solid var(--ink);border-radius:50%;background:var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M13 18l11 11 11-11' fill='none' stroke='%233d2b56' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat;transform:rotate(-90deg);transition:transform .25s ease}
 details.tpl[open] summary::after{margin:0;background-color:var(--pink);transform:none}
 details.tpl[open]{background:var(--bluepale)}
 .pnchev{width:24px;height:24px;display:grid;place-items:center;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:50%;transform:rotate(-90deg);transition:transform .25s ease}
@@ -925,8 +938,9 @@ const DEFAULT_PAPERS = [
 ];
 
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-// Version 11 adds a picture to any page. Older copies reload before they save, so they can't drop pictures they don't know about.
-const SCHEMA = 11;
+// Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
+// Older copies reload before they save, so they can't drop things they don't know about.
+const SCHEMA = 12;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7' };
 function newIssue(n) {
@@ -972,7 +986,13 @@ function normPic(x) {
   if (!x || typeof x !== 'object' || typeof x.path !== 'string' || x.path.length > 200 || x.path.includes('..') || !/^pictures\/[\w.\/-]+\.(jpe?g|png|webp)$/i.test(x.path)) return null;
   return { path: x.path, sha: typeof x.sha === 'string' ? x.sha.slice(0, 64) : '', w: clamp(parseInt(x.w, 10) || 0, 0, 10000), h: clamp(parseInt(x.h, 10) || 0, 0, 10000), at: +x.at || 0 };
 }
-const withPic = (o, src) => { const pic = normPic(src && src.pic); if (pic) o.pic = pic; return o; };
+// A crop is the part of a picture inside the trim line, as fractions of its width and height.
+function normCrop(c) {
+  if (!c || typeof c !== 'object') return null;
+  const n = k => Math.round(clamp(+c[k] || 0, 0, 1) * 10000) / 10000, o = { x: n('x'), y: n('y'), w: n('w'), h: n('h') };
+  return o.w >= 0.05 && o.h >= 0.05 && o.x + o.w <= 1.0001 && o.y + o.h <= 1.0001 ? o : null;
+}
+const withPic = (o, src) => { const pic = normPic(src && src.pic); if (pic) { const c = normCrop(src.pic.crop); if (c) pic.crop = c; o.pic = pic; } return o; };
 function normPage(p) {
   p = p || {};
   const d = {};
@@ -987,7 +1007,9 @@ function normPage(p) {
   // sk marks stages a page doesn't need (a silent page with no lettering). They count as done.
   const sk = {};
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
-  return withPic({ d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
+  const out = withPic({ d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
+  if (typeof p.script === 'string' && p.script.trim()) out.script = p.script.slice(0, 20000);
+  return out;
 }
 function normIssue(src, n) {
   const o = Object.assign(newIssue(n), src || {});
@@ -1008,6 +1030,8 @@ function normIssue(src, n) {
       items: (Array.isArray(e.ov.items) ? e.ov.items : []).filter(i => i && i.text).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done })) };
   }
   o.ex = ex;
+  const crop = normCrop(o.crop);
+  if (crop) o.crop = crop; else delete o.crop;
   o.xp = (Array.isArray(o.xp) ? o.xp : []).filter(x => x && x.id).slice(0, 200).map(x => withPic({
     id: String(x.id), type: String(x.type || 'other'), name: String(x.name || 'Extra page').slice(0, 60),
     place: x.place === 'before' ? 'before' : 'after',
@@ -2269,7 +2293,7 @@ const PSEC_DEF = { skip: false, pic: false };
 const psecState = (() => { try { const o = JSON.parse(lsGet(KEY + '-psec') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
 const psecOpen = k => (Object.prototype.hasOwnProperty.call(psecState, k) ? !!psecState[k] : PSEC_DEF[k] !== false);
 const psec = (k, title, body, cnt) => `<details class="tpl inpop psec" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</summary><div class="tplbody">${body}</div></details>`;
-const miniTwirl = (k, title, body) => `<details class="mini" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+const miniTwirl = (k, title, body) => `<details class="mini" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span></summary>${body}</details>`;
 function hoursSec(h, f) {
   if (!state.settings.hours) return '';
   return psec('hours', 'Hours on this page', `<div class="hrs"><input type="number" inputmode="decimal" min="0" step="0.25" data-f="${f}" value="${h || ''}" placeholder="0" aria-label="Hours on this page"><button class="chipbtn" data-a="hours-add" data-h="0.25">+15m</button><button class="chipbtn" data-a="hours-add" data-h="0.5">+30m</button><button class="chipbtn" data-a="hours-add" data-h="1">+1h</button></div>`, h ? fmtH(h) : '');
@@ -2326,8 +2350,10 @@ async function addPic(d, file) {
     picLocal[path] = img.data;
     const t = picTarget(d);
     if (!t) { picDel({ path, sha }); return; }
-    const old = t.get();
-    t.set({ path, sha, w: img.w, h: img.h, at: Date.now() });
+    const old = t.get(), np = { path, sha, w: img.w, h: img.h, at: Date.now() };
+    const proj = state.projects.find(x => x.id === d.pid), is = proj && proj.issues.find(x => x.n === d.n);
+    if (d.kind === 'page' && is && is.crop) np.crop = cropFit(is.crop, img.w, img.h);
+    t.set(np);
     undo.hint = 'pic';
     if (ui.picBusy === key) ui.picBusy = null;
     commit();
@@ -2340,23 +2366,65 @@ async function addPic(d, file) {
     if (ui.picBusy === key) { ui.picBusy = null; if (ui.sheet) renderSheet(false); }
   }
 }
-// The page's picture, folded into the progress card. It only loads once you open the twirl.
-function picSec(d, pic) {
-  if (!d || (!pic && sync.viewOnly)) return '';
+// The trimmed page shape, from the project's trim size (6 5/8 x 10 1/4 for The Crucibleborn). Letter size if there's none.
+function inches(t) {
+  const m = String(t || '').trim().match(/^(\d+(?:\.\d+)?)?(?:\s*(\d+)\/(\d+))?$/);
+  if (!m || (!m[1] && !m[2])) return 0;
+  return (+m[1] || 0) + (m[2] ? +m[2] / +m[3] : 0);
+}
+const trimRatio = () => { const w = inches(P.trimW), h = inches(P.trimH); return w && h ? w / h : 8.5 / 11; };
+// The picture fills the width of its box. With a crop, the box takes the trim shape and only the part inside shows.
+function picView(d, pic) {
+  const src = esc(picLocal[pic.path] || picUrl(pic.path)), c = pic.w && pic.h ? pic.crop : null;
+  const img = c ? `<img src="${src}" alt="Picture of ${esc(d.label)}" loading="lazy" style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%">`
+    : `<img src="${src}" alt="Picture of ${esc(d.label)}" loading="lazy"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}>`;
+  return `<div class="picbox${c ? ' cropped' : ''}"${c ? ` style="aspect-ratio:${(c.w * pic.w / (c.h * pic.h)).toFixed(4)}"` : ''}><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the whole picture of ${esc(d.label)}">${img}</a>
+    <p class="picgone">This picture didn't load. You might be offline, or it was removed from GitHub.</p></div>`;
+}
+function picBody(d, pic) {
   const edit = !sync.viewOnly && !!sync.token, busy = ui.picBusy === picKey(d);
   const pick = label => `<label class="btn ${pic ? 'ghost' : 'blue'} small filebtn">${label}<input type="file" accept="image/*" data-pic="1" class="vh"></label>`;
-  let body;
   if (pic) {
-    body = `<div class="picbox"><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the picture of ${esc(d.label)} full size"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Picture of ${esc(d.label)}" loading="lazy"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}></a>
-      <p class="picgone">This picture didn't load. You might be offline, or it was removed from GitHub.</p></div>
-      <p class="fine">${busy ? 'Saving the new picture…' : `Added ${fmtDay(pic.at)}. Tap it to see it full size.`}</p>
-      ${edit && !busy ? `<div class="notebar">${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
-  } else if (edit) {
-    body = busy ? '<p class="fine" style="margin-top:0">Saving the picture…</p>' : `${pick('Add a picture')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
-  } else {
-    body = '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
+    return `${picView(d, pic)}
+      <p class="fine">${busy ? 'Saving the new picture…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole picture${pic.crop ? ', past the crop line' : ''}.`}</p>
+      ${edit && !busy ? `<div class="notebar">${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
   }
-  return `<details class="mini pictw" data-pkey="pic"${psecOpen('pic') ? ' open' : ''}><summary>Picture${pic ? `<span class="cnt">Added ${fmtDay(pic.at)}</span>` : ''}</summary><div class="pictw-body">${body}</div></details>`;
+  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the picture…</p>' : `${pick('Add a picture')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
+  return '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
+}
+function scriptBody(d, p) {
+  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>' });
+}
+// Picture and Script sit as tabs under the progress bar. Tap one to open it and tap it again to close it. The open tab
+// stays open from page to page. A dot means that page has one.
+function cardTabs(d, p, story) {
+  if (!d) return '';
+  let tabs = [['pic', 'Picture', !!p.pic]].concat(story ? [['script', 'Script', !!String(p.script || '').trim()]] : []);
+  if (sync.viewOnly) tabs = tabs.filter(t => t[2]);
+  if (!tabs.length) return '';
+  const cur = tabs.some(t => t[0] === psecState.ptab) ? psecState.ptab : '';
+  return `<div class="ctabs" role="tablist" aria-label="More about this page">${tabs.map(([id, l, has]) => `<button class="ctab${cur === id ? ' on' : ''}" role="tab" aria-selected="${cur === id}" data-a="ptab" data-t="${id}">${l}${has ? '<i class="cdot" aria-label=", has one"></i>' : ''}</button>`).join('')}</div>
+    ${cur ? `<div class="ctabbody">${cur === 'pic' ? picBody(d, p.pic) : scriptBody(d, p)}</div>` : ''}`;
+}
+/* ---- crop: a frame in the page's shape that you drag onto the crop line ---- */
+function cropFit(c, W, H) {
+  const r = trimRatio(), maxW = Math.min(1, H * r / W);
+  const w = clamp(c.w, 0.05, maxW), h = w * W / (H * r);
+  return { x: clamp(c.x, 0, 1 - w), y: clamp(c.y, 0, 1 - h), w, h };
+}
+function sheetCrop(iss) {
+  const d = ui.sheet.d, t = picTarget(d), pic = t && t.get();
+  if (!pic) return '';
+  const c = ui.crop, story = d.kind === 'page';
+  return `<div class="sh-head"><button class="round white" data-a="crop-cancel" aria-label="Back">${ICON.back}</button><h3>Crop the picture<small>${esc(cap(d.label))}, Issue ${d.n}</small></h3>${closeBtn}</div>
+    <p class="fine" style="margin-top:0">Drag the frame onto the crop line, and use the slider to size it. The frame keeps the shape of your trimmed page. Tapping the picture later still shows the whole thing.</p>
+    <div class="cropwrap"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="" draggable="false"><div class="cropframe" data-crop="frame" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.h * 100}%"></div></div>
+    <label class="field"><span>Frame size</span><input type="range" data-f="cropsize" min="5" max="${Math.round(cropFit({ x: 0, y: 0, w: 1 }, pic.w, pic.h).w * 1000)}" step="1" value="${Math.round(c.w * 1000)}"></label>
+    <div class="btnrow col">${story ? `<button class="btn blue" data-a="crop-save" data-all="1">Use on every page in Issue ${d.n}</button>` : ''}<button class="btn${story ? ' ghost' : ' blue'}" data-a="crop-save">Use on this page${story ? ' only' : ''}</button>${pic.crop ? '<button class="btn ghost" data-a="crop-none">Show the whole picture</button>' : ''}</div>`;
+}
+function cropDraw() {
+  const f = $('#sheet .cropframe'), c = ui.crop;
+  if (f && c) Object.assign(f.style, { left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%' });
 }
 function sheetPage(iss, i) {
   const p = iss.pg[i], st = enabled(), nx = nextStep(p, st), nsk = st.filter(s => skipped(p, s)).length;
@@ -2365,18 +2433,18 @@ function sheetPage(iss, i) {
       <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
       <button class="round white" data-a="sheet-next" ${i >= iss.pages - 1 ? 'disabled' : ''} aria-label="Next page">${ICON.chevR}</button>
       ${closeBtn}</div>
-    ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), picSec(picDesc(), p.pic))}
+    ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), cardTabs(picDesc(), p, true))}
     ${psec('stages', 'Stages', `${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)} done!</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}<ul class="stagelist">${st.map(s => {
       if (skipped(p, s)) return `<li><button class="srow na" data-a="stage-toggle" data-s="${s.id}" aria-disabled="true"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}<small>Not needed on this page</small></span><span class="box">${ICON.minus}</span></button></li>`;
       const on = sDone(p, s), f = sFrac(p, s), pp = perPanel(p, s);
       return `<li><button class="srow${on ? ' on' : f > 0 ? ' part' : ''}" data-a="stage-toggle" data-s="${s.id}" aria-pressed="${on}"><span class="sic" style="--c:${s.color}">${ICON[s.icon]}</span><span class="sname">${esc(s.name)}${pp ? `<small>${Math.round(f * p.pn.length)} of ${p.pn.length} panels</small>` : ''}</span><span class="box">${ICON.check}</span></button></li>`; }).join('')}</ul>`, `${st.filter(s => sDone(p, s)).length} of ${st.length} done`)}
-    ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
-      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
     ${panelSection(p)}
     ${fxSection(p)}
     ${hoursSec(p.h, 'phours')}
-    ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true }), notesCnt(p.note))}`;
+    ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true }), notesCnt(p.note))}
+    ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
+      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}`;
 }
 function fxList(p, pl, k) {
   const items = p.fx.filter(f => (f.pl || null) === (pl || null));
@@ -2438,9 +2506,10 @@ function noteBlock(key, f, value, placeholder, o) {
   const has = !!String(value || '').trim();
   const open = o.bare ? '<div class="noteblock bare">' : '<div class="field noteblock"><span>Notes</span>';
   if (ui.noteEdit !== key) {
+    if (sync.viewOnly && o.bare) return `${open}${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${esc(value)}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}</div>`;
     return `${open}
-      ${has ? `<div class="noteview">${esc(value)}</div>` : '<div class="noteview empty">No notes yet.</div>'}
-      <div class="notebar"><button class="btn small ${has ? 'ghost' : 'blue'} end" data-a="note-edit" data-k="${esc(key)}">${has ? 'Edit' : 'Add notes'}</button></div></div>`;
+      ${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${esc(value)}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}
+      <div class="notebar">${has ? '' : o.extra || ''}<button class="btn small ${has || o.extra ? 'ghost' : 'blue'} end" data-a="note-edit" data-k="${esc(key)}">${has ? 'Edit' : o.add || 'Add notes'}</button></div></div>`;
   }
   return `${open}
     <textarea class="grow" data-f="${f}"${o.attrs || ''} rows="3" placeholder="${esc(placeholder)}">${esc(value)}</textarea>
@@ -2454,7 +2523,7 @@ function sheetExtra(iss, xid) {
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
-    ${pageBar(spFrac(p), hexOf(c.cover), picSec(picDesc(), p.pic))}
+    ${pageBar(spFrac(p), hexOf(c.cover), cardTabs(picDesc(), p, false))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
     ${hoursSec(p.h, 'xhours')}
     ${psec('notes', 'Notes', noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders', { bare: true }), notesCnt(p.note))}
@@ -2463,7 +2532,7 @@ function sheetExtra(iss, xid) {
 function sheetXPage(iss, id) {
   const x = xpOf(iss, id);
   return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
-    ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), picSec(picDesc(), x.pic))}
+    ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), cardTabs(picDesc(), x, false))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
       <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
     ${hoursSec(x.h, 'xphours')}
@@ -2580,6 +2649,7 @@ function renderSheet(first) {
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   else if (s.type === 'sync') body = sheetSync();
+  else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
   const old = $('.panel', el);
   let top = null;
@@ -2686,7 +2756,7 @@ function render() {
   undoShow();
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything.
-const VIEW_OK = new Set(['mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -3216,6 +3286,61 @@ const A = {
   'pn-step': el => setPanels(curIss(), ui.sheet.p, curIss().pg[ui.sheet.p].pn.length + (+el.dataset.d)),
   'pn-stage': el => setPanelStage(curIss(), ui.sheet.p, +el.dataset.k, el.dataset.s),
   'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
+  'ptab': el => {
+    psecState.ptab = psecState.ptab === el.dataset.t ? '' : el.dataset.t;
+    lsSet(KEY + '-psec', JSON.stringify(psecState));
+    ui.noteEdit = null;
+    renderSheet(false);
+  },
+  // One tap pastes whatever's copied. If the phone won't share the clipboard, the box opens for a normal paste.
+  'script-paste': () => {
+    const d = picDesc(), key = d && `s:${d.pid}:${d.n}:${d.id}`;
+    if (!d || d.kind !== 'page') return;
+    const typeIt = () => { ui.noteEdit = key; renderSheet(false); const ta = $('#sheet .noteblock textarea'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } };
+    if (!navigator.clipboard || !navigator.clipboard.readText) { typeIt(); return; }
+    navigator.clipboard.readText().then(text => {
+      const t = picTarget(d), pg = t && state.projects.find(x => x.id === d.pid).issues.find(x => x.n === d.n).pg[d.id];
+      text = String(text || '').replace(/\r\n?/g, '\n').trim();
+      if (!pg || !text) { typeIt(); return; }
+      pg.script = text.slice(0, 20000);
+      commit();
+      toast('Script pasted', 1);
+    }, typeIt);
+  },
+  'crop-open': () => {
+    const d = picDesc(), t = d && picTarget(d), pic = t && t.get();
+    if (!pic || !pic.w || !pic.h) return;
+    const proj = state.projects.find(x => x.id === d.pid), is = proj && proj.issues.find(x => x.n === d.n);
+    const start = pic.crop || (d.kind === 'page' && is && is.crop) || null;
+    const full = cropFit({ x: 0, y: 0, w: 1 }, pic.w, pic.h);
+    ui.crop = start ? cropFit(start, pic.w, pic.h) : cropFit({ x: (1 - full.w * 0.9) / 2, y: (1 - full.h * 0.9) / 2, w: full.w * 0.9 }, pic.w, pic.h);
+    ui.sheet = { type: 'crop', d, from: ui.sheet };
+    renderSheet(false);
+    $('#sheet .panel').scrollTop = 0;
+  },
+  'crop-cancel': () => { ui.sheet = ui.sheet.from; ui.crop = null; renderSheet(false); },
+  'crop-save': el => {
+    const s0 = ui.sheet, d = s0.d, t = picTarget(d), pic = t && t.get();
+    if (!pic || !ui.crop) return;
+    const c = normCrop(ui.crop);
+    if (!c) return;
+    if (el.dataset.all) {
+      const is = state.projects.find(x => x.id === d.pid).issues.find(x => x.n === d.n);
+      is.crop = c;
+      is.pg.forEach(pg => { if (pg.pic && pg.pic.w && pg.pic.h) pg.pic.crop = normCrop(cropFit(c, pg.pic.w, pg.pic.h)); });
+    } else pic.crop = c;
+    ui.sheet = s0.from; ui.crop = null;
+    commit();
+    toast(el.dataset.all ? `Every picture in Issue ${d.n} uses this crop now` : 'Crop saved', 1);
+  },
+  'crop-none': () => {
+    const s0 = ui.sheet, t = picTarget(s0.d), pic = t && t.get();
+    if (!pic) return;
+    delete pic.crop;
+    ui.sheet = s0.from; ui.crop = null;
+    commit();
+    toast('Showing the whole picture', 1);
+  },
   'pic-del': () => {
     const d = picDesc(), t = d && picTarget(d), old = t && t.get();
     if (!old || !confirm('Remove this picture? It goes away on your other devices too.')) return;
@@ -3285,6 +3410,15 @@ document.addEventListener('input', e => {
   if (f === 'title') iss.title = el.value;
   else if (f === 'inotes') iss.notes = el.value;
   else if (f === 'pnote') { const t = sheetTarget(); if (t) t.note = el.value; }
+  else if (f === 'pscript') { const t = sheetTarget(); if (t && ui.sheet.type === 'page') { if (el.value.trim()) t.script = el.value.slice(0, 20000); else delete t.script; } }
+  else if (f === 'cropsize') {
+    const t = ui.sheet && ui.sheet.type === 'crop' && picTarget(ui.sheet.d), pic = t && t.get();
+    if (!pic || !ui.crop) return;
+    const c = ui.crop, cx = c.x + c.w / 2, cy = c.y + c.h / 2, w = +el.value / 1000, h = w * pic.w / (pic.h * trimRatio());
+    ui.crop = cropFit({ x: cx - w / 2, y: cy - h / 2, w }, pic.w, pic.h);
+    cropDraw();
+    return;
+  }
   else if (f === 'xnote' || f === 'xpnote') { const t = sheetTarget(); if (t) t.note = el.value; }
   else if (f === 'xpname') { const t = sheetTarget(); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
@@ -3448,6 +3582,25 @@ $('#importfile').addEventListener('change', e => {
   };
   rd.readAsText(file);
 });
+// Dragging the crop frame moves it over the picture. The page doesn't scroll while you drag.
+let cropDrag = null;
+document.addEventListener('pointerdown', e => {
+  const f = e.target.closest && e.target.closest('[data-crop="frame"]');
+  if (!f || !ui.crop) return;
+  const box = f.parentNode.getBoundingClientRect();
+  cropDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, c0: Object.assign({}, ui.crop), bw: box.width, bh: box.height };
+  try { f.setPointerCapture(e.pointerId); } catch (er) {}
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!cropDrag || e.pointerId !== cropDrag.id) return;
+  const t = ui.sheet && ui.sheet.type === 'crop' && picTarget(ui.sheet.d), pic = t && t.get();
+  if (!pic) return;
+  const c0 = cropDrag.c0;
+  ui.crop = cropFit({ x: c0.x + (e.clientX - cropDrag.x0) / cropDrag.bw, y: c0.y + (e.clientY - cropDrag.y0) / cropDrag.bh, w: c0.w }, pic.w, pic.h);
+  cropDraw();
+});
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (cropDrag && e.pointerId === cropDrag.id) cropDrag = null; }));
 document.addEventListener('error', e => { const t = e.target, b = t && t.tagName === 'IMG' && t.closest('.picbox'); if (b) b.classList.add('gone'); }, true);
 document.addEventListener('toggle', e => {
   const d = e.target;

@@ -31,7 +31,7 @@ const labs = loc => loc.locator('.mp em').allTextContents();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 11, st.v);
+ok('migrates to the newest version', st.v === 12, st.v);
 ok('The Crucibleborn gets its trim size and guide link', st.projects[0].trimW === '6 5/8' && st.projects[0].trimH === '10 1/4' && st.projects[0].guide.includes('AC2TNs2dDewm76DLAwpfo7'));
 ok('a saved Book tab opens Pages', (await tabOn()) === 'Pages');
 ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
