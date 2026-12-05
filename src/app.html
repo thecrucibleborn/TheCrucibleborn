@@ -761,6 +761,32 @@ button.mb:active{transform:translate(1px,1px)}
 .guidelink{display:flex;justify-content:center;margin:2px 0 18px}
 .guidelink .btn svg{width:28px;height:28px;flex:none}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
+/* Whole-script paste */
+.field textarea.imptext{min-height:120px;max-height:38vh;font-size:15px;line-height:1.45}
+.impsum{margin:16px 0 8px;font-size:15px;font-weight:600;line-height:1.4}
+.impgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.impc{position:relative;display:flex;flex-direction:column;gap:1px;padding:6px 9px 7px;font-size:13px;line-height:1.25;background:#fff;border:2px solid var(--ink);border-radius:10px}
+.impc b{font-size:15.5px;font-weight:700}
+.impc span{color:var(--ink2)}
+.impc.keep{border-style:dashed}
+.impc.past{opacity:.5;border-style:dashed}
+.impc.flag::after{content:'';position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--hot)}
+.impcheck{margin-top:12px;padding:11px 14px;font-size:14px;line-height:1.4;background:var(--pinkpale);border:2px solid var(--ink);border-radius:14px}
+.impcheck ul{margin:6px 0 0;padding-left:20px}
+.impcheck li{margin:2px 0}
+.impcheck p{margin:8px 0 0;color:var(--ink2)}
+/* Sideways swipes on an open page belong to the tracker, so the browser doesn't treat them as Back. */
+#sheet .panel{touch-action:pan-y pinch-zoom}
+html:has(body.sheet-open),body.sheet-open{overscroll-behavior-x:none}
+/* Changing pages slides the new page in from the side it came from. */
+@keyframes slideL{from{transform:translateX(34px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes slideR{from{transform:translateX(-34px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes bumpL{0%,100%{transform:none}40%{transform:translateX(-12px)}}
+@keyframes bumpR{0%,100%{transform:none}40%{transform:translateX(12px)}}
+#sheet .panel.slide-l > :not(.sh-head){animation:slideL .22s ease-out}
+#sheet .panel.slide-r > :not(.sh-head){animation:slideR .22s ease-out}
+#sheet .panel.bump-l > :not(.sh-head){animation:bumpL .26s ease-out}
+#sheet .panel.bump-r > :not(.sh-head){animation:bumpR .26s ease-out}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
 </style>
@@ -940,9 +966,11 @@ const DEFAULT_PAPERS = [
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 12;
+const SCHEMA = 13;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
-const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7' };
+const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
+// Where the print guide used to live, before it got its own page on the site.
+const OLD_GUIDE = 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7';
 function newIssue(n) {
   return { id: uid(), n, title: '', pages: 0, pg: [], xp: [], ex: {}, ck: {}, todos: [],
     colors: { cover: null, story: null, insert: null, match: true, tentative: false },
@@ -1090,6 +1118,8 @@ function normProject(s, ver) {
   out.trimW = typeof s.trimW === 'string' ? s.trimW.trim().slice(0, 12) : pd.trimW;
   out.trimH = typeof s.trimH === 'string' ? s.trimH.trim().slice(0, 12) : pd.trimH;
   out.guide = typeof s.guide === 'string' && (!s.guide || /^https?:\/\/\S+$/i.test(s.guide)) ? s.guide.slice(0, 300) : pd.guide;
+  // Version 13 moves the guide to the comic's site.
+  if (out.guide === OLD_GUIDE) out.guide = CB_PRINT.guide;
   // Version 9 moved the insert switch from the project to each issue. A project that had inserts off keeps them off.
   if (s.inserts === false) out.issues.forEach(i => { i.inserts = false; });
   // Version 6 adds a "Formatted for InDesign" step to every non-story page, so each one has a step that proves it's ready.
@@ -1893,7 +1923,8 @@ const activeFilter = iss => (ui.filter && ui.filter.p === P.id && ui.filter.i ==
 function storyCard(iss, S, pm) {
   if (!iss.pages) {
     return sec('i-story', ICON.thumbs, 'Story pages', `${pagesStepper(iss)}
-      <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. After that, you can change it on the Print tab, under Pages and sheets.</p>`);
+      <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. After that, you can change it on the Print tab, under Pages and sheets.</p>
+      <div class="btnrow"><button class="btn ghost small stack" data-a="imp-open" data-i="${iss.n}">Or paste the whole script<small>The page count comes from it</small></button></div>`);
   }
   const st = S.st, f = activeFilter(iss);
   const miss = f ? iss.pg.filter(p => !sDone(p, f)).length : 0;
@@ -1907,7 +1938,7 @@ function storyCard(iss, S, pm) {
   const tools = `<div class="heroseg" role="tablist" aria-label="What to show"><button class="${pageView === 'grid' ? 'on' : ''}" data-a="pview" data-v="grid" role="tab" aria-selected="${pageView === 'grid'}">Pages</button><button class="${pageView === 'list' ? 'on' : ''}" data-a="pview" data-v="list" role="tab" aria-selected="${pageView === 'list'}">Panel counts</button></div>`;
   const body = `${chips}${hint}${note}
     ${pageView === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
-    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button></div>
+    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button><button class="btn ghost small stack" data-a="imp-open" data-i="${iss.n}">Paste the whole script<small>It splits into pages, with panel counts</small></button></div>
     <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>.</p>`;
   return sec('i-story', ICON.thumbs, 'Story pages', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
 }
@@ -2393,14 +2424,192 @@ function picBody(d, pic) {
   return '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
 }
 function scriptBody(d, p) {
-  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>' });
+  const whole = !p.script && !sync.viewOnly ? `<p class="fine">Have the script for the whole issue? <button class="linkbtn" data-a="imp-open" data-i="${d.n}">Paste it all at once</button> and every page gets its part.</p>` : '';
+  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>' }) + whole;
+}
+
+/* ================= whole-script paste =================
+   Paste a whole issue's script and it gets split up by page. A line like PAGE 5 or PAGE 16 & 17, on its own, starts a
+   page. Lines that start with P1, P2 and so on count as panels (P2.5 and P1.2 count too, since they're extra panels).
+   Anything above the first page line, like notes and a key, stays out. */
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENW = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+function numWord(t) {
+  t = String(t || '').toLowerCase().trim();
+  if (/^\d{1,3}$/.test(t)) return +t;
+  const m = t.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-]+(one|two|three|four|five|six|seven|eight|nine))?$/);
+  if (m) return TENW[m[1]] + (m[2] ? NUMW.indexOf(m[2]) : 0);
+  const k = NUMW.indexOf(t);
+  return k > 0 ? k : null;
+}
+const SNUM = '(\\d{1,3}|[a-z]+(?:[\\s-][a-z]+)?)';
+const HEAD_RE = new RegExp(`^\\s*pages?\\s*${SNUM}(?:\\s*(&|and|\\+|/|,|-|\u2013|\u2014|to|thru|through)\\s*${SNUM})?\\s*(?:\\([^)]*\\))?\\s*[:.]?\\s*$`, 'i');
+// The page numbers a heading line covers: PAGE 5 is [5], PAGE 16 & 17 is [16, 17], PAGES 6-8 is [6, 7, 8].
+function scriptHead(line) {
+  if (line.length > 60) return null;
+  const m = line.match(HEAD_RE);
+  if (!m) return null;
+  const a = numWord(m[1]);
+  if (!a) return null;
+  if (!m[3]) return [a];
+  const b = numWord(m[3]);
+  if (!b || b === a) return [a];
+  if (/^(?:&|and|\+|\/|,)$/i.test(m[2]) || b < a) return [a, b];
+  if (b - a > 10) return null;
+  return Array.from({ length: b - a + 1 }, (_, k) => a + k);
+}
+// "P4 RB" is panel 4. "P1.2 RA" is its own panel too. "P3 thru p6 a small squares" talks about panels, so it isn't one.
+function panelMark(line) {
+  const m = line.match(/^\s*(?:panel\s*|p\s?)(\d{1,2})(?:\s*\.\s*(\d{1,2}))?(?!\d)(.*)$/i);
+  if (!m) return null;
+  const rest = m[3].replace(/\([^)]*\)/g, ' ');
+  if (/\b(?:p|panel)\s?\d/i.test(rest) || /^\s*(?:=|-|\u2013|\u2014|thru|through|to|&|and)\s*\d/i.test(rest) || /^\s*=/.test(rest)) return null;
+  return m[2] ? `${+m[1]}.${+m[2]}` : String(+m[1]);
+}
+// Little things worth a second look, like two P5s on one page or a page that goes from P2 to P4.
+function panelFlags(labels) {
+  const seen = {}, out = [];
+  labels.forEach(l => { seen[l] = (seen[l] || 0) + 1; });
+  Object.keys(seen).forEach(l => { if (seen[l] > 1) out.push(`has P${l} ${seen[l] === 2 ? 'twice' : seen[l] + ' times'}`); });
+  const mains = new Set(labels.map(l => parseInt(l, 10))), top = Math.max(0, ...mains), skip = [];
+  for (let k = 1; k <= top; k++) if (!mains.has(k)) skip.push('P' + k);
+  if (skip.length) out.push(`skips ${joinList(skip)}`);
+  return out;
+}
+function parseScript(text) {
+  const lines = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+  const out = { pages: [], pre: false };
+  let cur = null;
+  for (const line of lines) {
+    const nums = scriptHead(line);
+    if (nums) { cur = { nums, head: line.trim(), lines: [] }; out.pages.push(cur); continue; }
+    if (cur) cur.lines.push(line.replace(/\s+$/, ''));
+    else if (line.trim()) out.pre = true;
+  }
+  out.pages.forEach(b => {
+    while (b.lines.length && !b.lines[0].trim()) b.lines.shift();
+    while (b.lines.length && !b.lines[b.lines.length - 1].trim()) b.lines.pop();
+    const body = b.lines.join('\n'), labels = b.lines.map(panelMark).filter(Boolean);
+    // A spread keeps its heading, so both pages show it's shared.
+    b.text = b.nums.length > 1 && body ? `${b.head}\n${body}` : body;
+    b.panels = labels.length;
+    b.flags = panelFlags(labels);
+    delete b.lines;
+  });
+  return out;
+}
+const blockLabel = b => b.nums.length === 2 ? `${b.nums[0]} & ${b.nums[1]}` : b.nums.length > 2 ? `${b.nums[0]} to ${b.nums[b.nums.length - 1]}` : String(b.nums[0]);
+// The switches remember how you left them, except adding pages, which starts on each time.
+const impOpts = { script: true, panels: true, redo: false, grow: true };
+try { const o = JSON.parse(lsGet(KEY + '-imp') || '{}'); ['script', 'panels', 'redo'].forEach(k => { if (typeof o[k] === 'boolean') impOpts[k] = o[k]; }); } catch (e) {}
+// What pasting this script would change in this issue, before anything is changed.
+function impPlan(iss, text, o) {
+  const sc = parseScript(text), N = iss.pages;
+  const top = sc.pages.reduce((m, b) => Math.max(m, ...b.nums), 0);
+  const grow = !!o.grow && top > N && top <= 400, total = grow ? top : N;
+  const per = new Map(), twice = new Set();
+  sc.pages.forEach(b => b.nums.forEach(n => {
+    const at = per.get(n);
+    if (at) { twice.add(n); at.text = [at.text, b.text].filter(Boolean).join('\n\n'); at.panels += b.panels; at.spread = at.spread || b.nums.length > 1; }
+    else per.set(n, { text: b.text, panels: b.panels, spread: b.nums.length > 1 });
+  }));
+  let replace = 0, diff = 0;
+  const jobs = [];
+  per.forEach((v, n) => {
+    if (n > total) return;
+    const pg = n <= N ? iss.pg[n - 1] : null, have = pg ? pg.pn.length : 0;
+    if (pg && pg.script && v.text && pg.script !== v.text) replace++;
+    let pn = 0;
+    if (!v.spread && v.panels > 0 && v.panels !== have) {
+      if (!have) pn = v.panels;
+      else { diff++; if (o.redo) pn = v.panels; }
+    }
+    jobs.push({ n, text: v.text, script: !!v.text && (!pg || pg.script !== v.text), pn, have, spread: v.spread });
+  });
+  jobs.sort((a, b) => a.n - b.n);
+  const missing = [];
+  if (sc.pages.length) for (let n = 1; n <= total; n++) if (!per.has(n)) missing.push(n);
+  const past = [...per.keys()].filter(n => n > total).sort((a, b) => a - b);
+  const nScript = o.script ? jobs.filter(j => j.script).length : 0, nPanels = o.panels ? jobs.filter(j => j.pn).length : 0;
+  return { sc, N, top, total, grow, per, jobs, twice: [...twice].sort((a, b) => a - b), replace, diff, missing, past, nScript, nPanels, any: nScript + nPanels > 0 || grow };
+}
+const pagesText = a => (a.length === 1 ? `page ${a[0]}` : a.length > 8 ? `${a.length} pages` : `pages ${joinList(a.map(String))}`);
+function impBox(iss, plan, o) {
+  const sc = plan.sc, spreads = sc.pages.filter(b => b.nums.length > 1);
+  const panSub = !o.panels ? 'Panel counts stay the way they are.'
+    : `${o.redo && plan.diff ? 'Pages that already have panels change too.' : 'Only pages with no panels yet.'}${spreads.length ? ` Spreads like ${blockLabel(spreads[0])} stay at 0 so you can split them yourself.` : ''}`;
+  const more = plan.top - plan.N;
+  const tgs = `<div class="toggles">
+    ${tg('imp-tg', o.script, "Put each page's script on its page", 'data-k="script"', plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.')}
+    ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', 'data-k="panels"', panSub)}
+    ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', 'data-k="redo"', `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`) : ''}
+    ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, 'data-k="grow"', `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`) : ''}
+  </div>`;
+  if (!String(ui.sheet.text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan)}`;
+  if (!sc.pages.length) return `${tgs}<div class="impcheck"><b>No pages found yet</b><p>Each page needs a line like PAGE 1 on its own, with the script for that page under it.</p></div>${impGo(iss, plan)}`;
+  const covered = plan.per.size;
+  const chips = sc.pages.map(b => {
+    const n = b.nums[0], out = b.nums.every(k => k > plan.total), pg = n <= plan.N ? iss.pg[n - 1] : null, have = pg ? pg.pn.length : 0;
+    let sub, cls = '';
+    if (out) { sub = 'past the end'; cls = ' past'; }
+    else if (b.nums.length > 1) sub = 'spread';
+    else if (!b.panels) sub = have ? `keeps ${have}` : 'no panels';
+    else if (have && have !== b.panels && !(o.panels && o.redo)) { sub = `keeps ${have}`; cls = ' keep'; }
+    else sub = `${b.panels} ${plural(b.panels, 'panel')}`;
+    if (b.flags.length || plan.twice.some(k => b.nums.includes(k))) cls += ' flag';
+    return `<div class="impc${cls}"><b>${blockLabel(b)}</b><span>${sub}</span></div>`;
+  }).join('');
+  const notes = [];
+  sc.pages.forEach(b => b.flags.forEach(f => notes.push(`Page ${blockLabel(b)} ${f}.`)));
+  if (plan.twice.length) notes.push(`${plan.twice.length === 1 ? `Page ${plan.twice[0]} shows` : `Pages ${joinList(plan.twice.map(String))} show`} up twice in the script, so both parts go on ${plan.twice.length === 1 ? 'that page' : 'those pages'}.`);
+  if (plan.missing.length) notes.push(`The script has nothing for ${pagesText(plan.missing)}.`);
+  if (plan.past.length) notes.push(`${plan.past.length === 1 ? `Page ${plan.past[0]} is` : `Pages ${joinList(plan.past.map(String))} are`} past the end of this issue, so ${plan.past.length === 1 ? 'it stays' : 'they stay'} out.`);
+  return `${tgs}
+    <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${sc.pre ? ' The notes above the first page stay out.' : ''}</p>
+    <div class="impgrid">${chips}</div>
+    ${notes.length ? `<div class="impcheck"><b>Worth a look</b><ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>The panel counts come from how many P lines each page has. You can fix any of them later in Panel counts.</p></div>` : ''}
+    ${impGo(iss, plan)}`;
+}
+function impGo(iss, plan) {
+  return `<button class="btn big" data-a="imp-go" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
+    ${sync.token ? '<p class="fine">Heads up: scripts sync to GitHub with the rest of your progress. The tracker hides them from visitors, but the repo is public, so anyone who digs through it could read them.</p>' : ''}`;
+}
+function sheetImport(iss) {
+  const s = ui.sheet, text = s.text || '', back = s.from && s.from.type === 'page';
+  return `<div class="sh-head">${back ? `<button class="round white" data-a="imp-close" aria-label="Back to page ${s.from.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>'}<h3>Paste the whole script<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
+    <p class="fine" style="margin-top:0">A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
+    <div class="btnrow"><button class="btn blue small" data-a="imp-paste">Paste from the clipboard</button>${text ? '<button class="btn ghost small" data-a="imp-clear">Clear</button>' : ''}</div>
+    <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
+    <div class="impbox">${impBox(iss, impPlan(iss, text, impOpts), impOpts)}</div>`;
+}
+function impRefresh() {
+  const box = $('#sheet .impbox'), iss = curIss();
+  if (!box || !iss || !ui.sheet || ui.sheet.type !== 'scriptimp') return;
+  box.innerHTML = impBox(iss, impPlan(iss, ui.sheet.text || '', impOpts), impOpts);
+}
+const panelsBusy = (p, n) => { const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id)); return gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl)); };
+function impApply(iss, plan, o) {
+  const N0 = iss.pages;
+  let skip = new Set();
+  const risky = o.panels ? plan.jobs.filter(j => j.pn && j.n <= N0 && j.pn < j.have && panelsBusy(iss.pg[j.n - 1], j.pn)).map(j => j.n) : [];
+  if (risky.length && !confirm(`${risky.length === 1 ? `Page ${risky[0]} would lose panels that have` : `Pages ${joinList(risky.map(String))} would lose panels that have`} progress or touch-ups. Change ${risky.length === 1 ? 'it' : 'them'} anyway?`)) skip = new Set(risky);
+  if (plan.grow) { while (iss.pg.length < plan.total) iss.pg.push(newPage()); iss.pages = plan.total; }
+  let ns = 0, np = 0;
+  plan.jobs.forEach(j => {
+    const pg = iss.pg[j.n - 1];
+    if (!pg) return;
+    if (o.script && j.script) { pg.script = j.text.slice(0, 20000); ns++; }
+    if (o.panels && j.pn && !skip.has(j.n) && panelsTo(iss, j.n - 1, j.pn, true)) np++;
+  });
+  return { ns, np, added: iss.pages - N0 };
 }
 // Picture and Script sit as tabs under the progress bar. Tap one to open it and tap it again to close it. The open tab
 // stays open from page to page. A dot means that page has one.
 function cardTabs(d, p, story) {
   if (!d) return '';
   let tabs = [['pic', 'Picture', !!p.pic]].concat(story ? [['script', 'Script', !!String(p.script || '').trim()]] : []);
-  if (sync.viewOnly) tabs = tabs.filter(t => t[2]);
+  // Visitors see a picture if there is one. Scripts stay yours, since they give the story away.
+  if (sync.viewOnly) tabs = tabs.filter(t => t[2] && t[0] !== 'script');
   if (!tabs.length) return '';
   const cur = tabs.some(t => t[0] === psecState.ptab) ? psecState.ptab : '';
   return `<div class="ctabs" role="tablist" aria-label="More about this page">${tabs.map(([id, l, has]) => `<button class="ctab${cur === id ? ' on' : ''}" role="tab" aria-selected="${cur === id}" data-a="ptab" data-t="${id}">${l}${has ? '<i class="cdot" aria-label=", has one"></i>' : ''}</button>`).join('')}</div>
@@ -2649,6 +2858,7 @@ function renderSheet(first) {
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   else if (s.type === 'sync') body = sheetSync();
+  else if (s.type === 'scriptimp') { if (!iss) { closeSheet(); return; } body = sheetImport(iss); }
   else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
   const old = $('.panel', el);
@@ -2852,7 +3062,7 @@ function setPages(iss, n) {
 function setPanels(iss, i, n) {
   if (panelsTo(iss, i, n)) commit(); else render();
 }
-function panelsTo(iss, i, n) {
+function panelsTo(iss, i, n, asked) {
   const p = iss.pg[i];
   n = clamp(n | 0, 0, 40);
   if (n === p.pn.length) return false;
@@ -2860,7 +3070,7 @@ function panelsTo(iss, i, n) {
     const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id));
     const busy = gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl));
     const q = gone.length === 1 ? `Panel ${p.pn.length} on page ${i + 1} has progress or touch-ups. Remove it anyway?` : `Panels ${n + 1} to ${p.pn.length} on page ${i + 1} have progress or touch-ups. Remove them anyway?`;
-    if (busy && !confirm(q)) return false;
+    if (busy && !asked && !confirm(q)) return false;
     p.pn.length = n;
     p.fx = p.fx.filter(f => !ids.has(f.pl));
     if (ui.sheet && ids.has(ui.sheet.open)) ui.sheet.open = null;
@@ -2938,8 +3148,8 @@ async function backupSave() {
 const A = {
   'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
-  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; },
-  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; },
+  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(-1); },
+  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(1); },
   // On a page with panels, the big button checks off the next panel instead of every panel at once.
   'stage-next': () => {
     const iss = curIss(), i = ui.sheet.p, nx = nextStep(iss.pg[i], enabled());
@@ -3224,6 +3434,7 @@ const A = {
     ui.sheet = { type: nx.type, i: iss.n, x: nx.x };
     renderSheet(false);
     $('#sheet .panel').scrollTop = 0;
+    slideIn(+el.dataset.d);
   },
   'bk-item': el => {
     const iss = P.issues[el.dataset.i - 1], kind = el.dataset.kind, id = el.dataset.x, it = el.dataset.it, before = stats(iss).pct;
@@ -3351,6 +3562,46 @@ const A = {
   },
   'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
   'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
+  'imp-open': el => {
+    const from = ui.sheet && ui.sheet.type === 'page' ? ui.sheet : null;
+    ui.noteEdit = null;
+    impOpts.grow = true;
+    openSheet({ type: 'scriptimp', i: +el.dataset.i, text: '', from });
+  },
+  'imp-close': () => { const f = ui.sheet && ui.sheet.from; if (f && P.issues[f.i - 1] && P.issues[f.i - 1].pg[f.p]) { ui.sheet = f; renderSheet(false); } else closeSheet(); },
+  'imp-clear': () => { ui.sheet.text = ''; renderSheet(false); const ta = $('#sheet .imptext'); if (ta) ta.focus({ preventScroll: true }); },
+  'imp-paste': () => {
+    const typeIt = () => { const ta = $('#sheet .imptext'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } toast('Paste it into the box instead', 1); };
+    if (!navigator.clipboard || !navigator.clipboard.readText) { typeIt(); return; }
+    navigator.clipboard.readText().then(text => {
+      text = String(text || '').replace(/\r\n?/g, '\n');
+      if (!text.trim() || !ui.sheet || ui.sheet.type !== 'scriptimp') { typeIt(); return; }
+      ui.sheet.text = text.slice(0, 400000);
+      renderSheet(false);
+    }, typeIt);
+  },
+  'imp-tg': el => {
+    const k = el.dataset.k;
+    if (!(k in impOpts)) return;
+    impOpts[k] = !impOpts[k];
+    lsSet(KEY + '-imp', JSON.stringify({ script: impOpts.script, panels: impOpts.panels, redo: impOpts.redo }));
+    impRefresh();
+  },
+  'imp-go': () => {
+    const s = ui.sheet, iss = curIss();
+    if (!s || s.type !== 'scriptimp' || !iss) return;
+    const plan = impPlan(iss, s.text || '', impOpts);
+    if (!plan.any) return;
+    const r = impApply(iss, plan, impOpts), f = s.from;
+    if (f && iss.pg[f.p]) { ui.sheet = f; ui.noteEdit = null; } else closeSheet();
+    commit();
+    const bits = [];
+    if (r.added) bits.push(`${r.added} new ${plural(r.added, 'page')}`);
+    if (r.ns) bits.push(`script on ${r.ns} ${plural(r.ns, 'page')}`);
+    if (r.np) bits.push(`panels on ${r.np}`);
+    const msg = bits.length ? bits.join(', ') : 'Nothing needed changing';
+    toast(bits.length ? `${msg[0].toUpperCase()}${msg.slice(1)}. Undo takes it back.` : msg, 3);
+  },
   'fx-pick': el => { const s = ui.sheet, i = +el.dataset.p, at = s.sel.indexOf(i); if (at >= 0) s.sel.splice(at, 1); else s.sel.push(i); renderSheet(false); },
   'fx-all': () => { ui.sheet.sel = curIss().pg.map((_, i) => i); renderSheet(false); },
   'fx-none': () => { ui.sheet.sel = []; renderSheet(false); },
@@ -3423,6 +3674,7 @@ document.addEventListener('input', e => {
   else if (f === 'xpname') { const t = sheetTarget(); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
+  else if (f === 'imptext') { if (ui.sheet && ui.sheet.type === 'scriptimp') { ui.sheet.text = el.value; impRefresh(); } return; }
   else if (f === 'pename') {
     const is = curIss(), t = is && P.extras.find(z => z.id === ui.sheet.x), v = el.value.trim();
     if (!t) return;
@@ -3601,6 +3853,58 @@ document.addEventListener('pointermove', e => {
   cropDraw();
 });
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (cropDrag && e.pointerId === cropDrag.id) cropDrag = null; }));
+// Swiping left or right on an open page goes to the next or previous page, the same as the arrows at the top.
+// Swipes that start in a text box, on the crop frame, near the screen edge or in something that scrolls sideways don't count.
+let swipe = null, slideT = 0;
+function slideIn(d) {
+  const pn = $('#sheet .panel');
+  if (!pn) return;
+  pn.classList.remove('slide-l', 'slide-r', 'bump-l', 'bump-r');
+  void pn.offsetWidth;
+  pn.classList.add(d > 0 ? 'slide-l' : 'slide-r');
+  clearTimeout(slideT);
+  slideT = setTimeout(() => pn.classList.remove('slide-l', 'slide-r', 'bump-l', 'bump-r'), 320);
+}
+function pageSwipe(d) {
+  const head = $('#sheet .panel .sh-head');
+  if (!head) return false;
+  const b = head.querySelector(d > 0 ? '[data-a="sheet-next"], [data-a="bk-step"][data-d="1"]' : '[data-a="sheet-prev"], [data-a="bk-step"][data-d="-1"]');
+  if (!b) return false;
+  if (b.disabled) {
+    // First or last page: a little nudge says there's nowhere to go.
+    const pn = $('#sheet .panel');
+    pn.classList.remove('slide-l', 'slide-r', 'bump-l', 'bump-r');
+    void pn.offsetWidth;
+    pn.classList.add(d > 0 ? 'bump-l' : 'bump-r');
+    clearTimeout(slideT);
+    slideT = setTimeout(() => pn.classList.remove('bump-l', 'bump-r'), 320);
+    return false;
+  }
+  b.click();
+  return true;
+}
+document.addEventListener('touchstart', e => {
+  swipe = null;
+  if (e.touches.length !== 1) return;
+  const t = e.touches[0], el = e.target, panel = el && el.closest && el.closest('#sheet .panel');
+  if (!panel || !panel.querySelector('.sh-head [data-a="sheet-next"], .sh-head [data-a="bk-step"]')) return;
+  if (el.closest('input, textarea, select, [contenteditable="true"], .cropwrap, .noswipe')) return;
+  if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
+  for (let n = el; n && n !== panel; n = n.parentElement) {
+    if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;
+  }
+  swipe = { x: t.clientX, y: t.clientY, t: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const sw = swipe;
+  swipe = null;
+  if (!sw || e.changedTouches.length !== 1) return;
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - sw.t > 700) return;
+  try { if (String(window.getSelection())) return; } catch (er) {}
+  pageSwipe(dx < 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener('touchcancel', () => { swipe = null; }, { passive: true });
 document.addEventListener('error', e => { const t = e.target, b = t && t.tagName === 'IMG' && t.closest('.picbox'); if (b) b.classList.add('gone'); }, true);
 document.addEventListener('toggle', e => {
   const d = e.target;
@@ -3642,7 +3946,7 @@ else {
   render();
   if (sync.token) syncPull(true);
 }
-window.__cbp = { get state() { return state; }, sync, pull: () => syncPull(), push: () => syncPush() };
+window.__cbp = { get state() { return state; }, sync, pull: () => syncPull(), push: () => syncPush(), parseScript };
 })();
 </script>
 </body>

@@ -38,7 +38,7 @@ const onTab = () => page.locator('#sheet .ctab.on').evaluateAll(els => els.map(e
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 
 let st = await S();
-ok('newest version', st.v === 12, st.v);
+ok('newest version', st.v === 13, st.v);
 ok('a blank script is dropped and a real one kept', !('script' in st.projects[0].issues[1].pg[3]) && st.projects[0].issues[1].pg[4].script === 'PAGE FIVE\nPANEL 1\nAim waits.');
 ok('a crop that runs off the picture is dropped', !st.projects[0].issues[1].pg[2].pic.crop && st.projects[0].issues[1].pg[2].pic.path.endsWith('ccc.jpg'));
 
@@ -139,8 +139,7 @@ await ctx.close();
   await v.page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await v.page.waitForTimeout(500);
   await v.page.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await v.page.locator('.pg[data-p="0"]').tap(); await v.page.waitForTimeout(400);
-  await v.page.locator('#sheet .ctab[data-t="script"]').tap(); await v.page.waitForTimeout(300);
-  ok('a visitor can read the script without edit buttons', (await v.page.locator('#sheet .noteview.script').textContent()) === 'PAGE ONE\nPANEL 1' && await v.page.locator('#sheet .ctabbody button').count() === 0);
+  ok('a visitor does not get the Script tab, so the script stays private', await v.page.locator('#sheet .ctab[data-t="script"]').count() === 0 && await v.page.locator('#sheet .noteview.script').count() === 0);
   await v.page.locator('#sheet .ctab[data-t="pic"]').tap(); await v.page.waitForTimeout(300);
   ok('and see the picture without Crop', await v.page.locator('#sheet .ctabbody .picbox').count() === 1 && await v.page.locator('#sheet [data-a="crop-open"]').count() === 0);
   await v.page.locator('[data-a="sheet-next"]').tap(); await v.page.waitForTimeout(300);

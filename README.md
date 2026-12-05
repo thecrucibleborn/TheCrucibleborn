@@ -16,7 +16,12 @@ on the `tracker-data` branch.
   `fonts/LICENSE-Fredoka.txt`).
 - `tests/` has the Playwright checks used while building it. They expect the
   built page served on `localhost:8765`, and older copies in `old/` are used to
-  test that saved progress from earlier versions still loads.
+  test that saved progress from earlier versions still loads. `test22.mjs`
+  also reads `fixtures/issue3-script.txt`, a real script that is left out of
+  this branch on purpose because the repo is public. Any script in the same
+  format works in its place.
+- `guide/` builds the print guide page at
+  https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 
 ## Publishing a change
 
@@ -24,3 +29,28 @@ on the `tracker-data` branch.
 2. Run `node build.mjs`.
 3. Copy `dist/index.html` (and the icons and manifest if they changed) into
    the `progress/` folder on `main`, then push `main`.
+
+## The print guide page
+
+The page on `main` at `print-guide/index.html` is plain HTML, so small fixes
+can go straight into that file. To rebuild it from the Claude doc it started
+as:
+
+1. Save the doc's XML (the docs connector's read) to `/tmp/guide.xml`.
+2. Run `python3 guide/convert.py`. It skips suggestions nobody has accepted,
+   turns the cutting diagram into a drawing (from `guide/embed.json`) and
+   writes `body.html`.
+3. Run `python3 guide/build_page.py`. It adds the contents list and the page
+   around it from `guide/template.html` and writes `index.html`.
+4. Copy `index.html` into `print-guide/` on `main`, with `fredoka.woff2` and
+   `LICENSE-Fredoka.txt` next to it.
+
+## Notes on how it works
+
+- Saved progress syncs to `progress.json` on `tracker-data`, and pictures go
+  on `tracker-pictures`. Both branches are public like the rest of the repo.
+- Page scripts sync with the progress. The tracker hides them from visitors,
+  but they can be read on GitHub.
+- The whole-script paste splits a script at lines like `PAGE 5` or
+  `PAGE 16 & 17` and counts lines that start with `P1`, `P2.5` and so on as
+  panels. Notes above the first page line are left out.

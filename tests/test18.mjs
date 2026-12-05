@@ -31,8 +31,8 @@ const labs = loc => loc.locator('.mp em').allTextContents();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 12, st.v);
-ok('The Crucibleborn gets its trim size and guide link', st.projects[0].trimW === '6 5/8' && st.projects[0].trimH === '10 1/4' && st.projects[0].guide.includes('AC2TNs2dDewm76DLAwpfo7'));
+ok('migrates to the newest version', st.v === 13, st.v);
+ok('The Crucibleborn gets its trim size and guide link', st.projects[0].trimW === '6 5/8' && st.projects[0].trimH === '10 1/4' && st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/');
 ok('a saved Book tab opens Pages', (await tabOn()) === 'Pages');
 ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
 
@@ -44,7 +44,7 @@ ok('page count link opens Pages and sheets on the Print tab', (await tabOn()) ==
 ok('and scrolls to it', Math.abs(await page.locator('.sec[data-sec="i-count"]').evaluate(e => e.getBoundingClientRect().top - document.querySelector('.tabs').getBoundingClientRect().bottom)) < 40);
 ok('Print tab sections in order', await page.locator('.tabbody > .sec').evaluateAll(els => els.map(e => e.dataset.sec).join(',')) === 'i-count,i-sheets,i-paper,i-copier,i-trim');
 ok('page count, sheet math and extras live together', await page.locator('.sec[data-sec="i-count"] input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"] [data-a="xp-add"]').count() === 2 && await page.locator('.sec[data-sec="i-count"] [data-a="inserts-toggle"]').count() === 1);
-ok('guide link points at the print guide', (await page.locator('.guidelink a').getAttribute('href')) === 'https://claude.ai/artifact/AC2TNs2dDewm76DLAwpfo7' && (await page.locator('.guidelink a').getAttribute('target')) === '_blank');
+ok('guide link points at the print guide', (await page.locator('.guidelink a').getAttribute('href')) === 'https://www.thecrucibleborn.com/print-guide/' && (await page.locator('.guidelink a').getAttribute('target')) === '_blank');
 
 // Sheet by sheet for Issue 1: 21 story pages + 3 compendium entries after the story
 await openSec('i-sheets');
@@ -129,7 +129,7 @@ await openSec('s-project');
 ok('trim fields show the guide size', (await page.inputValue('input[data-f="trimw"]')) === '6 5/8' && (await page.inputValue('input[data-f="trimh"]')) === '10 1/4');
 await page.fill('input[data-f="trimw"]', '5 1/2'); await page.locator('input[data-f="trimw"]').press('Tab'); await W();
 await page.fill('input[data-f="guide"]', 'not a link'); await page.locator('input[data-f="guide"]').press('Tab'); await W();
-ok('a bad link is refused', (await toastText()).includes('needs to start with https://') && (await S()).projects[0].guide.includes('AC2TNs2dDewm76DLAwpfo7'));
+ok('a bad link is refused', (await toastText()).includes('needs to start with https://') && (await S()).projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/');
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(300);
 await tab('print');
 ok('new width shows up in the cuts', (await page.locator('.sec[data-sec="i-trim"]').textContent()).includes('Cut 3, the open side: 5 1/2 in from the spine'));
