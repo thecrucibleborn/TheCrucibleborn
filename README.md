@@ -17,10 +17,11 @@ on the `tracker-data` branch.
 - `tests/` has the Playwright checks used while building it. They expect the
   built page served on `localhost:8765`, and older copies in `old/` are used to
   test that saved progress from earlier versions still loads. `test22.mjs`
-  and `test23.mjs` also read `fixtures/issue3-script.txt` and
-  `old/her-data-1204b.json`, which hold a real unpublished script, so they are
-  left out of this branch on purpose. Any script in the same format works in
-  their place.
+  to `test25.mjs` also read `fixtures/issue3-script.txt` and snapshots of
+  real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c` and
+  `old/her-data-1205.json`). Those hold an unpublished script, so they are left
+  out of this branch on purpose. Any script in the same format works in their
+  place.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 
@@ -67,3 +68,9 @@ as:
   instead of adding them twice.
 - Past 1 MB, GitHub leaves the file content out of the API answer, so the
   tracker asks the API again for the raw file (`test24.mjs` checks this).
+- Go back in time lists the commits that touched `progress.json` on
+  `tracker-data` and opens one with the raw media type. It can bring back an
+  issue's stage checks or the whole issue.
+- `build.mjs` also writes `sw.js`, a network-first service worker that keeps
+  a copy of the tracker for opening without signal. Publish it next to
+  `index.html` in `progress/`.

@@ -32,7 +32,7 @@ missing = [k for k in order if k not in used]
 assert not missing, missing
 assert len(used) == len(set(used)) and all(k in sections for k in used), 'unknown or doubled section'
 
-CHEV = '<span class="tw" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 18l12 12 12-12" fill="none" stroke="#10403c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+CHEV = '<span class="tw" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 18l12 12 12-12" fill="none" stroke="#0e2a1b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
 out = []
 for key, title, sub, ids in groups:
     if len(ids) == 1:

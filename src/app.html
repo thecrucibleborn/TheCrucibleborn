@@ -715,7 +715,7 @@ button.mb:active{transform:translate(1px,1px)}
 /* edit page */
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rowbtns .end{margin-left:auto}
-.pebtn{display:flex;justify-content:flex-end;margin-top:16px}
+.pebtn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
 .typechips button .usual{font-weight:500;color:var(--ink2)}
 
 .swrow.two{grid-template-columns:repeat(2,1fr)}
@@ -761,6 +761,30 @@ button.mb:active{transform:translate(1px,1px)}
 .guidelink{display:flex;justify-content:center;margin:2px 0 18px}
 .guidelink .btn svg{width:28px;height:28px;flex:none}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
+/* Go back in time */
+.rsday{margin-top:12px}
+.rsdayh{margin-bottom:6px;font-size:14px;font-weight:650;color:var(--ink2)}
+.rsgrid{display:flex;flex-wrap:wrap;gap:6px}
+.rswrap{margin-top:4px}
+.rstable{width:100%;border-collapse:collapse;font-size:14.5px}
+.rstable th,.rstable td{padding:6px 8px;text-align:left;border-bottom:1.5px solid rgba(61,43,86,.15)}
+.rstable tr.diff td{background:var(--pinkpale);font-weight:600}
+/* Lettering, search and panel lines */
+.letline{margin:4px 0 0}
+.letfield .letlist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.letrow{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;padding:4px 8px;font:inherit;font-size:13.5px;color:var(--ink);text-align:left;background:#fff;border:2px solid var(--ink);border-radius:10px;cursor:pointer}
+.letrow b{font-size:15px}
+.letrow .lbar{height:10px;background:var(--cream);border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}
+.letrow .lbar i{display:block;height:100%;background:var(--blue)}
+.letrow.heavy .lbar i{background:var(--hot)}
+.letrow .lnum{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.findfield input[type=search]{-webkit-appearance:none;appearance:none}
+.findlist{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.findlist button{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 11px;font:inherit;font-size:14.5px;line-height:1.35;color:var(--ink);text-align:left;background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
+.findlist b{font-size:13px;font-weight:650;color:var(--ink2)}
+mark{padding:0 2px;color:var(--ink);background:var(--yellow);border-radius:4px}
+.pntag{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;font-size:12px;font-weight:600;background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:99px}
+.pnscript{margin:0 0 10px;padding:8px 10px;max-height:38vh;overflow:auto;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px solid var(--ink);border-radius:12px}
 /* Whole-script paste */
 .noteview.whole{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.5;overscroll-behavior:contain}
 .field textarea.fixed{width:100%;height:min(58vh,520px);padding:10px 12px;font:inherit;font-size:15px;font-weight:450;line-height:1.5;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;resize:vertical;overscroll-behavior:contain}
@@ -1967,7 +1991,7 @@ function storyCard(iss, S, pm) {
   // Pages: tap a page to check things off. Panel counts: type how many panels each page has.
   const vtab = (v, label) => `<button class="${view === v ? 'on' : ''}" data-a="pview" data-v="${v}" role="tab" aria-selected="${view === v}">${label}</button>`;
   const tools = `<div class="heroseg${sync.viewOnly ? '' : ' three'}" role="tablist" aria-label="What to show">${vtab('grid', 'Pages')}${vtab('list', 'Panel counts')}${sync.viewOnly ? '' : vtab('script', 'Script')}</div>`;
-  const clearBtn = sync.viewOnly ? '' : `<button class="btn ghost small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>`;
+  const clearBtn = sync.viewOnly ? '' : `<button class="btn ghost small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>${sync.token ? `<button class="btn ghost small stack" data-a="rs-open" data-i="${iss.n}">Go back in time<small>Bring back this issue from an earlier save</small></button>` : ''}`;
   const body = view === 'script' ? `${scriptPanel(iss)}<div class="btnrow">${clearBtn}</div>` : `${chips}${hint}${note}
     ${view === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
     <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>${clearBtn}</div>
@@ -2352,7 +2376,7 @@ function sheetTarget() {
 }
 /* Sections in a page pop-up twirl open and closed. One you fold away stays folded on every page, until you open it
    again. The suggested touch-ups and the book map's key remember their twirl the same way. */
-const PSEC_DEF = { skip: false, pic: false };
+const PSEC_DEF = { skip: false, pic: false, letpages: false };
 const psecState = (() => { try { const o = JSON.parse(lsGet(KEY + '-psec') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
 const psecOpen = k => (Object.prototype.hasOwnProperty.call(psecState, k) ? !!psecState[k] : PSEC_DEF[k] !== false);
 const psec = (k, title, body, cnt) => `<details class="tpl inpop psec" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</summary><div class="tplbody">${body}</div></details>`;
@@ -2457,7 +2481,7 @@ function picBody(d, pic) {
 }
 function scriptBody(d, p) {
   const whole = !p.script && !sync.viewOnly ? `<p class="fine">Have the script for the whole issue? <button class="linkbtn" data-a="script-view" data-i="${d.n}">Paste it all at once</button> on the Script tab of Story and every page gets its part.</p>` : '';
-  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>' }) + whole;
+  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>', hi: ui.find }) + (p.script ? letterLine(p.script) : '') + whole;
 }
 
 /* ================= whole-script paste =================
@@ -2686,9 +2710,10 @@ function scriptPanel(iss) {
   const text = impText[impKey(iss)] || '';
   if (iss.script && !text.trim() && !impShow.has(impKey(iss))) {
     const key = `w:${P.id}:${iss.n}`, editing = ui.noteEdit === key, changed = scriptChanged(iss);
-    return `${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
+    return `${findBlock(iss)}${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
       ${editing ? '<p class="fine">Changes save as you type. Tap Done, then you can update the pages from it.</p>' : `<div class="btnrow"><button class="btn ghost small" data-a="imp-new" data-i="${iss.n}">Paste a new version</button></div>
       ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
+      ${letterBlock(iss)}
       ${list}`;
   }
   return `${iss.script ? `<div class="impwarn"><b>This issue already has a script.</b><p>Adding this one replaces it. Tap Keep the script I have to go back.</p></div>` : ''}
@@ -2696,6 +2721,7 @@ function scriptPanel(iss) {
     <div class="btnrow"><button class="btn blue small" data-a="imp-paste" data-i="${iss.n}">Paste from the clipboard</button></div>
     <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" data-i="${iss.n}" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
     <div class="impbox" data-i="${iss.n}" data-mode="add">${impBox(iss, impPlan(iss, text, o), o, text, 'add')}</div>
+    ${text.trim() ? '' : findBlock(iss) + letterBlock(iss)}
     ${list}`;
 }
 function impRefresh(iss) {
@@ -2730,6 +2756,217 @@ function impApply(iss, plan, o) {
   }
   if (ins.top || Object.keys(ins.pages).length) iss.scriptIns = ins; else delete iss.scriptIns;
   return { ns, np, nn, top, added: iss.pages - N0 };
+}
+
+/* ================= lettering counts, search, and each panel's lines =================
+   All three read the page scripts. Balloons are lines that start with a name and a colon (PEMO: ..., Baba: ...).
+   Captions start with CAPTION, NARRATION or TEXT, and sound effects with SFX. Words count what's said or captioned. */
+const NOT_NAME = new Set(['page', 'pages', 'panel', 'panels', 'note', 'notes', 'key', 'example', 'translation', 'chapter', 'issue', 'per', 'series', 'optional', 'add', 'http', 'https']);
+const wordCount = t => (String(t).match(/[A-Za-z0-9\u00C0-\u024F'\u2019]+/g) || []).length;
+function letterCount(text) {
+  const out = { balloons: 0, captions: 0, sfx: 0, words: 0, who: {} };
+  String(text || '').split('\n').forEach(line => {
+    const m = line.match(/^\s*([A-Za-z][\w'\u2019.]*(?:[ &][A-Z][\w'\u2019.]*){0,3})\s*(?:\([^)]*\))?\s*:\s*(.*)$/);
+    if (!m) return;
+    const name = m[1].trim(), first = name.split(/[ &]/)[0].toLowerCase(), said = m[2];
+    if (NOT_NAME.has(first) || /^p\d/i.test(name)) return;
+    if (/^(?:sfx|fx|sound|sounds)$/.test(first)) { out.sfx++; return; }
+    if (/^(?:caption|captions|cap|narration|narrator|text|sign|title|box)$/.test(first)) { out.captions++; out.words += wordCount(said); return; }
+    if (!/^[A-Z]/.test(name)) return;
+    out.balloons++;
+    out.words += wordCount(said);
+    const who = name.toUpperCase();
+    out.who[who] = (out.who[who] || 0) + 1;
+  });
+  return out;
+}
+const lcAny = c => c.balloons + c.captions + c.sfx > 0;
+function lcParts(c) {
+  const parts = [`${c.balloons} ${plural(c.balloons, 'balloon')}`];
+  if (c.captions) parts.push(`${c.captions} ${plural(c.captions, 'caption')}`);
+  if (c.sfx) parts.push(`${c.sfx} ${plural(c.sfx, 'sound effect')}`);
+  return joinList(parts);
+}
+// The line under a page's script: how much lettering it holds and who talks the most.
+function letterLine(text) {
+  const c = letterCount(text);
+  if (!lcAny(c)) return '';
+  const who = Object.entries(c.who).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return `<p class="fine letline">${lcParts(c)}, ${c.words.toLocaleString('en-US')} ${plural(c.words, 'word')}.${who.length ? ` Most lines: ${esc(joinList(who.map(([n, k]) => `${n} (${k})`)))}.` : ''}</p>`;
+}
+// The Script tab's lettering summary, with a bar per page so the wordy ones stand out.
+function letterBlock(iss) {
+  const rows = iss.pg.map((p, i) => ({ i, c: letterCount(p.script) })).filter(r => lcAny(r.c));
+  if (!rows.length) return '';
+  const tot = rows.reduce((a, r) => ({ balloons: a.balloons + r.c.balloons, captions: a.captions + r.c.captions, sfx: a.sfx + r.c.sfx, words: a.words + r.c.words }), { balloons: 0, captions: 0, sfx: 0, words: 0 });
+  const max = Math.max(1, ...rows.map(r => r.c.words));
+  const heavy = new Set([...rows].sort((a, b) => b.c.words - a.c.words).slice(0, Math.max(1, Math.round(rows.length / 4))).map(r => r.i));
+  const list = rows.map(r => `<button class="letrow${heavy.has(r.i) ? ' heavy' : ''}" data-a="script-page" data-i="${iss.n}" data-p="${r.i}" aria-label="Page ${r.i + 1}: ${lcParts(r.c)}, ${r.c.words} words"><b>${r.i + 1}</b><span class="lbar"><i style="width:${Math.max(4, Math.round(r.c.words / max * 100))}%"></i></span><span class="lnum">${r.c.balloons} · ${r.c.words}w</span></button>`).join('');
+  return `<div class="field letfield"><span>Lettering</span>
+    <p class="fine" style="margin:0">${lcParts(tot)}, about ${tot.words.toLocaleString('en-US')} words. The pink bars are the wordiest pages.</p>
+    ${miniTwirl('letpages', 'Page by page (balloons · words)', `<div class="letlist">${list}</div>`)}</div>`;
+}
+// Find in the script
+const scriptFind = { q: '', all: false };
+const reSafe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function hiMark(text, q) {
+  const t = esc(text);
+  q = String(q || '').trim();
+  if (q.length < 2) return t;
+  return t.replace(new RegExp(reSafe(esc(q)), 'gi'), m => `<mark>${m}</mark>`);
+}
+function trimAround(line, q, n) {
+  if (line.length <= n) return line;
+  const at = Math.max(0, line.toLowerCase().indexOf(q.toLowerCase()));
+  const start = Math.max(0, Math.min(at - Math.floor(n / 3), line.length - n));
+  return (start ? '…' : '') + line.slice(start, start + n).trim() + (start + n < line.length ? '…' : '');
+}
+function findHits(q, issues) {
+  q = q.trim().toLowerCase();
+  const hits = [];
+  issues.forEach(x => x.pg.forEach((p, i) => {
+    if (!p.script) return;
+    let mark = '';
+    p.script.split('\n').forEach(line => {
+      const pm = panelMark(line);
+      if (pm) mark = 'P' + pm;
+      if (line.toLowerCase().includes(q)) hits.push({ n: x.n, p: i, line: line.trim(), mark });
+    });
+  }));
+  return hits;
+}
+function findRes(iss) {
+  const q = scriptFind.q.trim();
+  if (q.length < 2) return '';
+  const hits = findHits(q, scriptFind.all ? P.issues : [iss]);
+  if (!hits.length) return `<p class="fine">No "${esc(q)}" in ${scriptFind.all ? 'any of the scripts' : 'this script'}.</p>`;
+  const pages = new Set(hits.map(h => `${h.n}:${h.p}`)).size, shown = hits.slice(0, 80);
+  return `<p class="fine">${hits.length} ${plural(hits.length, 'line')} on ${pages} ${plural(pages, 'page')}. Tap one to open the page.</p>
+    <ul class="findlist">${shown.map(h => `<li><button data-a="find-open" data-i="${h.n}" data-p="${h.p}"><b>${scriptFind.all ? `Issue ${h.n}, page ${h.p + 1}` : `Page ${h.p + 1}`}${h.mark ? ` · ${h.mark}` : ''}</b><span>${hiMark(trimAround(h.line, q, 110), q)}</span></button></li>`).join('')}</ul>
+    ${hits.length > shown.length ? `<p class="fine">And ${hits.length - shown.length} more. A longer word narrows it down.</p>` : ''}`;
+}
+function findBlock(iss) {
+  const withScripts = P.issues.filter(x => x.pg.some(p => p.script));
+  if (!withScripts.length) return '';
+  return `<div class="field findfield"><span>Find in the script</span>
+    <input type="search" data-f="sfind" data-i="${iss.n}" value="${esc(scriptFind.q)}" placeholder="A name or a word, like Toll" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    ${withScripts.length > 1 || (withScripts.length === 1 && withScripts[0] !== iss) ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', `data-i="${iss.n}"`, '')}</div>` : ''}
+    <div class="findres" data-i="${iss.n}">${findRes(iss)}</div></div>`;
+}
+// Each panel's own lines: the page script split at its P lines, in order.
+function panelChunks(script) {
+  const chunks = [];
+  let cur = null;
+  String(script || '').split('\n').forEach(l => {
+    if (panelMark(l)) { cur = { mark: l.trim(), lines: [] }; chunks.push(cur); } else if (cur) cur.lines.push(l);
+  });
+  chunks.forEach(c => {
+    c.text = c.lines.join('\n').replace(/\s+$/, '').replace(/^\s*\n/, '');
+    c.tag = c.mark.replace(/^\s*(?:panel\s*|p\s?)\d{1,2}(?:\s*\.\s*\d{1,2})?\s*[:.\-]?\s*/i, '').trim();
+    delete c.lines;
+  });
+  return chunks;
+}
+
+/* ================= go back in time =================
+   Every save goes to GitHub, so earlier versions are still there. Pick one to see this issue then and now, and bring
+   back its stage checks or the whole issue. Undo works after either. */
+async function ghSaves(page) {
+  const r = await ghFetch(ghApi(`commits?sha=${encodeURIComponent(GH.branch)}&path=${encodeURIComponent(GH.path)}&per_page=40&page=${page}`), { headers: ghHeaders(), cache: 'no-store' });
+  if (!r.ok) throw ghError(r.status);
+  const j = await r.json();
+  return (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, at: Date.parse(((c.commit && (c.commit.committer || c.commit.author)) || {}).date) || 0 })).filter(c => c.sha && c.at);
+}
+async function ghAt(sha) {
+  const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(sha)}`), { headers: Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' }), cache: 'no-store' });
+  if (!r.ok) throw ghError(r.status);
+  return JSON.parse(await r.text());
+}
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+function dayLabel(t) {
+  const d = new Date(t), now = new Date(), y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  return sameDay(d, now) ? 'Today' : sameDay(d, y) ? 'Yesterday' : d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+const timeLabel = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+function whenLabel(t) { const day = dayLabel(t); return `${timeLabel(t)} ${day === 'Today' ? 'today' : day === 'Yesterday' ? 'yesterday' : 'on ' + new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`; }
+const samePanels = (a, b) => a.pn.length > 0 && a.pn.length === b.pn.length && a.pn.every((x, k) => x.id === b.pn[k].id);
+function restoreCompare(old, cur) {
+  const rows = [], st = enabled(), cnt = (iss, f) => iss.pg.filter(f).length, pages = n => `${n} ${plural(n, 'page')}`;
+  const row = (label, then, now) => rows.push({ label, then: String(then), now: String(now), diff: String(then) !== String(now) });
+  row('Story pages', old.pages, cur.pages);
+  st.forEach(s => row(s.name, pages(cnt(old, p => sDone(p, s))), pages(cnt(cur, p => sDone(p, s)))));
+  row('Panels', old.pg.reduce((a, p) => a + p.pn.length, 0), cur.pg.reduce((a, p) => a + p.pn.length, 0));
+  row('Scripts', pages(cnt(old, p => p.script)), pages(cnt(cur, p => p.script)));
+  row('Page notes', pages(cnt(old, p => String(p.note || '').trim())), pages(cnt(cur, p => String(p.note || '').trim())));
+  row('Issue notes', String(old.notes || '').trim() ? 'Yes' : 'None', String(cur.notes || '').trim() ? 'Yes' : 'None');
+  row('Extras pages', old.xp.length, cur.xp.length);
+  const n = Math.min(old.pg.length, cur.pg.length);
+  let stagesDiffer = false;
+  for (let i = 0; i < n && !stagesDiffer; i++) st.forEach(s => { if (sDone(old.pg[i], s) !== sDone(cur.pg[i], s) || (samePanels(old.pg[i], cur.pg[i]) && old.pg[i].pn.some((x, k) => !!x.d[s.id] !== !!cur.pg[i].pn[k].d[s.id]))) stagesDiffer = true; });
+  return { rows, stagesDiffer };
+}
+// Stage checks only: where the panels are the same as then, each panel gets its old check back; otherwise the page does.
+function restoreStages(old, iss) {
+  const st = enabled(), n = Math.min(old.pg.length, iss.pg.length);
+  for (let i = 0; i < n; i++) {
+    const o = old.pg[i], c = iss.pg[i], same = samePanels(o, c);
+    st.forEach(s => {
+      if (same && s.panel) { c.pn.forEach((x, k) => { if (o.pn[k].d[s.id]) x.d[s.id] = true; else delete x.d[s.id]; }); if (o.d[s.id]) c.d[s.id] = true; else delete c.d[s.id]; syncPageFlag(c, s); }
+      else sSet(c, s, sDone(o, s));
+    });
+  }
+}
+function restoreAll(old, iss) {
+  const k = P.issues.indexOf(iss);
+  if (k < 0) return;
+  const copy = JSON.parse(JSON.stringify(old));
+  copy.n = iss.n;
+  P.issues[k] = copy;
+}
+function sheetRestore(iss) {
+  const s = ui.sheet;
+  const head = `<div class="sh-head">${s.pick ? `<button class="round white" data-a="rs-back" aria-label="Back to the list of saves">${ICON.back}</button>` : '<span class="hspace"></span>'}<h3>Go back in time<small>Issue ${iss.n}</small></h3>${closeBtn}</div>`;
+  if (s.err) return `${head}<p class="empty">${esc(s.err)}</p><div class="btnrow center"><button class="btn small" data-a="rs-retry">Try again</button></div>`;
+  if (!s.pick) {
+    if (!s.list) return `${head}<p class="empty">Looking up your saves on GitHub…</p>`;
+    if (!s.list.length) return `${head}<p class="empty">No saves on GitHub yet.</p>`;
+    const days = [];
+    s.list.forEach((c, k) => { const day = dayLabel(c.at); if (!days.length || days[days.length - 1].day !== day) days.push({ day, items: [] }); days[days.length - 1].items.push({ c, k }); });
+    return `${head}<p class="fine" style="margin-top:0">Every save is kept on GitHub. Pick a time to see Issue ${iss.n} then, next to how it is now. Nothing changes until you say so.</p>
+      ${days.map(d => `<div class="rsday"><div class="rsdayh">${esc(d.day)}</div><div class="rsgrid">${d.items.map(({ c, k }) => `<button class="chipbtn" data-a="rs-pick" data-k="${k}">${timeLabel(c.at)}${k === 0 ? ' (latest)' : ''}</button>`).join('')}</div></div>`).join('')}
+      ${s.more ? `<div class="btnrow center"><button class="btn ghost small" data-a="rs-more">Show older saves</button></div>` : ''}`;
+  }
+  if (!s.old) return `${head}<p class="empty">Opening the save from ${whenLabel(s.pick.at)}…</p>`;
+  const cmp = restoreCompare(s.old, iss);
+  return `${head}<p class="fine" style="margin-top:0">Issue ${iss.n} at ${whenLabel(s.pick.at)}, next to how it is now. The rows that changed are pink.</p>
+    <div class="tablewrap rswrap"><table class="rstable"><thead><tr><th></th><th>Then</th><th>Now</th></tr></thead><tbody>${cmp.rows.map(r => `<tr class="${r.diff ? 'diff' : ''}"><td>${esc(r.label)}</td><td>${esc(r.then)}</td><td>${esc(r.now)}</td></tr>`).join('')}</tbody></table></div>
+    ${cmp.stagesDiffer ? `<button class="btn big blue" data-a="rs-stages" style="margin-top:14px">Bring back the stage checks</button><p class="fine">Only the checkmarks change. Scripts, panels and notes stay the way they are now.</p>` : ''}
+    <button class="btn big warn" data-a="rs-all" style="margin-top:14px">Bring back all of Issue ${iss.n}</button>
+    <p class="fine">Everything in this issue goes back to how it was then, page count and extras pages too. Undo takes either one back.</p>`;
+}
+function rsLoad() {
+  const s = ui.sheet;
+  if (!s || s.type !== 'restore') return;
+  s.err = null;
+  ghSaves(s.page).then(list => {
+    if (ui.sheet !== s) return;
+    s.list = (s.list || []).concat(list);
+    s.more = list.length === 40;
+    renderSheet(false);
+  }, () => { if (ui.sheet !== s) return; s.err = "Couldn't reach GitHub just now. Check the connection and try again."; renderSheet(false); });
+}
+function rsOpenSave() {
+  const s = ui.sheet;
+  if (!s || s.type !== 'restore' || !s.pick) return;
+  const pick = s.pick;
+  s.err = null;
+  ghAt(pick.sha).then(data => {
+    if (ui.sheet !== s || s.pick !== pick) return;
+    const proj = normalize(data).projects.find(x => x.id === P.id), old = proj && proj.issues[s.i - 1];
+    if (old) s.old = old; else s.err = `That save doesn't have Issue ${s.i} yet.`;
+    renderSheet(false);
+  }, () => { if (ui.sheet !== s) return; s.err = "Couldn't open that save just now. Check the connection and try again."; renderSheet(false); });
 }
 
 /* ================= clearing a page or an issue =================
@@ -2774,10 +3011,12 @@ const clrCountsFor = (iss, s) => clrCounts(clrPages(iss, s), s.scope === 'page' 
 function clrReady() {
   const s = ui.sheet, iss = curIss();
   if (!s || s.type !== 'clear' || !iss || !/^\s*clear\s*$/i.test(s.word || '')) return false;
+  if (s.scope === 'xpage') { const x = xclrPage(iss, s); return !!x && XCLR_KINDS.some(([k]) => s.pick[k] && xclrHas(x.page, k)); }
   const n = clrCountsFor(iss, s);
   return CLR_KINDS.some(([k]) => s.pick[k] && clrHas(n, k));
 }
 function sheetClear(iss) {
+  if (ui.sheet.scope === 'xpage') return sheetXClear(iss);
   const s = ui.sheet, one = s.scope === 'page', n = clrCountsFor(iss, s);
   const kinds = CLR_KINDS.filter(([k]) => clrHas(n, k)), title = one ? `Clear page ${s.p + 1}` : `Clear Issue ${iss.n}`;
   const back = one && s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to page ${s.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>';
@@ -2788,6 +3027,63 @@ function sheetClear(iss) {
     <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : k === 'script' ? 'Page scripts' : k === 'notes' ? 'Page notes' : label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>${title}</button>
+    <p class="fine">Undo brings it all back if you change your mind.</p>`;
+}
+// Cover, insert and extras pages have a checklist (or a status), notes, hours and a picture.
+const XCLR_KINDS = [['list', 'Checklist'], ['notes', 'Notes'], ['hours', 'Hours'], ['pics', 'Picture']];
+const XCLR_ON = { notes: true };
+function xclrPage(iss, s) {
+  if (s.kind === 'xp') { const x = xpOf(iss, s.x); return x ? { name: xpName(iss, x), page: x } : null; }
+  const t = P.extras.find(e => e.id === s.x);
+  return t ? { name: tplPage(iss, t).name, page: tplPage(iss, t), t } : null;
+}
+function xclrHas(page, k) {
+  if (k === 'list') return page.items.some(i => i.done) || page.s > 0;
+  if (k === 'notes') return !!String(page.note || '').trim();
+  if (k === 'hours') return page.h > 0;
+  return !!page.pic;
+}
+function xclrSub(page, k) {
+  if (k === 'list') return page.items.length ? `${page.items.filter(i => i.done).length} of ${page.items.length} steps checked off` : `Marked ${['To do', 'Working on it', 'Done'][page.s] || 'To do'}`;
+  if (k === 'notes') return "This page's notes";
+  if (k === 'hours') return `${fmtN(page.h)} ${plural(page.h, 'hour')}`;
+  return "This page's picture. The copy on GitHub stays, so Undo can bring it back.";
+}
+function xclrApply(iss, s) {
+  const pick = s.pick;
+  if (s.kind === 'xp') {
+    const x = xpOf(iss, s.x);
+    if (!x) return;
+    if (pick.list) { x.items.forEach(i => { if (i.done) logRemove(iss.n, `xi:${x.id}:${i.id}`); i.done = false; }); if (x.s === 2) logRemove(iss.n, 'xs:' + x.id); x.s = 0; }
+    if (pick.notes) x.note = '';
+    if (pick.hours) x.h = 0;
+    if (pick.pics) delete x.pic;
+    return;
+  }
+  const t = P.extras.find(z => z.id === s.x);
+  if (!t) return;
+  const e = exOf(iss, t.id);
+  if (pick.list) {
+    tplPage(iss, t).items.forEach(i => { if (i.done) logRemove(iss.n, `ti:${t.id}:${i.id}`); });
+    if (e.ov) e.ov.items.forEach(i => { i.done = false; });
+    e.c = {};
+    if (e.s === 2) logRemove(iss.n, 'x:' + t.id);
+    e.s = 0;
+  }
+  if (pick.notes) e.note = '';
+  if (pick.hours) e.h = 0;
+  if (pick.pics) delete e.pic;
+}
+function sheetXClear(iss) {
+  const s = ui.sheet, x = xclrPage(iss, s), page = x.page, kinds = XCLR_KINDS.filter(([k]) => xclrHas(page, k));
+  const back = s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to the page">${ICON.back}</button>` : '<span class="hspace"></span>';
+  const head = `<div class="sh-head">${back}<h3>Clear this page<small>${esc(x.name)}, Issue ${iss.n}</small></h3>${closeBtn}</div>`;
+  if (!kinds.length) return `${head}<p class="empty">This page is already empty.</p>`;
+  return `${head}
+    <p class="fine" style="margin-top:0">Pick what to clear. The checklist, hours and picture stay unless you turn them on. The page itself and its steps stay too.</p>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, `data-k="${k}"`, esc(xclrSub(page, k)))).join('')}</div>
+    <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
+    <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>Clear this page</button>
     <p class="fine">Undo brings it all back if you change your mind.</p>`;
 }
 function clrApply(pages, pick) {
@@ -2869,13 +3165,13 @@ function fxSection(p) {
   return psec('fx', 'Touch-ups', `<p class="fine" style="margin-top:0">These are for the whole page. Touch-ups for one panel go under that panel, up in Panels. None of them change the percentage.</p>${fxList(p, null, null)}`, left ? `${left} left` : '');
 }
 function panelSection(p) {
-  const pst = enabled().filter(s => s.panel && !skipped(p, s)), n = p.pn.length, open = ui.sheet && ui.sheet.open;
+  const pst = enabled().filter(s => s.panel && !skipped(p, s)), n = p.pn.length, open = ui.sheet && ui.sheet.open, chunks = panelChunks(p.script);
   const rows = p.pn.map((x, k) => {
-    const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id;
+    const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id, ch = chunks[k];
     return `<li class="pnl${isOpen ? ' open' : ''}"><div class="pnrow">
-        <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${fxOpen ? `<span class="fxmini">${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
+        <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${ch && ch.tag ? `<span class="pntag">${esc(trimTo(ch.tag, 16))}</span>` : ''}${fxOpen ? `<span class="fxmini">${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
         <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
-      ${isOpen ? `<div class="pnbody"><div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
+      ${isOpen ? `<div class="pnbody">${ch && (ch.text || ch.tag) ? `<div class="pnlabel">From the script</div><div class="pnscript"><b>${esc(ch.mark)}</b>${ch.text ? `\n${hiMark(ch.text, ui.find)}` : ''}</div>` : ''}<div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
   const pfx = p.fx.filter(f => f.pl && !f.done).length;
   return psec('panels', 'Panels', `<p class="fine" style="margin-top:0">${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(s => s.name.toLowerCase()))} panel by panel. The boxes in Stages check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</p>
@@ -2915,9 +3211,10 @@ function noteBlock(key, f, value, placeholder, o) {
   const has = !!String(value || '').trim();
   const open = o.bare ? '<div class="noteblock bare">' : `<div class="field noteblock${o.fixed ? ' fixedbox' : ''}"><span>${o.label || 'Notes'}</span>`;
   if (ui.noteEdit !== key) {
-    if (sync.viewOnly && o.bare) return `${open}${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${esc(value)}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}</div>`;
+    const shown = o.hi ? hiMark(value, o.hi) : esc(value);
+    if (sync.viewOnly && o.bare) return `${open}${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${shown}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}</div>`;
     return `${open}
-      ${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${esc(value)}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}
+      ${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${shown}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}
       <div class="notebar">${has ? '' : o.extra || ''}<button class="btn small ${has || o.extra ? 'ghost' : 'blue'} end" data-a="note-edit" data-k="${esc(key)}">${has ? 'Edit' : o.add || 'Add notes'}</button></div></div>`;
   }
   return `${open}
@@ -2926,7 +3223,7 @@ function noteBlock(key, f, value, placeholder, o) {
 }
 // What a closed Checklist section on a cover, insert or extras page shows: steps done, or where the page stands.
 const listCnt = p => (p.items.length ? `${p.items.filter(t => t.done).length} of ${p.items.length} done` : ['To do', 'Working on it', 'Done'][p.s] || '');
-const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>`;
+const editBtn = (iss, kind, id) => `<div class="pebtn">${sync.viewOnly ? '' : `<button class="btn ghost small" data-a="clr-open" data-scope="xpage" data-kind="${kind}" data-x="${id}">Clear this page</button>`}<button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>`;
 function sheetExtra(iss, xid) {
   const t = P.extras.find(e => e.id === xid), p = tplPage(iss, t);
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
@@ -3038,6 +3335,7 @@ function sheetSync() {
 function openSheet(o) { ui.sheet = o; renderSheet(true); }
 function closeSheet() {
   ui.sheet = null;
+  ui.find = null;
   if (ui.noteEdit && ui.noteEdit.indexOf('i:') !== 0) ui.noteEdit = null;
   const el = $('#sheet');
   el.classList.remove('open');
@@ -3058,7 +3356,8 @@ function renderSheet(first) {
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   else if (s.type === 'sync') body = sheetSync();
-  else if (s.type === 'clear') { if (!iss || (s.scope === 'page' && !iss.pg[s.p])) { closeSheet(); return; } body = sheetClear(iss); }
+  else if (s.type === 'restore') { if (!iss) { closeSheet(); return; } body = sheetRestore(iss); }
+  else if (s.type === 'clear') { if (!iss || (s.scope === 'page' && !iss.pg[s.p]) || (s.scope === 'xpage' && !xclrPage(iss, s))) { closeSheet(); return; } body = sheetClear(iss); }
   else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
   const old = $('.panel', el);
@@ -3772,6 +4071,18 @@ const A = {
     render();
     jumpTo('.sec[data-sec="i-story"]');
   },
+  'find-all': () => { scriptFind.all = !scriptFind.all; render(); },
+  // A search result opens its page with the Script tab showing and the word marked.
+  'find-open': el => {
+    ui.find = scriptFind.q.trim();
+    psecState.ptab = 'script';
+    lsSet(KEY + '-psec', JSON.stringify(psecState));
+    const find = ui.find;
+    openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: null });
+    ui.find = find;
+    renderSheet(false);
+    setTimeout(() => { const m = $('#sheet .ctabbody mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
+  },
   // A page number on the Script tab opens that page with its script showing.
   'script-page': el => {
     psecState.ptab = 'script';
@@ -3840,7 +4151,35 @@ const A = {
       render();
     }, typeIt);
   },
+  'rs-open': el => { openSheet({ type: 'restore', i: +el.dataset.i, list: null, page: 1, more: false, pick: null, old: null, err: null }); rsLoad(); },
+  'rs-more': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.page++; rsLoad(); },
+  'rs-pick': el => { const s = ui.sheet; if (!s || s.type !== 'restore' || !s.list) return; s.pick = s.list[+el.dataset.k]; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
+  'rs-back': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.pick = null; s.old = null; s.err = null; renderSheet(false); },
+  'rs-retry': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.err = null; renderSheet(false); if (s.pick) rsOpenSave(); else rsLoad(); },
+  'rs-stages': () => {
+    const s = ui.sheet, iss = curIss();
+    if (!s || s.type !== 'restore' || !s.old || !iss) return;
+    restoreStages(s.old, iss);
+    closeSheet();
+    commit();
+    toast(`Stage checks are back the way they were at ${whenLabel(s.pick.at)}. Undo takes it back.`, 3);
+  },
+  'rs-all': () => {
+    const s = ui.sheet, iss = curIss();
+    if (!s || s.type !== 'restore' || !s.old || !iss) return;
+    restoreAll(s.old, iss);
+    closeSheet();
+    commit();
+    toast(`Issue ${s.i} is back the way it was at ${whenLabel(s.pick.at)}. Undo takes it back.`, 3);
+  },
   'clr-open': el => {
+    if (el.dataset.scope === 'xpage') {
+      const s = ui.sheet;
+      if (!s || (s.type !== 'extra' && s.type !== 'xpage')) return;
+      ui.noteEdit = null;
+      openSheet({ type: 'clear', scope: 'xpage', kind: el.dataset.kind, i: s.i, x: el.dataset.x, pick: Object.assign({}, XCLR_ON), word: '', from: s });
+      return;
+    }
     if (el.dataset.scope === 'page') {
       const s = ui.sheet;
       if (!s || s.type !== 'page') return;
@@ -3853,6 +4192,13 @@ const A = {
   'clr-go': () => {
     const s = ui.sheet, iss = curIss();
     if (!s || s.type !== 'clear' || !iss || !clrReady()) return;
+    if (s.scope === 'xpage') {
+      xclrApply(iss, s);
+      if (s.from) ui.sheet = s.from; else closeSheet();
+      commit();
+      toast('Page cleared. Undo brings it back.', 1);
+      return;
+    }
     clrApply(clrPages(iss, s), s.pick);
     if (s.scope !== 'page') {
       if (s.pick.whole) { delete iss.script; delete iss.scriptSplit; ui.noteEdit = null; }
@@ -3937,6 +4283,7 @@ document.addEventListener('input', e => {
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
   else if (f === 'imptext') { if (iss) { impText[impKey(iss)] = el.value; impRefresh(iss); } return; }
+  else if (f === 'sfind') { scriptFind.q = el.value; const box = iss && $(`#main .findres[data-i="${iss.n}"]`); if (box) box.innerHTML = findRes(iss); return; }
   else if (f === 'wscript') { if (!iss) return; if (el.value.trim()) iss.script = el.value.slice(0, 300000); else { delete iss.script; delete iss.scriptSplit; } }
   else if (f === 'clrword') { if (ui.sheet && ui.sheet.type === 'clear') { ui.sheet.word = el.value; const b = $('#sheet [data-a="clr-go"]'); if (b) b.disabled = !clrReady(); } return; }
   else if (f === 'pename') {
@@ -4198,9 +4545,15 @@ document.addEventListener('visibilitychange', () => {
   if (sync.viewOnly) viewerLoad(true);
   else if (sync.token) syncPull();
 });
+// Back online after working without signal: catch up with GitHub.
+window.addEventListener('online', () => { lastPull = Date.now(); if (sync.viewOnly) viewerLoad(true); else if (sync.token) syncPull(); });
 window.addEventListener('storage', e => { if (e.key === KEY && e.newValue && !sync.viewOnly) { try { setState(normalize(JSON.parse(e.newValue))); undoReset(); render(); } catch (_) {} } });
 
 /* ================= start ================= */
+// The service worker keeps a copy of the tracker so it opens without signal. It always tries the network first.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 $('#undo').innerHTML = `${ICON.undo}<span>Undo</span>`;
 if (sync.viewOnly) { render(); viewerLoad(); }
@@ -4210,7 +4563,7 @@ else {
   render();
   if (sync.token) syncPull(true);
 }
-window.__cbp = { get state() { return state; }, sync, pull: () => syncPull(), push: () => syncPush(), parseScript };
+window.__cbp = { get state() { return state; }, sync, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };
 })();
 </script>
 </body>

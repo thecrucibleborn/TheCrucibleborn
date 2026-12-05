@@ -5,31 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#13a89e">
+<meta name="theme-color" content="#ff00ab">
 <title>Print guide | The Crucibleborn</title>
 <link rel="icon" type="image/png" href="/progress/icon-192.png">
 <style>
 @font-face{font-family:"Fredoka";src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
-/* Riso print colors: teal and tangerine on mint paper, nothing like the tracker's pink and yellow */
-:root{--paper:#e8f6f0;--dots:#cdeadf;--card:#ffffff;--soft:#f1fbf7;--ink:#10403c;--ink2:#4b7a73;--teal:#13a89e;--tealpale:#d2f1ea;--tealline:#9fd8cb;--orange:#ff7a45;--orangepale:#ffe3d4;--lime:#c5ea7b}
+/* Hot pink and green, Zach's picks. The bright ones are for fills and lines; text uses deeper versions so it reads. */
+:root{--paper:#f2fff6;--dots:#ffc8e8;--ink:#0e2a1b;--ink2:#456352;--pink:#ff00ab;--pinktext:#c7007f;--pinklight:#ff66cc;--pinkpale:#fff0f8;--green:#00cc43;--greentext:#00803a;--greenlight:#66ff99;--greenpale:#dcffe8}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:14px}
-body{margin:0;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;font-weight:420;font-size:17px;line-height:1.55;color:var(--ink);background:radial-gradient(var(--dots) 1.4px,transparent 1.6px) 0 0/16px 16px,var(--paper)}
-a{color:#0b7f76;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:2px}
-header{position:relative;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px 24px;background:radial-gradient(rgba(255,255,255,.22) 1.6px,transparent 1.8px) 0 0/12px 12px,var(--teal);border-bottom:4px solid var(--orange)}
+body{margin:0;font-family:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;font-weight:420;font-size:17px;line-height:1.55;color:var(--ink);background:radial-gradient(var(--dots) 1.5px,transparent 1.7px) 0 0/18px 18px,var(--paper)}
+a{color:var(--pinktext);text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:2px}
+header{position:relative;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px 24px;background:radial-gradient(rgba(255,255,255,.28) 1.6px,transparent 1.8px) 0 0/12px 12px,var(--pink);border-bottom:4px solid var(--green)}
 .wrap{max-width:780px;margin:0 auto}
-/* The title is printed twice, a little out of line, the way two riso colors land */
-h1{margin:0;font-size:30px;line-height:1.15;font-weight:650;color:#fff;text-shadow:3px 3px 0 var(--orange)}
+/* The title lands twice, a little out of line, like two inks on a riso print */
+h1{margin:0;font-size:30px;line-height:1.15;font-weight:650;color:#fff;text-shadow:3px 3px 0 var(--ink)}
 .hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);text-decoration:none;background:#fff;border:2.5px solid var(--ink);border-radius:99px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
 .btn:active{transform:translate(2px,2px);box-shadow:none}
-.btn.yellow{background:var(--orange);color:var(--ink)}
+.btn.yellow{background:var(--greenlight)}
 .btn.small{padding:5px 13px;font-size:14.5px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
 main{padding:20px 14px 44px}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 2px 16px}
 .tools span{flex-basis:100%;font-size:14.5px;color:var(--ink2)}
 /* Big boxes and the sections inside them */
-details.box{margin:0 0 18px;background:var(--card);border:2.5px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--orange)}
+details.box{margin:0 0 18px;background:#fff;border:2.5px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--pink)}
 details.box > summary{display:flex;align-items:center;gap:12px;padding:16px 16px 16px 20px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 details.box > summary .bt{flex:1;min-width:0}
 details.box > summary b{display:block;font-size:22px;line-height:1.2;font-weight:650;color:var(--ink)}
@@ -38,40 +38,40 @@ details.sub > summary{display:flex;align-items:center;gap:10px;padding:12px 12px
 details.sub > summary > span:first-child{flex:1;min-width:0}
 summary::-webkit-details-marker{display:none}
 summary::marker{content:""}
-.tw{flex:none;display:grid;place-items:center;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:50%;background:var(--orange);transition:transform .2s ease}
+.tw{flex:none;display:grid;place-items:center;width:34px;height:34px;border:2.5px solid var(--ink);border-radius:50%;background:var(--greenlight);transition:transform .2s ease}
 .tw svg{width:17px;height:17px}
-details.sub .tw{width:28px;height:28px;border-width:2px;background:var(--lime)}
+details.sub .tw{width:28px;height:28px;border-width:2px;background:var(--pinklight)}
 details.sub .tw svg{width:14px;height:14px}
 details[open] > summary .tw{transform:rotate(180deg)}
 .boxbody{padding:0 14px 16px}
 .boxbody.solo{padding:0 20px 18px}
-details.sub{margin:0 0 10px;background:var(--soft);border:2px solid var(--tealline);border-radius:16px}
+details.sub{margin:0 0 10px;background:var(--pinkpale);border:2px solid var(--pinklight);border-radius:16px}
 details.sub:last-child{margin-bottom:0}
-details.sub[open]{background:#fff;border-color:var(--teal)}
+details.sub[open]{background:#fff;border-color:var(--pink)}
 .subbody{padding:2px 16px 16px}
-summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:14px}
+summary:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:14px}
 p{margin:0 0 12px}
 p,li,td{overflow-wrap:break-word}
 ol,ul{margin:0 0 14px;padding-left:24px}
 li{margin:0 0 7px}
 li > p{margin:0 0 6px}
-li::marker{color:var(--orange);font-weight:700}
-strong{font-weight:650;color:#0b302d}
-code{font-size:.92em;padding:1px 5px;color:#8a3510;background:var(--orangepale);border-radius:6px}
-.tablewrap{margin:0 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:2px solid var(--tealline);border-radius:14px}
+li::marker{color:var(--pinktext);font-weight:700}
+strong{font-weight:650;color:var(--ink)}
+code{font-size:.92em;padding:1px 5px;color:#005f2b;background:var(--greenpale);border-radius:6px}
+.tablewrap{margin:0 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:2px solid var(--greenlight);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
-th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1.5px solid #dcefea}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1.5px solid #d3f7e0}
 tr:last-child td{border-bottom:none}
-th{font-weight:650;color:var(--ink);background:var(--tealpale)}
+th{font-weight:650;color:var(--ink);background:var(--greenpale)}
 td:first-child{font-weight:550}
 /* The cutting drawing sits on a sheet of paper */
-.fig{margin:6px 0 18px;padding:12px;color:var(--ink);background:#fffdf7;border:2px solid var(--tealline);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig{margin:6px 0 18px;padding:12px;color:var(--ink);background:#fffdf9;border:2px solid var(--pinklight);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fig svg{display:block;width:100%;height:auto}
 .fig figcaption{margin-top:6px;font-size:14px;color:var(--ink2)}
 .fighint{display:none;margin:-10px 0 16px;font-size:14px;color:var(--ink2)}
-footer{padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 30px);font-size:14.5px;color:#d9f3ec;background:var(--ink);border-top:4px solid var(--orange)}
+footer{padding:22px 18px calc(env(safe-area-inset-bottom,0px) + 30px);font-size:14.5px;color:#c9ffd9;background:var(--ink);border-top:4px solid var(--pink)}
 footer p{margin:0 0 6px}
-footer a{color:#fff}
+footer a{color:#fff;text-decoration-color:var(--pinklight)}
 @media (max-width:480px){body{font-size:16.5px}h1{font-size:26px}details.box > summary b{font-size:20px}table{font-size:14.5px}main{padding:16px 10px 40px}.subbody{padding:2px 13px 14px}.boxbody{padding:0 10px 12px}}
 @media (max-width:640px){.fig svg{min-width:600px}.fighint{display:block}.fig figcaption{position:sticky;left:0}}
 @media (prefers-reduced-motion:reduce){.tw{transition:none}}
