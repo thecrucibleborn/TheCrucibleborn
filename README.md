@@ -60,3 +60,10 @@ as:
   against the issue, and the rest is left out.
 - Clear this page and Clear this issue let you pick what goes, then ask for
   the word CLEAR. Stage checks, hours and pictures stay unless switched on.
+- After the first paste, the whole script is kept on the issue (`script`),
+  shown in a box that scrolls and edits like notes. `scriptSplit` is a
+  fingerprint of the text the pages were last updated from, and `scriptIns`
+  remembers which notes the script put in, so updating the pages swaps them
+  instead of adding them twice.
+- Past 1 MB, GitHub leaves the file content out of the API answer, so the
+  tracker asks the API again for the raw file (`test24.mjs` checks this).

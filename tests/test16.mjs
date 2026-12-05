@@ -22,7 +22,7 @@ const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PAS
 const h3 = () => page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim());
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
-ok('newest version with inserts on each issue', (await S()).v === 14 && (await I()).inserts === true);
+ok('newest version with inserts on each issue', (await S()).v === 15 && (await I()).inserts === true);
 // A: finished stages get confetti
 const done = await page.locator('.minibars .mb.done .mbtop span').allTextContents();
 ok('finished stage bars get confetti', done.join(',') === 'Thumbnails,Lettering' && await page.locator('.mb.done .burst svg').count() === 2, done);

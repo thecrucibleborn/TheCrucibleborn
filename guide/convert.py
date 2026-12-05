@@ -64,7 +64,7 @@ def para_inner(p):
             s += inline(ch)
     return s.strip()
 
-SVG_COLORS = {'ink': '#3d2b56', 'quiet': '#6b5a85', 'edge': '#8f80a8', 'accent': '#ff5ca8', 'tint': '#ffe1ef'}
+SVG_COLORS = {'ink': '#10403c', 'quiet': '#4b7a73', 'edge': '#86b3ab', 'accent': '#ff7a45', 'tint': '#ffe3d4'}
 def embed_svg(el):
     code = json.load(open('/home/claude/guide/embed.json'))['value']['code']
     svg = code[code.index('<svg'):code.rindex('</svg>') + 6]

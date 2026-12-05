@@ -69,14 +69,14 @@ svg{display:block}
 .bar .fill::after{content:"";position:absolute;left:7px;right:7px;top:2px;height:3px;border-radius:9px;background:rgba(255,255,255,.65)}
 .bar.zero .fill{display:none}
 .bar.full .fill{border-right:none}
-.bar.big{height:30px;margin:50px 6px 4px}
+.bar.big{height:30px;margin:24px 10px 18px}
 .bar.big .fill{animation:candy 1.8s linear infinite}
 .bar.big .fill::after{top:4px;height:5px}
 @keyframes candy{to{background-position:34px 0}}
 .bar.small{height:14px}
-.bar .mascot{position:absolute;bottom:calc(100% - 5px);left:clamp(-8px,calc(var(--p) - 24px),calc(100% - 40px));width:48px;height:48px;transform-origin:50% 100%;filter:drop-shadow(2px 2px 0 rgba(61,43,86,.25))}
+.bar .mascot{position:absolute;top:50%;left:clamp(14px,var(--p),calc(100% - 14px));width:48px;height:48px;margin:-24px 0 0 -24px;transform-origin:50% 70%;filter:drop-shadow(2px 2px 0 rgba(61,43,86,.25))}
 .bar .mascot svg{width:100%;height:100%}
-.bar .mascot.draw{bottom:calc(100% - 15px);left:clamp(-10px,calc(var(--p) - 11px),calc(100% - 30px));transform-origin:24% 85%}
+.bar .mascot.draw{left:clamp(2px,var(--p),calc(100% - 2px));margin:-41px 0 0 -11px;transform-origin:24% 85%}
 .mascot.hop{animation:hop .7s ease}
 .mascot.draw.hop{animation:scribble .7s ease}
 @keyframes scribble{0%,100%{transform:none}25%{transform:rotate(-12deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
@@ -762,6 +762,12 @@ button.mb:active{transform:translate(1px,1px)}
 .guidelink .btn svg{width:28px;height:28px;flex:none}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
 /* Whole-script paste */
+.noteview.whole{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.5;overscroll-behavior:contain}
+.field textarea.fixed{width:100%;height:min(58vh,520px);padding:10px 12px;font:inherit;font-size:15px;font-weight:450;line-height:1.5;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;resize:vertical;overscroll-behavior:contain}
+.field textarea.fixed:focus{outline:3px solid var(--blue);outline-offset:1px}
+.impupd{margin-top:14px;padding:12px 14px 14px;background:var(--bluepale);border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+.impupd > b{display:block;font-size:16px}
+.impupd > p{margin:4px 0 0;font-size:14.5px;color:var(--ink2)}
 .heroseg.three{grid-template-columns:auto auto auto}
 .scriptpane{margin-top:18px;padding-top:4px;border-top:2px dashed rgba(61,43,86,.2)}
 .btnrow.center{justify-content:center}
@@ -971,7 +977,7 @@ const DEFAULT_PAPERS = [
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 14;
+const SCHEMA = 15;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1082,6 +1088,17 @@ function normIssue(src, n) {
   o.target = /^\d{4}-\d{2}-\d{2}$/.test(o.target || '') ? o.target : '';
   o.notes = String(o.notes || '');
   o.inserts = o.inserts !== false;
+  // Version 15: the whole pasted script, a fingerprint of the text the pages were last updated from, and the notes
+  // the script put in (so updating the pages swaps them instead of adding them twice).
+  if (typeof o.script === 'string' && o.script.trim()) o.script = o.script.slice(0, 300000); else delete o.script;
+  if (!o.script || typeof o.scriptSplit !== 'string' || o.scriptSplit.length > 30) delete o.scriptSplit;
+  const ins = o.scriptIns;
+  if (ins && typeof ins === 'object' && !Array.isArray(ins)) {
+    const pages = {};
+    if (ins.pages && typeof ins.pages === 'object') Object.keys(ins.pages).forEach(k => { if (/^\d{1,3}$/.test(k) && typeof ins.pages[k] === 'string' && ins.pages[k]) pages[k] = ins.pages[k].slice(0, 4000); });
+    o.scriptIns = { top: typeof ins.top === 'string' ? ins.top.slice(0, 30000) : '', pages };
+    if (!o.scriptIns.top && !Object.keys(pages).length) delete o.scriptIns;
+  } else delete o.scriptIns;
   return o;
 }
 function normProject(s, ver) {
@@ -1264,7 +1281,13 @@ async function ghRead() {
   }
   if (!r.ok) throw ghError(r.status);
   const j = await r.json();
-  if (!j.content && j.download_url) { const raw = await ghFetch(j.download_url, { cache: 'no-store' }); return { sha: j.sha, data: JSON.parse(await raw.text()) }; }
+  // Past 1 MB GitHub leaves the content out. Ask the API for the raw file then, instead of the download link, whose copy
+  // can be a few minutes old and wouldn't match the sha.
+  if (!j.content && j.size > 0) {
+    const raw = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(GH.branch)}`), { headers: Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' }), cache: 'no-store' });
+    if (!raw.ok) throw ghError(raw.status);
+    return { sha: j.sha, data: JSON.parse(await raw.text()) };
+  }
   return { sha: j.sha, data: JSON.parse(b64dec(j.content)) };
 }
 async function ghMakeBranch(name) {
@@ -2504,18 +2527,22 @@ function panelFlags(labels) {
 }
 function parseScript(text) {
   const lines = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
-  const out = { pages: [], pre: false, notes: [], chapter: null, chapterLine: '' };
+  const out = { pages: [], pre: false, notes: [], chapter: null, chapterLine: '', top: '' };
+  const top = [];
   let cur = null;
   for (const line of lines) {
     const nums = scriptHead(line);
     if (nums) { cur = { nums, head: line.trim(), lines: [] }; out.pages.push(cur); continue; }
     if (cur) { cur.lines.push(line.replace(/\s+$/, '')); continue; }
-    if (!line.trim()) continue;
-    const ch = !out.chapter && line.length <= 40 ? line.match(CHAP_RE) : null;
+    const ch = !out.chapter && line.trim() && line.length <= 40 ? line.match(CHAP_RE) : null;
     if (ch && numWord(ch[1])) { out.chapter = numWord(ch[1]); out.chapterLine = line.trim(); continue; }
+    top.push(line.replace(/\s+$/, ''));
+    if (!line.trim()) continue;
     const nt = noteLine(line);
     if (nt) out.notes.push(nt); else out.pre = true;
   }
+  // Everything above the first page (but the CHAPTER line) is the script's notes, for the issue's Notes.
+  out.top = top.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   out.pages.forEach(b => {
     while (b.lines.length && !b.lines[0].trim()) b.lines.shift();
     while (b.lines.length && !b.lines[b.lines.length - 1].trim()) b.lines.pop();
@@ -2530,14 +2557,31 @@ function parseScript(text) {
 }
 const blockLabel = b => b.nums.length === 2 ? `${b.nums[0]} & ${b.nums[1]}` : b.nums.length > 2 ? `${b.nums[0]} to ${b.nums[b.nums.length - 1]}` : String(b.nums[0]);
 // Cuts a line short at a word break, for showing an example.
-const trimTo = (t, n) => { if (t.length <= n) return t; const cut = t.slice(0, n); return (/\s/.test(t[n]) ? cut : cut.replace(/\s+\S*$/, '')).replace(/[\s,;:]+$/, '') + '\u2026'; };
+const trimTo = (t, n) => { if (t.length <= n) return t; const cut = t.slice(0, n); return (/\s/.test(t[n]) ? cut : cut.replace(/\s+\S*$/, '')).replace(/[\s,;:]+$/, '') + '…'; };
+// A short fingerprint of a script, to tell when it changed since the pages were last updated from it.
+const textHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + t.length.toString(36); };
+const scriptChanged = iss => !!iss.script && iss.scriptSplit !== textHash(iss.script);
 // The switches remember how you left them. Adding pages starts on only for an issue with no pages yet.
-const impOpts = { script: true, panels: true, redo: false, notes: true };
+const impOpts = { script: true, panels: true, redo: false, notes: true, inotes: true };
 try { const o = JSON.parse(lsGet(KEY + '-imp') || '{}'); Object.keys(impOpts).forEach(k => { if (typeof o[k] === 'boolean') impOpts[k] = o[k]; }); } catch (e) {}
 // What's in each issue's paste box, until you add it or empty it. It isn't saved anywhere.
-const impText = {}, impGrow = {};
+const impText = {}, impGrow = {}, impShow = new Set();
 const impKey = iss => `${P.id}:${iss.n}`;
 const impOptsFor = iss => { const k = impKey(iss); return Object.assign({}, impOpts, { grow: k in impGrow ? impGrow[k] : !iss.pages }); };
+// How a note the script put in last time gets swapped for this time's: 'same' when it's already there, 'swap' when the
+// old one is there to replace, 'add' when it isn't, and 'drop' when the script no longer has it.
+function noteAct(have, now, before) {
+  have = String(have || '');
+  if (now) return have.includes(now) ? 'same' : before && have.includes(before) ? 'swap' : 'add';
+  return before && have.includes(before) ? 'drop' : 'same';
+}
+function noteFix(have, now, before, act) {
+  have = String(have || '');
+  if (act === 'swap') return have.replace(before, now);
+  if (act === 'drop') return have.replace(before, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (act === 'add') return have.trim() ? `${have.replace(/\s+$/, '')}\n${now.includes('\n') ? '\n' : ''}${now}` : now;
+  return have;
+}
 // What pasting this script would change in this issue, before anything is changed.
 function impPlan(iss, text, o) {
   const sc = parseScript(text), N = iss.pages;
@@ -2566,15 +2610,25 @@ function impPlan(iss, text, o) {
   const missing = [];
   if (sc.pages.length) for (let n = 1; n <= total; n++) if (!per.has(n)) missing.push(n);
   const past = [...per.keys()].filter(n => n > total).sort((a, b) => a - b);
-  const notes = sc.notes.map(nt => ({ text: nt.text, line: nt.line, nums: nt.nums.filter(n => n <= total) })).filter(nt => nt.nums.length);
-  const notePages = new Set();
-  notes.forEach(nt => nt.nums.forEach(n => { const pg = n <= N ? iss.pg[n - 1] : null; if (!pg || !String(pg.note || '').includes(nt.text)) notePages.add(n); }));
-  const nScript = o.script ? jobs.filter(j => j.script).length : 0, nPanels = o.panels ? jobs.filter(j => j.pn).length : 0, nNotes = o.notes ? notePages.size : 0;
-  return { sc, N, top, total, grow, per, jobs, twice: [...twice].sort((a, b) => a - b), replace, diff, missing, past, notes, notePages: [...notePages].sort((a, b) => a - b),
-    nScript, nPanels, nNotes, any: nScript + nPanels + nNotes > 0 || grow };
+  // Page notes: each page's lines from up top, joined, compared with what the script put there last time.
+  const ins = iss.scriptIns || { top: '', pages: {} }, chunks = {};
+  sc.notes.forEach(nt => nt.nums.forEach(n => { if (n <= total) chunks[n] = chunks[n] ? `${chunks[n]}\n${nt.text}` : nt.text; }));
+  const noteJobs = [];
+  new Set([...Object.keys(chunks), ...Object.keys(ins.pages || {})].map(Number)).forEach(n => {
+    if (n > total) return;
+    const pg = n <= N ? iss.pg[n - 1] : null, act = noteAct(pg && pg.note, chunks[n] || '', (ins.pages || {})[n] || '');
+    if (act !== 'same') noteJobs.push({ n, act, now: chunks[n] || '', before: (ins.pages || {})[n] || '' });
+  });
+  noteJobs.sort((a, b) => a.n - b.n);
+  const topAct = noteAct(iss.notes, sc.top, ins.top);
+  const nScript = o.script ? jobs.filter(j => j.script).length : 0, nPanels = o.panels ? jobs.filter(j => j.pn).length : 0;
+  const nNotes = o.notes ? noteJobs.length : 0, nTop = o.inotes && topAct !== 'same' ? 1 : 0;
+  return { sc, N, top, total, grow, per, jobs, twice: [...twice].sort((a, b) => a - b), replace, diff, missing, past, chunks, noteJobs, topAct,
+    nScript, nPanels, nNotes, nTop, any: nScript + nPanels + nNotes + nTop > 0 || grow };
 }
 const pagesText = a => (a.length === 1 ? `page ${a[0]}` : a.length > 8 ? `${a.length} pages` : `pages ${joinList(a.map(String))}`);
-function impBox(iss, plan, o, text) {
+// The switches, preview and button. mode 'add' is the first paste; 'update' updates the pages from the saved script.
+function impBox(iss, plan, o, text, mode) {
   const sc = plan.sc, spreads = sc.pages.filter(b => b.nums.length > 1), at = `data-i="${iss.n}"`;
   const panSub = !o.panels ? 'Panel counts stay the way they are.'
     : `${o.redo && plan.diff ? 'Pages that already have panels change too.' : 'Only pages with no panels yet.'}${spreads.length ? ` Spreads like ${blockLabel(spreads[0])} stay at 0 so you can split them yourself.` : ''}`;
@@ -2583,12 +2637,13 @@ function impBox(iss, plan, o, text) {
     ${tg('imp-tg', o.script, "Put each page's script on its page", `data-k="script" ${at}`, plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.')}
     ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', `data-k="panels" ${at}`, panSub)}
     ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', `data-k="redo" ${at}`, `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`) : ''}
-    ${sc.notes.length ? tg('imp-tg', o.notes, 'Put your page notes on their pages', `data-k="notes" ${at}`, esc(`Lines up top like "${trimTo(sc.notes[0].line, 34)}" go in that page's Notes.`)) : ''}
+    ${sc.top ? tg('imp-tg', o.inotes, "Put the notes up top in the issue's Notes", `data-k="inotes" ${at}`, 'Everything above the first page goes in Notes on the Checklist tab.') : ''}
+    ${sc.notes.length ? tg('imp-tg', o.notes, 'Put page notes on their pages too', `data-k="notes" ${at}`, esc(`Lines up top like "${trimTo(sc.notes[0].line, 34)}" also go in that page's Notes.`)) : ''}
     ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, `data-k="grow" ${at}`, `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`) : ''}
   </div>`;
-  const warn = sc.chapter && sc.chapter !== iss.n ? `<div class="impwarn"><b>This script says ${esc(sc.chapterLine)}, and this is Issue ${iss.n}.</b>${P.issues[sc.chapter - 1] ? `<p>If it belongs in Issue ${sc.chapter}, take it there. The text comes with you.</p><button class="btn small" data-a="imp-move" ${at} data-to="${sc.chapter}">Go to Issue ${sc.chapter}</button>` : ''}</div>` : '';
-  if (!String(text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan, text)}`;
-  if (!sc.pages.length) return `${warn}${tgs}<div class="impcheck"><b>No pages found yet</b><p>Each page needs a line like PAGE 1 on its own, with the script for that page under it.</p></div>${impGo(iss, plan, text)}`;
+  const warn = sc.chapter && sc.chapter !== iss.n ? `<div class="impwarn"><b>This script says ${esc(sc.chapterLine)}, and this is Issue ${iss.n}.</b>${mode === 'add' && P.issues[sc.chapter - 1] ? `<p>If it belongs in Issue ${sc.chapter}, take it there. The text comes with you.</p><button class="btn small" data-a="imp-move" ${at} data-to="${sc.chapter}">Go to Issue ${sc.chapter}</button>` : ''}</div>` : '';
+  if (!String(text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan, text, mode)}`;
+  if (!sc.pages.length) return `${warn}${tgs}<div class="impcheck"><b>No pages found yet</b><p>Each page needs a line like PAGE 1 on its own, with the script for that page under it.</p></div>${impGo(iss, plan, text, mode)}`;
   const covered = plan.per.size;
   const chips = sc.pages.map(b => {
     const n = b.nums[0], out = b.nums.every(k => k > plan.total), pg = n <= plan.N ? iss.pg[n - 1] : null, have = pg ? pg.pn.length : 0;
@@ -2606,36 +2661,48 @@ function impBox(iss, plan, o, text) {
   if (plan.twice.length) notes.push(`${plan.twice.length === 1 ? `Page ${plan.twice[0]} shows` : `Pages ${joinList(plan.twice.map(String))} show`} up twice in the script, so both parts go on ${plan.twice.length === 1 ? 'that page' : 'those pages'}.`);
   if (plan.missing.length) notes.push(`The script has nothing for ${pagesText(plan.missing)}.`);
   if (plan.past.length) notes.push(`${plan.past.length === 1 ? `Page ${plan.past[0]} is` : `Pages ${joinList(plan.past.map(String))} are`} past the end of this issue, so ${plan.past.length === 1 ? 'it stays' : 'they stay'} out.`);
-  const noteBit = o.notes && plan.notePages.length ? ` Your page notes go in the Notes on ${pagesText(plan.notePages)}.` : '';
-  const restBit = sc.pre || (sc.notes.length && !o.notes) ? (noteBit ? ' The rest of your notes up top stay out.' : ' Your notes up top stay out.') : '';
+  const topBit = !sc.top ? '' : !o.inotes ? ' Your notes up top stay out.'
+    : plan.topAct === 'same' ? " Your notes up top are already in the issue's Notes." : plan.topAct === 'swap' ? " Your notes up top replace the ones they put in the issue's Notes last time." : " Your notes up top go in the issue's Notes.";
+  const pageBit = !o.notes || !plan.noteJobs.length ? '' : plan.noteJobs.every(j => j.act === 'add') ? ` Page notes go on ${pagesText(plan.noteJobs.map(j => j.n))}.` : ` Page notes change on ${pagesText(plan.noteJobs.map(j => j.n))}.`;
   return `${warn}${tgs}
-    <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${noteBit}${restBit}</p>
+    <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${topBit}${pageBit}</p>
     <div class="impgrid">${chips}</div>
     ${notes.length ? `<div class="impcheck"><b>Worth a look</b><ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>The panel counts come from how many P lines each page has. You can fix any of them later in Panel counts.</p></div>` : ''}
-    ${impGo(iss, plan, text)}`;
+    ${impGo(iss, plan, text, mode)}`;
 }
-function impGo(iss, plan, text) {
-  return `<button class="btn big" data-a="imp-go" data-i="${iss.n}" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
-    ${String(text || '').trim() ? `<div class="btnrow center"><button class="btn ghost small" data-a="imp-clear" data-i="${iss.n}">Empty the paste box</button></div>` : ''}
+function impGo(iss, plan, text, mode) {
+  if (mode === 'update') return `<button class="btn big" data-a="imp-go" data-i="${iss.n}" data-src="saved" style="margin-top:16px">Update the pages</button>`;
+  return `<button class="btn big" data-a="imp-go" data-i="${iss.n}" style="margin-top:16px" ${String(text || '').trim() && plan.sc.pages.length ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
+    ${String(text || '').trim() || iss.script ? `<div class="btnrow center"><button class="btn ghost small" data-a="imp-clear" data-i="${iss.n}">${iss.script ? 'Keep the script I have' : 'Empty the paste box'}</button></div>` : ''}
     ${sync.token ? '<p class="fine">Scripts sync to your public GitHub repo with the rest of your progress. The tracker hides them from visitors.</p>' : ''}`;
 }
-// The Script tab of Story: the paste box, its switches, and which pages have a script so far.
+// The Script tab of Story. Before a script is added it's a paste box. After, it's the whole script in a box you can
+// scroll and edit like notes, with a way to update the pages when it changes.
 function scriptPanel(iss) {
   if (sync.viewOnly) return '';
-  const text = impText[impKey(iss)] || '', o = impOptsFor(iss), have = iss.pg.filter(p => p.script).length;
+  const have = iss.pg.filter(p => p.script).length, o = impOptsFor(iss);
   const list = iss.pages ? `<div class="field"><span>${have ? `Pages with a script: ${have} of ${iss.pages}` : 'No pages have a script yet'}</span>
       ${have ? `<div class="pickgrid">${iss.pg.map((p, i) => `<button class="pgchip${p.script ? ' on' : ''}" data-a="script-page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}${p.script ? ', has a script' : ''}">${i + 1}</button>`).join('')}</div><p class="fine">Tap a page to read its script.</p>` : ''}</div>` : '';
-  return `<p class="hint">Paste the script for the whole issue and each page gets its part. A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
+  const text = impText[impKey(iss)] || '';
+  if (iss.script && !text.trim() && !impShow.has(impKey(iss))) {
+    const key = `w:${P.id}:${iss.n}`, editing = ui.noteEdit === key, changed = scriptChanged(iss);
+    return `${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
+      ${editing ? '<p class="fine">Changes save as you type. Tap Done, then you can update the pages from it.</p>' : `<div class="btnrow"><button class="btn ghost small" data-a="imp-new" data-i="${iss.n}">Paste a new version</button></div>
+      ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
+      ${list}`;
+  }
+  return `${iss.script ? `<div class="impwarn"><b>This issue already has a script.</b><p>Adding this one replaces it. Tap Keep the script I have to go back.</p></div>` : ''}
+    <p class="hint">Paste the script for the whole issue and each page gets its part. A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
     <div class="btnrow"><button class="btn blue small" data-a="imp-paste" data-i="${iss.n}">Paste from the clipboard</button></div>
     <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" data-i="${iss.n}" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
-    <div class="impbox" data-i="${iss.n}">${impBox(iss, impPlan(iss, text, o), o, text)}</div>
+    <div class="impbox" data-i="${iss.n}" data-mode="add">${impBox(iss, impPlan(iss, text, o), o, text, 'add')}</div>
     ${list}`;
 }
 function impRefresh(iss) {
   const box = iss && $(`#main .impbox[data-i="${iss.n}"]`);
   if (!box) return;
-  const text = impText[impKey(iss)] || '', o = impOptsFor(iss);
-  box.innerHTML = impBox(iss, impPlan(iss, text, o), o, text);
+  const mode = box.dataset.mode === 'update' ? 'update' : 'add', text = mode === 'update' ? iss.script || '' : impText[impKey(iss)] || '', o = impOptsFor(iss);
+  box.innerHTML = impBox(iss, impPlan(iss, text, o), o, text, mode);
 }
 const panelsBusy = (p, n) => { const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id)); return gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl)); };
 function impApply(iss, plan, o) {
@@ -2644,30 +2711,34 @@ function impApply(iss, plan, o) {
   const risky = o.panels ? plan.jobs.filter(j => j.pn && j.n <= N0 && j.pn < j.have && panelsBusy(iss.pg[j.n - 1], j.pn)).map(j => j.n) : [];
   if (risky.length && !confirm(`${risky.length === 1 ? `Page ${risky[0]} would lose panels that have` : `Pages ${joinList(risky.map(String))} would lose panels that have`} progress or touch-ups. Change ${risky.length === 1 ? 'it' : 'them'} anyway?`)) skip = new Set(risky);
   if (plan.grow) { while (iss.pg.length < plan.total) iss.pg.push(newPage()); iss.pages = plan.total; }
-  let ns = 0, np = 0;
+  let ns = 0, np = 0, nn = 0, top = 0;
   plan.jobs.forEach(j => {
     const pg = iss.pg[j.n - 1];
     if (!pg) return;
     if (o.script && j.script) { pg.script = j.text.slice(0, 20000); ns++; }
     if (o.panels && j.pn && !skip.has(j.n) && panelsTo(iss, j.n - 1, j.pn, true)) np++;
   });
-  const touched = new Set();
-  if (o.notes) plan.notes.forEach(nt => nt.nums.forEach(n => {
-    const pg = iss.pg[n - 1];
-    if (!pg || String(pg.note || '').includes(nt.text)) return;
-    pg.note = String(pg.note || '').trim() ? `${pg.note.replace(/\s+$/, '')}\n${nt.text}` : nt.text;
-    touched.add(n);
-  }));
-  return { ns, np, nn: touched.size, added: iss.pages - N0 };
+  const ins = iss.scriptIns ? { top: iss.scriptIns.top || '', pages: Object.assign({}, iss.scriptIns.pages) } : { top: '', pages: {} };
+  if (o.notes) {
+    plan.noteJobs.forEach(j => { const pg = iss.pg[j.n - 1]; if (!pg) return; pg.note = noteFix(pg.note, j.now, j.before, j.act); nn++; });
+    ins.pages = {};
+    Object.keys(plan.chunks).forEach(n => { ins.pages[n] = plan.chunks[n]; });
+  }
+  if (o.inotes && plan.sc.top) {
+    if (plan.topAct !== 'same') { iss.notes = noteFix(iss.notes, plan.sc.top, ins.top, plan.topAct); top = 1; }
+    ins.top = plan.sc.top;
+  }
+  if (ins.top || Object.keys(ins.pages).length) iss.scriptIns = ins; else delete iss.scriptIns;
+  return { ns, np, nn, top, added: iss.pages - N0 };
 }
 
 /* ================= clearing a page or an issue =================
    Pick what goes, then type CLEAR so a stray tap can't wipe anything. Undo still brings it all back. */
-const CLR_KINDS = [['script', 'Script'], ['panels', 'Panels'], ['fx', 'Touch-ups'], ['notes', 'Notes'], ['stages', 'Stage checks'], ['skips', 'Not needed marks'], ['hours', 'Hours'], ['pics', 'Pictures']];
-// Stage checks, hours and pictures are your work, so they stay unless you turn them on.
-const CLR_ON = { script: true, panels: true, fx: true, notes: true };
-function clrCounts(pages) {
-  const n = { script: 0, panels: 0, pn: 0, fx: 0, notes: 0, stages: 0, skips: 0, hours: 0, pics: 0, names: new Set(), skipNames: new Set() };
+const CLR_KINDS = [['whole', 'The whole script'], ['script', 'Script'], ['panels', 'Panels'], ['fx', 'Touch-ups'], ['notes', 'Notes'], ['inotes', 'Issue notes'], ['stages', 'Stage checks'], ['skips', 'Not needed marks'], ['hours', 'Hours'], ['pics', 'Pictures']];
+// Stage checks, hours, pictures and the issue's own notes are your work, so they stay unless you turn them on.
+const CLR_ON = { whole: true, script: true, panels: true, fx: true, notes: true };
+function clrCounts(pages, iss) {
+  const n = { whole: iss && iss.script ? 1 : 0, inotes: iss && String(iss.notes || '').trim() ? 1 : 0, script: 0, panels: 0, pn: 0, fx: 0, notes: 0, stages: 0, skips: 0, hours: 0, pics: 0, names: new Set(), skipNames: new Set() };
   pages.forEach(p => {
     if (p.script) n.script++;
     if (p.pn.length) { n.panels++; n.pn += p.pn.length; }
@@ -2683,10 +2754,12 @@ function clrCounts(pages) {
   });
   return n;
 }
-const clrHas = (n, k) => (k === 'script' ? n.script : k === 'panels' ? n.pn : k === 'fx' ? n.fx : k === 'notes' ? n.notes : k === 'stages' ? n.stages : k === 'skips' ? n.skips : k === 'hours' ? n.hours : n.pics) > 0;
+const clrHas = (n, k) => (k === 'whole' ? n.whole : k === 'inotes' ? n.inotes : k === 'script' ? n.script : k === 'panels' ? n.pn : k === 'fx' ? n.fx : k === 'notes' ? n.notes : k === 'stages' ? n.stages : k === 'skips' ? n.skips : k === 'hours' ? n.hours : n.pics) > 0;
 function clrSub(k, n, one) {
   const on = c => (one ? '' : ` on ${c} ${plural(c, 'page')}`);
   const names = set => joinList([...set].map(id => { const s = stageById(id); return s ? s.name : null; }).filter(Boolean));
+  if (k === 'whole') return 'The pasted script on the Script tab';
+  if (k === 'inotes') return 'The Notes on the Checklist tab';
   if (k === 'script') return one ? "This page's script" : `On ${n.script} ${plural(n.script, 'page')}`;
   if (k === 'panels') return `${n.pn} ${plural(n.pn, 'panel')}${on(n.panels)}, with their checks and touch-ups`;
   if (k === 'fx') return `${n.fx} ${plural(n.fx, 'touch-up')}`;
@@ -2697,21 +2770,22 @@ function clrSub(k, n, one) {
   return one ? "This page's picture. The copy on GitHub stays, so Undo can bring it back." : `On ${n.pics} ${plural(n.pics, 'page')}. The copies on GitHub stay, so Undo can bring them back.`;
 }
 const clrPages = (iss, s) => (s.scope === 'page' ? [iss.pg[s.p]].filter(Boolean) : iss.pg);
+const clrCountsFor = (iss, s) => clrCounts(clrPages(iss, s), s.scope === 'page' ? null : iss);
 function clrReady() {
   const s = ui.sheet, iss = curIss();
   if (!s || s.type !== 'clear' || !iss || !/^\s*clear\s*$/i.test(s.word || '')) return false;
-  const n = clrCounts(clrPages(iss, s));
+  const n = clrCountsFor(iss, s);
   return CLR_KINDS.some(([k]) => s.pick[k] && clrHas(n, k));
 }
 function sheetClear(iss) {
-  const s = ui.sheet, one = s.scope === 'page', n = clrCounts(clrPages(iss, s));
+  const s = ui.sheet, one = s.scope === 'page', n = clrCountsFor(iss, s);
   const kinds = CLR_KINDS.filter(([k]) => clrHas(n, k)), title = one ? `Clear page ${s.p + 1}` : `Clear Issue ${iss.n}`;
   const back = one && s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to page ${s.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>';
   const head = `<div class="sh-head">${back}<h3>${title}<small>${one ? `Issue ${iss.n}` : `All ${iss.pages} story ${plural(iss.pages, 'page')}`}</small></h3>${closeBtn}</div>`;
   if (!kinds.length) return `${head}<p class="empty">${one ? 'This page is already empty.' : 'Every page in this issue is already empty.'}</p>`;
   return `${head}
-    <p class="fine" style="margin-top:0">Pick what to clear. Stage checks, hours and pictures stay unless you turn them on.${one ? '' : ' Cover, insert and extras pages stay the way they are.'}</p>
-    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
+    <p class="fine" style="margin-top:0">Pick what to clear. Stage checks, hours and pictures stay unless you turn them on.${one ? '' : " So do the issue's own notes. Cover, insert and extras pages stay the way they are."}</p>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : k === 'script' ? 'Page scripts' : k === 'notes' ? 'Page notes' : label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>${title}</button>
     <p class="fine">Undo brings it all back if you change your mind.</p>`;
@@ -2839,7 +2913,7 @@ const spFrac = p => { const g = spProgress(p); return g.total ? g.done / g.total
 function noteBlock(key, f, value, placeholder, o) {
   o = o || {};
   const has = !!String(value || '').trim();
-  const open = o.bare ? '<div class="noteblock bare">' : '<div class="field noteblock"><span>Notes</span>';
+  const open = o.bare ? '<div class="noteblock bare">' : `<div class="field noteblock${o.fixed ? ' fixedbox' : ''}"><span>${o.label || 'Notes'}</span>`;
   if (ui.noteEdit !== key) {
     if (sync.viewOnly && o.bare) return `${open}${has ? `<div class="noteview${o.cls ? ' ' + o.cls : ''}">${esc(value)}</div>` : `<div class="noteview empty">${o.empty || 'No notes yet.'}</div>`}</div>`;
     return `${open}
@@ -2847,7 +2921,7 @@ function noteBlock(key, f, value, placeholder, o) {
       <div class="notebar">${has ? '' : o.extra || ''}<button class="btn small ${has || o.extra ? 'ghost' : 'blue'} end" data-a="note-edit" data-k="${esc(key)}">${has ? 'Edit' : o.add || 'Add notes'}</button></div></div>`;
   }
   return `${open}
-    <textarea class="grow" data-f="${f}"${o.attrs || ''} rows="3" placeholder="${esc(placeholder)}">${esc(value)}</textarea>
+    <textarea class="${o.fixed ? 'fixed' : 'grow'}" data-f="${f}"${o.attrs || ''} rows="3" placeholder="${esc(placeholder)}"${o.fixed ? ' spellcheck="false"' : ''}>${esc(value)}</textarea>
     <div class="notebar">${has && o.fx ? '<button class="btn ghost small" data-a="note-fx">Make each line a touch-up</button>' : ''}${has ? '<button class="btn ghost small" data-a="note-clear">Clear</button>' : ''}<button class="btn small end" data-a="note-done">Done</button></div></div>`;
 }
 // What a closed Checklist section on a cover, insert or extras page shows: steps done, or where the page stands.
@@ -3361,7 +3435,8 @@ const A = {
     const inSheet = !!el.closest('#sheet');
     if (inSheet) renderSheet(false); else render();
     const ta = $((inSheet ? '#sheet' : '#main') + ' .noteblock textarea');
-    if (ta) { try { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }
+    // A long script opens at the top. Other notes open with the cursor at the end, ready to add to.
+    if (ta) { try { ta.focus({ preventScroll: true }); if (ta.classList.contains('fixed')) { ta.setSelectionRange(0, 0); ta.scrollTop = 0; } else ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }
   },
   'note-done': el => {
     ui.noteEdit = null;
@@ -3715,7 +3790,7 @@ const A = {
       render();
     }, typeIt);
   },
-  'imp-clear': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; impText[impKey(iss)] = ''; render(); },
+  'imp-clear': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; impText[impKey(iss)] = ''; impShow.delete(impKey(iss)); render(); },
   'imp-tg': el => {
     const k = el.dataset.k, iss = P.issues[el.dataset.i - 1];
     if (!iss) return;
@@ -3738,19 +3813,32 @@ const A = {
   'imp-go': el => {
     const iss = P.issues[el.dataset.i - 1];
     if (!iss) return;
-    const k = impKey(iss), o = impOptsFor(iss), plan = impPlan(iss, impText[k] || '', o);
-    if (!plan.any) return;
+    const k = impKey(iss), saved = el.dataset.src === 'saved', text = saved ? iss.script || '' : (impText[k] || '').replace(/\s+$/, '');
+    const o = impOptsFor(iss), plan = impPlan(iss, text, o);
+    if (!plan.sc.pages.length) return;
     const r = impApply(iss, plan, o);
-    impText[k] = '';
+    if (!saved) { iss.script = text.slice(0, 300000); impText[k] = ''; impShow.delete(k); }
+    iss.scriptSplit = textHash(iss.script);
     delete impGrow[k];
     commit();
-    const bits = [];
-    if (r.added) bits.push(`${r.added} new ${plural(r.added, 'page')}`);
-    if (r.ns) bits.push(`script on ${r.ns} ${plural(r.ns, 'page')}`);
-    if (r.np) bits.push(`panels on ${r.np}`);
-    if (r.nn) bits.push(`notes on ${r.nn}`);
-    const msg = bits.length ? joinList(bits) : 'Nothing needed changing';
-    toast(bits.length ? `${msg[0].toUpperCase()}${msg.slice(1)}. Undo takes it back.` : msg, 3);
+    // The preview already said what would change, so the toast just confirms it.
+    const changed = r.added || r.ns || r.np || r.nn || r.top;
+    toast(saved ? (changed ? 'Pages updated. Undo takes it back.' : 'The pages already matched') : `Added to Issue ${iss.n}. Undo takes it back.`, 3);
+  },
+  // A new version of the whole script goes in the paste box first, so you see what it changes before it replaces anything.
+  'imp-new': el => {
+    const iss = P.issues[el.dataset.i - 1];
+    if (!iss) return;
+    const k = impKey(iss);
+    const typeIt = () => { impShow.add(k); render(); const ta = $(`#main .imptext[data-i="${iss.n}"]`); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } toast('Paste the new version into the box', 1); };
+    if (!navigator.clipboard || !navigator.clipboard.readText) { typeIt(); return; }
+    navigator.clipboard.readText().then(text => {
+      text = String(text || '').replace(/\r\n?/g, '\n');
+      if (!text.trim()) { typeIt(); return; }
+      if (text.replace(/\s+$/, '') === iss.script) { toast("That's the same script", 1); return; }
+      impText[k] = text.slice(0, 400000);
+      render();
+    }, typeIt);
   },
   'clr-open': el => {
     if (el.dataset.scope === 'page') {
@@ -3766,6 +3854,12 @@ const A = {
     const s = ui.sheet, iss = curIss();
     if (!s || s.type !== 'clear' || !iss || !clrReady()) return;
     clrApply(clrPages(iss, s), s.pick);
+    if (s.scope !== 'page') {
+      if (s.pick.whole) { delete iss.script; delete iss.scriptSplit; ui.noteEdit = null; }
+      if (s.pick.inotes) iss.notes = '';
+      // Notes the script put in are forgotten along with what they went into, so a new paste starts clean.
+      if (iss.scriptIns && (s.pick.notes || s.pick.inotes)) { if (s.pick.notes) iss.scriptIns.pages = {}; if (s.pick.inotes) iss.scriptIns.top = ''; if (!iss.scriptIns.top && !Object.keys(iss.scriptIns.pages).length) delete iss.scriptIns; }
+    }
     if (s.scope === 'page' && s.from) { ui.sheet = s.from; ui.sheet.open = null; } else closeSheet();
     commit();
     toast(`${s.scope === 'page' ? `Page ${s.p + 1}` : `Issue ${iss.n}`} is cleared. Undo brings it back.`, 1);
@@ -3843,6 +3937,7 @@ document.addEventListener('input', e => {
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
   else if (f === 'imptext') { if (iss) { impText[impKey(iss)] = el.value; impRefresh(iss); } return; }
+  else if (f === 'wscript') { if (!iss) return; if (el.value.trim()) iss.script = el.value.slice(0, 300000); else { delete iss.script; delete iss.scriptSplit; } }
   else if (f === 'clrword') { if (ui.sheet && ui.sheet.type === 'clear') { ui.sheet.word = el.value; const b = $('#sheet [data-a="clr-go"]'); if (b) b.disabled = !clrReady(); } return; }
   else if (f === 'pename') {
     const is = curIss(), t = is && P.extras.find(z => z.id === ui.sheet.x), v = el.value.trim();
@@ -3884,7 +3979,7 @@ document.addEventListener('change', e => {
     case 'issuecount': setIssueCount(parseInt(el.value, 10) || P.issues.length); return;
     case 'title': case 'stgname': case 'exname': case 'ckname': case 'xpname': case 'ptname': case 'projname': case 'projlabel': case 'pename': case 'trimw': case 'trimh': break;
     case 'guide': if (el.value.trim() && !/^https?:\/\/\S+$/i.test(el.value.trim())) { toast('A link needs to start with https://', 1); return; } break;
-    case 'pnote': case 'xnote': case 'xpnote': case 'inotes': save(); return;
+    case 'pnote': case 'xnote': case 'xpnote': case 'inotes': case 'wscript': save(); return;
     default: return;
   }
   commit();

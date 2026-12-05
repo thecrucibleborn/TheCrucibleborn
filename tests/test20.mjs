@@ -82,7 +82,7 @@ const waitFor = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now
 const A = await device('A', { '': seed, '-github-key': GOOD });
 await A.page.goto(SITE + '#/p/crucibleborn/i/1'); await W(A.page, 600);
 await A.page.evaluate(() => window.__cbp.push()); await W(A.page, 400);
-ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 14, remote.exists && JSON.parse(remote.text).v);
+ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 15, remote.exists && JSON.parse(remote.text).v);
 await A.page.locator('.pg[data-p="0"]').tap(); await W(A.page, 400);
 ok('the Picture tab is in the progress card, closed at first', await A.page.locator('#sheet .pgbar .ctab[data-t="pic"]:not(.on)').count() === 1 && await A.page.locator('#sheet .ctabbody').count() === 0);
 await A.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(A.page);

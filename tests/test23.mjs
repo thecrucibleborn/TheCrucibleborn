@@ -1,4 +1,4 @@
-// Version 14: Clear page and Clear issue (pick what goes, type CLEAR), tested on the real mix-up from December 4,
+// Versions 14 and 15: Clear page and Clear issue (pick what goes, type CLEAR), tested on the real mix-up from December 4,
 // when the Issue 3 script went into Issue 2. Then the script goes where it belongs, notes and all.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ const type = async t => { await page.locator('#sheet input[data-f="clrword"]').f
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 let st = await S();
-ok('newest version', st.v === 14, st.v);
+ok('newest version', st.v === 15, st.v);
 let i2 = await iss(2);
 ok('starting point: Issue 2 holds the Issue 3 script', i2.pages === 24 && i2.pg.filter(p => p.script).length === 24 && i2.pg.reduce((a, p) => a + p.pn.length, 0) === 137 && i2.pg.filter(p => p.d.thumbs).length === 22);
 const thumbs0 = JSON.stringify(i2.pg.map(p => !!p.d.thumbs));
@@ -78,6 +78,21 @@ ok('no warning in Issue 3', await page.locator('#main .impwarn').count() === 0);
 await page.locator('#main .impbox [data-a="imp-go"]').tap(); await W(400);
 let i3 = await iss(3);
 ok('Issue 3 has its script, panels and notes, and keeps its Thumbnails', i3.pg.every(p => p.script) && i3.pg[1].pn.length === 9 && i3.pg[19].note && i3.pg.filter(p => p.d.thumbs).length === 19);
+ok("and the issue's Notes and the whole script", i3.notes.startsWith('NOTES') && i3.script && i3.scriptIns && i3.scriptIns.top === i3.notes);
+// Clearing the issue now covers the whole script too; the issue's own notes stay unless switched on
+await page.locator('#main [data-a="clr-open"][data-scope="issue"]').tap(); await W(350);
+const t0 = await tgs();
+ok('Clear Issue 3 lists the whole script and the issue notes', JSON.stringify(t0.map(t => t.split(':').slice(0, 2).join(':'))) === JSON.stringify(['whole:on', 'script:on', 'panels:on', 'notes:on', 'inotes:off', 'stages:off']) && t0[0] === 'whole:on:The pasted script on the Script tab' && t0[4] === 'inotes:off:The Notes on the Checklist tab', t0);
+ok('page things are named as page things', JSON.stringify(await page.locator('#sheet .tg b').allTextContents()) === JSON.stringify(['The whole script', 'Page scripts', 'Panels', 'Page notes', 'Issue notes', 'Stage checks']));
+await type('CLEAR'); await go().tap(); await W(400);
+i3 = await iss(3);
+ok('the whole script, page scripts, panels and page notes go; issue notes and Thumbnails stay', !i3.script && i3.pg.every(p => !p.script && !p.pn.length && !p.note) && i3.notes.startsWith('NOTES') && i3.pg.filter(p => p.d.thumbs).length === 19 && !(i3.scriptIns && Object.keys(i3.scriptIns.pages).length));
+ok('the Script tab is back to the paste box', await page.locator('#main .imptext[data-i="3"]').count() === 1);
+await page.locator('#main .imptext').fill(script); await W(300);
+ok('pasting again finds the issue notes already there', (await page.locator('#main .impsum').textContent()).includes("Your notes up top are already in the issue's Notes."));
+await page.locator('#main .impbox [data-a="imp-go"]').tap(); await W(400);
+i3 = await iss(3);
+ok('so they are not doubled', (i3.notes.match(/ADD CONTENT WARNING/g) || []).length === 1 && i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.');
 
 // Clear one page: what it has shows up, the work stays unless switched on
 await page.evaluate(() => { const p = window.__cbp.state.projects[0].issues[2].pg[4]; p.fx.push({ id: 'fxa', text: 'eye highlights', done: false, pl: null }, { id: 'fxb', text: 'sigils', done: false, pl: p.pn[1].id }); p.h = 2.5; p.sk = { letters: true }; p.pn[0].d.pencils = true; });
@@ -116,11 +131,11 @@ await page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.proj
 await page.reload(); await W(600);
 await page.locator('#main [data-a="clr-open"][data-scope="issue"]').tap(); await W(350);
 ok('pictures show up, switched off, saying the GitHub copy stays', (await tgs()).includes('pics:off:On 1 page. The copies on GitHub stay, so Undo can bring them back.'));
-for (const k of ['script', 'panels', 'notes']) await page.locator(`#sheet .tg[data-k="${k}"]`).tap();
+for (const k of ['whole', 'script', 'panels', 'notes']) await page.locator(`#sheet .tg[data-k="${k}"]`).tap();
 await page.locator('#sheet .tg[data-k="pics"]').tap();
 await type('CLEAR'); await go().tap(); await W(400);
 i3 = await iss(3);
-ok('only the picture went', !i3.pg[6].pic && i3.pg[6].script && i3.pg[6].pn.length === 4);
+ok('only the picture went', !i3.pg[6].pic && i3.pg[6].script && i3.pg[6].pn.length === 4 && i3.script && i3.pg[6].note);
 await page.locator('#undo').tap(); await W(300);
 ok('Undo puts the picture back', (await iss(3)).pg[6].pic.path.endsWith('page-07-aaa.jpg'));
 
