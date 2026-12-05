@@ -762,6 +762,11 @@ button.mb:active{transform:translate(1px,1px)}
 .guidelink .btn svg{width:28px;height:28px;flex:none}
 @keyframes fall{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),118vh) rotate(var(--r))}}
 /* Whole-script paste */
+.heroseg.three{grid-template-columns:auto auto auto}
+.scriptpane{margin-top:18px;padding-top:4px;border-top:2px dashed rgba(61,43,86,.2)}
+.btnrow.center{justify-content:center}
+.impwarn{margin:14px 0 4px;padding:11px 14px 13px;font-size:14.5px;line-height:1.4;background:var(--yellowpale);border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
+.impwarn p{margin:6px 0 10px;color:var(--ink2)}
 .field textarea.imptext{min-height:120px;max-height:38vh;font-size:15px;line-height:1.45}
 .impsum{margin:16px 0 8px;font-size:15px;font-weight:600;line-height:1.4}
 .impgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
@@ -966,7 +971,7 @@ const DEFAULT_PAPERS = [
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 13;
+const SCHEMA = 14;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1854,7 +1859,8 @@ function sec(id, icon, title, body, o) {
 const TABS = [['pages', 'Pages'], ['print', 'Print'], ['list', 'Checklist']];
 let curTab = lsGet(KEY + '-tab') || 'pages';
 let heroView = lsGet(KEY + '-hero') === 'map' ? 'map' : 'bar';
-let pageView = lsGet(KEY + '-pview') === 'list' ? 'list' : 'grid';
+const PVIEWS = ['grid', 'list', 'script'];
+let pageView = PVIEWS.includes(lsGet(KEY + '-pview')) ? lsGet(KEY + '-pview') : 'grid';
 if (curTab === 'panels') { curTab = 'pages'; pageView = 'list'; }
 // Version 10 folded the Book tab into Pages (cover, insert and extras) and Print (page count and sheets).
 if (curTab === 'book') curTab = 'pages';
@@ -1922,11 +1928,12 @@ function countCard(iss, pm) {
 const activeFilter = iss => (ui.filter && ui.filter.p === P.id && ui.filter.i === iss.n ? stageById(ui.filter.s) || null : null);
 function storyCard(iss, S, pm) {
   if (!iss.pages) {
-    return sec('i-story', ICON.thumbs, 'Story pages', `${pagesStepper(iss)}
+    const pasting = pageView === 'script' && !sync.viewOnly;
+    return sec('i-story', ICON.thumbs, 'Story', `${pagesStepper(iss)}
       <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. After that, you can change it on the Print tab, under Pages and sheets.</p>
-      <div class="btnrow"><button class="btn ghost small stack" data-a="imp-open" data-i="${iss.n}">Or paste the whole script<small>The page count comes from it</small></button></div>`);
+      ${sync.viewOnly ? '' : pasting ? `<div class="scriptpane">${scriptPanel(iss)}</div>` : `<div class="btnrow"><button class="btn ghost small stack" data-a="pview" data-v="script">Or paste the whole script<small>The page count comes from it</small></button></div>`}`);
   }
-  const st = S.st, f = activeFilter(iss);
+  const st = S.st, f = activeFilter(iss), view = pageView === 'script' && sync.viewOnly ? 'grid' : pageView;
   const miss = f ? iss.pg.filter(p => !sDone(p, f)).length : 0;
   const chips = `<div class="chips tap">${S.counts.map(x => { const on = !!f && f.id === x.s.id; return `<button class="chip${on ? ' on' : ''}" style="--c:${x.s.color}" data-a="chip-filter" data-i="${iss.n}" data-s="${x.s.id}" aria-pressed="${on}">${ICON[x.s.icon]}${esc(x.s.name)} <b>${x.n}/${iss.pages}</b></button>`; }).join('')}</div>`;
   const ex = S.counts.find(x => x.n < iss.pages) || S.counts[0];
@@ -1935,12 +1942,14 @@ function storyCard(iss, S, pm) {
   const tiles = iss.pg.map((p, i) => pageTile(iss, p, i, st, f)).join('') +
     Array.from({ length: pm.add }, () => '<div class="pg filler" aria-hidden="true"><span class="num">+</span></div>').join('');
   // Pages: tap a page to check things off. Panel counts: type how many panels each page has.
-  const tools = `<div class="heroseg" role="tablist" aria-label="What to show"><button class="${pageView === 'grid' ? 'on' : ''}" data-a="pview" data-v="grid" role="tab" aria-selected="${pageView === 'grid'}">Pages</button><button class="${pageView === 'list' ? 'on' : ''}" data-a="pview" data-v="list" role="tab" aria-selected="${pageView === 'list'}">Panel counts</button></div>`;
-  const body = `${chips}${hint}${note}
-    ${pageView === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
-    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button><button class="btn ghost small stack" data-a="imp-open" data-i="${iss.n}">Paste the whole script<small>It splits into pages, with panel counts</small></button></div>
+  const vtab = (v, label) => `<button class="${view === v ? 'on' : ''}" data-a="pview" data-v="${v}" role="tab" aria-selected="${view === v}">${label}</button>`;
+  const tools = `<div class="heroseg${sync.viewOnly ? '' : ' three'}" role="tablist" aria-label="What to show">${vtab('grid', 'Pages')}${vtab('list', 'Panel counts')}${sync.viewOnly ? '' : vtab('script', 'Script')}</div>`;
+  const clearBtn = sync.viewOnly ? '' : `<button class="btn ghost small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>`;
+  const body = view === 'script' ? `${scriptPanel(iss)}<div class="btnrow">${clearBtn}</div>` : `${chips}${hint}${note}
+    ${view === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
+    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>${clearBtn}</div>
     <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>.</p>`;
-  return sec('i-story', ICON.thumbs, 'Story pages', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
+  return sec('i-story', ICON.thumbs, 'Story', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
 }
 function fxCard(iss) {
   if (!iss.pages) return '';
@@ -2424,14 +2433,15 @@ function picBody(d, pic) {
   return '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
 }
 function scriptBody(d, p) {
-  const whole = !p.script && !sync.viewOnly ? `<p class="fine">Have the script for the whole issue? <button class="linkbtn" data-a="imp-open" data-i="${d.n}">Paste it all at once</button> and every page gets its part.</p>` : '';
+  const whole = !p.script && !sync.viewOnly ? `<p class="fine">Have the script for the whole issue? <button class="linkbtn" data-a="script-view" data-i="${d.n}">Paste it all at once</button> on the Script tab of Story and every page gets its part.</p>` : '';
   return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>' }) + whole;
 }
 
 /* ================= whole-script paste =================
-   Paste a whole issue's script and it gets split up by page. A line like PAGE 5 or PAGE 16 & 17, on its own, starts a
-   page. Lines that start with P1, P2 and so on count as panels (P2.5 and P1.2 count too, since they're extra panels).
-   Anything above the first page line, like notes and a key, stays out. */
+   Paste a whole issue's script on the Script tab of Story and it gets split up by page. A line like PAGE 5 or
+   PAGE 16 & 17, on its own, starts a page. Lines that start with P1, P2 and so on count as panels (P2.5 and P1.2 count
+   too, since they're extra panels). Above the first page, lines like "Page 20: ..." can go into that page's Notes and a
+   line like CHAPTER 3 gets checked against the issue. Everything else up there stays out. */
 const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 const TENW = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 function numWord(t) {
@@ -2443,20 +2453,36 @@ function numWord(t) {
   return k > 0 ? k : null;
 }
 const SNUM = '(\\d{1,3}|[a-z]+(?:[\\s-][a-z]+)?)';
-const HEAD_RE = new RegExp(`^\\s*pages?\\s*${SNUM}(?:\\s*(&|and|\\+|/|,|-|\u2013|\u2014|to|thru|through)\\s*${SNUM})?\\s*(?:\\([^)]*\\))?\\s*[:.]?\\s*$`, 'i');
-// The page numbers a heading line covers: PAGE 5 is [5], PAGE 16 & 17 is [16, 17], PAGES 6-8 is [6, 7, 8].
+const PSEP = '(&|and|\\+|/|,|-|\u2013|\u2014|to|thru|through)';
+const HEAD_RE = new RegExp(`^\\s*pages?\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?\\s*(?:\\([^)]*\\))?\\s*[:.]?\\s*$`, 'i');
+const NOTE_RE = new RegExp(`^\\s*(pages?\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?)(?:\\s*,\\s*((?:p|panels?)\\s?\\d{1,2}(?:\\s*\\.\\s*\\d{1,2})?))?\\s*:\\s*(\\S.*)$`, 'i');
+const CHAP_RE = new RegExp(`^\\s*(?:chapter|issue|ch\\.?)\\s*#?\\s*${SNUM}\\s*[:.]?\\s*$`, 'i');
+// The page numbers a heading covers: PAGE 5 is [5], PAGE 16 & 17 is [16, 17], PAGES 6-8 is [6, 7, 8].
+function pageNums(x, sep, y) {
+  const a = numWord(x);
+  if (!a) return null;
+  if (!y) return [a];
+  const b = numWord(y);
+  if (!b || b === a) return [a];
+  if (/^(?:&|and|\+|\/|,)$/i.test(sep) || b < a) return [a, b];
+  if (b - a > 10) return null;
+  return Array.from({ length: b - a + 1 }, (_, k) => a + k);
+}
 function scriptHead(line) {
   if (line.length > 60) return null;
   const m = line.match(HEAD_RE);
+  return m ? pageNums(m[1], m[2], m[3]) : null;
+}
+// "Page 20: When Pemo cries..." goes on page 20. "Page 5, P2: ..." keeps its P2. "Pages 6 to 8: ..." goes on all three
+// and keeps "Pages 6 to 8" in front, so each page shows the note is shared.
+function noteLine(line) {
+  const m = line.match(NOTE_RE);
   if (!m) return null;
-  const a = numWord(m[1]);
-  if (!a) return null;
-  if (!m[3]) return [a];
-  const b = numWord(m[3]);
-  if (!b || b === a) return [a];
-  if (/^(?:&|and|\+|\/|,)$/i.test(m[2]) || b < a) return [a, b];
-  if (b - a > 10) return null;
-  return Array.from({ length: b - a + 1 }, (_, k) => a + k);
+  const nums = pageNums(m[2], m[3], m[4]);
+  if (!nums) return null;
+  const pl = m[5] ? m[5].replace(/^panels?\s*/i, 'P').replace(/\s+/g, '').toUpperCase() : '';
+  const lead = nums.length > 1 ? `${m[1].trim()}: ` : pl ? `${pl}: ` : '';
+  return { nums, text: (lead + m[6].trim()).slice(0, 2000), line: line.trim() };
 }
 // "P4 RB" is panel 4. "P1.2 RA" is its own panel too. "P3 thru p6 a small squares" talks about panels, so it isn't one.
 function panelMark(line) {
@@ -2478,13 +2504,17 @@ function panelFlags(labels) {
 }
 function parseScript(text) {
   const lines = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
-  const out = { pages: [], pre: false };
+  const out = { pages: [], pre: false, notes: [], chapter: null, chapterLine: '' };
   let cur = null;
   for (const line of lines) {
     const nums = scriptHead(line);
     if (nums) { cur = { nums, head: line.trim(), lines: [] }; out.pages.push(cur); continue; }
-    if (cur) cur.lines.push(line.replace(/\s+$/, ''));
-    else if (line.trim()) out.pre = true;
+    if (cur) { cur.lines.push(line.replace(/\s+$/, '')); continue; }
+    if (!line.trim()) continue;
+    const ch = !out.chapter && line.length <= 40 ? line.match(CHAP_RE) : null;
+    if (ch && numWord(ch[1])) { out.chapter = numWord(ch[1]); out.chapterLine = line.trim(); continue; }
+    const nt = noteLine(line);
+    if (nt) out.notes.push(nt); else out.pre = true;
   }
   out.pages.forEach(b => {
     while (b.lines.length && !b.lines[0].trim()) b.lines.shift();
@@ -2499,9 +2529,15 @@ function parseScript(text) {
   return out;
 }
 const blockLabel = b => b.nums.length === 2 ? `${b.nums[0]} & ${b.nums[1]}` : b.nums.length > 2 ? `${b.nums[0]} to ${b.nums[b.nums.length - 1]}` : String(b.nums[0]);
-// The switches remember how you left them, except adding pages, which starts on each time.
-const impOpts = { script: true, panels: true, redo: false, grow: true };
-try { const o = JSON.parse(lsGet(KEY + '-imp') || '{}'); ['script', 'panels', 'redo'].forEach(k => { if (typeof o[k] === 'boolean') impOpts[k] = o[k]; }); } catch (e) {}
+// Cuts a line short at a word break, for showing an example.
+const trimTo = (t, n) => { if (t.length <= n) return t; const cut = t.slice(0, n); return (/\s/.test(t[n]) ? cut : cut.replace(/\s+\S*$/, '')).replace(/[\s,;:]+$/, '') + '\u2026'; };
+// The switches remember how you left them. Adding pages starts on only for an issue with no pages yet.
+const impOpts = { script: true, panels: true, redo: false, notes: true };
+try { const o = JSON.parse(lsGet(KEY + '-imp') || '{}'); Object.keys(impOpts).forEach(k => { if (typeof o[k] === 'boolean') impOpts[k] = o[k]; }); } catch (e) {}
+// What's in each issue's paste box, until you add it or empty it. It isn't saved anywhere.
+const impText = {}, impGrow = {};
+const impKey = iss => `${P.id}:${iss.n}`;
+const impOptsFor = iss => { const k = impKey(iss); return Object.assign({}, impOpts, { grow: k in impGrow ? impGrow[k] : !iss.pages }); };
 // What pasting this script would change in this issue, before anything is changed.
 function impPlan(iss, text, o) {
   const sc = parseScript(text), N = iss.pages;
@@ -2530,23 +2566,29 @@ function impPlan(iss, text, o) {
   const missing = [];
   if (sc.pages.length) for (let n = 1; n <= total; n++) if (!per.has(n)) missing.push(n);
   const past = [...per.keys()].filter(n => n > total).sort((a, b) => a - b);
-  const nScript = o.script ? jobs.filter(j => j.script).length : 0, nPanels = o.panels ? jobs.filter(j => j.pn).length : 0;
-  return { sc, N, top, total, grow, per, jobs, twice: [...twice].sort((a, b) => a - b), replace, diff, missing, past, nScript, nPanels, any: nScript + nPanels > 0 || grow };
+  const notes = sc.notes.map(nt => ({ text: nt.text, line: nt.line, nums: nt.nums.filter(n => n <= total) })).filter(nt => nt.nums.length);
+  const notePages = new Set();
+  notes.forEach(nt => nt.nums.forEach(n => { const pg = n <= N ? iss.pg[n - 1] : null; if (!pg || !String(pg.note || '').includes(nt.text)) notePages.add(n); }));
+  const nScript = o.script ? jobs.filter(j => j.script).length : 0, nPanels = o.panels ? jobs.filter(j => j.pn).length : 0, nNotes = o.notes ? notePages.size : 0;
+  return { sc, N, top, total, grow, per, jobs, twice: [...twice].sort((a, b) => a - b), replace, diff, missing, past, notes, notePages: [...notePages].sort((a, b) => a - b),
+    nScript, nPanels, nNotes, any: nScript + nPanels + nNotes > 0 || grow };
 }
 const pagesText = a => (a.length === 1 ? `page ${a[0]}` : a.length > 8 ? `${a.length} pages` : `pages ${joinList(a.map(String))}`);
-function impBox(iss, plan, o) {
-  const sc = plan.sc, spreads = sc.pages.filter(b => b.nums.length > 1);
+function impBox(iss, plan, o, text) {
+  const sc = plan.sc, spreads = sc.pages.filter(b => b.nums.length > 1), at = `data-i="${iss.n}"`;
   const panSub = !o.panels ? 'Panel counts stay the way they are.'
     : `${o.redo && plan.diff ? 'Pages that already have panels change too.' : 'Only pages with no panels yet.'}${spreads.length ? ` Spreads like ${blockLabel(spreads[0])} stay at 0 so you can split them yourself.` : ''}`;
   const more = plan.top - plan.N;
   const tgs = `<div class="toggles">
-    ${tg('imp-tg', o.script, "Put each page's script on its page", 'data-k="script"', plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.')}
-    ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', 'data-k="panels"', panSub)}
-    ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', 'data-k="redo"', `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`) : ''}
-    ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, 'data-k="grow"', `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`) : ''}
+    ${tg('imp-tg', o.script, "Put each page's script on its page", `data-k="script" ${at}`, plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.')}
+    ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', `data-k="panels" ${at}`, panSub)}
+    ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', `data-k="redo" ${at}`, `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`) : ''}
+    ${sc.notes.length ? tg('imp-tg', o.notes, 'Put your page notes on their pages', `data-k="notes" ${at}`, esc(`Lines up top like "${trimTo(sc.notes[0].line, 34)}" go in that page's Notes.`)) : ''}
+    ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, `data-k="grow" ${at}`, `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`) : ''}
   </div>`;
-  if (!String(ui.sheet.text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan)}`;
-  if (!sc.pages.length) return `${tgs}<div class="impcheck"><b>No pages found yet</b><p>Each page needs a line like PAGE 1 on its own, with the script for that page under it.</p></div>${impGo(iss, plan)}`;
+  const warn = sc.chapter && sc.chapter !== iss.n ? `<div class="impwarn"><b>This script says ${esc(sc.chapterLine)}, and this is Issue ${iss.n}.</b>${P.issues[sc.chapter - 1] ? `<p>If it belongs in Issue ${sc.chapter}, take it there. The text comes with you.</p><button class="btn small" data-a="imp-move" ${at} data-to="${sc.chapter}">Go to Issue ${sc.chapter}</button>` : ''}</div>` : '';
+  if (!String(text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan, text)}`;
+  if (!sc.pages.length) return `${warn}${tgs}<div class="impcheck"><b>No pages found yet</b><p>Each page needs a line like PAGE 1 on its own, with the script for that page under it.</p></div>${impGo(iss, plan, text)}`;
   const covered = plan.per.size;
   const chips = sc.pages.map(b => {
     const n = b.nums[0], out = b.nums.every(k => k > plan.total), pg = n <= plan.N ? iss.pg[n - 1] : null, have = pg ? pg.pn.length : 0;
@@ -2564,28 +2606,36 @@ function impBox(iss, plan, o) {
   if (plan.twice.length) notes.push(`${plan.twice.length === 1 ? `Page ${plan.twice[0]} shows` : `Pages ${joinList(plan.twice.map(String))} show`} up twice in the script, so both parts go on ${plan.twice.length === 1 ? 'that page' : 'those pages'}.`);
   if (plan.missing.length) notes.push(`The script has nothing for ${pagesText(plan.missing)}.`);
   if (plan.past.length) notes.push(`${plan.past.length === 1 ? `Page ${plan.past[0]} is` : `Pages ${joinList(plan.past.map(String))} are`} past the end of this issue, so ${plan.past.length === 1 ? 'it stays' : 'they stay'} out.`);
-  return `${tgs}
-    <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${sc.pre ? ' The notes above the first page stay out.' : ''}</p>
+  const noteBit = o.notes && plan.notePages.length ? ` Your page notes go in the Notes on ${pagesText(plan.notePages)}.` : '';
+  const restBit = sc.pre || (sc.notes.length && !o.notes) ? (noteBit ? ' The rest of your notes up top stay out.' : ' Your notes up top stay out.') : '';
+  return `${warn}${tgs}
+    <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${noteBit}${restBit}</p>
     <div class="impgrid">${chips}</div>
     ${notes.length ? `<div class="impcheck"><b>Worth a look</b><ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>The panel counts come from how many P lines each page has. You can fix any of them later in Panel counts.</p></div>` : ''}
-    ${impGo(iss, plan)}`;
+    ${impGo(iss, plan, text)}`;
 }
-function impGo(iss, plan) {
-  return `<button class="btn big" data-a="imp-go" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
-    ${sync.token ? '<p class="fine">Heads up: scripts sync to GitHub with the rest of your progress. The tracker hides them from visitors, but the repo is public, so anyone who digs through it could read them.</p>' : ''}`;
+function impGo(iss, plan, text) {
+  return `<button class="btn big" data-a="imp-go" data-i="${iss.n}" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
+    ${String(text || '').trim() ? `<div class="btnrow center"><button class="btn ghost small" data-a="imp-clear" data-i="${iss.n}">Empty the paste box</button></div>` : ''}
+    ${sync.token ? '<p class="fine">Scripts sync to your public GitHub repo with the rest of your progress. The tracker hides them from visitors.</p>' : ''}`;
 }
-function sheetImport(iss) {
-  const s = ui.sheet, text = s.text || '', back = s.from && s.from.type === 'page';
-  return `<div class="sh-head">${back ? `<button class="round white" data-a="imp-close" aria-label="Back to page ${s.from.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>'}<h3>Paste the whole script<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
-    <p class="fine" style="margin-top:0">A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
-    <div class="btnrow"><button class="btn blue small" data-a="imp-paste">Paste from the clipboard</button>${text ? '<button class="btn ghost small" data-a="imp-clear">Clear</button>' : ''}</div>
-    <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
-    <div class="impbox">${impBox(iss, impPlan(iss, text, impOpts), impOpts)}</div>`;
+// The Script tab of Story: the paste box, its switches, and which pages have a script so far.
+function scriptPanel(iss) {
+  if (sync.viewOnly) return '';
+  const text = impText[impKey(iss)] || '', o = impOptsFor(iss), have = iss.pg.filter(p => p.script).length;
+  const list = iss.pages ? `<div class="field"><span>${have ? `Pages with a script: ${have} of ${iss.pages}` : 'No pages have a script yet'}</span>
+      ${have ? `<div class="pickgrid">${iss.pg.map((p, i) => `<button class="pgchip${p.script ? ' on' : ''}" data-a="script-page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}${p.script ? ', has a script' : ''}">${i + 1}</button>`).join('')}</div><p class="fine">Tap a page to read its script.</p>` : ''}</div>` : '';
+  return `<p class="hint">Paste the script for the whole issue and each page gets its part. A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
+    <div class="btnrow"><button class="btn blue small" data-a="imp-paste" data-i="${iss.n}">Paste from the clipboard</button></div>
+    <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" data-i="${iss.n}" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
+    <div class="impbox" data-i="${iss.n}">${impBox(iss, impPlan(iss, text, o), o, text)}</div>
+    ${list}`;
 }
-function impRefresh() {
-  const box = $('#sheet .impbox'), iss = curIss();
-  if (!box || !iss || !ui.sheet || ui.sheet.type !== 'scriptimp') return;
-  box.innerHTML = impBox(iss, impPlan(iss, ui.sheet.text || '', impOpts), impOpts);
+function impRefresh(iss) {
+  const box = iss && $(`#main .impbox[data-i="${iss.n}"]`);
+  if (!box) return;
+  const text = impText[impKey(iss)] || '', o = impOptsFor(iss);
+  box.innerHTML = impBox(iss, impPlan(iss, text, o), o, text);
 }
 const panelsBusy = (p, n) => { const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id)); return gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl)); };
 function impApply(iss, plan, o) {
@@ -2601,7 +2651,82 @@ function impApply(iss, plan, o) {
     if (o.script && j.script) { pg.script = j.text.slice(0, 20000); ns++; }
     if (o.panels && j.pn && !skip.has(j.n) && panelsTo(iss, j.n - 1, j.pn, true)) np++;
   });
-  return { ns, np, added: iss.pages - N0 };
+  const touched = new Set();
+  if (o.notes) plan.notes.forEach(nt => nt.nums.forEach(n => {
+    const pg = iss.pg[n - 1];
+    if (!pg || String(pg.note || '').includes(nt.text)) return;
+    pg.note = String(pg.note || '').trim() ? `${pg.note.replace(/\s+$/, '')}\n${nt.text}` : nt.text;
+    touched.add(n);
+  }));
+  return { ns, np, nn: touched.size, added: iss.pages - N0 };
+}
+
+/* ================= clearing a page or an issue =================
+   Pick what goes, then type CLEAR so a stray tap can't wipe anything. Undo still brings it all back. */
+const CLR_KINDS = [['script', 'Script'], ['panels', 'Panels'], ['fx', 'Touch-ups'], ['notes', 'Notes'], ['stages', 'Stage checks'], ['skips', 'Not needed marks'], ['hours', 'Hours'], ['pics', 'Pictures']];
+// Stage checks, hours and pictures are your work, so they stay unless you turn them on.
+const CLR_ON = { script: true, panels: true, fx: true, notes: true };
+function clrCounts(pages) {
+  const n = { script: 0, panels: 0, pn: 0, fx: 0, notes: 0, stages: 0, skips: 0, hours: 0, pics: 0, names: new Set(), skipNames: new Set() };
+  pages.forEach(p => {
+    if (p.script) n.script++;
+    if (p.pn.length) { n.panels++; n.pn += p.pn.length; }
+    n.fx += p.fx.length;
+    if (String(p.note || '').trim()) n.notes++;
+    const ks = new Set(Object.keys(p.d));
+    p.pn.forEach(x => Object.keys(x.d).forEach(k => ks.add(k)));
+    if (ks.size) { n.stages++; ks.forEach(k => n.names.add(k)); }
+    const sk = Object.keys(p.sk || {});
+    if (sk.length) { n.skips++; sk.forEach(k => n.skipNames.add(k)); }
+    n.hours += p.h || 0;
+    if (p.pic) n.pics++;
+  });
+  return n;
+}
+const clrHas = (n, k) => (k === 'script' ? n.script : k === 'panels' ? n.pn : k === 'fx' ? n.fx : k === 'notes' ? n.notes : k === 'stages' ? n.stages : k === 'skips' ? n.skips : k === 'hours' ? n.hours : n.pics) > 0;
+function clrSub(k, n, one) {
+  const on = c => (one ? '' : ` on ${c} ${plural(c, 'page')}`);
+  const names = set => joinList([...set].map(id => { const s = stageById(id); return s ? s.name : null; }).filter(Boolean));
+  if (k === 'script') return one ? "This page's script" : `On ${n.script} ${plural(n.script, 'page')}`;
+  if (k === 'panels') return `${n.pn} ${plural(n.pn, 'panel')}${on(n.panels)}, with their checks and touch-ups`;
+  if (k === 'fx') return `${n.fx} ${plural(n.fx, 'touch-up')}`;
+  if (k === 'notes') return one ? "This page's notes" : `On ${n.notes} ${plural(n.notes, 'page')}`;
+  if (k === 'stages') return `${names(n.names) || 'Stages'}${on(n.stages)}`;
+  if (k === 'skips') return `${names(n.skipNames) || 'Stages'}${on(n.skips)}`;
+  if (k === 'hours') return `${fmtN(n.hours)} ${plural(n.hours, 'hour')}`;
+  return one ? "This page's picture. The copy on GitHub stays, so Undo can bring it back." : `On ${n.pics} ${plural(n.pics, 'page')}. The copies on GitHub stay, so Undo can bring them back.`;
+}
+const clrPages = (iss, s) => (s.scope === 'page' ? [iss.pg[s.p]].filter(Boolean) : iss.pg);
+function clrReady() {
+  const s = ui.sheet, iss = curIss();
+  if (!s || s.type !== 'clear' || !iss || !/^\s*clear\s*$/i.test(s.word || '')) return false;
+  const n = clrCounts(clrPages(iss, s));
+  return CLR_KINDS.some(([k]) => s.pick[k] && clrHas(n, k));
+}
+function sheetClear(iss) {
+  const s = ui.sheet, one = s.scope === 'page', n = clrCounts(clrPages(iss, s));
+  const kinds = CLR_KINDS.filter(([k]) => clrHas(n, k)), title = one ? `Clear page ${s.p + 1}` : `Clear Issue ${iss.n}`;
+  const back = one && s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to page ${s.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>';
+  const head = `<div class="sh-head">${back}<h3>${title}<small>${one ? `Issue ${iss.n}` : `All ${iss.pages} story ${plural(iss.pages, 'page')}`}</small></h3>${closeBtn}</div>`;
+  if (!kinds.length) return `${head}<p class="empty">${one ? 'This page is already empty.' : 'Every page in this issue is already empty.'}</p>`;
+  return `${head}
+    <p class="fine" style="margin-top:0">Pick what to clear. Stage checks, hours and pictures stay unless you turn them on.${one ? '' : ' Cover, insert and extras pages stay the way they are.'}</p>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
+    <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
+    <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>${title}</button>
+    <p class="fine">Undo brings it all back if you change your mind.</p>`;
+}
+function clrApply(pages, pick) {
+  pages.forEach(p => {
+    if (pick.script) delete p.script;
+    if (pick.panels) { const ids = new Set(p.pn.map(x => x.id)); p.pn = []; p.fx = p.fx.filter(f => !ids.has(f.pl)); }
+    if (pick.fx) p.fx = [];
+    if (pick.notes) p.note = '';
+    if (pick.stages) { p.d = {}; p.pn.forEach(x => { x.d = {}; }); }
+    if (pick.skips) p.sk = {};
+    if (pick.hours) p.h = 0;
+    if (pick.pics) delete p.pic;
+  });
 }
 // Picture and Script sit as tabs under the progress bar. Tap one to open it and tap it again to close it. The open tab
 // stays open from page to page. A dot means that page has one.
@@ -2653,7 +2778,8 @@ function sheetPage(iss, i) {
     ${hoursSec(p.h, 'phours')}
     ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true }), notesCnt(p.note))}
     ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
-      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}`;
+      <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
+    ${sync.viewOnly ? '' : '<div class="pebtn"><button class="btn ghost small" data-a="clr-open" data-scope="page">Clear this page</button></div>'}`;
 }
 function fxList(p, pl, k) {
   const items = p.fx.filter(f => (f.pl || null) === (pl || null));
@@ -2858,7 +2984,7 @@ function renderSheet(first) {
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   else if (s.type === 'sync') body = sheetSync();
-  else if (s.type === 'scriptimp') { if (!iss) { closeSheet(); return; } body = sheetImport(iss); }
+  else if (s.type === 'clear') { if (!iss || (s.scope === 'page' && !iss.pg[s.p])) { closeSheet(); return; } body = sheetClear(iss); }
   else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
   const old = $('.panel', el);
@@ -3190,7 +3316,7 @@ const A = {
     toast(n ? `${n} ${plural(n, 'touch-up')} added from your notes` : 'Those are already touch-ups', 1);
   },
   'hero-more': () => { heroMore = !heroMore; lsSet(KEY + '-heromore', heroMore ? '1' : '0'); render(); },
-  'pview': el => { pageView = el.dataset.v === 'list' ? 'list' : 'grid'; lsSet(KEY + '-pview', pageView); render(); },
+  'pview': el => { pageView = PVIEWS.includes(el.dataset.v) ? el.dataset.v : 'grid'; lsSet(KEY + '-pview', pageView); render(); },
   'chip-filter': el => {
     const n = +el.dataset.i, iss = P.issues[n - 1], s = stageById(el.dataset.s);
     if (!iss || !s) return;
@@ -3562,45 +3688,87 @@ const A = {
   },
   'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
   'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
-  'imp-open': el => {
-    const from = ui.sheet && ui.sheet.type === 'page' ? ui.sheet : null;
-    ui.noteEdit = null;
-    impOpts.grow = true;
-    openSheet({ type: 'scriptimp', i: +el.dataset.i, text: '', from });
+  // The Script tab of Story, from a page's empty Script tab.
+  'script-view': el => {
+    closeSheet();
+    pageView = 'script'; lsSet(KEY + '-pview', pageView);
+    curTab = 'pages'; lsSet(KEY + '-tab', curTab);
+    secState['i-story'] = true; lsSet(KEY + '-sections', JSON.stringify(secState));
+    render();
+    jumpTo('.sec[data-sec="i-story"]');
   },
-  'imp-close': () => { const f = ui.sheet && ui.sheet.from; if (f && P.issues[f.i - 1] && P.issues[f.i - 1].pg[f.p]) { ui.sheet = f; renderSheet(false); } else closeSheet(); },
-  'imp-clear': () => { ui.sheet.text = ''; renderSheet(false); const ta = $('#sheet .imptext'); if (ta) ta.focus({ preventScroll: true }); },
-  'imp-paste': () => {
-    const typeIt = () => { const ta = $('#sheet .imptext'); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } toast('Paste it into the box instead', 1); };
+  // A page number on the Script tab opens that page with its script showing.
+  'script-page': el => {
+    psecState.ptab = 'script';
+    lsSet(KEY + '-psec', JSON.stringify(psecState));
+    openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: null });
+  },
+  'imp-paste': el => {
+    const iss = P.issues[el.dataset.i - 1];
+    if (!iss) return;
+    const typeIt = () => { const ta = $(`#main .imptext[data-i="${iss.n}"]`); if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) {} } toast('Paste it into the box instead', 1); };
     if (!navigator.clipboard || !navigator.clipboard.readText) { typeIt(); return; }
     navigator.clipboard.readText().then(text => {
       text = String(text || '').replace(/\r\n?/g, '\n');
-      if (!text.trim() || !ui.sheet || ui.sheet.type !== 'scriptimp') { typeIt(); return; }
-      ui.sheet.text = text.slice(0, 400000);
-      renderSheet(false);
+      if (!text.trim()) { typeIt(); return; }
+      impText[impKey(iss)] = text.slice(0, 400000);
+      render();
     }, typeIt);
   },
+  'imp-clear': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; impText[impKey(iss)] = ''; render(); },
   'imp-tg': el => {
-    const k = el.dataset.k;
-    if (!(k in impOpts)) return;
-    impOpts[k] = !impOpts[k];
-    lsSet(KEY + '-imp', JSON.stringify({ script: impOpts.script, panels: impOpts.panels, redo: impOpts.redo }));
-    impRefresh();
+    const k = el.dataset.k, iss = P.issues[el.dataset.i - 1];
+    if (!iss) return;
+    if (k === 'grow') impGrow[impKey(iss)] = !impOptsFor(iss).grow;
+    else if (k in impOpts) { impOpts[k] = !impOpts[k]; lsSet(KEY + '-imp', JSON.stringify(impOpts)); }
+    impRefresh(iss);
   },
-  'imp-go': () => {
-    const s = ui.sheet, iss = curIss();
-    if (!s || s.type !== 'scriptimp' || !iss) return;
-    const plan = impPlan(iss, s.text || '', impOpts);
+  // The script names another issue: carry the pasted text over to that issue's Script tab.
+  'imp-move': el => {
+    const from = P.issues[el.dataset.i - 1], to = P.issues[el.dataset.to - 1];
+    if (!from || !to) return;
+    impText[impKey(to)] = impText[impKey(from)] || '';
+    impText[impKey(from)] = '';
+    pageView = 'script'; lsSet(KEY + '-pview', pageView);
+    curTab = 'pages'; lsSet(KEY + '-tab', curTab);
+    secState['i-story'] = true; lsSet(KEY + '-sections', JSON.stringify(secState));
+    ui.jump = '.sec[data-sec="i-story"]';
+    location.hash = H.issue(to.n);
+  },
+  'imp-go': el => {
+    const iss = P.issues[el.dataset.i - 1];
+    if (!iss) return;
+    const k = impKey(iss), o = impOptsFor(iss), plan = impPlan(iss, impText[k] || '', o);
     if (!plan.any) return;
-    const r = impApply(iss, plan, impOpts), f = s.from;
-    if (f && iss.pg[f.p]) { ui.sheet = f; ui.noteEdit = null; } else closeSheet();
+    const r = impApply(iss, plan, o);
+    impText[k] = '';
+    delete impGrow[k];
     commit();
     const bits = [];
     if (r.added) bits.push(`${r.added} new ${plural(r.added, 'page')}`);
     if (r.ns) bits.push(`script on ${r.ns} ${plural(r.ns, 'page')}`);
     if (r.np) bits.push(`panels on ${r.np}`);
-    const msg = bits.length ? bits.join(', ') : 'Nothing needed changing';
+    if (r.nn) bits.push(`notes on ${r.nn}`);
+    const msg = bits.length ? joinList(bits) : 'Nothing needed changing';
     toast(bits.length ? `${msg[0].toUpperCase()}${msg.slice(1)}. Undo takes it back.` : msg, 3);
+  },
+  'clr-open': el => {
+    if (el.dataset.scope === 'page') {
+      const s = ui.sheet;
+      if (!s || s.type !== 'page') return;
+      ui.noteEdit = null;
+      openSheet({ type: 'clear', scope: 'page', i: s.i, p: s.p, pick: Object.assign({}, CLR_ON), word: '', from: s });
+    } else openSheet({ type: 'clear', scope: 'issue', i: +el.dataset.i, pick: Object.assign({}, CLR_ON), word: '' });
+  },
+  'clr-tg': el => { const s = ui.sheet; if (!s || s.type !== 'clear') return; s.pick[el.dataset.k] = !s.pick[el.dataset.k]; renderSheet(false); },
+  'clr-back': () => { const f = ui.sheet && ui.sheet.from; if (f) { ui.sheet = f; renderSheet(false); } else closeSheet(); },
+  'clr-go': () => {
+    const s = ui.sheet, iss = curIss();
+    if (!s || s.type !== 'clear' || !iss || !clrReady()) return;
+    clrApply(clrPages(iss, s), s.pick);
+    if (s.scope === 'page' && s.from) { ui.sheet = s.from; ui.sheet.open = null; } else closeSheet();
+    commit();
+    toast(`${s.scope === 'page' ? `Page ${s.p + 1}` : `Issue ${iss.n}`} is cleared. Undo brings it back.`, 1);
   },
   'fx-pick': el => { const s = ui.sheet, i = +el.dataset.p, at = s.sel.indexOf(i); if (at >= 0) s.sel.splice(at, 1); else s.sel.push(i); renderSheet(false); },
   'fx-all': () => { ui.sheet.sel = curIss().pg.map((_, i) => i); renderSheet(false); },
@@ -3674,7 +3842,8 @@ document.addEventListener('input', e => {
   else if (f === 'xpname') { const t = sheetTarget(); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
-  else if (f === 'imptext') { if (ui.sheet && ui.sheet.type === 'scriptimp') { ui.sheet.text = el.value; impRefresh(); } return; }
+  else if (f === 'imptext') { if (iss) { impText[impKey(iss)] = el.value; impRefresh(iss); } return; }
+  else if (f === 'clrword') { if (ui.sheet && ui.sheet.type === 'clear') { ui.sheet.word = el.value; const b = $('#sheet [data-a="clr-go"]'); if (b) b.disabled = !clrReady(); } return; }
   else if (f === 'pename') {
     const is = curIss(), t = is && P.extras.find(z => z.id === ui.sheet.x), v = el.value.trim();
     if (!t) return;
