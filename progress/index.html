@@ -2571,7 +2571,8 @@ function impBox(iss, plan, o) {
     ${impGo(iss, plan)}`;
 }
 function impGo(iss, plan) {
-  return `<button class="btn big" data-a="imp-go" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>`;
+  return `<button class="btn big" data-a="imp-go" style="margin-top:16px" ${plan.any ? '' : 'disabled'}>Add it to Issue ${iss.n}</button>
+    ${sync.token ? '<p class="fine">Heads up: scripts sync to GitHub with the rest of your progress. The tracker hides them from visitors, but the repo is public, so anyone who digs through it could read them.</p>' : ''}`;
 }
 function sheetImport(iss) {
   const s = ui.sheet, text = s.text || '', back = s.from && s.from.type === 'page';
@@ -2607,7 +2608,8 @@ function impApply(iss, plan, o) {
 function cardTabs(d, p, story) {
   if (!d) return '';
   let tabs = [['pic', 'Picture', !!p.pic]].concat(story ? [['script', 'Script', !!String(p.script || '').trim()]] : []);
-  if (sync.viewOnly) tabs = tabs.filter(t => t[2]);
+  // Visitors see a picture if there is one. Scripts stay yours, since they give the story away.
+  if (sync.viewOnly) tabs = tabs.filter(t => t[2] && t[0] !== 'script');
   if (!tabs.length) return '';
   const cur = tabs.some(t => t[0] === psecState.ptab) ? psecState.ptab : '';
   return `<div class="ctabs" role="tablist" aria-label="More about this page">${tabs.map(([id, l, has]) => `<button class="ctab${cur === id ? ' on' : ''}" role="tab" aria-selected="${cur === id}" data-a="ptab" data-t="${id}">${l}${has ? '<i class="cdot" aria-label=", has one"></i>' : ''}</button>`).join('')}</div>
