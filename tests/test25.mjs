@@ -57,7 +57,7 @@ await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 900);
 // ---- lettering counts ----
 const lc = await page.evaluate(() => window.__cbp.letterCount('P1 RA\nPEMO: Hi there\nBaba: Oh, what\nSFX: BOOM\nCAPTION: Later that night\nPage 5, P2: not a balloon\nNote: skip this\nReverend Mother Laud: Quiet.\nPemo is behind them'));
 ok('balloons, captions and sound effects are counted apart', lc.balloons === 3 && lc.captions === 1 && lc.sfx === 1 && lc.words === 8 && lc.who.PEMO === 1 && lc.who.BABA === 1 && lc.who['REVEREND MOTHER LAUD'] === 1, lc);
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(page, 300);
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(page, 300);
 // Issue 3 was pasted before the whole script was kept, so paste it once more
 await page.locator('#main .imptext').fill(script); await W(page, 300);
 ok('pasting again only adds the issue notes', (await page.locator('#main .impsum').textContent()).includes("Your notes up top go in the issue's Notes.") && !(await page.locator('#main .impsum').textContent()).includes('Page notes'));
@@ -105,6 +105,7 @@ await page.locator('#sheet input[data-f="sfind"]').fill(''); await W(page, 200);
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
 // ---- clear a cover page and an extras page ----
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(page, 250);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(page, 250);
 await page.evaluate(() => {
   const st = window.__cbp.state, P = st.projects[0], is3 = P.issues[2], t = P.extras[0];

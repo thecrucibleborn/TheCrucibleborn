@@ -31,7 +31,7 @@ const type = async t => { await page.locator('#sheet input[data-f="clrword"]').f
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 let st = await S();
-ok('newest version', st.v === 18, st.v);
+ok('newest version', st.v === 19, st.v);
 let i2 = await iss(2);
 ok('starting point: Issue 2 holds the Issue 3 script', i2.pages === 24 && i2.pg.filter(p => p.script).length === 24 && i2.pg.reduce((a, p) => a + p.pn.length, 0) === 137 && i2.pg.filter(p => p.d.thumbs).length === 22);
 const thumbs0 = JSON.stringify(i2.pg.map(p => !!p.d.thumbs));
@@ -81,7 +81,7 @@ await page.locator('[data-a="tab"][data-t="pages"]').first().tap(); await W(300)
 
 // Now Issue 3 gets its script
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(300);
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(300);
 await page.locator('#main .imptext').fill(script); await W(300);
 ok('no warning in Issue 3', await page.locator('#main .impwarn').count() === 0);
 await page.locator('#main .impbox [data-a="imp-go"]').tap(); await W(400);
@@ -89,6 +89,8 @@ let i3 = await iss(3);
 ok('Issue 3 has its script, panels and notes, and keeps its Thumbnails', i3.pg.every(p => p.script) && i3.pg[1].pn.length === 9 && i3.pg[19].note && i3.pg.filter(p => p.d.thumbs).length === 19);
 ok("and the issue's Notes and the whole script", i3.notes.startsWith('NOTES') && i3.script && i3.scriptIns && i3.scriptIns.top === i3.notes);
 // Clearing the issue covers the whole script and the issue notes too. Here the pages, extras, issue notes and stage checks stay.
+// Clear this issue is at the bottom of the Pages tab now.
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(300);
 await page.locator('#main [data-a="clr-open"][data-scope="issue"]').tap(); await W(350);
 await page.locator('#sheet .tg[data-k="pages"]').tap(); await W(150);
 const t0 = await tgs();
@@ -98,6 +100,7 @@ for (const k of ['xp', 'inotes', 'ck', 'stages']) { await page.locator(`#sheet .
 await type('CLEAR'); await go().tap(); await W(400);
 i3 = await iss(3);
 ok('the whole script, page scripts, panels and page notes go; issue notes and Thumbnails stay', !i3.script && i3.pg.every(p => !p.script && !p.pn.length && !p.note) && i3.notes.startsWith('NOTES') && i3.pg.filter(p => p.d.thumbs).length === 19 && !(i3.scriptIns && Object.keys(i3.scriptIns.pages).length));
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(300);
 ok('the Script tab is back to the paste box', await page.locator('#main .imptext[data-i="3"]').count() === 1);
 await page.locator('#main .imptext').fill(script); await W(300);
 ok('pasting again finds the issue notes already there', (await page.locator('#main .impsum').textContent()).includes("Your notes up top are already in the issue's Notes."));
@@ -107,6 +110,7 @@ ok('so they are not doubled', (i3.notes.match(/ADD CONTENT WARNING/g) || []).len
 
 // Clear one page: what it has shows up, the work stays unless switched on
 await page.evaluate(() => { const p = window.__cbp.state.projects[0].issues[2].pg[4]; p.fx.push({ id: 'fxa', text: 'eye highlights', done: false, pl: null }, { id: 'fxb', text: 'sigils', done: false, pl: p.pn[1].id }); p.h = 2.5; p.sk = { letters: true }; p.pn[0].d.pencils = true; });
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(300);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 await page.locator('.pg[data-p="4"]').tap(); await W(400);
 ok('the page has Clear this page at the bottom', await page.locator('#sheet .dangerrow [data-a="clr-open"][data-scope="page"]').count() === 1);

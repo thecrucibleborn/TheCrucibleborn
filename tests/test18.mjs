@@ -31,13 +31,13 @@ const labs = loc => loc.locator('.mp em').allTextContents();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 18, st.v);
+ok('migrates to the newest version', st.v === 19, st.v);
 ok('The Crucibleborn gets its trim size and guide link', st.projects[0].trimW === '6 5/8' && st.projects[0].trimH === '10 1/4' && st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/');
 ok('a saved Book tab opens Pages', (await tabOn()) === 'Pages');
-ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
+ok('four tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Script,Print,Checklist');
 
 // Pages tab: story pages, then cover, insert and extras
-ok('Pages tab has story pages and the pages around them', await page.locator('.tabbody > .sec').evaluateAll(els => els.map(e => e.dataset.sec).join(',')) === 'i-story,i-book');
+ok('Pages tab has story pages, the pages around them, and the whole-issue card', await page.locator('.tabbody > .sec').evaluateAll(els => els.map(e => e.dataset.sec).join(',')) === 'i-story,i-book,i-tools');
 ok('no extras buttons on the Pages tab', await page.locator('.tabbody [data-a="xp-add"]').count() === 0);
 await page.locator('.linkbtn[data-a="goto"]').tap(); await W(700);
 ok('page count link opens Pages and sheets on the Print tab', (await tabOn()) === 'Print' && !(await page.locator('.sec[data-sec="i-count"]').evaluate(e => e.classList.contains('closed'))));

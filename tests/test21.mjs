@@ -38,7 +38,7 @@ const onTab = () => page.locator('#sheet .ctab.on').evaluateAll(els => els.map(e
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 
 let st = await S();
-ok('newest version', st.v === 18, st.v);
+ok('newest version', st.v === 19, st.v);
 ok('a blank script is dropped and a real one kept', !('script' in st.projects[0].issues[1].pg[3]) && st.projects[0].issues[1].pg[4].script === 'PAGE FIVE\nPANEL 1\nAim waits.');
 ok('a crop that runs off the picture is dropped', !st.projects[0].issues[1].pg[2].pic.crop && st.projects[0].issues[1].pg[2].pic.path.endsWith('ccc.jpg'));
 
@@ -124,7 +124,7 @@ await page.locator('#sheet [data-a="crop-cancel"]').tap(); await W(300);
 ok('Back leaves the crop alone', !(await P2(0)).pic.crop && await page.locator('#sheet .ctabbody .picbox').count() === 1);
 
 // Not needed at the bottom, and every twirl's title stretches so the twirl circle sits at the right edge
-ok('Not needed on this page is last', (await page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).pop())) === 'skip');
+ok('Not needed on this page is inside Stages', await page.locator('#sheet details.psec[data-pkey="stages"] details.mini[data-pkey="skip"]').count() === 1 && await page.locator('#sheet .panel > details.psec[data-pkey="skip"]').count() === 0);
 ok('every twirl title stretches to push the circle right', await page.locator('#sheet details > summary').evaluateAll(els => els.every(s => { const t = [...s.children].find(c => !c.classList.contains('cnt') && !c.classList.contains('sw')); return t && getComputedStyle(t).flexGrow === '1'; })));
 ok('every twirl circle is the same size', (await page.locator('#sheet details > summary').evaluateAll(els => [...new Set(els.map(s => getComputedStyle(s, '::after').width))])).join() === '30px');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();

@@ -72,7 +72,7 @@ await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(1000);
 
 // ---- Step-back check comes back out ----
 let st = await S();
-ok('the save moves up to the newest version', st.v === 18, st.v);
+ok('the save moves up to the newest version', st.v === 19, st.v);
 ok('six stages: Spot blacks stays and Step-back check is gone', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'tones']), st.projects[0].stages.map(s => s.id));
 const [q1, q2] = st.projects[0].issues[0].pg;
 ok('its checks and Not needed marks go with it, and the other checks stay', !q1.d.stepback && q1.d.thumbs && !q2.sk.stepback && q2.d.thumbs && !q1.pn[0].d.stepback && q1.pn[0].d.pencils, [q1.d, q2.sk, q1.pn[0].d]);
@@ -90,7 +90,7 @@ await close();
 
 // ---- one-tap word limits ----
 await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(600);
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(400);
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(400);
 await openLet(); await W(200);
 ok('two rules of thumb sit under the word limit box', await page.locator('#main .limtip').count() === 2 && JSON.stringify(await page.locator('#main .limtip .chipbtn').allTextContents()) === '["Use 150","Use 210"]');
 ok('the 210 one says where it comes from', (await page.locator('#main .limtip').nth(1).textContent()).includes('Alan Moore') && (await page.locator('#main .limtip').nth(1).textContent()).includes('Mort Weisinger'));
@@ -110,6 +110,7 @@ await openLet(); await W(150);
 await page.locator('#main input[data-f="wordlimit"]').fill(''); await page.locator('#main input[data-f="wordlimit"]').blur(); await W(400);
 await openLet(); await W(150);
 ok('emptying the box still turns it off, and neither button is picked', (await S()).projects[0].wordLimit === 0 && await page.locator('#main .limtip .chipbtn.on').count() === 0);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(300);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 
 // ---- changing one touch-up's words ----

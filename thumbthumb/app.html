@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff8fc1">
 <meta name="robots" content="noindex">
-<title>Thumby</title>
+<title>ThumbThumb</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='9' y='5' width='30' height='38' rx='5' fill='%23fff' stroke='%233d2b56' stroke-width='3'/%3E%3Crect x='13.5' y='9.5' width='9.5' height='8.5' rx='2' fill='%23bfe8ff' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='25' y='9.5' width='9.5' height='8.5' rx='2' fill='%23ffe55c' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='13.5' y='20' width='21' height='6.5' rx='2' fill='%23ffc2de' stroke='%233d2b56' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fredoka";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
@@ -32,7 +32,7 @@ svg{display:block}
 .htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
 .htitle b{font-size:22px;font-weight:650}
 .htitle small{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.issuepick{flex:none;max-width:120px;padding:7px 8px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff;border:var(--b);border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
+.issuepick{flex:none;max-width:120px;padding:6px 8px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff;border:var(--b);border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
 .hlink{flex:none;display:inline-flex;align-items:center;gap:5px;padding:8px 12px 8px 9px;font-size:15px;font-weight:650;color:var(--ink);text-decoration:none;background:#fff;border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
 .hlink svg{width:16px;height:16px}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:1180px;margin:9px auto 0}
@@ -136,6 +136,7 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.hasbar #toast{bottom:calc(150px + var(--safe-b))}
+@media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -149,7 +150,7 @@ body.hasbar #toast{bottom:calc(150px + var(--safe-b))}
 <input type="file" id="openfile" accept=".json,application/json" hidden>
 <script>
 'use strict';
-/* Thumby, the pacing board for The Crucibleborn's progress tracker. It reads each issue's pages from the tracker (the
+/* ThumbThumb, the pacing board for The Crucibleborn's progress tracker. It reads each issue's pages from the tracker (the
    copy the tracker keeps on this device, or the one on GitHub) and lays them out as a book: facing pages together,
    page 1 on the right, a gap at every page turn. The order lives on this device until it's sent back to the tracker. */
 const KEY = 'crucibleborn-progress-v1', TOKEN_KEY = KEY + '-github-key';
@@ -245,7 +246,7 @@ function xpLab(x) {
   return same.length > 1 ? `${lab} ${same.indexOf(x) + 1}` : lab;
 }
 function readLocal() { try { const d = JSON.parse(lsGet(KEY) || 'null'); return d && Array.isArray(d.projects) ? d : null; } catch (e) { return null; } }
-// The copy on GitHub, for a device that hasn't opened the tracker lately. Thumby only reads it.
+// The copy on GitHub, for a device that hasn't opened the tracker lately. ThumbThumb only reads it.
 async function readRemote() {
   const token = lsGet(TOKEN_KEY) || '';
   try {
@@ -309,6 +310,8 @@ function redoStep() { if (!hist.redo.length) return; hist.undo.push(snapItems())
 
 /* ================= saving on this device ================= */
 // Boards save in the browser's own storage (IndexedDB) as you go. If that's not available, they go in localStorage.
+// The storage and the project files keep the name from before ThumbThumb was renamed (thumby), so older boards and
+// files still open.
 let dbp = null;
 function idb() {
   if (!dbp) dbp = new Promise((res, rej) => {
@@ -449,14 +452,15 @@ function tile(e, big) {
 function header() {
   const issues = P ? (P.issues || []).filter(is => is && (+is.pages > 0 || is === I)) : [];
   const pick = issues.length > 1 ? `<select class="issuepick" data-f="issue" aria-label="Issue">${issues.map(is => `<option value="${is.n}"${is === I ? ' selected' : ''}>Issue ${is.n}</option>`).join('')}</select>` : '';
-  const tools = B ? `<div class="tools">
+  // The issue picker sits with the tools, so the name has room on a phone.
+  const tools = B ? `<div class="tools">${pick}
       <button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
       <button class="tbtn" data-a="add-end">${ICON.plus}Add a page</button>
       <button class="tbtn blue" data-a="flip-open" ${B.items.length ? '' : 'disabled'}>${ICON.book}Flip through</button>
       <label class="zoom"><span>Size</span><input type="range" min="0" max="100" step="1" value="${Math.round(B.zoom * 100)}" data-f="zoom" aria-label="Page size"></label>
     </div>` : '';
-  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>Thumby</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${pick}<a class="hlink" href="${trackerHref()}">${ICON.back}Tracker</a></div>${tools}`;
+  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div><a class="hlink" href="${trackerHref()}">${ICON.back}Tracker</a></div>${tools}`;
 }
 function boardHTML(L) {
   return `<div class="board" id="board">${visibleOpenings(L).map(op => (op.wide
@@ -464,7 +468,7 @@ function boardHTML(L) {
     : `<div class="open">${tile(op.l)}${tile(op.r)}</div>`)).join('')}</div>`;
 }
 function body() {
-  if (!T || !P) return `<div class="card empty"><p>Thumby gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/">Open the tracker</a></div>`;
+  if (!T || !P) return `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/">Open the tracker</a></div>`;
   if (!I) return `<div class="card empty"><p>This comic has no issues yet.</p></div>`;
   const L = layout(), inTracker = B.items.filter(it => (it.ref && byId.has(it.ref)) || (it.ref2 && byId.has(it.ref2))).length;
   const fresh = B.items.filter(it => !it.ref && !it.ref2), gone = B.items.filter(it => (it.ref && !byId.has(it.ref)) || (it.ref2 && !byId.has(it.ref2))).length;
@@ -533,7 +537,7 @@ function render() {
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
   bar.innerHTML = html; bar.hidden = !html;
   document.body.classList.toggle('hasbar', !!html);
-  document.title = I ? `Thumby · Issue ${I.n}` : 'Thumby';
+  document.title = I ? `ThumbThumb · Issue ${I.n}` : 'ThumbThumb';
   applyZoom();
   if (ui.flip) renderFlip();
 }
@@ -602,16 +606,16 @@ function fileSave() {
   const data = { thumby: 1, saved: d.toISOString(), project: P.id, issue: I.id, n: I.n, board: B };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
   const a = document.createElement('a');
-  a.href = url; a.download = `Thumby Issue ${I.n} ${stamp}.json`;
+  a.href = url; a.download = `ThumbThumb Issue ${I.n} ${stamp}.json`;
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
   toast('Saved the board to a file');
 }
 async function fileOpen(file) {
   let d;
-  try { d = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a Thumby project"); return; }
+  try { d = JSON.parse(await file.text()); } catch (e) { toast("That file isn't a ThumbThumb project"); return; }
   const b = d && d.thumby === 1 ? normBoard(d.board) : null;
-  if (!b) { toast("That file isn't a Thumby project"); return; }
+  if (!b) { toast("That file isn't a ThumbThumb project"); return; }
   if (d.project && d.project !== P.id) { toast('That board is for another comic'); return; }
   const target = (P.issues || []).find(is => is && is.id === d.issue) || (P.issues || []).find(is => is && is.n === d.n);
   if (!target) { toast("That board's issue isn't in the tracker"); return; }
@@ -729,7 +733,7 @@ document.addEventListener('change', e => {
 });
 
 /* ================= keys ================= */
-// They follow Clip Studio Paint where Thumby has the same thing: Ctrl or Cmd + Z to undo, Ctrl or Cmd + Shift + Z or
+// They follow Clip Studio Paint where ThumbThumb has the same thing: Ctrl or Cmd + Z to undo, Ctrl or Cmd + Shift + Z or
 // Ctrl + Y to redo, Ctrl or Cmd + plus and minus to zoom, Ctrl or Cmd + 0 to go back to the usual size, and
 // copy, cut and paste for pages. Arrows pick the page next to this one, and Shift + arrow moves it.
 document.addEventListener('keydown', e => {
@@ -880,7 +884,7 @@ document.addEventListener('touchcancel', () => { if (drag) endDrag(true); cancel
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
-window.__thumby = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow };
+window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow };
 load();
 </script>
 </body>

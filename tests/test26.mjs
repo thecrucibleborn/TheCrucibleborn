@@ -164,7 +164,7 @@ await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
 // ---- Find lives in the issue header ----
 ok('the magnifier sits next to the issue arrows', await page.locator('#hdr .hnav [data-a="find-sheet"]').count() === 1);
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(page, 300);
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(page, 300);
 ok('the Script tab has no find box anymore', await page.locator('#main input[data-f="sfind"]').count() === 0);
 await page.locator('#hdr [data-a="find-sheet"]').tap(); await W(page, 400);
 ok('the Find sheet opens on the box', (await head(page)) === 'Find' && await page.evaluate(() => document.activeElement && document.activeElement.dataset.f === 'sfind'));
@@ -179,30 +179,27 @@ await page.locator('#sheet .tg[data-a="find-all"]').tap(); await W(page, 300);
 ok('every issue brings in Issue 2', (await page.locator('#sheet .findlist b').allTextContents()).some(t => t.startsWith('Issue 2, page')));
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
-// ---- page turns ----
-await page.locator('[data-a="pview"][data-v="turns"]').tap(); await W(page, 300);
-ok('Story has a Page turns tab', await page.locator('#main .trow').count() > 10);
-const firstRow = await page.locator('#main .trow').first().locator('.tp').allTextContents();
-ok('page 1 is a right-hand page, across from the insert', firstRow[0] === 'Insert' && firstRow[1].replace(/\s/g, '') === 'R1', firstRow);
-await page.locator('#main [data-a="turn-toggle"][data-p="5"]').tap(); await W(page, 300);
-await page.locator('#main [data-a="turn-toggle"][data-p="8"]').tap(); await W(page, 300);
-const sums = await page.locator('#main .turnsum li').allTextContents();
-ok('page 6 lands after a turn, page 9 can get spotted early', sums.length === 2 && sums[0].startsWith('Page 6 is a left-hand page') && sums[1].startsWith('Page 9 is a right-hand page, so readers can spot it while they read page 8'), sums);
-await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'before'; });
-await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(page, 200);
-await page.locator('[data-a="pview"][data-v="turns"]').tap(); await W(page, 300);
-ok('an extra up front flips the sides', (await page.locator('#main .turnsum li').first().textContent()).startsWith('Page 6 is a right-hand page'));
-await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'after'; });
-await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(page, 200);
+// ---- page turns: the view is gone (ThumbThumb shows the book now), and each page keeps its big moment switch ----
+ok('Story has no Page turns view anymore', await page.locator('[data-a="pview"][data-v="turns"]').count() === 0 && await page.locator('#main .trow').count() === 0);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(page, 300);
 await page.locator('.pg[data-p="5"]').tap(); await W(page, 400);
 await page.evaluate(() => { document.querySelector('#sheet details.psec[data-pkey="turn"]').open = true; }); await W(page, 150);
-ok("the page's own sheet says which side it's on", (await page.locator('#sheet details.psec[data-pkey="turn"] .cnt').textContent()) === 'Big moment' && (await page.locator('#sheet details.psec[data-pkey="turn"] .fine').textContent()).startsWith('Page 6 is a left-hand page.'));
+ok("page 6's sheet says it's a left-hand page", (await page.locator('#sheet details.psec[data-pkey="turn"] .cnt').textContent()) === 'Left page' && (await page.locator('#sheet details.psec[data-pkey="turn"] .fine').textContent()).startsWith('Page 6 is a left-hand page'));
+await page.locator('#sheet .tg[data-a="big-toggle"]').tap(); await W(page, 300);
+ok('the switch marks a big moment', (await iss(page, 3)).pg[5].big === true && (await page.locator('#sheet details.psec[data-pkey="turn"] .cnt').textContent()) === 'Big moment');
+ok('and says ThumbThumb shows it', (await page.locator('#sheet .tg[data-a="big-toggle"] small').textContent()).includes('ThumbThumb'));
+await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
+await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'before'; });
+await page.locator('.pg[data-p="5"]').tap(); await W(page, 400);
+await page.evaluate(() => { document.querySelector('#sheet details.psec[data-pkey="turn"]').open = true; }); await W(page, 150);
+ok('an extra up front flips the sides', (await page.locator('#sheet details.psec[data-pkey="turn"] .fine').textContent()).startsWith('Page 6 is a right-hand page'));
+await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'after'; });
 await page.locator('#sheet .tg[data-a="big-toggle"]').tap(); await W(page, 300);
 ok('and can unmark the big moment', !(await iss(page, 3)).pg[5].big);
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
 // ---- the word limit ----
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(page, 300);
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(page, 300);
 await page.evaluate(() => { document.querySelector('#main details.mini[data-pkey="letpages"]').open = true; }); await W(page, 150);
 ok('no limit yet, so the wordiest quarter is pink', await page.locator('#main .letrow.over').count() === 0 && await page.locator('#main .letrow.heavy').count() > 0);
 await page.locator('#main input[data-f="wordlimit"]').fill('150'); await page.locator('#main input[data-f="wordlimit"]').blur(); await W(page, 400);
@@ -222,6 +219,7 @@ ok('emptying the box turns it off', (await S(page)).projects[0].wordLimit === 0)
 
 // ---- clear an issue takes everything ----
 await page.goto(SITE + '#/p/crucibleborn/i/2'); await W(page, 600);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(page, 300);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(page, 300);
 await page.evaluate(() => { const p = window.__cbp.state.projects[0].issues[1]; p.todos.push({ id: 't1', text: 'Order paper', done: false }); p.otherHours = 3; });
 await page.locator('#main [data-a="clr-open"][data-scope="issue"]').tap(); await W(page, 400);
@@ -262,7 +260,7 @@ await page.locator('#sheet [data-a="rs-back"]').tap(); await W(page, 300);
 await page.locator("#sheet .sh-head .close").tap(); await W(page, 300);
 await page.evaluate(() => window.__cbp.push()); await W(page, 800);
 const saved = JSON.parse(saves[0].text);
-ok('the save on GitHub is version 18 and keeps the checkpoint', saved.v === 18 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
+ok('the save on GitHub is version 19 and keeps the checkpoint', saved.v === 19 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
 
 // ---- the page screenshot tab ----
 await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 600);

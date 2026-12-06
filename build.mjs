@@ -13,10 +13,50 @@ const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/ho
 const font = fs.readFileSync(fontPath).toString('base64');
 const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
-// Thumby, the pacing board, builds into dist/thumby/ and goes in thumby/ on main.
-const thumbyDist = path.join(dist, 'thumby');
-fs.mkdirSync(thumbyDist, { recursive: true });
-fs.writeFileSync(path.join(thumbyDist, 'index.html'), fs.readFileSync(path.join(root, 'thumby/app.html'), 'utf8').replace('__FONT__', font));
+// ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
+const ttDist = path.join(dist, 'thumbthumb');
+fs.mkdirSync(ttDist, { recursive: true });
+fs.writeFileSync(path.join(ttDist, 'index.html'), fs.readFileSync(path.join(root, 'thumbthumb/app.html'), 'utf8').replace('__FONT__', font));
+// It used to be Thumby, at thumby/. That address now forwards to the new one (with the issue in the link) and clears
+// the old offline copy, so a bookmark or a home-screen icon still works.
+const oldDist = path.join(dist, 'thumby');
+fs.mkdirSync(oldDist, { recursive: true });
+fs.writeFileSync(path.join(oldDist, 'index.html'), `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ThumbThumb</title>
+<script>
+(function () {
+  var done = false, go = function () { if (done) return; done = true; location.replace('../thumbthumb/' + location.hash); };
+  setTimeout(go, 1500);
+  var jobs = [];
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.filter(function (r) { return /\\/thumby\\/$/.test(r.scope); }).map(function (r) { return r.unregister(); }));
+    }));
+    if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf('cb-thumby-') === 0; }).map(function (k) { return caches.delete(k); }));
+    }));
+  } catch (e) {}
+  Promise.all(jobs).then(go, go);
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px;color:#3d2b56;background:#fffbea">
+<p>Thumby is called ThumbThumb now, and it has a new address.</p>
+<p><a href="../thumbthumb/">Open ThumbThumb</a></p>
+</body>
+</html>
+`);
+fs.writeFileSync(path.join(oldDist, 'sw.js'), `// Thumby moved to thumbthumb/. This takes the old offline copy away.
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('cb-thumby-')).map(k => caches.delete(k)))).then(() => self.registration.unregister()));
+});
+`);
 
 // ---- icon art (same ink bottle mascot as the app) ----
 const INK = '#3d2b56';
@@ -94,6 +134,6 @@ self.addEventListener('fetch', e => {
 });
 `;
 fs.writeFileSync(path.join(dist, 'sw.js'), swFor('the progress tracker', 'cb-tracker', ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png']));
-fs.writeFileSync(path.join(thumbyDist, 'sw.js'), swFor('Thumby', 'cb-thumby', ['./', './index.html']));
+fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html']));
 const sizes = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f + ' ' + fs.statSync(path.join(dir, f)).size).join(', ');
-console.log('built', sizes(dist), '| thumby:', sizes(thumbyDist));
+console.log('built', sizes(dist), '| thumbthumb:', sizes(ttDist), '| thumby:', sizes(oldDist));

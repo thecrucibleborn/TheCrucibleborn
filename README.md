@@ -21,22 +21,25 @@ on the `tracker-data` branch.
   real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c`,
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
-  script in the same format works in their place. `test27.mjs` makes up its
-  own data, so it runs without them.
+  script in the same format works in their place. `test27.mjs` to
+  `test30.mjs` make up their own data, so they run without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
-- `thumby/app.html` is Thumby, the pacing board, at
-  https://www.thecrucibleborn.com/thumby/. `build.mjs` builds it into
-  `dist/thumby/` with the same font.
+- `thumbthumb/app.html` is ThumbThumb, the pacing board, at
+  https://www.thecrucibleborn.com/thumbthumb/. `build.mjs` builds it into
+  `dist/thumbthumb/` with the same font. It used to be called Thumby, at
+  `thumby/`. The build also writes `dist/thumby/`, a page that forwards to the
+  new address (keeping the issue in the link) and a service worker that clears
+  the old offline copy.
 
 ## Publishing a change
 
 1. Edit `src/app.html`.
 2. Run `node build.mjs`.
 3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
-   they changed) into the `progress/` folder on `main`. For Thumby, copy
-   `dist/thumby/index.html` and `dist/thumby/sw.js` into `thumby/`. Then
-   push `main`.
+   they changed) into the `progress/` folder on `main`. For ThumbThumb, copy
+   everything in `dist/thumbthumb/` into `thumbthumb/`. The forwarding page
+   in `dist/thumby/` goes into `thumby/` and rarely changes. Then push `main`.
    If the Pages run says "try again later", wait a couple of minutes and
    rerun it.
 
@@ -62,7 +65,16 @@ as:
   on `tracker-pictures`. Both branches are public like the rest of the repo.
 - Page scripts sync with the progress. The tracker hides them from visitors,
   but they can be read on GitHub.
-- The whole-script paste lives on the Script tab of Story. It splits a
+- An issue has four tabs: Pages, Script, Print and Checklist (visitors don't
+  get Script). Pages starts with Open in ThumbThumb, then Story (Pages and
+  Panels views), Cover and extras, and For the whole issue (Catch up, Go back
+  in time, Clear this issue). Version 19 moved the script out of Story into
+  its own tab and took out the Page turns view. The Paper screen became
+  Colors by issue at the bottom of the Issues screen (its old address still
+  opens it there), and Settings come in three groups: This comic, All your
+  comics (settings that sync, plus backup and start over) and This device
+  (the GitHub key; it comes first on a device that isn't connected).
+- The whole-script paste lives on the issue's Script tab. It splits a
   script at lines like `PAGE 5` or `PAGE 16 & 17` and counts lines that start
   with `P1`, `P2.5` and so on as panels. Above the first page line, lines like
   `Page 20: ...` go into that page's Notes, a line like `CHAPTER 3` is checked
@@ -98,9 +110,28 @@ as:
   hiding the tracker saves right away.
 - Find opens from the magnifier in the issue header and looks through page
   scripts and page notes.
-- Page turns (a tab in Story): story paper page 1 is a right-hand page, so
-  even places on the story paper are left-hand pages. `p.big` marks a big
-  moment.
+- Story paper page 1 is a right-hand page, so even places on the story paper
+  are left-hand pages (`pageSide`). `p.big` marks a big moment, from the Page
+  turn section of a page. ThumbThumb shows it with a star.
+- Not needed on this page (`p.sk`) is a twirl inside a page's Stages since
+  version 19.
+- The Google Doc link (version 19): an Apps Script web app reads her Google
+  Doc and answers a plain GET with `{ name, read, tabs: [{ id, title, text }] }`.
+  The setup steps are in her Claude doc "Linking the master script to the
+  tracker" (https://claude.ai/artifact/17iNkPgiKDfZrJvt1xNhNs). The link and
+  which tab goes with which issue are kept in localStorage
+  (`crucibleborn-progress-v1-gdoc`), never in `progress.json`, since anyone
+  with the link can read the script. Tabs get matched to issues by a number in
+  their name (Chapter 3, Ch. 3, Issue 3, 3) or by a CHAPTER line near the top,
+  only when exactly one tab fits. The doc gets read when an issue opens (at
+  most every two minutes), when the Script tab opens or the tracker comes back
+  into view (if the last read is 15 seconds old), and on Check again. The
+  Google Doc card on the Script tab shows the same preview as the paste, and
+  Update the pages copies the tab into `iss.script` and updates the pages.
+  "Has changes" means updating would change something on the pages. The
+  Script tab gets a yellow dot then. `test30.mjs` covers it.
+- Version 19 changes no data, but `SCHEMA` went up to 19 so an older copy left
+  open somewhere reloads into the new layout.
 - `P.wordLimit` flags wordy pages in the lettering bars (0 is off), and
   `p.nowc` lets one page opt out. Use 150 and Use 210 under the box set it
   in one tap, each next to the rule of thumb it comes from (`WORD_TIPS`).
@@ -111,19 +142,22 @@ as:
 - Version 18 gives every story page an `id` that moves with it. Pages saved
   before that get `g<issue id>-<place>` (so `g4wv5uyr-3` is the third page of
   that issue), the same on every device. New pages get `g` plus a random id.
-  Thumby makes old ids the same way, so both agree before the tracker saves.
+  ThumbThumb makes old ids the same way, so both agree before the tracker
+  saves.
 - The whole-script paste also takes `PG 5` as a page line, and the Script tab
   has a Format key (`FORMAT_KEY`).
-- Thumby reads the tracker's copy in this browser (same site, same
+- ThumbThumb reads the tracker's copy in this browser (same site, same
   localStorage) and the copy on GitHub, and uses whichever has the newer
   `updatedAt`. It never writes to the tracker yet. Each issue's board saves in
-  IndexedDB (`thumby` database, key `<project id>:<issue id>`): `items` are
+  IndexedDB (`thumby` database, key `<project id>:<issue id>`; the storage
+  keeps Thumby's name so boards from before the rename still open): `items` are
   story pages (`ref` is a tracker page id, `ref2` the second page of a spread,
   `plan` is splash, breath or chart for new pages) and `cut` lists tracker
   pages taken off the board, so they don't come back. Pages new in the
   tracker go on the end. The page a spread needs in front of it is worked out
   on the fly, never saved. Project files are the same board as JSON with
-  `thumby: 1`. `test28.mjs` covers the ids and Thumby.
+  `thumby: 1`. `test28.mjs` covers the ids and ThumbThumb, and that the old
+  address forwards.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -149,22 +183,17 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   numbered items.
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
-- Thumby phase 1 (the board) is out with version 18. Phases 2 to 5 (pictures,
-  drawing, selection, sync and sending the order back) are planned in her
-  Claude doc "Next up: the pacing board and small tracker fixes"
-  (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her answers: the name
-  is Thumby, she works on an iPad with a pencil and a computer (and sometimes
+- ThumbThumb (renamed from Thumby) phase 1, the board, came out with version
+  18. Phases 2 to 5 (pictures, drawing, selection, sync and sending the order
+  back) are planned in her Claude doc "Next up: the pacing board and small
+  tracker fixes" (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her
+  answers: she works on an iPad with a pencil and a computer (and sometimes
   her phone), keys should follow Clip Studio Paint with P to draw, pictures
   sync through a separate GitHub repo, tiles show the tracker's stage
   progress, no beat titles (just page numbers), and yes to a one-way "Send
   this order to the tracker" with a preview.
-- Next: linking her Google Doc master script through a Google Apps Script web
-  app. Her setup steps are in the Claude doc "Linking the master script to the
-  tracker" (https://claude.ai/artifact/17iNkPgiKDfZrJvt1xNhNs). The web app
-  answers with `{ name, read, tabs: [{ id, title, text }] }`. The link should
-  stay in localStorage on each device, never in progress.json.
-- Still open: the reorganization plan for the whole app (waiting on a yes;
-  she asked whether issue Notes can stay on the Checklist tab and whether the
-  Page turns view is still needed now that Thumby shows the book), plus two
-  ideas parked for later: importing crit notes and an ashcan feedback
-  tally.
+- Version 19 did the reorganization she said yes to (issue Notes stay on the
+  Checklist tab, the Page turns view is gone) and the Google Doc link.
+- She'll name the tracker app herself later. App Store versions of both apps
+  wait until she has them figured out for herself.
+- Parked for later: importing crit notes and an ashcan feedback tally.

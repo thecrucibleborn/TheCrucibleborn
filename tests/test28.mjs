@@ -1,4 +1,5 @@
-// Version 18 and Thumby: every story page gets an id that moves with it, and Thumby (the pacing board) lays an issue
+// Version 18 and ThumbThumb: every story page gets an id that moves with it, and ThumbThumb (the pacing board, once
+// called Thumby) lays an issue
 // out as a book from the tracker's pages. Runs on made-up data, so it needs no private files.
 import { createRequire } from 'node:module';
 const require = createRequire('/opt/npm-tools/node_modules/');
@@ -52,12 +53,11 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 900);
   let st = await S();
-  ok('the tracker moves up to version 18', st.v === 18, st.v);
+  ok('the tracker moves up to version 19', st.v === 19, st.v);
   ok('pages saved before ids get ones made from the issue and their place', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.id)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && JSON.stringify(st.projects[0].issues[1].pg.map(p => p.id)) === '["giss2-1","giss2-2"]', st.projects[0].issues[0].pg.map(p => p.id));
-  ok('an issue with pages has an Open in Thumby button', (await page.locator('#main a.btn[href*="thumby"]').first().getAttribute('href')) === '../thumby/#/p/crucibleborn/i/1');
-  await page.locator('[data-a="pview"][data-v="turns"]').tap(); await W(page, 300);
-  ok('so does the Page turns view', await page.locator('#main a.btn[href="../thumby/#/p/crucibleborn/i/1"]').count() === 1);
-  await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(page, 300);
+  ok('an issue with pages has an Open in ThumbThumb link', (await page.locator('#main a.ttlink').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
+  ok('it sits at the top of the Pages tab', await page.evaluate(() => document.querySelector('.tabbody').firstElementChild.classList.contains('ttlink')));
+  ok('and there is no Page turns view anymore', await page.locator('[data-a="pview"][data-v="turns"]').count() === 0);
   await page.locator('.pg[data-p="1"]').tap(); await W(page, 400);
   await page.locator('#sheet [data-a="del-open"]').tap(); await W(page, 300);
   await page.locator('#sheet input[data-f="delword"]').fill('delete'); await W(page, 150);
@@ -79,14 +79,14 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   await ctx.close();
 }
 
-// ================= Thumby on a computer =================
+// ================= ThumbThumb on a computer =================
 {
   const { ctx, page } = await context({ viewport: { width: 1280, height: 900 } }, v17);
-  const TB = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumby.board)));
+  const TB = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
   const nums = () => page.locator('#board .tile.story .num').allTextContents();
   const tileOf = n => page.locator('.tile.story').filter({ has: page.locator('.num', { hasText: new RegExp('^' + n + '$') }) });
-  await page.goto(SITE + 'thumby/#/p/crucibleborn/i/1'); await W(page, 900);
-  ok('Thumby opens on Issue 1', (await page.locator('#hdr .htitle b').textContent()) === 'Thumby' && (await page.locator('#hdr select[data-f="issue"]').inputValue()) === '1');
+  await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
+  ok('ThumbThumb opens on Issue 1', (await page.locator('#hdr .htitle b').textContent()) === 'ThumbThumb' && (await page.locator('#hdr select[data-f="issue"]').inputValue()) === '1');
   ok('the Tracker button goes back to this issue', (await page.locator('#hdr a.hlink').getAttribute('href')) === '../progress/#/p/crucibleborn/i/1');
   let b = await TB();
   ok('the board starts with the tracker pages in order, with the same ids the tracker makes', JSON.stringify(b.items.map(i => i.ref)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']), b.items.map(i => i.ref));
@@ -96,7 +96,7 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   ok('facing pages share a box, so the gaps are page turns', JSON.stringify(await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|')))).startsWith('["|Cover","Inside cover|Title","Insert|1","2|3","4|5","6|Comp"'), await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|'))));
   ok("each page shows its tracker progress", (await tileOf(1).getAttribute('aria-label')).includes('33% done') && (await tileOf(4).getAttribute('aria-label')).includes('100% done') && (await tileOf(3).getAttribute('aria-label')).includes('8% done'));
   ok('the dots are its stages', await tileOf(4).locator('.dots i.on').count() === 6 && await tileOf(3).locator('.dots i.part').count() === 1);
-  ok('the big moment from Page turns has a star, and page 2 is a left-hand page', await tileOf(2).locator('.star').count() === 1 && await tileOf(2).locator('.early-dot').count() === 0);
+  ok('the big moment has a star, and page 2 is a left-hand page', await tileOf(2).locator('.star').count() === 1 && await tileOf(2).locator('.early-dot').count() === 0);
   ok('tiles wear the story paper color', (await tileOf(1).getAttribute('style')).includes('#bfe4fa'));
 
   // pick a page and use the buttons
@@ -128,7 +128,7 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   b = await TB();
   ok('Delete takes a tracker page off the board and remembers it', b.items.length === 6 && JSON.stringify(b.cut) === '["giss1-4"]', b.cut);
   ok('the counts say it is still in the tracker', (await page.locator('#main .card .fine').first().textContent()).includes('1 page is off the board but still in the tracker for now'));
-  await page.evaluate(() => window.__thumby.saveNow()); await W(page, 300);
+  await page.evaluate(() => window.__thumbthumb.saveNow()); await W(page, 300);
   await page.reload(); await W(page, 900);
   b = await TB();
   ok('after a reload the order and the deleted page stay as they were', b.items.length === 6 && !b.items.some(i => i.ref === 'giss1-4') && b.items[2].plan === 'splash');
@@ -200,7 +200,7 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   await dl.saveAs(path);
   const fs = await import('node:fs');
   const saved = JSON.parse(fs.readFileSync(path, 'utf8'));
-  ok('Download saves the board as a file', saved.thumby === 1 && saved.issue === 'iss1' && saved.board.items.length === (await TB()).items.length && /^Thumby Issue 1 \d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
+  ok('Download saves the board as a file', saved.thumby === 1 && saved.issue === 'iss1' && saved.board.items.length === (await TB()).items.length && /^ThumbThumb Issue 1 \d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   await page.locator('#main [data-a="restart"]').click(); await W(page, 300);
   b = await TB();
   ok('Start over goes back to the tracker order', JSON.stringify(b.items.map(i => i.ref)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && b.cut.length === 0);
@@ -219,13 +219,13 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   await ctx.close();
 }
 
-// ================= Thumby on a phone, with a finger =================
+// ================= ThumbThumb on a phone, with a finger =================
 {
   const { ctx, page } = await context({ ...devices['iPhone 13'], deviceScaleFactor: 1 }, v17);
   const cdp = await ctx.newCDPSession(page);
-  const TB = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumby.board)));
+  const TB = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
   const tileOf = n => page.locator('.tile.story').filter({ has: page.locator('.num', { hasText: new RegExp('^' + n + '$') }) });
-  await page.goto(SITE + 'thumby/#/p/crucibleborn/i/1'); await W(page, 900);
+  await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   ok('the phone fits two openings across', await page.locator('#board .open').evaluateAll(els => { const tops = els.slice(2, 4).map(e => Math.round(e.getBoundingClientRect().top)); return tops[0] === tops[1]; }));
   await tileOf(5).scrollIntoViewIfNeeded(); await W(page, 200);
   const a = await tileOf(5).boundingBox(), c = await tileOf(2).boundingBox();
@@ -252,6 +252,8 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await W(page, 450);
   ok('in Flip through, a swipe turns the page', (await page.locator('#flip .fliphead b').textContent()) !== before, [before, await page.locator('#flip .fliphead b').textContent()]);
   await page.locator('#flip [data-a="flip-close"]').tap(); await W(page);
+  await page.goto(SITE + 'thumby/#/p/crucibleborn/i/2'); await W(page, 1500);
+  ok('the old Thumby address forwards to ThumbThumb, issue and all', page.url() === SITE + 'thumbthumb/#/p/crucibleborn/i/2', page.url());
   await ctx.close();
 }
 

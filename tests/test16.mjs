@@ -22,7 +22,7 @@ const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PAS
 const h3 = () => page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim());
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
-ok('newest version with inserts on each issue', (await S()).v === 18 && (await I()).inserts === true);
+ok('newest version with inserts on each issue', (await S()).v === 19 && (await I()).inserts === true);
 // A: finished stages get confetti
 const done = await page.locator('.minibars .mb.done .mbtop span').allTextContents();
 ok('finished stage bars get confetti', done.join(',') === 'Thumbnails,Lettering' && await page.locator('.mb.done .burst svg').count() === 2, done);
@@ -30,8 +30,8 @@ ok('finished stage says All 21 pages!', (await page.locator('.mb.done .mbtop sma
 // B: tiles sit on the story paper color
 ok('tiles use the story paper color', (await page.locator('.pg[data-p="1"]').getAttribute('style')).includes('--paper:#bfe4fa'));
 // H: the switch sits in the Story pages header and hides when it's closed
-ok('switch is in the header', await page.locator('.sec[data-sec="i-story"] .sechead .sectools [data-a="pview"]').count() === 4);
-ok('switch says Pages, Panels, Script and Page turns', (await page.locator('.sectools button').allTextContents()).join('|') === 'Pages|Panels|Script|Page turns');
+ok('switch is in the header', await page.locator('.sec[data-sec="i-story"] .sechead .sectools [data-a="pview"]').count() === 2);
+ok('switch says Pages and Panels', (await page.locator('.sectools button').allTextContents()).join('|') === 'Pages|Panels');
 await page.locator('.sec[data-sec="i-story"] .sectog').first().tap(); await W(400);
 ok('switch hides when the section is closed', await page.locator('.sec[data-sec="i-story"] .sectools').isHidden());
 ok('closed section turns pink', (await page.locator('.sec[data-sec="i-story"]').evaluate(e => getComputedStyle(e).backgroundColor)) === 'rgb(255, 225, 239)');

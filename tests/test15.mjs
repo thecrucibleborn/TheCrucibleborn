@@ -23,12 +23,12 @@ const toastText = () => page.locator('#toast').textContent();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 18, st.v);
+ok('migrates to the newest version', st.v === 19, st.v);
 ok('titles off for her project', st.projects[0].titles === false);
 ok('pages get an empty skip map', st.projects[0].issues[0].pg.every(p => p.sk && !Object.keys(p.sk).length));
 ok('old Panels tab opens Pages in list view', await page.locator('.tabbtn.on').textContent() === 'Pages' && await page.locator('.plist').count() === 1);
 ok('no title box when titles are off', await page.locator('input[data-f="title"]').count() === 0);
-ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
+ok('four tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Script,Print,Checklist');
 
 // big bar shows a decimal and opens stage bars
 const pct = await page.locator('.card.hero .pct-big').textContent();
@@ -166,7 +166,7 @@ ok('title box is back', await page.locator('input[data-f="title"]').count() === 
 // reload keeps everything
 await page.reload(); await W(400);
 st = await S();
-ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 18);
+ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 19);
 ok('undo starts empty after a reload', await page.locator('#undo.show').count() === 0);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

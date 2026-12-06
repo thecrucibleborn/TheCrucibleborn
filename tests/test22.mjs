@@ -40,7 +40,7 @@ const mid = async sel => { const b = await page.locator(sel).first().boundingBox
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
 let st = await S();
-ok('newest version', st.v === 18, st.v);
+ok('newest version', st.v === 19, st.v);
 ok('the old guide link moves to the site', st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/', st.projects[0].guide);
 
 // The parser on her Issue 3 script
@@ -73,8 +73,9 @@ const chip = async n => (await M('.impc').nth(n).allTextContents())[0];
 const whole = script.replace(/\s+$/, '');
 const storyName = await page.locator('.sec[data-sec="i-story"] .sectitle').first().textContent();
 ok('the section is called Story', storyName.trim() === 'Story', storyName);
-ok('Story has four tabs', JSON.stringify(await page.locator('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panels', 'Script', 'Page turns']));
-await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(350);
+ok('Story has two views', JSON.stringify(await page.locator('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panels']));
+ok('and the issue has four tabs, with Script second', JSON.stringify(await page.locator('.tabs .tabbtn').allTextContents()) === JSON.stringify(['Pages', 'Script', 'Print', 'Checklist']));
+await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(350);
 ok('the Script tab has the paste box', await M('.imptext[data-i="3"]').count() === 1 && await M('[data-a="imp-paste"][data-i="3"]').count() === 1);
 ok('before pasting: switches on, the button waits, no pages yet', await B('.tg[data-k="script"].on').count() === 1 && await B('.tg[data-k="panels"].on').count() === 1 && await B('.tg[data-k="grow"]').count() === 0 && await B('[data-a="imp-go"]').isDisabled() && (await M('.field > span').allTextContents()).some(t => t.includes('No pages have a script yet')));
 await page.evaluate(t => navigator.clipboard.writeText(t), script.replace(/\n/g, '\r\n'));
@@ -183,14 +184,15 @@ let i4 = await iss(4);
 ok('Issue 4 now has 24 pages with scripts, panels and notes', i4.pages === 24 && i4.pg.length === 24 && i4.pg.every(p => p.script) && i4.pg[4].pn.length === 10 && i4.pg[19].note && i4.notes);
 ok('the toast says it went in', (await toastText()).includes('Added to Issue 4.'), await toastText());
 
-// From a page's empty Script tab to the Script tab of Story; the wrong issue gets a warning and a way over
+// From a page's empty Script tab to the issue's Script tab; the wrong issue gets a warning and a way over
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(300);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 await page.locator('.pg[data-p="4"]').tap(); await W(400);
 await page.locator('#sheet .ctab[data-t="script"]').tap(); await W(300);
 ok('an empty Script tab offers the whole-issue paste', await page.locator('#sheet .ctabbody [data-a="script-view"][data-i="2"]').count() === 1);
 await page.locator('#sheet .ctabbody [data-a="script-view"]').tap(); await W(400);
-ok('it goes to the Script tab of Story', await page.locator('#sheet.open').count() === 0 && await M('.imptext[data-i="2"]').count() === 1 && await page.locator('[data-a="pview"][data-v="script"].on').count() === 1);
+ok("it goes to the issue's Script tab", await page.locator('#sheet.open').count() === 0 && await M('.imptext[data-i="2"]').count() === 1 && await page.locator('.tabbtn[data-t="script"].on').count() === 1);
 await M('.imptext').fill(script); await W(300);
 ok('Issue 2 gets the CHAPTER 3 warning', (await M('.impwarn b').textContent()) === 'This script says CHAPTER 3, and this is Issue 2.');
 ok('Issue 2 is 22 pages, and adding 2 starts off', (await B('.tg[data-k="grow"]:not(.on) b').textContent()) === 'Add 2 pages so this issue has 24' && (await B('.tg[data-k="grow"] small').textContent()) === 'The script goes up to page 24 and this issue has 22 now.');
@@ -210,6 +212,7 @@ ok('page 5 got 2 panels and page 6 got 1, nothing else changed', i2.pages === 22
 await M('.pickgrid [data-a="script-page"][data-p="4"]').tap(); await W(400);
 ok('a page number on the Script tab opens that page with its script', (await head()) === 'Page 5' && (await page.locator('#sheet .noteview.script').textContent()) === 'P1\nAim waits.\nP2\nPemo yells.');
 await page.locator('#sheet .sh-head .close').tap(); await W(300);
+await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(300);
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W(300);
 
 // Swiping between pages
@@ -275,7 +278,7 @@ ok('the Print tab links to the new guide page', await page.locator('a[href="http
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(300);
   await page.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await page.locator('[data-a="tab"][data-t="pages"]').first().tap(); await W(300);
-  ok('a visitor gets no Script tab and no Clear button', await page.locator('[data-a="pview"][data-v="script"]').count() === 0 && await M('.imptext').count() === 0 && await page.locator('[data-a="clr-open"]').count() === 0);
+  ok('a visitor gets no Script tab and no Clear button', await page.locator('[data-a="tab"][data-t="script"]').count() === 0 && await page.locator('.tabs .tabbtn').count() === 3 && await M('.imptext').count() === 0 && await page.locator('[data-a="clr-open"]').count() === 0);
   await page.locator('.pg[data-p="4"]').tap(); await W(400);
   await swipe(320, (await mid('#sheet .pgbar-row')).y, 110, (await mid('#sheet .pgbar-row')).y);
   ok('a visitor can swipe pages', (await head()) === 'Page 6');
