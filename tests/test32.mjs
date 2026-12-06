@@ -95,7 +95,7 @@ async function drag(page, a, b, steps = 8) {
   ok('and Ctrl + Shift + Z takes it again', (await marks(page)).length === before - 1);
   await page.keyboard.press('Control+z'); await W(page, 100);
   // moving and resizing
-  await page.keyboard.press('m');
+  await page.keyboard.press('o');
   const box0 = (await marks(page)).find(x => x.t === 'box');
   const edge = await at(page, 0.1, 0.7);
   await page.mouse.click(edge.x, edge.y); await W(page);
