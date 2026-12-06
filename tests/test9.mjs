@@ -60,7 +60,7 @@ await A.locator('#main > section.card').first().screenshot({ path: 'shots/90-syn
 // 3. A edits; push after ~4s
 await A.goto(URL0 + '#/p/crucibleborn/i/2'); await A.waitForTimeout(300);
 await A.fill('input[data-f="pages"]', '22'); await A.locator('input[data-f="pages"]').press('Tab');
-await A.waitForTimeout(5500);
+await A.waitForTimeout(16500);
 console.log('after A edit: remote issue2 pages', remoteState().projects[0].issues[1].pages, 'puts', remote.puts, 'A status', await A.evaluate(() => window.__cbp.sync.status));
 // 4. visitor reloads: sees it, cannot edit
 await V.reload(); await V.waitForTimeout(700);

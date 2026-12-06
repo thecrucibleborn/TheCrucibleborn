@@ -31,7 +31,7 @@ const labs = loc => loc.locator('.mp em').allTextContents();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 15, st.v);
+ok('migrates to the newest version', st.v === 16, st.v);
 ok('The Crucibleborn gets its trim size and guide link', st.projects[0].trimW === '6 5/8' && st.projects[0].trimH === '10 1/4' && st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/');
 ok('a saved Book tab opens Pages', (await tabOn()) === 'Pages');
 ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => e.childNodes[0].textContent))).join(',') === 'Pages,Print,Checklist');
@@ -43,7 +43,7 @@ await page.locator('.linkbtn[data-a="goto"]').tap(); await W(700);
 ok('page count link opens Pages and sheets on the Print tab', (await tabOn()) === 'Print' && !(await page.locator('.sec[data-sec="i-count"]').evaluate(e => e.classList.contains('closed'))));
 ok('and scrolls to it', Math.abs(await page.locator('.sec[data-sec="i-count"]').evaluate(e => e.getBoundingClientRect().top - document.querySelector('.tabs').getBoundingClientRect().bottom)) < 40);
 ok('Print tab sections in order', await page.locator('.tabbody > .sec').evaluateAll(els => els.map(e => e.dataset.sec).join(',')) === 'i-count,i-sheets,i-paper,i-copier,i-trim');
-ok('page count, sheet math and extras live together', await page.locator('.sec[data-sec="i-count"] input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"] [data-a="xp-add"]').count() === 2 && await page.locator('.sec[data-sec="i-count"] [data-a="inserts-toggle"]').count() === 1);
+ok('page count, sheet math and extras live together', await page.locator('.sec[data-sec="i-count"] input[data-f="pages"]').count() === 1 && await page.locator('.sec[data-sec="i-count"] [data-a="xp-step"]').count() === 2 && await page.locator('.sec[data-sec="i-count"] [data-a="inserts-toggle"]').count() === 1);
 ok('guide link points at the print guide', (await page.locator('.guidelink a').getAttribute('href')) === 'https://www.thecrucibleborn.com/print-guide/' && (await page.locator('.guidelink a').getAttribute('target')) === '_blank');
 
 // Sheet by sheet for Issue 1: 21 story pages + 3 compendium entries after the story
@@ -81,13 +81,16 @@ ok('paper card points to the switch on this tab', (await page.locator('.sec[data
 await page.locator('[data-a="inserts-toggle"][data-i="1"]').tap(); await W();
 
 // sheet math wording and extras from the Print tab
+// (version 16: with the fill switch off, extras stay put and the sum says what to do)
+await page.locator('.sec[data-sec="i-count"] [data-a="fill-toggle"]').tap(); await W(300);
 await page.fill('input[data-f="pages"]', '22'); await page.locator('input[data-f="pages"]').press('Tab'); await W(300);
-ok('sheet math says what to do with open pages', (await page.locator('.math.warn').textContent()).includes('That leaves 3 open pages. You can fill them with story pages or extras, or cut 1 page to land on 24.'));
-ok('extras buttons keep sheets full', (await page.locator('.sec[data-sec="i-count"] [data-a="xp-add"]').allTextContents()).join('|') === '+ 3 extras pages|+ 7 extras pages|+ 11 extras pages');
-await page.locator('.sec[data-sec="i-count"] [data-a="xp-add"]').first().tap(); await W();
+ok('sheet math says what to do with open pages', (await page.locator('.calc.warn .st').textContent()).includes('7 sheets hold 28 pages, so 3 pages would print blank.'));
+ok('the fix buttons keep sheets full', (await page.locator('.sec[data-sec="i-count"] .fixrow button').allTextContents())[0] === 'Add 3 extras pages');
+await page.locator('.sec[data-sec="i-count"] .fixrow [data-a="xp-add"]').tap(); await W();
 ok('adding extras says where they went', (await toastText()) === "Added 3 extras pages. They're on the Pages tab." && (await I()).xp.length === 6);
 await page.locator('#undo').tap(); await W(300);
 await page.fill('input[data-f="pages"]', '21'); await page.locator('input[data-f="pages"]').press('Tab'); await W(300);
+await page.locator('.sec[data-sec="i-count"] [data-a="fill-toggle"]').tap(); await W(300);
 ok('back to 21 pages and 3 extras', (await I()).pages === 21 && (await I()).xp.length === 3);
 
 // Pages tab links
@@ -173,7 +176,7 @@ await ctx.close();
   await vp.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await vp.locator('.linkbtn[data-a="goto"]').tap(); await vp.waitForTimeout(500);
   ok('a visitor can follow the page count link', (await vp.locator('.tabbtn.on').evaluate(e => e.childNodes[0].textContent)) === 'Print');
-  await vp.locator('.sec[data-sec="i-count"] [data-a="xp-add"]').first().tap(); await vp.waitForTimeout(300);
+  await vp.locator('.sec[data-sec="i-count"] [data-a="xp-step"][data-d="1"]').first().tap(); await vp.waitForTimeout(300);
   ok('but adding extras stays locked', (await vp.locator('#toast').textContent()) === 'This copy is view only');
   await v.ctx.close();
 }

@@ -82,11 +82,11 @@ const waitFor = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now
 const A = await device('A', { '': seed, '-github-key': GOOD });
 await A.page.goto(SITE + '#/p/crucibleborn/i/1'); await W(A.page, 600);
 await A.page.evaluate(() => window.__cbp.push()); await W(A.page, 400);
-ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 15, remote.exists && JSON.parse(remote.text).v);
+ok('A pushed its progress', remote.exists && JSON.parse(remote.text).v === 16, remote.exists && JSON.parse(remote.text).v);
 await A.page.locator('.pg[data-p="0"]').tap(); await W(A.page, 400);
 ok('the Picture tab is in the progress card, closed at first', await A.page.locator('#sheet .pgbar .ctab[data-t="pic"]:not(.on)').count() === 1 && await A.page.locator('#sheet .ctabbody').count() === 0);
 await A.page.locator('#sheet .ctab[data-t="pic"]').tap(); await W(A.page);
-ok('empty picture tab offers to add one', (await A.page.locator('#sheet .ctabbody').textContent()).includes('Add a picture'));
+ok('empty picture tab offers to add one', (await A.page.locator('#sheet .ctabbody').textContent()).includes('Add a page screenshot'));
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/page-big.png');
 ok('picture saved on the page', await waitFor(async () => !!(await pic(A.page))));
 let p1 = await pic(A.page);
@@ -118,7 +118,7 @@ ok('a wide picture keeps its shape, white behind see-through parts', p2.w === 90
 // removing
 await A.page.locator('#sheet [data-a="pic-del"]').tap(); await W(A.page, 400);
 ok('removed from the page and from GitHub', !(await pic(A.page)) && !files[p2.path] && log.some(l => l.startsWith('DELETE ' + p2.path)));
-ok('back to Add a picture', await A.page.locator('#sheet .ctabbody label.filebtn').textContent() === 'Add a picture');
+ok('back to Add a picture', await A.page.locator('#sheet .ctabbody label.filebtn').textContent() === 'Add a page screenshot');
 // a file that isn't a picture
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/not-a-picture.png'); await W(A.page, 600);
 ok('a file that isn\'t a picture gets a clear message', (await A.page.locator('#toast').textContent()) === "That file didn't open as a picture" && !(await pic(A.page)));
@@ -128,7 +128,7 @@ await A.page.locator('[data-a="sheet-close"].round').tap(); await W(A.page);
 branchGone = true;
 await A.page.locator('.tabbtn[data-t="pages"]').tap(); await W(A.page);
 await A.page.locator('.brow [data-a="xp-open"]').first().evaluate(e => e.click()); await W(A.page, 400);
-ok('extras pop-up has just a Picture tab, already open', (await A.page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).join(','))) === 'list,notes' && (await A.page.locator('#sheet .pgbar .ctab').allTextContents()).join(',') === 'Picture' && await A.page.locator('#sheet .ctab.on').count() === 1);
+ok('extras pop-up has just a Picture tab, already open', (await A.page.locator('#sheet .panel > details.psec').evaluateAll(els => els.map(e => e.dataset.pkey).join(','))) === 'list,notes' && (await A.page.locator('#sheet .pgbar .ctab').allTextContents()).join(',') === 'Page screenshot' && await A.page.locator('#sheet .ctab.on').count() === 1);
 await A.page.locator('#sheet input[data-pic]').setInputFiles('/home/claude/cbp/fixtures/page-wide.png');
 ok('extras page picture saved after making the branch', await waitFor(async () => !!(await S(A.page)).projects[0].issues[0].xp[0].pic) && branchMade === 1);
 const xpic = (await S(A.page)).projects[0].issues[0].xp[0].pic;

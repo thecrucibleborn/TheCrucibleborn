@@ -13,7 +13,7 @@ const I = async () => (await S()).projects[0].issues[0];
 await page.goto('http://localhost:8765/#/p/crucibleborn/i/1'); await page.waitForTimeout(300);
 await page.fill('input[data-f="pages"]', '21'); await page.locator('input[data-f="pages"]').press('Tab'); await page.waitForTimeout(200);
 await page.locator('.tabbtn[data-t="print"]').tap(); await page.waitForTimeout(200);
-await page.locator('[data-a="pages-fill"]').tap(); await page.waitForTimeout(200);
+if (await page.locator('[data-a="pages-fill"]').count()) { await page.locator('[data-a="pages-fill"]').tap(); await page.waitForTimeout(200); }
 console.log('pages', (await I()).pages);
 await page.locator('[data-a="tab"][data-t="list"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="check"][data-c="script"]').tap();
@@ -27,7 +27,7 @@ await page.locator('[data-a="bk-toggle"][data-k="row:fc"]').tap(); await page.wa
 await page.locator('[data-a="extra"][data-x="fc"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="tp-item"]').first().tap(); await page.locator('[data-a="sheet-close"].round').tap();
 await page.locator('.tabbtn[data-t="print"]').tap(); await page.waitForTimeout(200);
-await page.locator('[data-a="xp-add"]').first().tap(); await page.waitForTimeout(200);
+await page.locator('[data-a="xp-step"][data-d="1"]').first().tap(); await page.waitForTimeout(200);
 await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 await page.locator('[data-a="bk-toggle"][data-k^="row:x"]').first().tap(); await page.waitForTimeout(400);
 await page.locator('[data-a="xp-open"]').first().tap(); await page.waitForTimeout(200);

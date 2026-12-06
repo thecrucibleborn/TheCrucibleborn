@@ -17,11 +17,11 @@ on the `tracker-data` branch.
 - `tests/` has the Playwright checks used while building it. They expect the
   built page served on `localhost:8765`, and older copies in `old/` are used to
   test that saved progress from earlier versions still loads. `test22.mjs`
-  to `test25.mjs` also read `fixtures/issue3-script.txt` and snapshots of
-  real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c` and
-  `old/her-data-1205.json`). Those hold an unpublished script, so they are left
-  out of this branch on purpose. Any script in the same format works in their
-  place.
+  to `test26.mjs` also read `fixtures/issue3-script.txt` and snapshots of
+  real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c`,
+  `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
+  unpublished script, so they are left out of this branch on purpose. Any
+  script in the same format works in their place.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 
@@ -29,8 +29,10 @@ on the `tracker-data` branch.
 
 1. Edit `src/app.html`.
 2. Run `node build.mjs`.
-3. Copy `dist/index.html` (and the icons and manifest if they changed) into
-   the `progress/` folder on `main`, then push `main`.
+3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
+   they changed) into the `progress/` folder on `main`, then push `main`.
+   If the Pages run says "try again later", wait a couple of minutes and
+   rerun it.
 
 ## The print guide page
 
@@ -60,7 +62,12 @@ as:
   `Page 20: ...` go into that page's Notes, a line like `CHAPTER 3` is checked
   against the issue, and the rest is left out.
 - Clear this page and Clear this issue let you pick what goes, then ask for
-  the word CLEAR. Stage checks, hours and pictures stay unless switched on.
+  the word CLEAR. Since version 16 every switch starts on. Clearing an issue
+  can also take its story pages (the count goes to 0), its extras, the cover
+  and insert progress, the checklist and to-dos. The title, paper colors,
+  copies and target date always stay.
+- Delete this page (story and extras pages) asks for the word DELETE. Later
+  story pages move up, and `scriptIns` and the pace log move with them.
 - After the first paste, the whole script is kept on the issue (`script`),
   shown in a box that scrolls and edits like notes. `scriptSplit` is a
   fingerprint of the text the pages were last updated from, and `scriptIns`
@@ -74,3 +81,41 @@ as:
 - `build.mjs` also writes `sw.js`, a network-first service worker that keeps
   a copy of the tracker for opening without signal. Publish it next to
   `index.html` in `progress/`.
+- Pages and sheets (Print tab) has counters for story and extras pages. When
+  the story count changes, blank extras get added or taken away so every
+  sheet stays full (`fillXp`). A blank extra is still its starting kind and
+  name with nothing checked, written or timed. `iss.fill === false` turns
+  this off for an issue.
+- Checkpoints are saves with a name. `state.checkpoints` keeps the name, time
+  and commit id, and the commit message starts with `Checkpoint:`. Saving to
+  GitHub waits 15 seconds after the last change (or a minute while busy), and
+  hiding the tracker saves right away.
+- Find opens from the magnifier in the issue header and looks through page
+  scripts and page notes.
+- Page turns (a tab in Story): story paper page 1 is a right-hand page, so
+  even places on the story paper are left-hand pages. `p.big` marks a big
+  moment.
+- `P.wordLimit` flags wordy pages in the lettering bars (0 is off), and
+  `p.nowc` lets one page opt out.
+- Version 16 added the Spot blacks and Step-back check stages to older
+  projects, after Inks and at the end. Both can be turned off in Settings.
+
+## Picking this up in a new chat
+
+The tracker grew over a long chat. To carry on somewhere fresh:
+
+- Code: this branch. Clone `thecrucibleborn/TheCrucibleborn`, check out
+  `tracker-source`, and build with `node build.mjs`.
+- Live data: `progress.json` on `tracker-data`. Read it before changing how
+  data is stored, and bump `SCHEMA` in `src/app.html` when the shape changes
+  (older copies reload when they see newer data).
+- Tests: run them against `dist/` served on port 8765. Snapshots of real
+  saves and the Issue 3 script are private and not in the repo.
+- Writing in the app and in replies: plain, friendly sentences with varied
+  rhythm, no em or en dashes, no stock AI phrasing. Multi-part replies get
+  numbered items.
+- Never publish scripts or data snapshots to this branch. The GitHub key
+  stays in the browser's localStorage only.
+- Still open as of December 6, 2026: a reorganization plan for the whole app
+  (proposed, waiting on a yes), plus two ideas parked for later: importing
+  crit notes and an ashcan feedback tally.

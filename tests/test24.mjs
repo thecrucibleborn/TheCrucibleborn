@@ -35,13 +35,13 @@ const S = pg => pg.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state))
   }
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/5'); await W(page, 600);
   const z = await where();
-  ok('at 0% it waits at the start of the bar', Math.abs(z.cx - (z.barL + 14)) <= 3 && Math.abs(z.cy - z.barMid) <= 1.5, z);
+  ok('at 0% it waits at the start of the bar', Math.abs(z.cx - (z.barL + 18)) <= 3 && Math.abs(z.cy - z.barMid) <= 1.5, z);
   // the pen and pencil buddies touch the bar with their tip instead
   await page.evaluate(() => { window.__cbp.state.settings.mascot = 'nib'; });
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(page, 300);
   await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); await W(page, 400);
   const nib = await where();
-  ok('the nib draws right at the end of the rainbow, halfway up the bar', nib.draw && Math.abs(nib.left + 11 - nib.fillEnd) <= 3 && Math.abs(nib.top + 41 - nib.barMid) <= 1.5, nib);
+  ok('the nib draws right at the end of the rainbow, halfway up the bar', nib.draw && Math.abs(nib.left + 14 - nib.fillEnd) <= 3 && Math.abs(nib.top + 51 - nib.barMid) <= 1.5, nib);
   const hero = await page.locator('.bar.big').evaluate(b => { const r = b.getBoundingClientRect(), m = b.querySelector('.mascot').getBoundingClientRect(), next = b.closest('.barbtn').nextElementSibling.getBoundingClientRect(); return { gapAbove: r.top - m.top, below: next.top - m.bottom }; });
   ok('nothing overlaps the button under the bar', hero.below >= 0, hero);
   await ctx.close();

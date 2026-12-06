@@ -38,7 +38,7 @@ const onTab = () => page.locator('#sheet .ctab.on').evaluateAll(els => els.map(e
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 
 let st = await S();
-ok('newest version', st.v === 15, st.v);
+ok('newest version', st.v === 16, st.v);
 ok('a blank script is dropped and a real one kept', !('script' in st.projects[0].issues[1].pg[3]) && st.projects[0].issues[1].pg[4].script === 'PAGE FIVE\nPANEL 1\nAim waits.');
 ok('a crop that runs off the picture is dropped', !st.projects[0].issues[1].pg[2].pic.crop && st.projects[0].issues[1].pg[2].pic.path.endsWith('ccc.jpg'));
 
@@ -82,7 +82,7 @@ ok('after a reload the Script tab is still open', (await onTab()) === 'script' &
 // cover and extras pages only get a Picture tab
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 await page.locator('.mp[data-a="extra"][data-x="fc"]').tap(); await W(400);
-ok('cover page has only a Picture tab', (await page.locator('#sheet .ctab').allTextContents()).join(',') === 'Picture');
+ok('cover page has only a Page screenshot tab', (await page.locator('#sheet .ctab').allTextContents()).join(',') === 'Page screenshot');
 await page.locator('[data-a="sheet-close"].round').tap(); await W();
 
 // cropping to the trim line
@@ -90,7 +90,7 @@ await page.locator('.pg[data-p="0"]').tap(); await W(400);
 await tab('pic');
 ok('a picture without a crop shows whole', await page.locator('#sheet .picbox.cropped').count() === 0);
 await page.locator('#sheet [data-a="crop-open"]').tap(); await W(400);
-ok('crop screen opens with a frame in the page shape', await page.locator('#sheet .cropframe').count() === 1 && (await page.locator('#sheet h3').textContent()).startsWith('Crop the picture'));
+ok('crop screen opens with a frame in the page shape', await page.locator('#sheet .cropframe').count() === 1 && (await page.locator('#sheet h3').textContent()).startsWith('Crop the screenshot'));
 const fb = await page.locator('#sheet .cropframe').boundingBox(), ib = await page.locator('#sheet .cropwrap img').boundingBox();
 ok('frame has the trimmed page shape', Math.abs((fb.width / fb.height) - 6.625 / 10.25) < 0.01, fb.width / fb.height);
 // drag it to the top left corner, then size it
@@ -115,7 +115,7 @@ await page.locator('#sheet [data-a="crop-open"]').tap(); await W(400);
 await page.locator('#sheet [data-a="crop-save"][data-all]').tap(); await W(400);
 st = await S();
 const is2 = st.projects[0].issues[1];
-ok('Use on every page sets the issue crop and every picture', is2.crop && is2.pg[1].pic.crop && is2.pg[2].pic.crop && Math.abs(is2.pg[1].pic.crop.x - c1.x) < 0.001 && (await page.locator('#toast').textContent()) === 'Every picture in Issue 2 uses this crop now');
+ok('Use on every page sets the issue crop and every picture', is2.crop && is2.pg[1].pic.crop && is2.pg[2].pic.crop && Math.abs(is2.pg[1].pic.crop.x - c1.x) < 0.001 && (await page.locator('#toast').textContent()) === 'Every screenshot in Issue 2 uses this crop now');
 await page.locator('#sheet [data-a="crop-open"]').tap(); await W(400);
 await page.locator('#sheet [data-a="crop-none"]').tap(); await W(400);
 ok('Show the whole picture removes this page\'s crop only', !(await P2(0)).pic.crop && !!(await P2(1)).pic.crop && await page.locator('#sheet .picbox.cropped').count() === 0);
@@ -143,7 +143,7 @@ await ctx.close();
   await v.page.locator('#sheet .ctab[data-t="pic"]').tap(); await v.page.waitForTimeout(300);
   ok('and see the picture without Crop', await v.page.locator('#sheet .ctabbody .picbox').count() === 1 && await v.page.locator('#sheet [data-a="crop-open"]').count() === 0);
   await v.page.locator('[data-a="sheet-next"]').tap(); await v.page.waitForTimeout(300);
-  ok('a page with only a picture shows only that tab to a visitor', (await v.page.locator('#sheet .ctab').allTextContents()).join(',') === 'Picture');
+  ok('a page with only a picture shows only that tab to a visitor', (await v.page.locator('#sheet .ctab').allTextContents()).join(',') === 'Page screenshot');
   await v.ctx.close();
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));

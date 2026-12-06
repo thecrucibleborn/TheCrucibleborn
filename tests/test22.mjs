@@ -40,7 +40,7 @@ const mid = async sel => { const b = await page.locator(sel).first().boundingBox
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
 let st = await S();
-ok('newest version', st.v === 15, st.v);
+ok('newest version', st.v === 16, st.v);
 ok('the old guide link moves to the site', st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/', st.projects[0].guide);
 
 // The parser on her Issue 3 script
@@ -73,7 +73,7 @@ const chip = async n => (await M('.impc').nth(n).allTextContents())[0];
 const whole = script.replace(/\s+$/, '');
 const storyName = await page.locator('.sec[data-sec="i-story"] .sectitle').first().textContent();
 ok('the section is called Story', storyName.trim() === 'Story', storyName);
-ok('Story has three tabs', JSON.stringify(await page.locator('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panel counts', 'Script']));
+ok('Story has four tabs', JSON.stringify(await page.locator('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panels', 'Script', 'Page turns']));
 await page.locator('[data-a="pview"][data-v="script"]').tap(); await W(350);
 ok('the Script tab has the paste box', await M('.imptext[data-i="3"]').count() === 1 && await M('[data-a="imp-paste"][data-i="3"]').count() === 1);
 ok('before pasting: switches on, the button waits, no pages yet', await B('.tg[data-k="script"].on').count() === 1 && await B('.tg[data-k="panels"].on').count() === 1 && await B('.tg[data-k="grow"]').count() === 0 && await B('[data-a="imp-go"]').isDisabled() && (await M('.field > span').allTextContents()).some(t => t.includes('No pages have a script yet')));

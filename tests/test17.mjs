@@ -26,7 +26,7 @@ async function open(seed) {
   const { ctx, page } = await open(JSON.stringify(v8));
   await page.goto('http://localhost:8765/index.html#/p/crucibleborn'); await page.waitForTimeout(400);
   const st = await page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
-  ok('inserts that were off stay off on every issue', st.v === 15 && st.projects[0].issues.every(i => i.inserts === false) && !('inserts' in st.projects[0]));
+  ok('inserts that were off stay off on every issue', st.v === 16 && st.projects[0].issues.every(i => i.inserts === false) && !('inserts' in st.projects[0]));
   await ctx.close();
 }
 const { ctx, page } = await open(data);

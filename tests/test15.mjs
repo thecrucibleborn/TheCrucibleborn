@@ -23,7 +23,7 @@ const toastText = () => page.locator('#toast').textContent();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 15, st.v);
+ok('migrates to the newest version', st.v === 16, st.v);
 ok('titles off for her project', st.projects[0].titles === false);
 ok('pages get an empty skip map', st.projects[0].issues[0].pg.every(p => p.sk && !Object.keys(p.sk).length));
 ok('old Panels tab opens Pages in list view', await page.locator('.tabbtn.on').textContent() === 'Pages' && await page.locator('.plist').count() === 1);
@@ -34,7 +34,7 @@ ok('three tabs', (await page.locator('.tabbtn').evaluateAll(els => els.map(e => 
 const pct = await page.locator('.card.hero .pct-big').textContent();
 ok('issue percent has a decimal', /^\d+\.\d%$/.test(pct), pct);
 await page.locator('.barbtn').tap(); await W(300);
-ok('tapping the bar shows stage bars', await page.locator('.minibars .mb').count() === 7, await page.locator('.minibars .mbtop').allTextContents());
+ok('tapping the bar shows stage bars', await page.locator('.minibars .mb').count() === 9, await page.locator('.minibars .mbtop').allTextContents());
 const inks = await page.locator('.minibars .mbtop').nth(3).textContent();
 ok('inks bar counts half-inked page 1', inks.includes('2.5 of 21'), inks);
 await page.reload(); await W(400);
@@ -46,7 +46,7 @@ ok('the text button closes them', await page.locator('.minibars').count() === 0)
 await page.locator('[data-a="pview"][data-v="grid"]').tap(); await W();
 ok('grid view shows 21 tiles', await page.locator('.pages .pg[data-a="page"]').count() === 21);
 const fill3 = await page.locator('.pg[data-p="2"] .pgfill').getAttribute('style');
-ok('page 3 tile is filled to 80%', fill3.includes('80.0%'), fill3);
+ok('page 3 tile is filled to 4 of 7 stages', fill3.includes('57.1%'), fill3);
 await page.locator('.chip[data-s="pencils"]').tap(); await W();
 const hits = await page.locator('.pages .pg.hit').evaluateAll(els => els.map(e => +e.dataset.p + 1));
 ok('pencils filter finds pages 18, 19 and 21', hits.join(',') === '18,19,21', hits);
@@ -110,7 +110,7 @@ await page.locator('details[data-pkey="skip"] summary').tap(); await W(200);
 await page.locator('[data-a="skip-toggle"][data-s="pencils"]').tap(); await W(300);
 let p18 = (await I()).pg[17];
 ok('pencils marked not needed on page 18', p18.sk.pencils === true);
-ok('page 18 is now 60%', (await page.locator('.pgbar-row .pgpct').textContent()) === '60%');
+ok('page 18 is now 3 of 7 stages', (await page.locator('.pgbar-row .pgpct').textContent()) === '42%');
 ok('stage row says not needed', (await page.locator('.srow.na').textContent()).includes('Not needed on this page'));
 await page.locator('[data-a="stage-toggle"][data-s="pencils"]').evaluate(e => e.click()); await W(150);
 ok('tapping a skipped stage leaves it alone', (await I()).pg[17].d.pencils !== true && (await toastText()).includes('not needed'));
@@ -152,7 +152,7 @@ await page.goto('http://localhost:8765/index.html#/p/crucibleborn'); await W(400
 ok('volume shows steps done, not pages finished', (await page.locator('.stat').first().textContent()).includes('steps done on story pages'));
 ok('three started issues get cards', await page.locator('.issues .icard').count() === 3);
 ok('the rest wait on the shelf', await page.locator('.sec[data-sec="pr-later"] .book').count() === 17);
-ok('volume stage bars open', (await page.locator('.barbtn').tap(), await W(300), await page.locator('.minibars .mb').count()) === 7);
+ok('volume stage bars open', (await page.locator('.barbtn').tap(), await W(300), await page.locator('.minibars .mb').count()) === 9);
 await page.locator('.sec[data-sec="pr-later"] .book').first().tap(); await W(300);
 ok('a shelf issue opens', (await page.evaluate(() => location.hash)) === '#/p/crucibleborn/i/4');
 
@@ -166,7 +166,7 @@ ok('title box is back', await page.locator('input[data-f="title"]').count() === 
 // reload keeps everything
 await page.reload(); await W(400);
 st = await S();
-ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 15);
+ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 16);
 ok('undo starts empty after a reload', await page.locator('#undo.show').count() === 0);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

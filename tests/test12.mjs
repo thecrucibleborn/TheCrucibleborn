@@ -40,7 +40,7 @@ await page.locator('[data-a="tab"][data-t="pages"]').tap(); await page.waitForTi
 await page.screenshot({ path: 'shots/124-book-tab.png' });
 await page.locator('.sec[data-sec="i-book"]').screenshot({ path: 'shots/125-book-list.png' });
 await page.locator('.tabbtn[data-t="print"]').tap(); await page.waitForTimeout(200);
-await page.locator('[data-a="xp-add"]').first().tap(); await page.waitForTimeout(200);
+await page.locator('[data-a="xp-step"][data-d="1"]').first().tap(); await page.waitForTimeout(200);
 await page.locator('.tabbtn[data-t="pages"]').tap(); await page.waitForTimeout(200);
 await page.locator('.sec[data-sec="i-book"]').screenshot({ path: 'shots/126-book-list2.png' });
 // Checklist tab
