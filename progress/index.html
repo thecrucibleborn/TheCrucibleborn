@@ -69,14 +69,14 @@ svg{display:block}
 .bar .fill::after{content:"";position:absolute;left:7px;right:7px;top:2px;height:3px;border-radius:9px;background:rgba(255,255,255,.65)}
 .bar.zero .fill{display:none}
 .bar.full .fill{border-right:none}
-.bar.big{height:30px;margin:24px 10px 18px}
+.bar.big{height:30px;margin:30px 12px 22px}
 .bar.big .fill{animation:candy 1.8s linear infinite}
 .bar.big .fill::after{top:4px;height:5px}
 @keyframes candy{to{background-position:34px 0}}
 .bar.small{height:14px}
-.bar .mascot{position:absolute;top:50%;left:clamp(14px,var(--p),calc(100% - 14px));width:48px;height:48px;margin:-24px 0 0 -24px;transform-origin:50% 70%;filter:drop-shadow(2px 2px 0 rgba(61,43,86,.25))}
+.bar .mascot{position:absolute;top:50%;left:clamp(18px,var(--p),calc(100% - 18px));width:60px;height:60px;margin:-30px 0 0 -30px;transform-origin:50% 70%;filter:drop-shadow(2px 2px 0 rgba(61,43,86,.25))}
 .bar .mascot svg{width:100%;height:100%}
-.bar .mascot.draw{left:clamp(2px,var(--p),calc(100% - 2px));margin:-41px 0 0 -11px;transform-origin:24% 85%}
+.bar .mascot.draw{left:clamp(2px,var(--p),calc(100% - 2px));margin:-51px 0 0 -14px;transform-origin:24% 85%}
 .mascot.hop{animation:hop .7s ease}
 .mascot.draw.hop{animation:scribble .7s ease}
 @keyframes scribble{0%,100%{transform:none}25%{transform:rotate(-12deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
@@ -133,6 +133,18 @@ svg{display:block}
 .math.warn{background:var(--yellowpale)}
 .math svg{width:30px;height:30px;flex:none}
 .mathbtn{margin-top:10px}
+.cntrow{margin:4px 0 8px}
+.cntrow label{min-width:118px}
+.calc{margin:14px 0 0;padding:12px 14px;font-size:15px;line-height:1.4;background:var(--bluepale);border:2px solid var(--ink);border-radius:16px}
+.calc.ok{background:var(--mint)}
+.calc.warn{background:var(--yellowpale)}
+.calc .eq{margin:0;font-size:18px}
+.calc .st{display:flex;align-items:center;gap:8px;margin:8px 0 0}
+.calc .st svg{width:26px;height:26px;flex:none}
+.sheetdots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sheetdots i{width:17px;height:23px;background:var(--c,#fff);border:2px solid var(--ink);border-radius:3px;box-shadow:1px 1px 0 var(--ink)}
+.sheetdots i.part{background:linear-gradient(to top,var(--c,#fff) var(--f),#fff var(--f));border-style:dashed}
+.fixrow{margin-top:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;font-size:14px;font-weight:550;background:var(--c);border:2px solid var(--ink);border-radius:99px}
 .chip svg{width:26px;height:26px}
@@ -210,7 +222,7 @@ svg{display:block}
 .btn.blue{background:var(--blue)}
 .btn.small{padding:7px 14px;font-size:15px}
 .btn.big{width:100%;padding:12px 18px;font-size:19px}
-.btn.warn{background:#ff9b9b}
+.btn.warn{background:#ff8a8a}
 .btn .bic{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:50%}
 .btn .bic svg{width:30px;height:30px}
 
@@ -424,6 +436,8 @@ a.crumb:active{transform:translate(1px,1px)}
 #hdr .htitle{display:block;font-size:23px;font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hnav{display:flex;gap:8px;flex:none}
 .hbtn.off{visibility:hidden}
+.hbtn.find{cursor:pointer;padding:0}
+.hbtn.find svg{width:26px;height:26px}
 .projects{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}
 @media(min-width:700px){.projects{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pcard{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;color:inherit;text-decoration:none}
@@ -614,7 +628,9 @@ label.filebtn{position:relative;cursor:pointer}
 .picbox img{display:block;width:100%;height:auto}
 .picbox.cropped a{position:absolute;inset:0;overflow:hidden}
 .picbox.cropped img{position:absolute;max-width:none;height:auto}
-.ctabs{display:flex;gap:8px;margin-top:14px}
+.ctabs{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ctwirl{margin-left:auto;padding:0;background:none;border:0;cursor:pointer;flex:none}
+.ctabs:not(.open) .ctwirl .twirl{transform:rotate(-90deg);background:var(--yellow)}
 .ctab{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:0 2px 0 var(--ink);cursor:pointer}
 .ctab.on{background:var(--pink)}
 .ctab .cdot{width:8px;height:8px;flex:none;background:var(--hot);border:1.5px solid var(--ink);border-radius:50%}
@@ -716,6 +732,9 @@ button.mb:active{transform:translate(1px,1px)}
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .rowbtns .end{margin-left:auto}
 .pebtn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+.dangerrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:2px dashed rgba(61,43,86,.3)}
+.dangerfine{text-align:right;margin-top:8px}
+.btn.warn{background:#ff8a8a}
 .typechips button .usual{font-weight:500;color:var(--ink2)}
 
 .swrow.two{grid-template-columns:repeat(2,1fr)}
@@ -765,6 +784,14 @@ button.mb:active{transform:translate(1px,1px)}
 .rsday{margin-top:12px}
 .rsdayh{margin-bottom:6px;font-size:14px;font-weight:650;color:var(--ink2)}
 .rsgrid{display:flex;flex-wrap:wrap;gap:6px}
+.rsgrid.cps{flex-direction:column;align-items:stretch;margin-bottom:10px}
+.chipbtn.cp{display:flex;align-items:center;gap:9px;padding:8px 12px;text-align:left;border-radius:14px;background:var(--yellowpale)}
+.chipbtn.cp svg{width:24px;height:24px;flex:none}
+.chipbtn.cp small{display:block;font-size:12.5px;font-weight:500;color:var(--ink2)}
+.chipbtn.cp.off{opacity:.65}
+.chipbtn.cpt{display:inline-flex;align-items:center;gap:5px;background:var(--yellowpale)}
+.chipbtn.cpt svg{width:17px;height:17px}
+.rsh{margin:22px 0 0;font-size:15.5px}
 .rswrap{margin-top:4px}
 .rstable{width:100%;border-collapse:collapse;font-size:14.5px}
 .rstable th,.rstable td{padding:6px 8px;text-align:left;border-bottom:1.5px solid rgba(61,43,86,.15)}
@@ -777,6 +804,14 @@ button.mb:active{transform:translate(1px,1px)}
 .letrow .lbar{height:10px;background:var(--cream);border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}
 .letrow .lbar i{display:block;height:100%;background:var(--blue)}
 .letrow.heavy .lbar i{background:var(--hot)}
+.letrow .lbar{position:relative}
+.letrow .lbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);text-decoration:none}
+.letrow.over{background:#ffe3e3}
+.letrow.over .lbar i{background:#ff6b6b}
+.limrow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:600}
+.limrow input{width:78px;padding:6px 8px;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:#fff;border:var(--b);border-radius:12px}
+.overnote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 11px;font-size:14.5px;background:#ffe3e3;border:2px solid var(--ink);border-radius:12px}
+.overnote.off{background:#fff}
 .letrow .lnum{font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .findfield input[type=search]{-webkit-appearance:none;appearance:none}
 .findlist{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -793,6 +828,24 @@ mark{padding:0 2px;color:var(--ink);background:var(--yellow);border-radius:4px}
 .impupd > b{display:block;font-size:16px}
 .impupd > p{margin:4px 0 0;font-size:14.5px;color:var(--ink2)}
 .heroseg.three{grid-template-columns:auto auto auto}
+.heroseg.four{grid-template-columns:auto auto auto auto}
+.sectools .heroseg.four button{padding:6px 8px;font-size:13px}
+.turns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:var(--cream);border:2px solid var(--ink);border-radius:14px}
+.trow .tp{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:4px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--c,#fff);border:2px solid var(--ink);border-radius:8px}
+.trow button.tp{cursor:pointer}
+.trow .tp.other{font-size:12px;font-weight:600;color:var(--ink2);background:#fff;border-style:dashed}
+.trow .tp.none{visibility:hidden}
+.trow .tp.big{box-shadow:inset 0 0 0 3px var(--hot)}
+.trow .tp svg{width:22px;height:22px}
+.trow .tp .side{position:absolute;top:2px;left:5px;font-size:10.5px;font-weight:600;color:var(--ink2)}
+.trow .tp.big.l{background:var(--mint)}
+.trow .tp.big.r{background:var(--yellowpale)}
+.turnsum{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.turnsum li{display:flex;gap:8px;align-items:flex-start;padding:8px 11px;font-size:14.5px;line-height:1.35;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.turnsum li svg{width:22px;height:22px;flex:none}
+.turnsum li.r{background:var(--yellowpale)}
+.turnsum li.l{background:var(--mint)}
 .scriptpane{margin-top:18px;padding-top:4px;border-top:2px dashed rgba(61,43,86,.2)}
 .btnrow.center{justify-content:center}
 .impwarn{margin:14px 0 4px;padding:11px 14px 13px;font-size:14.5px;line-height:1.4;background:var(--yellowpale);border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
@@ -926,7 +979,9 @@ const ICON = {
   gear: svg(`<path d="${gearD(24, 24, 21, 16.5, 9)}" fill="#ffe55c" ${SW}/><circle cx="24" cy="24" r="11" fill="#ffc2de" ${sw(2)}/>${face(24, 23.5, .7)}`),
   house: svg(`<rect x="31" y="9" width="5.5" height="10" rx="1.5" fill="#ff8fc1" ${SW}/><rect x="10.5" y="20" width="27" height="22" rx="3" fill="#ffe55c" ${SW}/><path d="M6.5 23.5 24 8l17.5 15.5" fill="#ff8fc1" ${SW}/><rect x="27" y="29" width="7" height="13" rx="2" fill="#8fd6ff" ${sw(2)}/>${face(18.5, 30.5, .62)}`),
   panels: svg(`<rect x="8" y="5" width="32" height="38" rx="5" fill="#fff" ${SW}/><rect x="12.5" y="9.5" width="11" height="12" rx="2" fill="#ffc2de" ${sw(1.8)}/><rect x="26.5" y="9.5" width="9" height="12" rx="2" fill="#ffe55c" ${sw(1.8)}/><rect x="12.5" y="24.5" width="23" height="14" rx="2" fill="#bfe8ff" ${sw(1.8)}/>${face(24, 30.5, .7)}`),
+  eye: svg(`<path d="M4 24q20-19 40 0-20 19-40 0z" fill="#fff" ${SW}/><circle cx="24" cy="24" r="8.5" fill="#8fd6ff" ${SW}/><circle cx="24" cy="24" r="3.6" fill="${INK}"/><circle cx="27" cy="21" r="2" fill="#fff"/>`),
   plus: line('M24 12v24M12 24h24'),
+  search: svg(`<circle cx="20.5" cy="20.5" r="12.5" fill="#bfe8ff" ${SW}/><path d="M30 30 40.5 40.5" ${sw(6)}/><path d="M30 30 40.5 40.5" stroke="#ff8fc1" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 18a7 7 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
   minus: line('M12 24h24'),
   close: line('M15 15l18 18M33 15 15 33'),
   back: line('M29 11 16 24l13 13'),
@@ -936,7 +991,7 @@ const ICON = {
   check: line('M12 25l8 8 16-17'),
   undo: line('M17 12 8 21l9 9M9 21h19a11 11 0 0 1 0 22h-9')
 };
-const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle'];
+const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle', 'eye'];
 const STAGE_COLORS = ['#fff3b0', '#ffe55c', '#c4ebff', '#8fd6ff', '#ffc2de', '#dccdf7', '#c6f1d8', '#ffd2a8', '#b9efe9', '#e6f6ff'];
 
 /* ================= data ================= */
@@ -944,9 +999,13 @@ const DEFAULT_STAGES = [
   { id: 'thumbs', name: 'Thumbnails', icon: 'thumbs', color: '#fff3b0', panel: false },
   { id: 'pencils', name: 'Pencils', icon: 'pencil', color: '#ffe55c', panel: true },
   { id: 'inks', name: 'Inks', icon: 'nib', color: '#c4ebff', panel: true },
+  { id: 'blacks', name: 'Spot blacks', icon: 'bottle', color: '#d9d0f5', panel: true },
   { id: 'letters', name: 'Lettering', icon: 'bubble', color: '#8fd6ff', panel: true },
-  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true }
+  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true },
+  { id: 'stepback', name: 'Step-back check', icon: 'eye', color: '#c9f2d9', panel: false }
 ];
+// Version 16 adds these two to projects that came before them. Each can be turned off in Settings, under Page stages.
+const NEW_STAGES_16 = ['blacks', 'stepback'];
 // Cover sheet = one folded card-stock sheet. Insert = one folded sheet that wraps the story pages.
 // Ids stay fixed (they set each page's spot in the book); names and checklists can be edited in Settings.
 const DEFAULT_EXTRAS = [
@@ -1001,7 +1060,7 @@ const DEFAULT_PAPERS = [
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 15;
+const SCHEMA = 16;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1072,6 +1131,9 @@ function normPage(p) {
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
   const out = withPic({ d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
   if (typeof p.script === 'string' && p.script.trim()) out.script = p.script.slice(0, 20000);
+  // big: a big moment, like a reveal, for the page-turn planner. nowc: don't flag this page as wordy.
+  if (p.big) out.big = true;
+  if (p.nowc) out.nowc = true;
   return out;
 }
 function normIssue(src, n) {
@@ -1108,6 +1170,7 @@ function normIssue(src, n) {
   const cid = v => (v == null || v === '' ? null : String(v));
   o.colors = { cover: cid(c.cover), story: cid(c.story), insert: cid(c.insert), match: c.match !== false, tentative: !!c.tentative };
   o.copies = (o.copies == null || o.copies === '') ? null : clamp(parseInt(o.copies, 10) || 0, 0, 100000);
+  if (o.fill === false) o.fill = false; else delete o.fill;
   o.otherHours = Math.max(0, +o.otherHours || 0);
   o.target = /^\d{4}-\d{2}-\d{2}$/.test(o.target || '') ? o.target : '';
   o.notes = String(o.notes || '');
@@ -1138,6 +1201,12 @@ function normProject(s, ver) {
     color: isHex(x.color) ? x.color : '#ffe55c', on: x.on !== false, custom: !!x.custom,
     panel: x.panel == null ? String(x.id) !== 'thumbs' : !!x.panel }));
   if (!out.stages.length) out.stages = d.stages;
+  if (ver < 16 && out.stages.length) NEW_STAGES_16.forEach(id => {
+    if (out.stages.some(x => x.id === id)) return;
+    const def = Object.assign({ on: true, custom: false }, DEFAULT_STAGES.find(x => x.id === id));
+    const at = id === 'blacks' ? out.stages.findIndex(x => x.id === 'inks') : -1;
+    if (at >= 0) out.stages.splice(at + 1, 0, def); else out.stages.push(def);
+  });
   if (!out.stages.some(x => x.on)) out.stages[0].on = true;
   const saved = {};
   (Array.isArray(s.extras) ? s.extras : []).forEach(x => { if (x && x.id) saved[x.id] = x; });
@@ -1164,6 +1233,8 @@ function normProject(s, ver) {
   out.trimW = typeof s.trimW === 'string' ? s.trimW.trim().slice(0, 12) : pd.trimW;
   out.trimH = typeof s.trimH === 'string' ? s.trimH.trim().slice(0, 12) : pd.trimH;
   out.guide = typeof s.guide === 'string' && (!s.guide || /^https?:\/\/\S+$/i.test(s.guide)) ? s.guide.slice(0, 300) : pd.guide;
+  // Version 16: flag pages with more words than this. 0 means off.
+  out.wordLimit = clamp(parseInt(s.wordLimit, 10) || 0, 0, 2000);
   // Version 13 moves the guide to the comic's site.
   if (out.guide === OLD_GUIDE) out.guide = CB_PRINT.guide;
   // Version 9 moved the insert switch from the project to each issue. A project that had inserts off keeps them off.
@@ -1214,6 +1285,9 @@ function normalize(s) {
   out.log = (Array.isArray(s.log) ? s.log : []).filter(e => e && typeof e.t === 'number').map(e => ({ t: e.t, p: String(e.p || first), i: +e.i || 0, k: String(e.k || '') })).slice(-3000);
   out.lastBackup = +s.lastBackup || 0;
   out.updatedAt = +s.updatedAt || 0;
+  // Checkpoints: saves you named. Each one remembers the GitHub save it went into, once that save is done.
+  out.checkpoints = (Array.isArray(s.checkpoints) ? s.checkpoints : []).filter(c => c && c.name && +c.at).slice(-100)
+    .map(c => ({ id: String(c.id || uid()), name: String(c.name).slice(0, 60), at: +c.at, sha: typeof c.sha === 'string' && /^[0-9a-f]{40}$/i.test(c.sha) ? c.sha : '' }));
   return out;
 }
 
@@ -1321,13 +1395,15 @@ async function ghMakeBranch(name) {
   const c = await ghFetch(ghApi('git/refs'), { method: 'POST', headers: ghHeaders(true), body: JSON.stringify({ ref: 'refs/heads/' + (name || GH.branch), sha }) });
   if (!c.ok && c.status !== 422) throw ghError(c.status);
 }
-async function ghWrite(text, sha) {
-  const body = { message: 'Update progress tracker data', content: b64enc(text), branch: GH.branch };
+async function ghWrite(text, sha, message) {
+  const body = { message: message || 'Update progress tracker data', content: b64enc(text), branch: GH.branch };
   if (sha) body.sha = sha;
   const r = await ghFetch(ghApi(`contents/${GH.path}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify(body) });
-  if (r.status === 404 && !sync.branchTried) { sync.branchTried = true; await ghMakeBranch(); return ghWrite(text, sha); }
+  if (r.status === 404 && !sync.branchTried) { sync.branchTried = true; await ghMakeBranch(); return ghWrite(text, sha, message); }
   if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
-  return (await r.json()).content.sha;
+  const j = await r.json();
+  sync.lastCommit = (j.commit && j.commit.sha) || '';
+  return j.content.sha;
 }
 /* Page pictures go on their own branch, so they never get in the way of saving progress. Anyone can see them there,
    like the progress file. The page keeps the file's path, and every device loads the picture straight from GitHub. */
@@ -1396,7 +1472,8 @@ function syncDirty() {
   saveMeta();
   if (!sync.firstDirty) sync.firstDirty = Date.now();
   clearTimeout(sync.timer);
-  sync.timer = setTimeout(syncPush, Date.now() - sync.firstDirty > 20000 ? 0 : 4000);
+  // Saves 15 seconds after the last change, or once a minute while you keep going. Hiding the tracker saves right away.
+  sync.timer = setTimeout(syncPush, Date.now() - sync.firstDirty > 60000 ? 0 : 15000);
   if (sync.status !== 'error' && sync.status !== 'conflict') setSync('waiting');
 }
 async function syncPush() {
@@ -1406,13 +1483,14 @@ async function syncPush() {
   if (!sync.meta.dirty) { setSync('synced'); return; }
   sync.busy = true;
   setSync('saving');
-  const v = sync.version;
+  const v = sync.version, cp = sync.cpMsg || '';
   let conflict = false;
   try {
-    sync.meta.sha = await ghWrite(JSON.stringify(state), sync.meta.sha);
+    sync.meta.sha = await ghWrite(JSON.stringify(state), sync.meta.sha, cp);
     sync.meta.syncedAt = Date.now();
     if (sync.version === v) { sync.meta.dirty = false; sync.firstDirty = 0; }
     saveMeta();
+    if (cp) cpSaved(cp);
     setSync(sync.meta.dirty ? 'waiting' : 'synced');
   } catch (e) {
     if (e.status === 409 || e.status === 422) conflict = true;
@@ -1578,6 +1656,40 @@ function spPill(p) {
 }
 const ptype = id => P.ptypes.find(p => p.id === id) || null;
 const storyPaper = iss => iss.pages + iss.xp.length;
+// Extras pages fill out the last sheet. An extra counts as blank while nothing has happened on it: still the kind and
+// name it started with, nothing checked off, no notes, hours or screenshot. Only blank extras ever get taken away.
+const fillType = () => (P.ptypes.find(t => t.id === 'compendium') || P.ptypes[0] || { id: 'other' }).id;
+function xpBlank(x) {
+  const t = ptype(x.type);
+  return x.type === fillType() && (!t || x.name === t.name) && !x.s && !(x.h > 0) && !String(x.note || '').trim() && !x.pic && !x.items.some(i => i.done);
+}
+// After the story page count changes, blank extras get added or taken away so no page prints blank. A small change keeps
+// the same number of sheets (two fewer story pages means two more extras). A big one keeps about as many extras as before.
+// before: story pages plus extras before the change. Returns how many extras were added (or taken away, below 0).
+function fillWant(iss, S, before) {
+  const E = iss.xp.length;
+  if (iss.fill === false || !S) return E;
+  const K = E - iss.xp.filter(xpBlank).length, keep = Math.ceil(before / 4) * 4 - S;
+  let want = -1;
+  if (keep >= K && Math.abs(keep - E) <= 3) want = keep;
+  // Otherwise the count nearest to what there was. A tie goes to fewer pages.
+  else for (let c = K; c <= E + 8; c++) if ((S + c) % 4 === 0 && (want < 0 || Math.abs(c - E) < Math.abs(want - E))) want = c;
+  return want < 0 ? E : want;
+}
+function fillXp(iss, before) {
+  const E = iss.xp.length, want = fillWant(iss, iss.pages, before);
+  if (want > E) for (let k = E; k < want; k++) iss.xp.push(newXPage(fillType()));
+  else if (want < E) return -xpDropBlank(iss, E - want);
+  return want - E;
+}
+// Takes away blank extras, last in the book first. Returns how many went.
+function xpDropBlank(iss, n) {
+  const order = iss.xp.filter(y => y.place === 'before').concat(iss.xp.filter(y => y.place === 'after')).reverse();
+  let gone = 0;
+  for (const x of order) { if (gone >= n) break; if (xpBlank(x)) { iss.xp.splice(iss.xp.indexOf(x), 1); gone++; } }
+  return gone;
+}
+const fillMsg = d => (d > 0 ? ` Added ${d} blank extras ${plural(d, 'page')} so every sheet stays full.` : d < 0 ? ` Took away ${-d} blank extras ${plural(-d, 'page')} so every sheet stays full.` : '');
 function stats(iss) {
   const st = enabled(), ns = st.length;
   let storyDone = 0, pagesFinished = 0, pageHours = 0;
@@ -1677,9 +1789,13 @@ function fxGroups(iss) {
   return [...m.values()];
 }
 // How many times each touch-up is used across the project.
-function fxCounts() {
+// How often each touch-up shows up, how often in this issue, and in how many issues.
+function fxCounts(iss) {
   const count = new Map();
-  P.issues.forEach(iss => iss.pg.forEach(p => p.fx.forEach(f => { const k = fxKey(f.text); const c = count.get(k) || { text: f.text, n: 0 }; c.n++; count.set(k, c); })));
+  P.issues.forEach(is => is.pg.forEach(p => p.fx.forEach(f => {
+    const k = fxKey(f.text), c = count.get(k) || { text: f.text, n: 0, here: 0, issues: new Set() };
+    c.n++; c.issues.add(is.n); if (is === iss) c.here++; count.set(k, c);
+  })));
   return count;
 }
 // Touch-ups you added lately on this device, newest first. Without these, a brand-new touch-up never made it into the
@@ -1695,15 +1811,19 @@ function noteFx(text) {
 // Suggested touch-ups for a page or panel: the last one you added comes first, then the ones already used on this page
 // (newest first), then the rest you added lately, then the most-used. Anything already open here is left out, and so is
 // anything you've since deleted everywhere.
-function fxSuggest(p, have, max) {
-  const count = fxCounts(), out = [], seen = new Set(have || []);
-  const add = t => { const k = fxKey(t); if (k && count.has(k) && !seen.has(k)) { seen.add(k); out.push(String(t).trim()); } };
-  if (fxRecent[0]) add(fxRecent[0]);
-  if (p) for (let j = p.fx.length - 1; j >= 0; j--) add(p.fx[j].text);
+// Suggestions come from this issue. A touch-up from another issue joins them once you've used it in two or more issues,
+// since that makes it a regular (Hymni's chin stays with Issue 1). With others set, it lists the rest from other issues.
+function fxSuggest(iss, p, have, max, others) {
+  const count = fxCounts(iss), out = [], seen = new Set(have || []);
+  const fits = c => (others ? !c.here && c.issues.size < 2 : c.here > 0 || c.issues.size >= 2);
+  const add = t => { const k = fxKey(t), c = count.get(k); if (k && c && fits(c) && !seen.has(k)) { seen.add(k); out.push(String(t).trim()); } };
+  if (!others && fxRecent[0]) add(fxRecent[0]);
+  if (p && !others) for (let j = p.fx.length - 1; j >= 0; j--) add(p.fx[j].text);
   fxRecent.forEach(add);
-  [...count.values()].sort((a, b) => b.n - a.n).forEach(v => add(v.text));
+  [...count.values()].sort((a, b) => (b.here - a.here) || (b.n - a.n)).forEach(v => add(v.text));
   return out.slice(0, max || 12);
 }
+const fxOthers = (iss, chips) => (chips ? miniTwirl('sugg-other', 'From other issues', `<div class="fxsugg">${chips}</div>`) : '');
 function addFx(p, text, pl) {
   const k = fxKey(text);
   pl = pl || null;
@@ -1808,7 +1928,8 @@ function header(r) {
       const iss = P.issues[r.n - 1];
       trail.push(here('Issue ' + iss.n));
       title = iss.title && P.titles ? esc(iss.title) : 'Issue ' + iss.n;
-      right = `<div class="hnav">${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.chevR}</a>` : '<span class="hbtn off"></span>'}</div>`;
+      const canFind = !sync.viewOnly && P.issues.some(x => x.pg.some(p => p.script || String(p.note || '').trim()));
+      right = `<div class="hnav">${canFind ? `<button class="hbtn find" data-a="find-sheet" data-i="${iss.n}" aria-label="Find in the scripts and notes">${ICON.search}</button>` : ''}${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.chevR}</a>` : '<span class="hbtn off"></span>'}</div>`;
     }
   }
   return `<div class="crow"><nav class="crumbs" aria-label="You are here">${trail.join(sep)}</nav>${syncHeart()}</div><div class="hrow"><div class="htitle">${title}</div>${right}</div>`;
@@ -1906,7 +2027,7 @@ function sec(id, icon, title, body, o) {
 const TABS = [['pages', 'Pages'], ['print', 'Print'], ['list', 'Checklist']];
 let curTab = lsGet(KEY + '-tab') || 'pages';
 let heroView = lsGet(KEY + '-hero') === 'map' ? 'map' : 'bar';
-const PVIEWS = ['grid', 'list', 'script'];
+const PVIEWS = ['grid', 'list', 'script', 'turns'];
 let pageView = PVIEWS.includes(lsGet(KEY + '-pview')) ? lsGet(KEY + '-pview') : 'grid';
 if (curTab === 'panels') { curTab = 'pages'; pageView = 'list'; }
 // Version 10 folded the Book tab into Pages (cover, insert and extras) and Print (page count and sheets).
@@ -1944,39 +2065,45 @@ function deadlineBlock(iss, S) {
     ${d ? `<p class="pace ${d.cls}"><span class="verdict">${d.verdict}</span><span>${esc(d.text)}</span></p>` : ''}
     <p class="fine">A step is one stage checked off on one page, or one item checked off on any checklist.</p></div>`;
 }
+// The sum under the two counters: story plus extras, how many sheets that takes, and a little sheet for each one.
 function printMath(iss, pm) {
-  const T = storyPaper(iss), nx = iss.xp.length;
-  const what = nx ? `<b>${iss.pages} story ${plural(iss.pages, 'page')} + ${nx} ${plural(nx, 'extra')}</b>` : `<b>${iss.pages} story ${plural(iss.pages, 'page')}</b>`;
-  if (!T) return `<p class="math">${ICON.papers}<span>Each 11 × 17 sheet folds into 4 pages, so story pages and extras print in groups of 4.</span></p>`;
-  if (pm.add === 0) return `<p class="math ok">${ICON.star}<span>${what} fill ${pm.sheets} ${plural(pm.sheets, 'sheet')} exactly. Good to print!</span></p>`;
-  const cut = T % 4, low = T - cut;
-  return `<p class="math warn">${ICON.papers}<span>${what} need ${pm.sheets} ${plural(pm.sheets, 'sheet')}, and ${pm.sheets === 1 ? 'that holds' : 'those hold'} ${pm.fit} pages. That leaves <b>${pm.add} open ${plural(pm.add, 'page')}</b>. You can fill ${pm.add === 1 ? 'it' : 'them'} with story pages or extras${low > 0 ? `, or cut ${cut} ${plural(cut, 'page')} to land on ${low}` : ''}.</span></p>
-    <div class="btnrow"><button class="btn" data-a="pages-fill" data-i="${iss.n}">Make it ${iss.pages + pm.add} story pages</button></div>`;
+  const S = iss.pages, E = iss.xp.length, T = S + E;
+  if (!T) return `<div class="calc"><p class="eq">Each 11 × 17 sheet folds into 4 pages, so story pages and extras print in groups of 4.</p></div>`;
+  const hex = hexOf(colorsOf(iss).story) || '#fff';
+  const dots = pm.sheets <= 40 ? `<div class="sheetdots" aria-hidden="true">${Array.from({ length: pm.sheets }, (_, k) => k === pm.sheets - 1 && pm.add ? `<i class="part" style="--f:${(4 - pm.add) * 25}%"></i>` : '<i></i>').join('')}</div>` : '';
+  const st = pm.add === 0 ? `${ICON.star}<span>${pm.sheets} ${plural(pm.sheets, 'sheet')}, and every one is full. Good to print!</span>`
+    : `${ICON.papers}<span>${pm.sheets} ${plural(pm.sheets, 'sheet')} hold ${pm.fit} pages, so <b>${pm.add} ${plural(pm.add, 'page')} would print blank</b>.</span>`;
+  return `<div class="calc${pm.add ? ' warn' : ' ok'}" style="--c:${hex}"><p class="eq">${S} story + ${E} ${plural(E, 'extra')} = <b>${T} ${plural(T, 'page')}</b></p>${dots}<p class="st">${st}</p></div>`;
 }
-function pagesStepper(iss) {
-  return `<div class="pages-row"><label for="pages-${iss.n}">How many story pages?</label>
+// Ways to fill the open pages, under the sum, so the counters above never move.
+function fixBtns(iss, pm) {
+  if (!pm.add || !storyPaper(iss)) return '';
+  const cut = storyPaper(iss) % 4, blanks = iss.xp.filter(xpBlank).length;
+  return `<div class="btnrow fixrow"><button class="btn small" data-a="xp-add" data-i="${iss.n}" data-c="${pm.add}">Add ${pm.add} extras ${plural(pm.add, 'page')}</button>${iss.pages ? `<button class="btn ghost small" data-a="pages-fill" data-i="${iss.n}">Make it ${iss.pages + pm.add} story pages</button>` : ''}${blanks >= cut && storyPaper(iss) - cut > 0 ? `<button class="btn ghost small" data-a="xp-trim" data-i="${iss.n}" data-c="${cut}">Take away ${cut} blank ${plural(cut, 'extra')}</button>` : ''}</div>`;
+}
+function countRow(iss, kind) {
+  const story = kind === 'story', n = story ? iss.pages : iss.xp.length, a = story ? 'pages-step' : 'xp-step', w = story ? 'story' : 'extras';
+  return `<div class="pages-row cntrow"><label for="cnt-${kind}-${iss.n}">${story ? 'Story pages' : 'Extras pages'}</label>
       <div class="stepper">
-        <button class="round" data-a="pages-step" data-d="-1" data-i="${iss.n}" aria-label="One fewer page" ${iss.pages ? '' : 'disabled'}>${ICON.minus}</button>
-        <input id="pages-${iss.n}" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="400" data-f="pages" data-i="${iss.n}" value="${iss.pages || ''}" placeholder="0">
-        <button class="round" data-a="pages-step" data-d="1" data-i="${iss.n}" aria-label="One more page">${ICON.plus}</button>
+        <button class="round" data-a="${a}" data-d="-1" data-i="${iss.n}" aria-label="One fewer ${w} page" ${n ? '' : 'disabled'}>${ICON.minus}</button>
+        <input id="cnt-${kind}-${iss.n}" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="${story ? 400 : 200}" data-f="${story ? 'pages' : 'xpcount'}" data-i="${iss.n}" value="${n || ''}" placeholder="0">
+        <button class="round" data-a="${a}" data-d="1" data-i="${iss.n}" aria-label="One more ${w} page">${ICON.plus}</button>
       </div></div>`;
 }
-// Print tab: the page count, the sheet math and the extras buttons live together, since each one changes the others.
+// Print tab: the page count, the extras and the sheet math live together, since each one changes the others. The two
+// counters sit at the top and keep their place, so nothing jumps around while you tap.
 function countCard(iss, pm) {
   const T = storyPaper(iss);
-  const counts = [0, 1, 2].map(k => pm.add + 4 * k).filter(n => n > 0);
-  const extras = `<h4>Extras pages</h4>
-    <div class="addbtns">${counts.map(n => `<button class="btn ${n === pm.add && pm.add ? 'blue' : 'ghost'} small" data-a="xp-add" data-i="${iss.n}" data-c="${n}">+ ${n} extras ${plural(n, 'page')}</button>`).join('')}</div>
-    <p class="fine">Extras like compendium entries print on the story paper. Each button adds just enough to keep every sheet full. New extras go after the story, and you'll find them on the Pages tab under ${hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras'}.</p>`;
   const whole = T ? `<p class="fine">Cover sheet (4)${hasIns(iss) ? ' + insert (4)' : ''} + story paper (${pm.fit}) = ${pm.fit + wrapPages(iss)} pages in the finished book.</p>` : '';
-  const insTg = `<div class="toggles">${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'A sheet in its own paper color that folds around the story pages. It holds the title page and the letter.')}</div>`;
-  return sec('i-count', ICON.papers, 'Pages and sheets', `${pagesStepper(iss)}${printMath(iss, pm)}${extras}${whole}${insTg}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
+  const tgs = `<div class="toggles">${tg('fill-toggle', iss.fill !== false, 'Extras fill out the last sheet', `data-i="${iss.n}"`, 'When the story page count changes, blank extras pages get added or taken away so no page prints blank. Extras with anything on them always stay.')}${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'A sheet in its own paper color that folds around the story pages. It holds the title page and the letter.')}</div>`;
+  return sec('i-count', ICON.papers, 'Pages and sheets', `${countRow(iss, 'story')}${countRow(iss, 'xp')}${printMath(iss, pm)}${fixBtns(iss, pm)}
+    <p class="fine">Extras like compendium entries print on the story paper, after the story. You'll find them on the Pages tab under ${hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras'}.</p>${whole}${tgs}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
 }
 const activeFilter = iss => (ui.filter && ui.filter.p === P.id && ui.filter.i === iss.n ? stageById(ui.filter.s) || null : null);
 function storyCard(iss, S, pm) {
   if (!iss.pages) {
     const pasting = pageView === 'script' && !sync.viewOnly;
-    return sec('i-story', ICON.thumbs, 'Story', `${pagesStepper(iss)}
+    return sec('i-story', ICON.thumbs, 'Story', `${countRow(iss, 'story')}
       <p class="empty" style="margin-top:14px">Type in the page count and your pages show up here. After that, you can change it on the Print tab, under Pages and sheets.</p>
       ${sync.viewOnly ? '' : pasting ? `<div class="scriptpane">${scriptPanel(iss)}</div>` : `<div class="btnrow"><button class="btn ghost small stack" data-a="pview" data-v="script">Or paste the whole script<small>The page count comes from it</small></button></div>`}`);
   }
@@ -1990,13 +2117,50 @@ function storyCard(iss, S, pm) {
     Array.from({ length: pm.add }, () => '<div class="pg filler" aria-hidden="true"><span class="num">+</span></div>').join('');
   // Pages: tap a page to check things off. Panel counts: type how many panels each page has.
   const vtab = (v, label) => `<button class="${view === v ? 'on' : ''}" data-a="pview" data-v="${v}" role="tab" aria-selected="${view === v}">${label}</button>`;
-  const tools = `<div class="heroseg${sync.viewOnly ? '' : ' three'}" role="tablist" aria-label="What to show">${vtab('grid', 'Pages')}${vtab('list', 'Panel counts')}${sync.viewOnly ? '' : vtab('script', 'Script')}</div>`;
-  const clearBtn = sync.viewOnly ? '' : `<button class="btn ghost small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>${sync.token ? `<button class="btn ghost small stack" data-a="rs-open" data-i="${iss.n}">Go back in time<small>Bring back this issue from an earlier save</small></button>` : ''}`;
-  const body = view === 'script' ? `${scriptPanel(iss)}<div class="btnrow">${clearBtn}</div>` : `${chips}${hint}${note}
+  const tools = `<div class="heroseg${sync.viewOnly ? ' three' : ' four'}" role="tablist" aria-label="What to show">${vtab('grid', 'Pages')}${vtab('list', 'Panels')}${sync.viewOnly ? '' : vtab('script', 'Script')}${vtab('turns', 'Page turns')}</div>`;
+  const clearBtn = sync.viewOnly ? '' : `<button class="btn warn small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>${sync.token ? `<button class="btn ghost small stack" data-a="rs-open" data-i="${iss.n}">Go back in time<small>Checkpoints and earlier saves</small></button>` : ''}`;
+  const body = view === 'script' ? `${scriptPanel(iss)}<div class="btnrow">${clearBtn}</div>` : view === 'turns' ? turnsPanel(iss, pm) : `${chips}${hint}${note}
     ${view === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
     <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>${clearBtn}</div>
-    <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>.</p>`;
+    <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>. To take out one page, open it and use Delete this page at the bottom.</p>`;
   return sec('i-story', ICON.thumbs, 'Story', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
+}
+// Page turns. Story paper page 1 is a right-hand page, since it faces the inside front cover or the insert. So even
+// places on the story paper are left-hand pages: readers see those first, right after turning. Extras before the story
+// move every story page over one, which flips the sides.
+const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length + i + 1) % 2 === 0 ? 'l' : 'r');
+function turnsPanel(iss, pm) {
+  const c = colorsOf(iss), hex = hexOf(c.story) || '#fff', seq = [];
+  FRONT.filter(id => slotOn(iss, id)).forEach(id => seq.push({ other: true, lab: SLOT[id] ? shortSlot(id) : 'Cover' }));
+  iss.xp.filter(x => x.place === 'before').forEach(x => seq.push({ other: true, lab: xpLab(iss, x) }));
+  iss.pg.forEach((p, i) => seq.push({ i, p }));
+  iss.xp.filter(x => x.place === 'after').forEach(x => seq.push({ other: true, lab: xpLab(iss, x) }));
+  for (let k = 0; k < pm.add; k++) seq.push({ other: true, lab: 'Open' });
+  BACK.filter(id => slotOn(iss, id)).forEach(id => seq.push({ other: true, lab: shortSlot(id) }));
+  const tile = (o, side) => {
+    if (!o) return '<span class="tp none"></span>';
+    if (o.other) return `<span class="tp other">${esc(o.lab)}</span>`;
+    const big = !!o.p.big;
+    return `<button class="tp${big ? ' big ' + side : ''}" style="--c:${hex}" data-a="turn-toggle" data-i="${iss.n}" data-p="${o.i}" aria-pressed="${big}" aria-label="Page ${o.i + 1}, ${side === 'l' ? 'left' : 'right'}-hand${big ? ', big moment' : ''}"><span class="side">${side === 'l' ? 'L' : 'R'}</span>${o.i + 1}${big ? ICON.star : ''}</button>`;
+  };
+  // Only the spreads with story pages in them. The first spread is the front cover alone, on the right.
+  const rows = [];
+  for (let k = 1; k < seq.length; k += 2) { const L = seq[k], R = seq[k + 1]; if ((L && !L.other) || (R && !R.other)) rows.push(`<div class="trow">${tile(L, 'l')}${tile(R, 'r')}</div>`); }
+  const bigs = iss.pg.map((p, i) => ({ p, i })).filter(o => o.p.big);
+  const sum = bigs.length ? `<ul class="turnsum">${bigs.map(({ i }) => pageSide(iss, i) === 'l'
+      ? `<li class="l">${ICON.star}<span><b>Page ${i + 1}</b> is a left-hand page. It shows right after a page turn.</span></li>`
+      : `<li class="r">${ICON.papers}<span><b>Page ${i + 1}</b> is a right-hand page, so readers can spot it while they read ${i > 0 && pageSide(iss, i - 1) === 'l' ? `page ${i}` : 'the page next to it'}. Adding or cutting a page before it would move it to the left.</span></li>`).join('')}</ul>` : '';
+  return `<p class="fine" style="margin-top:0">Tap a page to mark a big moment, like a reveal, and tap again to unmark it. A left-hand page (L) is the first thing a reader sees after turning, so a big moment there stays hidden until the turn. On a right-hand page (R), it can get spotted early. This follows the page count and any extras up front.</p>
+    <div class="turns">${rows.join('')}</div>${sum}`;
+}
+// A short label for an extras page, like Comp 2, the way the book map and the sheets show it.
+function xpLab(iss, x) { const t = ptype(x.type), nm = xpName(iss, x), k = nm === x.name ? '' : nm.slice(x.name.length).trim(); return (t && t.short ? t.short : mapLabel(x.name)) + (k ? ' ' + k : ''); }
+const shortSlot = id => ({ fc: 'Cover', ifc: 'Inside cover', title: 'Title', blank: 'Insert', letter: 'Letter', ins4: 'Insert', ibc: 'Inside cover', bc: 'Back' }[id] || 'Cover');
+// On a page's own sheet: which side it lands on, and the big moment switch.
+function turnSec(iss, i) {
+  const p = iss.pg[i], side = pageSide(iss, i);
+  return psec('turn', 'Page turn', `<p class="fine" style="margin-top:2px">${side === 'l' ? `Page ${i + 1} is a left-hand page. Readers see it right after turning, so it's a good spot for a big moment.` : `Page ${i + 1} is a right-hand page. Readers see it at the same time as the page on its left, so a big moment here can get spotted early.`}</p>
+    <div class="toggles">${tg('big-toggle', !!p.big, 'Big moment on this page', '', 'Like a reveal. It shows up under Page turns in Story.')}</div>`, p.big ? 'Big moment' : side === 'l' ? 'Left page' : 'Right page');
 }
 function fxCard(iss) {
   if (!iss.pages) return '';
@@ -2376,7 +2540,7 @@ function sheetTarget() {
 }
 /* Sections in a page pop-up twirl open and closed. One you fold away stays folded on every page, until you open it
    again. The suggested touch-ups and the book map's key remember their twirl the same way. */
-const PSEC_DEF = { skip: false, pic: false, letpages: false };
+const PSEC_DEF = { skip: false, pic: false, letpages: false, turn: false };
 const psecState = (() => { try { const o = JSON.parse(lsGet(KEY + '-psec') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })();
 const psecOpen = k => (Object.prototype.hasOwnProperty.call(psecState, k) ? !!psecState[k] : PSEC_DEF[k] !== false);
 const psec = (k, title, body, cnt) => `<details class="tpl inpop psec" data-pkey="${k}"${psecOpen(k) ? ' open' : ''}><summary><span>${title}</span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</summary><div class="tplbody">${body}</div></details>`;
@@ -2425,7 +2589,7 @@ async function shrinkPic(file) {
 }
 async function addPic(d, file) {
   if (!d) return;
-  if (!sync.token) { toast('Connect this device to GitHub in Settings to add pictures', 1); return; }
+  if (!sync.token) { toast('Connect this device to GitHub in Settings to add page screenshots', 1); return; }
   const key = picKey(d);
   ui.picBusy = key;
   renderSheet(false);
@@ -2445,10 +2609,10 @@ async function addPic(d, file) {
     if (ui.picBusy === key) ui.picBusy = null;
     commit();
     if (old && old.path !== path) picDel(old);
-    toast(old ? 'Picture replaced' : 'Picture saved', 1);
+    toast(old ? 'Screenshot replaced' : 'Screenshot saved', 1);
   } catch (e) {
     const st = e && e.status;
-    toast(st === -1 ? "That file didn't open as a picture" : st === 0 ? "Couldn't reach GitHub. Try again once you're online." : st === 401 || st === 403 ? "GitHub didn't let this key save the picture. Check the key in Settings." : "Couldn't save the picture. Try again in a minute.", 1);
+    toast(st === -1 ? "That file didn't open as a picture" : st === 0 ? "Couldn't reach GitHub. Try again once you're online." : st === 401 || st === 403 ? "GitHub didn't let this key save the screenshot. Check the key in Settings." : "Couldn't save the screenshot. Try again in a minute.", 1);
   } finally {
     if (ui.picBusy === key) { ui.picBusy = null; if (ui.sheet) renderSheet(false); }
   }
@@ -2465,23 +2629,30 @@ function picView(d, pic) {
   const src = esc(picLocal[pic.path] || picUrl(pic.path)), c = pic.w && pic.h ? pic.crop : null;
   const img = c ? `<img src="${src}" alt="Picture of ${esc(d.label)}" loading="lazy" style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%">`
     : `<img src="${src}" alt="Picture of ${esc(d.label)}" loading="lazy"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}>`;
-  return `<div class="picbox${c ? ' cropped' : ''}"${c ? ` style="aspect-ratio:${(c.w * pic.w / (c.h * pic.h)).toFixed(4)}"` : ''}><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the whole picture of ${esc(d.label)}">${img}</a>
-    <p class="picgone">This picture didn't load. You might be offline, or it was removed from GitHub.</p></div>`;
+  return `<div class="picbox${c ? ' cropped' : ''}"${c ? ` style="aspect-ratio:${(c.w * pic.w / (c.h * pic.h)).toFixed(4)}"` : ''}><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open the whole screenshot of ${esc(d.label)}">${img}</a>
+    <p class="picgone">This screenshot didn't load. You might be offline, or it was removed from GitHub.</p></div>`;
 }
 function picBody(d, pic) {
   const edit = !sync.viewOnly && !!sync.token, busy = ui.picBusy === picKey(d);
   const pick = label => `<label class="btn ${pic ? 'ghost' : 'blue'} small filebtn">${label}<input type="file" accept="image/*" data-pic="1" class="vh"></label>`;
   if (pic) {
     return `${picView(d, pic)}
-      <p class="fine">${busy ? 'Saving the new picture…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole picture${pic.crop ? ', past the crop line' : ''}.`}</p>
+      <p class="fine">${busy ? 'Saving the new screenshot…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole screenshot${pic.crop ? ', past the crop line' : ''}.`}</p>
       ${edit && !busy ? `<div class="notebar">${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
   }
-  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the picture…</p>' : `${pick('Add a picture')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
-  return '<p class="fine" style="margin-top:0">To add a picture of this page, connect this device to GitHub in Settings first.</p>';
+  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `${pick('Add a page screenshot')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
+  return '<p class="fine" style="margin-top:0">To add a screenshot of this page, connect this device to GitHub in Settings first.</p>';
+}
+// Under a page's script: how far over your word limit it is, with a switch to stop flagging this page.
+function wordyNote(d, p) {
+  const lim = P.wordLimit, w = letterCount(p.script).words;
+  if (!lim || d.kind !== 'page' || (!p.nowc && w <= lim)) return '';
+  if (p.nowc) return `<div class="overnote off"><span>This page isn't flagged for words${w > lim ? `, even though it's over your ${lim}-word limit` : ''}.</span>${sync.viewOnly ? '' : '<button class="btn ghost small" data-a="nowc-toggle">Flag it again</button>'}</div>`;
+  return `<div class="overnote"><span><b>${w} words</b>, which is ${w - lim} over your ${lim}-word limit.</span>${sync.viewOnly ? '' : '<button class="btn ghost small" data-a="nowc-toggle">Don\'t flag this page</button>'}</div>`;
 }
 function scriptBody(d, p) {
   const whole = !p.script && !sync.viewOnly ? `<p class="fine">Have the script for the whole issue? <button class="linkbtn" data-a="script-view" data-i="${d.n}">Paste it all at once</button> on the Script tab of Story and every page gets its part.</p>` : '';
-  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>', hi: ui.find }) + (p.script ? letterLine(p.script) : '') + whole;
+  return noteBlock(`s:${d.pid}:${d.n}:${d.id}`, 'pscript', p.script || '', "Paste or type this page's script", { bare: true, cls: 'script', empty: 'No script for this page yet.', add: 'Type it in', extra: '<button class="btn blue small" data-a="script-paste">Paste the script</button>', hi: ui.find }) + (p.script ? letterLine(p.script) + wordyNote(d, p) : '') + whole;
 }
 
 /* ================= whole-script paste =================
@@ -2710,7 +2881,7 @@ function scriptPanel(iss) {
   const text = impText[impKey(iss)] || '';
   if (iss.script && !text.trim() && !impShow.has(impKey(iss))) {
     const key = `w:${P.id}:${iss.n}`, editing = ui.noteEdit === key, changed = scriptChanged(iss);
-    return `${findBlock(iss)}${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
+    return `${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
       ${editing ? '<p class="fine">Changes save as you type. Tap Done, then you can update the pages from it.</p>' : `<div class="btnrow"><button class="btn ghost small" data-a="imp-new" data-i="${iss.n}">Paste a new version</button></div>
       ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
       ${letterBlock(iss)}
@@ -2721,7 +2892,7 @@ function scriptPanel(iss) {
     <div class="btnrow"><button class="btn blue small" data-a="imp-paste" data-i="${iss.n}">Paste from the clipboard</button></div>
     <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" data-i="${iss.n}" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
     <div class="impbox" data-i="${iss.n}" data-mode="add">${impBox(iss, impPlan(iss, text, o), o, text, 'add')}</div>
-    ${text.trim() ? '' : findBlock(iss) + letterBlock(iss)}
+    ${text.trim() ? '' : letterBlock(iss)}
     ${list}`;
 }
 function impRefresh(iss) {
@@ -2732,11 +2903,12 @@ function impRefresh(iss) {
 }
 const panelsBusy = (p, n) => { const gone = p.pn.slice(n), ids = new Set(gone.map(x => x.id)); return gone.some(x => Object.keys(x.d).length) || p.fx.some(f => ids.has(f.pl)); };
 function impApply(iss, plan, o) {
-  const N0 = iss.pages;
+  const N0 = iss.pages, before = storyPaper(iss);
   let skip = new Set();
   const risky = o.panels ? plan.jobs.filter(j => j.pn && j.n <= N0 && j.pn < j.have && panelsBusy(iss.pg[j.n - 1], j.pn)).map(j => j.n) : [];
   if (risky.length && !confirm(`${risky.length === 1 ? `Page ${risky[0]} would lose panels that have` : `Pages ${joinList(risky.map(String))} would lose panels that have`} progress or touch-ups. Change ${risky.length === 1 ? 'it' : 'them'} anyway?`)) skip = new Set(risky);
-  if (plan.grow) { while (iss.pg.length < plan.total) iss.pg.push(newPage()); iss.pages = plan.total; }
+  let fill = 0;
+  if (plan.grow) { while (iss.pg.length < plan.total) iss.pg.push(newPage()); iss.pages = plan.total; fill = fillXp(iss, before); }
   let ns = 0, np = 0, nn = 0, top = 0;
   plan.jobs.forEach(j => {
     const pg = iss.pg[j.n - 1];
@@ -2755,7 +2927,7 @@ function impApply(iss, plan, o) {
     ins.top = plan.sc.top;
   }
   if (ins.top || Object.keys(ins.pages).length) iss.scriptIns = ins; else delete iss.scriptIns;
-  return { ns, np, nn, top, added: iss.pages - N0 };
+  return { ns, np, nn, top, added: iss.pages - N0, fill };
 }
 
 /* ================= lettering counts, search, and each panel's lines =================
@@ -2799,12 +2971,18 @@ function letterBlock(iss) {
   const rows = iss.pg.map((p, i) => ({ i, c: letterCount(p.script) })).filter(r => lcAny(r.c));
   if (!rows.length) return '';
   const tot = rows.reduce((a, r) => ({ balloons: a.balloons + r.c.balloons, captions: a.captions + r.c.captions, sfx: a.sfx + r.c.sfx, words: a.words + r.c.words }), { balloons: 0, captions: 0, sfx: 0, words: 0 });
-  const max = Math.max(1, ...rows.map(r => r.c.words));
-  const heavy = new Set([...rows].sort((a, b) => b.c.words - a.c.words).slice(0, Math.max(1, Math.round(rows.length / 4))).map(r => r.i));
-  const list = rows.map(r => `<button class="letrow${heavy.has(r.i) ? ' heavy' : ''}" data-a="script-page" data-i="${iss.n}" data-p="${r.i}" aria-label="Page ${r.i + 1}: ${lcParts(r.c)}, ${r.c.words} words"><b>${r.i + 1}</b><span class="lbar"><i style="width:${Math.max(4, Math.round(r.c.words / max * 100))}%"></i></span><span class="lnum">${r.c.balloons} · ${r.c.words}w</span></button>`).join('');
+  const lim = P.wordLimit, max = Math.max(1, lim, ...rows.map(r => r.c.words));
+  // With a word limit, the pages over it are flagged (unless a page says not to). Without one, the wordiest quarter is pink.
+  const over = new Set(lim ? rows.filter(r => r.c.words > lim && !iss.pg[r.i].nowc).map(r => r.i) : []);
+  const heavy = lim ? new Set() : new Set([...rows].sort((a, b) => b.c.words - a.c.words).slice(0, Math.max(1, Math.round(rows.length / 4))).map(r => r.i));
+  const list = rows.map(r => `<button class="letrow${over.has(r.i) ? ' over' : heavy.has(r.i) ? ' heavy' : ''}" data-a="script-page" data-i="${iss.n}" data-p="${r.i}" aria-label="Page ${r.i + 1}: ${lcParts(r.c)}, ${r.c.words} words${over.has(r.i) ? ', over the limit' : ''}"><b>${r.i + 1}</b><span class="lbar">${lim ? `<u style="left:${Math.round(lim / max * 100)}%"></u>` : ''}<i style="width:${Math.max(4, Math.round(r.c.words / max * 100))}%"></i></span><span class="lnum">${r.c.balloons} · ${r.c.words}w${iss.pg[r.i].nowc && lim && r.c.words > lim ? ' · ok' : ''}</span></button>`).join('');
+  const overList = [...over].map(i => String(i + 1));
+  const said = lim ? (overList.length ? `${overList.length === 1 ? 'Page' : 'Pages'} ${joinList(overList)} ${overList.length === 1 ? 'is' : 'are'} over your ${lim}-word limit. The red bars show ${overList.length === 1 ? 'it' : 'them'}.` : `No page is over your ${lim}-word limit.`) : 'The pink bars are the wordiest pages.';
+  const limField = sync.viewOnly ? '' : `<label class="limrow"><span>Flag pages over</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="2000" data-f="wordlimit" value="${lim || ''}" placeholder="Off" aria-label="Word limit per page"><span>words</span></label>
+    <p class="fine" style="margin-top:4px">Leave it empty to turn this off. A page can opt out on its own Script tab. A common rule of thumb is about 210 words on a six-panel page.</p>`;
   return `<div class="field letfield"><span>Lettering</span>
-    <p class="fine" style="margin:0">${lcParts(tot)}, about ${tot.words.toLocaleString('en-US')} words. The pink bars are the wordiest pages.</p>
-    ${miniTwirl('letpages', 'Page by page (balloons · words)', `<div class="letlist">${list}</div>`)}</div>`;
+    <p class="fine" style="margin:0">${lcParts(tot)}, about ${tot.words.toLocaleString('en-US')} words. ${said}</p>
+    ${miniTwirl('letpages', 'Page by page (balloons · words)', `<div class="letlist">${list}</div>${limField}`)}</div>`;
 }
 // Find in the script
 const scriptFind = { q: '', all: false };
@@ -2821,17 +2999,18 @@ function trimAround(line, q, n) {
   const start = Math.max(0, Math.min(at - Math.floor(n / 3), line.length - n));
   return (start ? '…' : '') + line.slice(start, start + n).trim() + (start + n < line.length ? '…' : '');
 }
+// Looks through each page's script and its notes. Script lines know their panel.
 function findHits(q, issues) {
   q = q.trim().toLowerCase();
   const hits = [];
   issues.forEach(x => x.pg.forEach((p, i) => {
-    if (!p.script) return;
     let mark = '';
-    p.script.split('\n').forEach(line => {
+    String(p.script || '').split('\n').forEach(line => {
       const pm = panelMark(line);
       if (pm) mark = 'P' + pm;
       if (line.toLowerCase().includes(q)) hits.push({ n: x.n, p: i, line: line.trim(), mark });
     });
+    String(p.note || '').split('\n').forEach(line => { if (line.toLowerCase().includes(q)) hits.push({ n: x.n, p: i, line: line.trim(), mark: 'notes', note: true }); });
   }));
   return hits;
 }
@@ -2839,18 +3018,19 @@ function findRes(iss) {
   const q = scriptFind.q.trim();
   if (q.length < 2) return '';
   const hits = findHits(q, scriptFind.all ? P.issues : [iss]);
-  if (!hits.length) return `<p class="fine">No "${esc(q)}" in ${scriptFind.all ? 'any of the scripts' : 'this script'}.</p>`;
+  if (!hits.length) return `<p class="fine">No "${esc(q)}" in ${scriptFind.all ? 'any script or page notes' : `Issue ${iss.n}'s script or page notes`}.</p>`;
   const pages = new Set(hits.map(h => `${h.n}:${h.p}`)).size, shown = hits.slice(0, 80);
   return `<p class="fine">${hits.length} ${plural(hits.length, 'line')} on ${pages} ${plural(pages, 'page')}. Tap one to open the page.</p>
-    <ul class="findlist">${shown.map(h => `<li><button data-a="find-open" data-i="${h.n}" data-p="${h.p}"><b>${scriptFind.all ? `Issue ${h.n}, page ${h.p + 1}` : `Page ${h.p + 1}`}${h.mark ? ` · ${h.mark}` : ''}</b><span>${hiMark(trimAround(h.line, q, 110), q)}</span></button></li>`).join('')}</ul>
+    <ul class="findlist">${shown.map(h => `<li><button data-a="find-open" data-i="${h.n}" data-p="${h.p}"${h.note ? ' data-note="1"' : ''}><b>${scriptFind.all ? `Issue ${h.n}, page ${h.p + 1}` : `Page ${h.p + 1}`}${h.mark ? ` · ${h.mark}` : ''}</b><span>${hiMark(trimAround(h.line, q, 110), q)}</span></button></li>`).join('')}</ul>
     ${hits.length > shown.length ? `<p class="fine">And ${hits.length - shown.length} more. A longer word narrows it down.</p>` : ''}`;
 }
-function findBlock(iss) {
-  const withScripts = P.issues.filter(x => x.pg.some(p => p.script));
-  if (!withScripts.length) return '';
-  return `<div class="field findfield"><span>Find in the script</span>
-    <input type="search" data-f="sfind" data-i="${iss.n}" value="${esc(scriptFind.q)}" placeholder="A name or a word, like Toll" autocomplete="off" spellcheck="false" enterkeyhint="search">
-    ${withScripts.length > 1 || (withScripts.length === 1 && withScripts[0] !== iss) ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', `data-i="${iss.n}"`, '')}</div>` : ''}
+// The Find sheet opens from the magnifier next to the issue arrows, so it's there from any tab.
+function sheetFind(iss) {
+  const others = P.issues.some(x => x !== iss && x.pg.some(p => p.script || String(p.note || '').trim()));
+  return `<div class="sh-head"><span class="hspace"></span><h3>Find<small>${scriptFind.all ? 'Every issue' : `Issue ${iss.n}`}, scripts and page notes</small></h3>${closeBtn}</div>
+    <div class="field findfield" style="margin-top:0"><span>A name or a word</span>
+    <input type="search" data-f="sfind" data-i="${iss.n}" value="${esc(scriptFind.q)}" placeholder="Like Toll" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    ${others ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', `data-i="${iss.n}"`, '')}</div>` : ''}
     <div class="findres" data-i="${iss.n}">${findRes(iss)}</div></div>`;
 }
 // Each panel's own lines: the page script split at its P lines, in order.
@@ -2868,6 +3048,28 @@ function panelChunks(script) {
   return chunks;
 }
 
+/* ================= checkpoints =================
+   A checkpoint is a save with a name, like "Before the Issue 3 paste". It goes to GitHub right away with the name in
+   its message, and it's listed first in Go back in time. Automatic saves are kept too. */
+function saveCheckpoint(name) {
+  name = String(name || '').trim().slice(0, 60) || `Checkpoint, ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`;
+  state.checkpoints.push({ id: uid(), name, at: Date.now(), sha: '' });
+  if (state.checkpoints.length > 100) state.checkpoints.splice(0, state.checkpoints.length - 100);
+  sync.cpMsg = 'Checkpoint: ' + name;
+  persist();
+  clearTimeout(sync.timer);
+  syncPush();
+  return name;
+}
+// The save went through: the newest checkpoint without a GitHub save gets this one, and that gets saved on the next go.
+function cpSaved(msg) {
+  if (sync.cpMsg === msg) sync.cpMsg = '';
+  const c = state.checkpoints.slice().reverse().find(x => !x.sha);
+  if (c && sync.lastCommit) { c.sha = sync.lastCommit; persist(); }
+  if (ui.sheet && ui.sheet.type === 'restore') renderSheet(false);
+  toast(`Checkpoint saved: ${msg.replace(/^Checkpoint: /, '')}`, 1);
+}
+
 /* ================= go back in time =================
    Every save goes to GitHub, so earlier versions are still there. Pick one to see this issue then and now, and bring
    back its stage checks or the whole issue. Undo works after either. */
@@ -2875,7 +3077,7 @@ async function ghSaves(page) {
   const r = await ghFetch(ghApi(`commits?sha=${encodeURIComponent(GH.branch)}&path=${encodeURIComponent(GH.path)}&per_page=40&page=${page}`), { headers: ghHeaders(), cache: 'no-store' });
   if (!r.ok) throw ghError(r.status);
   const j = await r.json();
-  return (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, at: Date.parse(((c.commit && (c.commit.committer || c.commit.author)) || {}).date) || 0 })).filter(c => c.sha && c.at);
+  return (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, at: Date.parse(((c.commit && (c.commit.committer || c.commit.author)) || {}).date) || 0, msg: String((c.commit && c.commit.message) || '') })).filter(c => c.sha && c.at);
 }
 async function ghAt(sha) {
   const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(sha)}`), { headers: Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' }), cache: 'no-store' });
@@ -2929,17 +3131,25 @@ function sheetRestore(iss) {
   const head = `<div class="sh-head">${s.pick ? `<button class="round white" data-a="rs-back" aria-label="Back to the list of saves">${ICON.back}</button>` : '<span class="hspace"></span>'}<h3>Go back in time<small>Issue ${iss.n}</small></h3>${closeBtn}</div>`;
   if (s.err) return `${head}<p class="empty">${esc(s.err)}</p><div class="btnrow center"><button class="btn small" data-a="rs-retry">Try again</button></div>`;
   if (!s.pick) {
-    if (!s.list) return `${head}<p class="empty">Looking up your saves on GitHub…</p>`;
-    if (!s.list.length) return `${head}<p class="empty">No saves on GitHub yet.</p>`;
+    const cps = state.checkpoints.slice().reverse();
+    const cpForm = `<form class="addrow" data-form="checkpoint"><input name="cpname" placeholder="Name it, like Before the paste" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="btn small blue" type="submit">Save</button></form>
+      <p class="fine">A checkpoint saves everything right now, with a name, so it's easy to find later.${sync.cpMsg ? ' Saving one now…' : ''}</p>`;
+    const cpList = cps.length ? `<div class="rsgrid cps">${cps.map(c => c.sha ? `<button class="chipbtn cp" data-a="rs-cp" data-id="${c.id}">${ICON.star}<span>${esc(c.name)}<small>${whenLabel(c.at)}</small></span></button>` : `<span class="chipbtn cp off">${ICON.star}<span>${esc(c.name)}<small>Waiting to save to GitHub</small></span></span>`).join('')}</div>` : '';
+    const top = `<div class="rsday"><div class="rsdayh">Checkpoints</div>${cpList}${cpForm}</div>`;
+    if (!s.list) return `${head}${top}<p class="empty">Looking up your saves on GitHub…</p>`;
+    if (!s.list.length) return `${head}${top}<p class="empty">No saves on GitHub yet.</p>`;
     const days = [];
     s.list.forEach((c, k) => { const day = dayLabel(c.at); if (!days.length || days[days.length - 1].day !== day) days.push({ day, items: [] }); days[days.length - 1].items.push({ c, k }); });
-    return `${head}<p class="fine" style="margin-top:0">Every save is kept on GitHub. Pick a time to see Issue ${iss.n} then, next to how it is now. Nothing changes until you say so.</p>
-      ${days.map(d => `<div class="rsday"><div class="rsdayh">${esc(d.day)}</div><div class="rsgrid">${d.items.map(({ c, k }) => `<button class="chipbtn" data-a="rs-pick" data-k="${k}">${timeLabel(c.at)}${k === 0 ? ' (latest)' : ''}</button>`).join('')}</div></div>`).join('')}
+    return `${head}<p class="fine" style="margin-top:0">Pick a checkpoint or a time to see Issue ${iss.n} then, next to how it is now. Nothing changes until you say so.</p>
+      ${top}
+      <h4 class="rsh">Every save</h4>
+      ${days.map(d => `<div class="rsday"><div class="rsdayh">${esc(d.day)}</div><div class="rsgrid">${d.items.map(({ c, k }) => `<button class="chipbtn${/^Checkpoint:/.test(c.msg) ? ' cpt' : ''}" data-a="rs-pick" data-k="${k}">${/^Checkpoint:/.test(c.msg) ? ICON.star : ''}${timeLabel(c.at)}${k === 0 ? ' (latest)' : ''}</button>`).join('')}</div></div>`).join('')}
       ${s.more ? `<div class="btnrow center"><button class="btn ghost small" data-a="rs-more">Show older saves</button></div>` : ''}`;
   }
-  if (!s.old) return `${head}<p class="empty">Opening the save from ${whenLabel(s.pick.at)}…</p>`;
+  const what = s.pick.name ? `the checkpoint "${esc(s.pick.name)}"` : `the save from ${whenLabel(s.pick.at)}`;
+  if (!s.old) return `${head}<p class="empty">Opening ${what}…</p>`;
   const cmp = restoreCompare(s.old, iss);
-  return `${head}<p class="fine" style="margin-top:0">Issue ${iss.n} at ${whenLabel(s.pick.at)}, next to how it is now. The rows that changed are pink.</p>
+  return `${head}<p class="fine" style="margin-top:0">Issue ${iss.n} ${s.pick.name ? `at the checkpoint <b>${esc(s.pick.name)}</b> (${whenLabel(s.pick.at)})` : `at ${whenLabel(s.pick.at)}`}, next to how it is now. The rows that changed are pink.</p>
     <div class="tablewrap rswrap"><table class="rstable"><thead><tr><th></th><th>Then</th><th>Now</th></tr></thead><tbody>${cmp.rows.map(r => `<tr class="${r.diff ? 'diff' : ''}"><td>${esc(r.label)}</td><td>${esc(r.then)}</td><td>${esc(r.now)}</td></tr>`).join('')}</tbody></table></div>
     ${cmp.stagesDiffer ? `<button class="btn big blue" data-a="rs-stages" style="margin-top:14px">Bring back the stage checks</button><p class="fine">Only the checkmarks change. Scripts, panels and notes stay the way they are now.</p>` : ''}
     <button class="btn big warn" data-a="rs-all" style="margin-top:14px">Bring back all of Issue ${iss.n}</button>
@@ -2969,13 +3179,40 @@ function rsOpenSave() {
   }, () => { if (ui.sheet !== s) return; s.err = "Couldn't open that save just now. Check the connection and try again."; renderSheet(false); });
 }
 
+/* ================= deleting a page =================
+   A story page or an extras page comes out of the book. Type DELETE so a stray tap can't do it. Undo brings it back. */
+const delReady = () => { const s = ui.sheet; return !!s && s.type === 'delete' && /^\s*delete\s*$/i.test(s.word || ''); };
+function sheetDelete(iss) {
+  const s = ui.sheet, one = s.kind === 'page', x = one ? null : xpOf(iss, s.x);
+  const name = one ? `page ${s.p + 1}` : xpName(iss, x), title = one ? `Delete page ${s.p + 1}` : 'Delete this page';
+  const back = s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to the page">${ICON.back}</button>` : '<span class="hspace"></span>';
+  const head = `<div class="sh-head">${back}<h3>${title}<small>${one ? `Issue ${iss.n}` : `${esc(name)}, Issue ${iss.n}`}</small></h3>${closeBtn}</div>`;
+  let what;
+  if (one) {
+    const N = iss.pages, last = s.p === N - 1, d = fillWant(iss, N - 1, storyPaper(iss)) - iss.xp.length;
+    what = `<p class="lead">Page ${s.p + 1} comes out of the book with everything on it. ${last ? `That leaves ${N - 1} story ${plural(N - 1, 'page')}.` : `Pages ${s.p + 2} to ${N} move up one, so page ${s.p + 2} becomes page ${s.p + 1}.`}</p>
+      ${d ? `<p class="fine">${d > 0 ? `To keep every sheet full, ${d} blank extras ${plural(d, 'page')} ${d === 1 ? 'gets' : 'get'} added.` : `To keep every sheet full, ${-d} blank extras ${plural(-d, 'page')} ${d === -1 ? 'gets' : 'get'} taken away.`}</p>` : ''}
+      ${iss.script ? '<p class="fine">The whole script on the Script tab still has the old page numbers. Change it there too, so the pages and the script keep matching.</p>' : ''}`;
+  } else what = `<p class="lead">${esc(name)} comes out of the book with its checklist and notes.</p>`;
+  return `${head}${what}
+    <label class="field"><span>Type DELETE to make sure</span><input data-f="delword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="DELETE"></label>
+    <button class="btn big warn" data-a="del-go" style="margin-top:16px" ${delReady() ? '' : 'disabled'}>${title}</button>
+    <p class="fine">Undo brings it back if you change your mind.</p>`;
+}
+
 /* ================= clearing a page or an issue =================
    Pick what goes, then type CLEAR so a stray tap can't wipe anything. Undo still brings it all back. */
-const CLR_KINDS = [['whole', 'The whole script'], ['script', 'Script'], ['panels', 'Panels'], ['fx', 'Touch-ups'], ['notes', 'Notes'], ['inotes', 'Issue notes'], ['stages', 'Stage checks'], ['skips', 'Not needed marks'], ['hours', 'Hours'], ['pics', 'Pictures']];
-// Stage checks, hours, pictures and the issue's own notes are your work, so they stay unless you turn them on.
-const CLR_ON = { whole: true, script: true, panels: true, fx: true, notes: true };
+// What's on the story pages. An issue also has its own kinds: the pages themselves, extras, the cover and insert pages,
+// the whole script, its notes and its checklist. Everything starts switched on.
+const CLR_KINDS = [['script', 'Script'], ['panels', 'Panels'], ['fx', 'Touch-ups'], ['notes', 'Notes'], ['stages', 'Stage checks'], ['skips', 'Not needed marks'], ['hours', 'Hours'], ['pics', 'Page screenshot']];
+const ISS_KINDS = [['pages', 'Story pages'], ['xp', 'Extras pages'], ['wrap', 'Cover and insert pages'], ['whole', 'The whole script'], ['inotes', 'Issue notes'], ['ck', 'Checklist and to-dos'], ['ohours', 'Other hours']];
+const CLR_ON = { pages: true, xp: true, wrap: true, whole: true, inotes: true, ck: true, ohours: true, script: true, panels: true, fx: true, notes: true, stages: true, skips: true, hours: true, pics: true };
+const wrapUsed = (iss, page) => ['list', 'notes', 'hours', 'pics'].some(k => xclrHas(page, k));
 function clrCounts(pages, iss) {
-  const n = { whole: iss && iss.script ? 1 : 0, inotes: iss && String(iss.notes || '').trim() ? 1 : 0, script: 0, panels: 0, pn: 0, fx: 0, notes: 0, stages: 0, skips: 0, hours: 0, pics: 0, names: new Set(), skipNames: new Set() };
+  const n = { whole: iss && iss.script ? 1 : 0, inotes: iss && String(iss.notes || '').trim() ? 1 : 0, script: 0, panels: 0, pn: 0, fx: 0, notes: 0, stages: 0, skips: 0, hours: 0, pics: 0, names: new Set(), skipNames: new Set(),
+    pages: iss ? iss.pages : 0, xp: iss ? iss.xp.length : 0, wrap: iss ? tpls(iss).filter(t => wrapUsed(iss, tplPage(iss, t))).length : 0,
+    ckDone: iss ? P.checklist.filter(c => iss.ck[c.id]).length : 0, todos: iss ? iss.todos.length : 0, ohours: iss ? iss.otherHours || 0 : 0 };
+  n.ck = n.ckDone + n.todos;
   pages.forEach(p => {
     if (p.script) n.script++;
     if (p.pn.length) { n.panels++; n.pn += p.pn.length; }
@@ -2991,10 +3228,15 @@ function clrCounts(pages, iss) {
   });
   return n;
 }
-const clrHas = (n, k) => (k === 'whole' ? n.whole : k === 'inotes' ? n.inotes : k === 'script' ? n.script : k === 'panels' ? n.pn : k === 'fx' ? n.fx : k === 'notes' ? n.notes : k === 'stages' ? n.stages : k === 'skips' ? n.skips : k === 'hours' ? n.hours : n.pics) > 0;
+const clrHas = (n, k) => (k === 'panels' ? n.pn : n[k]) > 0;
 function clrSub(k, n, one) {
   const on = c => (one ? '' : ` on ${c} ${plural(c, 'page')}`);
   const names = set => joinList([...set].map(id => { const s = stageById(id); return s ? s.name : null; }).filter(Boolean));
+  if (k === 'pages') return `All ${n.pages} go, with everything on them, and the page count goes to 0`;
+  if (k === 'xp') return `${n.xp} extras ${plural(n.xp, 'page')}, with their checklists and notes`;
+  if (k === 'wrap') return `Checklists, notes, hours and screenshots on ${n.wrap} of them. The pages stay.`;
+  if (k === 'ck') return n.ckDone && n.todos ? `${n.ckDone} checked off and ${n.todos} ${plural(n.todos, 'to-do')}` : n.ckDone ? `${n.ckDone} checked off` : `${n.todos} ${plural(n.todos, 'to-do')}`;
+  if (k === 'ohours') return `${fmtN(n.ohours)} ${plural(n.ohours, 'hour')} that aren't on any page`;
   if (k === 'whole') return 'The pasted script on the Script tab';
   if (k === 'inotes') return 'The Notes on the Checklist tab';
   if (k === 'script') return one ? "This page's script" : `On ${n.script} ${plural(n.script, 'page')}`;
@@ -3004,8 +3246,10 @@ function clrSub(k, n, one) {
   if (k === 'stages') return `${names(n.names) || 'Stages'}${on(n.stages)}`;
   if (k === 'skips') return `${names(n.skipNames) || 'Stages'}${on(n.skips)}`;
   if (k === 'hours') return `${fmtN(n.hours)} ${plural(n.hours, 'hour')}`;
-  return one ? "This page's picture. The copy on GitHub stays, so Undo can bring it back." : `On ${n.pics} ${plural(n.pics, 'page')}. The copies on GitHub stay, so Undo can bring them back.`;
+  return one ? "This page's screenshot. The copy on GitHub stays, so Undo can bring it back." : `On ${n.pics} ${plural(n.pics, 'page')}. The copies on GitHub stay, so Undo can bring them back.`;
 }
+// The switches a clear shows. With Story pages on, the page switches hide, since those pages go anyway.
+const clrKinds = (n, s) => (s.scope === 'page' ? CLR_KINDS : ISS_KINDS.concat(s.pick.pages && n.pages ? [] : CLR_KINDS)).filter(([k]) => clrHas(n, k));
 const clrPages = (iss, s) => (s.scope === 'page' ? [iss.pg[s.p]].filter(Boolean) : iss.pg);
 const clrCountsFor = (iss, s) => clrCounts(clrPages(iss, s), s.scope === 'page' ? null : iss);
 function clrReady() {
@@ -3013,25 +3257,27 @@ function clrReady() {
   if (!s || s.type !== 'clear' || !iss || !/^\s*clear\s*$/i.test(s.word || '')) return false;
   if (s.scope === 'xpage') { const x = xclrPage(iss, s); return !!x && XCLR_KINDS.some(([k]) => s.pick[k] && xclrHas(x.page, k)); }
   const n = clrCountsFor(iss, s);
-  return CLR_KINDS.some(([k]) => s.pick[k] && clrHas(n, k));
+  return clrKinds(n, s).some(([k]) => s.pick[k]);
 }
 function sheetClear(iss) {
   if (ui.sheet.scope === 'xpage') return sheetXClear(iss);
   const s = ui.sheet, one = s.scope === 'page', n = clrCountsFor(iss, s);
-  const kinds = CLR_KINDS.filter(([k]) => clrHas(n, k)), title = one ? `Clear page ${s.p + 1}` : `Clear Issue ${iss.n}`;
+  const kinds = clrKinds(n, s), title = one ? `Clear page ${s.p + 1}` : `Clear Issue ${iss.n}`;
   const back = one && s.from ? `<button class="round white" data-a="clr-back" aria-label="Back to page ${s.p + 1}">${ICON.back}</button>` : '<span class="hspace"></span>';
-  const head = `<div class="sh-head">${back}<h3>${title}<small>${one ? `Issue ${iss.n}` : `All ${iss.pages} story ${plural(iss.pages, 'page')}`}</small></h3>${closeBtn}</div>`;
-  if (!kinds.length) return `${head}<p class="empty">${one ? 'This page is already empty.' : 'Every page in this issue is already empty.'}</p>`;
+  const head = `<div class="sh-head">${back}<h3>${title}<small>${one ? `Issue ${iss.n}` : `${iss.pages} story ${plural(iss.pages, 'page')}${iss.xp.length ? ` and ${iss.xp.length} ${plural(iss.xp.length, 'extra')}` : ''}`}</small></h3>${closeBtn}</div>`;
+  if (!kinds.length) return `${head}<p class="empty">${one ? 'This page is already empty.' : 'This issue is already empty.'}</p>`;
+  const pl = { script: 'Page scripts', notes: 'Page notes', pics: 'Page screenshots' };
   return `${head}
-    <p class="fine" style="margin-top:0">Pick what to clear. Stage checks, hours and pictures stay unless you turn them on.${one ? '' : " So do the issue's own notes. Cover, insert and extras pages stay the way they are."}</p>
-    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : k === 'script' ? 'Page scripts' : k === 'notes' ? 'Page notes' : label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
+    <p class="fine" style="margin-top:0">${one ? 'Everything starts switched on. Turn off anything you want to keep. The page itself stays in the book. To take it out, use Delete this page.' : 'Everything starts switched on. Turn off anything you want to keep. The title, paper colors, copies and target date always stay.'}</p>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : pl[k] || label, `data-k="${k}"`, esc(clrSub(k, n, one)))).join('')}</div>
+    ${!one && n.pages && s.pick.pages ? '<p class="fine">Turn off Story pages to keep the pages and clear only what\'s on them.</p>' : ''}
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>${title}</button>
     <p class="fine">Undo brings it all back if you change your mind.</p>`;
 }
 // Cover, insert and extras pages have a checklist (or a status), notes, hours and a picture.
-const XCLR_KINDS = [['list', 'Checklist'], ['notes', 'Notes'], ['hours', 'Hours'], ['pics', 'Picture']];
-const XCLR_ON = { notes: true };
+const XCLR_KINDS = [['list', 'Checklist'], ['notes', 'Notes'], ['hours', 'Hours'], ['pics', 'Page screenshot']];
+const XCLR_ON = { list: true, notes: true, hours: true, pics: true };
 function xclrPage(iss, s) {
   if (s.kind === 'xp') { const x = xpOf(iss, s.x); return x ? { name: xpName(iss, x), page: x } : null; }
   const t = P.extras.find(e => e.id === s.x);
@@ -3047,7 +3293,7 @@ function xclrSub(page, k) {
   if (k === 'list') return page.items.length ? `${page.items.filter(i => i.done).length} of ${page.items.length} steps checked off` : `Marked ${['To do', 'Working on it', 'Done'][page.s] || 'To do'}`;
   if (k === 'notes') return "This page's notes";
   if (k === 'hours') return `${fmtN(page.h)} ${plural(page.h, 'hour')}`;
-  return "This page's picture. The copy on GitHub stays, so Undo can bring it back.";
+  return "This page's screenshot. The copy on GitHub stays, so Undo can bring it back.";
 }
 function xclrApply(iss, s) {
   const pick = s.pick;
@@ -3080,7 +3326,7 @@ function sheetXClear(iss) {
   const head = `<div class="sh-head">${back}<h3>Clear this page<small>${esc(x.name)}, Issue ${iss.n}</small></h3>${closeBtn}</div>`;
   if (!kinds.length) return `${head}<p class="empty">This page is already empty.</p>`;
   return `${head}
-    <p class="fine" style="margin-top:0">Pick what to clear. The checklist, hours and picture stay unless you turn them on. The page itself and its steps stay too.</p>
+    <p class="fine" style="margin-top:0">Everything starts switched on. Turn off anything you want to keep. The page itself and its list of steps stay${s.kind === 'xp' ? '. To take the page out of the book, use Delete this page' : ''}.</p>
     <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, `data-k="${k}"`, esc(xclrSub(page, k)))).join('')}</div>
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>Clear this page</button>
@@ -3098,16 +3344,17 @@ function clrApply(pages, pick) {
     if (pick.pics) delete p.pic;
   });
 }
-// Picture and Script sit as tabs under the progress bar. Tap one to open it and tap it again to close it. The open tab
-// stays open from page to page. A dot means that page has one.
+// Page screenshot and Script sit as tabs under the progress bar. Tap one to open it and tap it again to close it, or use
+// the twirl at the end of the row. The open tab stays open from page to page. A dot means that page has one.
 function cardTabs(d, p, story) {
   if (!d) return '';
-  let tabs = [['pic', 'Picture', !!p.pic]].concat(story ? [['script', 'Script', !!String(p.script || '').trim()]] : []);
+  let tabs = [['pic', 'Page screenshot', !!p.pic]].concat(story ? [['script', 'Script', !!String(p.script || '').trim()]] : []);
   // Visitors see a picture if there is one. Scripts stay yours, since they give the story away.
   if (sync.viewOnly) tabs = tabs.filter(t => t[2] && t[0] !== 'script');
   if (!tabs.length) return '';
   const cur = tabs.some(t => t[0] === psecState.ptab) ? psecState.ptab : '';
-  return `<div class="ctabs" role="tablist" aria-label="More about this page">${tabs.map(([id, l, has]) => `<button class="ctab${cur === id ? ' on' : ''}" role="tab" aria-selected="${cur === id}" data-a="ptab" data-t="${id}">${l}${has ? '<i class="cdot" aria-label=", has one"></i>' : ''}</button>`).join('')}</div>
+  const last = cur || (tabs.some(t => t[0] === psecState.plast) ? psecState.plast : tabs[0][0]);
+  return `<div class="ctabs${cur ? ' open' : ''}" role="tablist" aria-label="More about this page">${tabs.map(([id, l, has]) => `<button class="ctab${cur === id ? ' on' : ''}" role="tab" aria-selected="${cur === id}" data-a="ptab" data-t="${id}">${l}${has ? '<i class="cdot" aria-label=", has one"></i>' : ''}</button>`).join('')}<button class="ctwirl" data-a="ptab" data-t="${last}" aria-expanded="${!!cur}" aria-label="${cur ? 'Close' : 'Open'} ${cur ? 'this tab' : esc(tabs.find(t => t[0] === last)[1])}"><span class="twirl">${ICON.down}</span></button></div>
     ${cur ? `<div class="ctabbody">${cur === 'pic' ? picBody(d, p.pic) : scriptBody(d, p)}</div>` : ''}`;
 }
 /* ---- crop: a frame in the page's shape that you drag onto the crop line ---- */
@@ -3120,11 +3367,11 @@ function sheetCrop(iss) {
   const d = ui.sheet.d, t = picTarget(d), pic = t && t.get();
   if (!pic) return '';
   const c = ui.crop, story = d.kind === 'page';
-  return `<div class="sh-head"><button class="round white" data-a="crop-cancel" aria-label="Back">${ICON.back}</button><h3>Crop the picture<small>${esc(cap(d.label))}, Issue ${d.n}</small></h3>${closeBtn}</div>
-    <p class="fine" style="margin-top:0">Drag the frame onto the crop line, and use the slider to size it. The frame keeps the shape of your trimmed page. Tapping the picture later still shows the whole thing.</p>
+  return `<div class="sh-head"><button class="round white" data-a="crop-cancel" aria-label="Back">${ICON.back}</button><h3>Crop the screenshot<small>${esc(cap(d.label))}, Issue ${d.n}</small></h3>${closeBtn}</div>
+    <p class="fine" style="margin-top:0">Drag the frame onto the crop line, and use the slider to size it. The frame keeps the shape of your trimmed page. Tapping the screenshot later still shows the whole thing.</p>
     <div class="cropwrap"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="" draggable="false"><div class="cropframe" data-crop="frame" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.h * 100}%"></div></div>
     <label class="field"><span>Frame size</span><input type="range" data-f="cropsize" min="5" max="${Math.round(cropFit({ x: 0, y: 0, w: 1 }, pic.w, pic.h).w * 1000)}" step="1" value="${Math.round(c.w * 1000)}"></label>
-    <div class="btnrow col">${story ? `<button class="btn blue" data-a="crop-save" data-all="1">Use on every page in Issue ${d.n}</button>` : ''}<button class="btn${story ? ' ghost' : ' blue'}" data-a="crop-save">Use on this page${story ? ' only' : ''}</button>${pic.crop ? '<button class="btn ghost" data-a="crop-none">Show the whole picture</button>' : ''}</div>`;
+    <div class="btnrow col">${story ? `<button class="btn blue" data-a="crop-save" data-all="1">Use on every page in Issue ${d.n}</button>` : ''}<button class="btn${story ? ' ghost' : ' blue'}" data-a="crop-save">Use on this page${story ? ' only' : ''}</button>${pic.crop ? '<button class="btn ghost" data-a="crop-none">Show the whole screenshot</button>' : ''}</div>`;
 }
 function cropDraw() {
   const f = $('#sheet .cropframe'), c = ui.crop;
@@ -3146,19 +3393,23 @@ function sheetPage(iss, i) {
     ${panelSection(p)}
     ${fxSection(p)}
     ${hoursSec(p.h, 'phours')}
-    ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true }), notesCnt(p.note))}
+    ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true, hi: ui.find }), notesCnt(p.note))}
+    ${turnSec(iss, i)}
     ${psec('skip', 'Not needed on this page', `<p class="fine" style="margin-top:2px">Tap a stage this page doesn't need, like lettering on a silent page. It counts as done.</p>
       <div class="typechips" style="margin-top:10px">${st.map(s => `<button class="${skipped(p, s) ? 'on' : ''}" data-a="skip-toggle" data-s="${s.id}" aria-pressed="${skipped(p, s)}">${esc(s.name)}</button>`).join('')}</div>`, nsk ? `${nsk} skipped` : '')}
-    ${sync.viewOnly ? '' : '<div class="pebtn"><button class="btn ghost small" data-a="clr-open" data-scope="page">Clear this page</button></div>'}`;
+    ${dangerRow('<button class="btn warn small" data-a="clr-open" data-scope="page">Clear this page</button>', '<button class="btn warn small" data-a="del-open" data-kind="page">Delete this page</button>')}`;
 }
+// Clear empties a page and keeps it. Delete takes the page out of the book. Both are red and both ask you to type a word.
+const dangerRow = (clear, del) => (sync.viewOnly ? '' : `<div class="dangerrow">${clear}${del || ''}</div><p class="fine dangerfine">${del ? 'Clear empties this page and keeps it in the book. Delete takes the page out of the book.' : 'Clear empties this page. It stays in the book.'}</p>`);
 function fxList(p, pl, k) {
   const items = p.fx.filter(f => (f.pl || null) === (pl || null));
   const have = new Set(items.filter(f => !f.done).map(f => fxKey(f.text)));
-  const sugg = fxSuggest(p, have);
+  const iss = curIss(), sugg = fxSuggest(iss, p, have), other = fxSuggest(iss, p, have, 60, true);
   const kk = k == null ? '' : ` data-k="${k}"`;
   return `${items.length ? `<ul class="items fx">${items.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
     <form class="addrow" data-form="fx"${kk}><input name="ftext" placeholder="${pl ? 'Touch-up for this panel' : 'Like eye highlights'}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
-    ${sugg.length ? miniTwirl('sugg', 'Suggested touch-ups', `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>`) : ''}`;
+    ${sugg.length ? miniTwirl('sugg', 'Suggested touch-ups', `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>`) : ''}
+    ${fxOthers(iss, other.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join(''))}`;
 }
 function fxSection(p) {
   const left = p.fx.filter(f => !f.pl && !f.done).length;
@@ -3223,7 +3474,8 @@ function noteBlock(key, f, value, placeholder, o) {
 }
 // What a closed Checklist section on a cover, insert or extras page shows: steps done, or where the page stands.
 const listCnt = p => (p.items.length ? `${p.items.filter(t => t.done).length} of ${p.items.length} done` : ['To do', 'Working on it', 'Done'][p.s] || '');
-const editBtn = (iss, kind, id) => `<div class="pebtn">${sync.viewOnly ? '' : `<button class="btn ghost small" data-a="clr-open" data-scope="xpage" data-kind="${kind}" data-x="${id}">Clear this page</button>`}<button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>`;
+const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>
+  ${dangerRow(`<button class="btn warn small" data-a="clr-open" data-scope="xpage" data-kind="${kind}" data-x="${id}">Clear this page</button>`, kind === 'xp' ? `<button class="btn warn small" data-a="del-open" data-kind="xp" data-x="${id}">Delete this page</button>` : '')}`;
 function sheetExtra(iss, xid) {
   const t = P.extras.find(e => e.id === xid), p = tplPage(iss, t);
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
@@ -3255,7 +3507,7 @@ function sheetPEdit(iss) {
       <label class="field" style="margin-top:0"><span>Name</span><input data-f="xpname" value="${esc(x.name)}" maxlength="60" placeholder="Like Aereth Abilities" autocomplete="off"></label>
       <div class="field"><span>What kind of page</span><div class="typechips">${P.ptypes.map(z => `<button class="${z.id === x.type ? 'on' : ''}" data-a="xp-type" data-t="${z.id}">${esc(z.name)}</button>`).join('')}</div></div>
       <div class="field"><span>Where it goes</span><div class="seg two"><button class="segb${x.place === 'before' ? ' on s1' : ''}" data-a="xp-place" data-v="before">Before the story</button><button class="segb${x.place === 'after' ? ' on s1' : ''}" data-a="xp-place" data-v="after">After the story</button></div></div>
-      <div class="btnrow"><button class="btn ghost small" data-a="xp-move" data-d="-1" ${k === 0 ? 'disabled' : ''}>Move earlier</button><button class="btn ghost small" data-a="xp-move" data-d="1" ${k === list.length - 1 ? 'disabled' : ''}>Move later</button><button class="btn warn small" data-a="xp-del">Remove this page</button></div>
+      <div class="btnrow"><button class="btn ghost small" data-a="xp-move" data-d="-1" ${k === 0 ? 'disabled' : ''}>Move earlier</button><button class="btn ghost small" data-a="xp-move" data-d="1" ${k === list.length - 1 ? 'disabled' : ''}>Move later</button><button class="btn warn small" data-a="del-open" data-kind="xp" data-x="${x.id}">Delete this page</button></div>
       <div class="pebtn"><button class="btn" data-a="pe-done">Done</button></div>`;
   }
   const t = P.extras.find(z => z.id === s.x), e = iss.ex[t.id], ov = e && e.ov, cur = ov ? ov.type : null;
@@ -3286,11 +3538,13 @@ function sheetBulk(iss) {
 }
 function sheetFxBulk(iss) {
   const s = ui.sheet, sel = new Set(s.sel), text = s.text || '';
-  const sugg = fxSuggest(null, null, 12);
+  const sugg = fxSuggest(iss, null, null, 12), other = fxSuggest(iss, null, null, 60, true);
+  const chip = t => `<button type="button" class="chipbtn${fxKey(t) === fxKey(text) ? ' on' : ''}" data-a="fx-fill" data-t="${esc(t)}">${esc(t)}</button>`;
   return `<div class="sh-head"><span class="hspace"></span><h3>Add a touch-up<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
     <form data-form="fxbulk">
       <label class="field" style="margin-top:0"><span>What needs doing</span><input name="ftext" data-f="fxtext" value="${esc(text)}" placeholder="Like sigils on robes" maxlength="80" autocomplete="off"></label>
-      ${sugg.length ? `<div class="fxsugg">${sugg.map(t => `<button type="button" class="chipbtn${fxKey(t) === fxKey(text) ? ' on' : ''}" data-a="fx-fill" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+      ${sugg.length ? `<div class="fxsugg">${sugg.map(chip).join('')}</div>` : ''}
+      ${fxOthers(iss, other.map(chip).join(''))}
       <div class="field"><span>Which pages</span>
         <div class="pickgrid">${iss.pg.map((p, i) => `<button type="button" class="pgchip${sel.has(i) ? ' on' : ''}" data-a="fx-pick" data-p="${i}" aria-pressed="${sel.has(i)}">${i + 1}</button>`).join('')}</div>
         <div class="btnrow" style="margin-top:10px"><button type="button" class="btn ghost small" data-a="fx-all">All pages</button><button type="button" class="btn ghost small" data-a="fx-none">None</button></div></div>
@@ -3357,6 +3611,8 @@ function renderSheet(first) {
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
   else if (s.type === 'sync') body = sheetSync();
   else if (s.type === 'restore') { if (!iss) { closeSheet(); return; } body = sheetRestore(iss); }
+  else if (s.type === 'find') { if (!iss) { closeSheet(); return; } body = sheetFind(iss); }
+  else if (s.type === 'delete') { if (!iss || (s.kind === 'page' ? !iss.pg[s.p] : !xpOf(iss, s.x))) { closeSheet(); return; } body = sheetDelete(iss); }
   else if (s.type === 'clear') { if (!iss || (s.scope === 'page' && !iss.pg[s.p]) || (s.scope === 'xpage' && !xclrPage(iss, s))) { closeSheet(); return; } body = sheetClear(iss); }
   else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
@@ -3545,6 +3801,7 @@ function setStage(iss, i, id, val) {
 function setPages(iss, n) {
   n = clamp(n | 0, 0, 400);
   if (n === iss.pages) { render(); return; }
+  const before = storyPaper(iss), was = iss.pages;
   if (n < iss.pages) {
     const gone = iss.pg.slice(n), busy = gone.filter(p => Object.keys(p.d).length || p.note || p.h || p.fx.length || p.pn.some(x => Object.keys(x.d).length)).length;
     if (busy) {
@@ -3555,8 +3812,41 @@ function setPages(iss, n) {
   }
   while (iss.pg.length < n) iss.pg.push(newPage());
   iss.pages = n;
+  const d = fillXp(iss, before);
   if (ui.sheet && ui.sheet.type === 'page' && ui.sheet.i === iss.n && ui.sheet.p >= n) closeSheet();
   commit();
+  if (d) toast(`${n} story ${plural(n, 'page')} now (was ${was}).${fillMsg(d)}`, 1);
+}
+// The extras counter on the Print tab. One more adds a blank compendium entry after the story. One fewer takes away the
+// last blank extra, and asks first if every extra has work on it.
+function setXpCount(iss, n) {
+  n = clamp(n | 0, 0, 200);
+  const E = iss.xp.length;
+  if (n === E) { render(); return; }
+  if (n > E) { for (let k = E; k < n; k++) iss.xp.push(newXPage(fillType())); commit(); return; }
+  let gone = xpDropBlank(iss, E - n);
+  if (gone < E - n) {
+    const order = iss.xp.filter(y => y.place === 'before').concat(iss.xp.filter(y => y.place === 'after')).reverse().slice(0, E - n - gone);
+    const names = order.map(x => xpName(iss, x));
+    if (!confirm(`${joinList(names)} ${names.length === 1 ? 'has' : 'have'} work on ${names.length === 1 ? 'it' : 'them'}. Delete ${names.length === 1 ? 'it' : 'them'} anyway?`)) { if (gone) commit(); else render(); return; }
+    order.forEach(x => iss.xp.splice(iss.xp.indexOf(x), 1));
+  }
+  commit();
+}
+// Takes one story page out of the middle. Later pages move up, and blank extras keep the sheets full.
+function deletePage(iss, i) {
+  if (!iss.pg[i]) return 0;
+  const before = storyPaper(iss);
+  iss.pg.splice(i, 1);
+  iss.pages = iss.pg.length;
+  // The pace log names pages by place, so later pages move up there too. The deleted page's steps still count as work done.
+  state.log.forEach(e => { if (e.p !== P.id || e.i !== iss.n) return; const m = /^p:(\d+):(.*)$/.exec(e.k); if (!m) return; const j = +m[1]; if (j === i) e.k = 'p:gone:' + m[2]; else if (j > i) e.k = `p:${j - 1}:${m[2]}`; });
+  if (iss.scriptIns && iss.scriptIns.pages) {
+    const np = {};
+    Object.keys(iss.scriptIns.pages).forEach(k => { const n = +k; if (n < i + 1) np[n] = iss.scriptIns.pages[k]; else if (n > i + 1) np[n - 1] = iss.scriptIns.pages[k]; });
+    iss.scriptIns.pages = np;
+  }
+  return fillXp(iss, before);
 }
 function setPanels(iss, i, n) {
   if (panelsTo(iss, i, n)) commit(); else render();
@@ -3661,6 +3951,9 @@ const A = {
     if (skipped(p, s)) { toast(`${s.name} is marked as not needed on this page. You can change that just below.`, 1); return; }
     setStage(iss, ui.sheet.p, s.id, !sDone(p, s));
   },
+  'turn-toggle': el => { const iss = P.issues[+el.dataset.i - 1], p = iss && iss.pg[+el.dataset.p]; if (!p) return; if (p.big) delete p.big; else p.big = true; commit(); },
+  'big-toggle': () => { const iss = curIss(), p = ui.sheet && iss && iss.pg[ui.sheet.p]; if (!p) return; if (p.big) delete p.big; else p.big = true; commit(); },
+  'nowc-toggle': () => { const iss = curIss(), p = ui.sheet && iss && iss.pg[ui.sheet.p]; if (!p) return; if (p.nowc) delete p.nowc; else p.nowc = true; commit(); },
   'skip-toggle': el => {
     const iss = curIss(), i = ui.sheet.p, p = iss.pg[i], s = stageById(el.dataset.s), st = enabled();
     if (!s) return;
@@ -3789,10 +4082,13 @@ const A = {
   'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + pmath(storyPaper(iss)).add); if (pmath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages. Every sheet is full!`, 1); },
   'xp-add': el => {
     const iss = P.issues[el.dataset.i - 1], c = +el.dataset.c;
-    for (let k = 0; k < c; k++) iss.xp.push(newXPage('compendium'));
+    for (let k = 0; k < c; k++) iss.xp.push(newXPage(fillType()));
     commit();
     toast(`Added ${c} extras ${plural(c, 'page')}. ${c === 1 ? 'It\'s' : 'They\'re'} on the Pages tab.`, 1);
   },
+  'xp-step': el => { const iss = P.issues[el.dataset.i - 1]; setXpCount(iss, iss.xp.length + (+el.dataset.d)); },
+  'xp-trim': el => { const iss = P.issues[el.dataset.i - 1], n = xpDropBlank(iss, +el.dataset.c); commit(); toast(`Took away ${n} blank extras ${plural(n, 'page')}.`, 1); },
+  'fill-toggle': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; if (iss.fill === false) delete iss.fill; else iss.fill = false; commit(); toast(iss.fill !== false ? 'Extras fill out the last sheet again' : 'Extras stay put when the story page count changes', 1); },
   'xp-open': el => openSheet({ type: 'xpage', i: +el.dataset.i, x: el.dataset.x }),
   'xp-type': el => {
     const iss = curIss(), x = xpOf(iss, ui.sheet.x), t = ptype(el.dataset.t), old = ptype(x.type);
@@ -3829,13 +4125,6 @@ const A = {
     while (j >= 0 && j < L.length && L[j].place !== x.place) j += d;
     if (j < 0 || j >= L.length) { toast(d < 0 ? 'This page is already first' : 'This page is already last', 1); return; }
     const i = L.indexOf(x); L[i] = L[j]; L[j] = x;
-    commit();
-  },
-  'xp-del': () => {
-    const iss = curIss(), x = xpOf(iss, ui.sheet.x);
-    if (!confirm(`Remove "${x.name}" from Issue ${iss.n}?`)) return;
-    iss.xp = iss.xp.filter(z => z.id !== x.id);
-    closeSheet();
     commit();
   },
   'tp-item': el => {
@@ -3999,6 +4288,7 @@ const A = {
   'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
   'ptab': el => {
     psecState.ptab = psecState.ptab === el.dataset.t ? '' : el.dataset.t;
+    if (psecState.ptab) psecState.plast = psecState.ptab;
     lsSet(KEY + '-psec', JSON.stringify(psecState));
     ui.noteEdit = null;
     renderSheet(false);
@@ -4042,7 +4332,7 @@ const A = {
     } else pic.crop = c;
     ui.sheet = s0.from; ui.crop = null;
     commit();
-    toast(el.dataset.all ? `Every picture in Issue ${d.n} uses this crop now` : 'Crop saved', 1);
+    toast(el.dataset.all ? `Every screenshot in Issue ${d.n} uses this crop now` : 'Crop saved', 1);
   },
   'crop-none': () => {
     const s0 = ui.sheet, t = picTarget(s0.d), pic = t && t.get();
@@ -4050,15 +4340,15 @@ const A = {
     delete pic.crop;
     ui.sheet = s0.from; ui.crop = null;
     commit();
-    toast('Showing the whole picture', 1);
+    toast('Showing the whole screenshot', 1);
   },
   'pic-del': () => {
     const d = picDesc(), t = d && picTarget(d), old = t && t.get();
-    if (!old || !confirm('Remove this picture? It goes away on your other devices too.')) return;
+    if (!old || !confirm('Remove this screenshot? It goes away on your other devices too.')) return;
     t.set(null);
     commit();
     picDel(old);
-    toast('Picture removed', 1);
+    toast('Screenshot removed', 1);
   },
   'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
   'fx-bulk': el => openSheet({ type: 'fxbulk', i: +el.dataset.i, sel: [], text: '' }),
@@ -4071,17 +4361,18 @@ const A = {
     render();
     jumpTo('.sec[data-sec="i-story"]');
   },
-  'find-all': () => { scriptFind.all = !scriptFind.all; render(); },
+  'find-sheet': el => { openSheet({ type: 'find', i: +el.dataset.i }); setTimeout(() => { const f = $('#sheet [data-f="sfind"]'); if (f && !scriptFind.q) try { f.focus(); } catch (e) {} }, 80); },
+  'find-all': () => { scriptFind.all = !scriptFind.all; if (ui.sheet && ui.sheet.type === 'find') renderSheet(false); else render(); },
   // A search result opens its page with the Script tab showing and the word marked.
   'find-open': el => {
     ui.find = scriptFind.q.trim();
-    psecState.ptab = 'script';
+    if (el.dataset.note) psecState.notes = true; else psecState.ptab = 'script';
     lsSet(KEY + '-psec', JSON.stringify(psecState));
     const find = ui.find;
     openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: null });
     ui.find = find;
     renderSheet(false);
-    setTimeout(() => { const m = $('#sheet .ctabbody mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
+    setTimeout(() => { const m = $('#sheet .ctabbody mark') || $('#sheet mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
   },
   // A page number on the Script tab opens that page with its script showing.
   'script-page': el => {
@@ -4134,7 +4425,7 @@ const A = {
     commit();
     // The preview already said what would change, so the toast just confirms it.
     const changed = r.added || r.ns || r.np || r.nn || r.top;
-    toast(saved ? (changed ? 'Pages updated. Undo takes it back.' : 'The pages already matched') : `Added to Issue ${iss.n}. Undo takes it back.`, 3);
+    toast((saved ? (changed ? 'Pages updated.' : 'The pages already matched.') : `Added to Issue ${iss.n}.`) + fillMsg(r.fill) + (changed || !saved ? ' Undo takes it back.' : ''), 3);
   },
   // A new version of the whole script goes in the paste box first, so you see what it changes before it replaces anything.
   'imp-new': el => {
@@ -4152,6 +4443,7 @@ const A = {
     }, typeIt);
   },
   'rs-open': el => { openSheet({ type: 'restore', i: +el.dataset.i, list: null, page: 1, more: false, pick: null, old: null, err: null }); rsLoad(); },
+  'rs-cp': el => { const s = ui.sheet, c = state.checkpoints.find(x => x.id === el.dataset.id); if (!s || s.type !== 'restore' || !c || !c.sha) return; s.pick = { sha: c.sha, at: c.at, name: c.name }; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
   'rs-more': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.page++; rsLoad(); },
   'rs-pick': el => { const s = ui.sheet; if (!s || s.type !== 'restore' || !s.list) return; s.pick = s.list[+el.dataset.k]; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
   'rs-back': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.pick = null; s.old = null; s.err = null; renderSheet(false); },
@@ -4187,6 +4479,31 @@ const A = {
       openSheet({ type: 'clear', scope: 'page', i: s.i, p: s.p, pick: Object.assign({}, CLR_ON), word: '', from: s });
     } else openSheet({ type: 'clear', scope: 'issue', i: +el.dataset.i, pick: Object.assign({}, CLR_ON), word: '' });
   },
+  'del-open': el => {
+    const s = ui.sheet;
+    if (!s || sync.viewOnly) return;
+    ui.noteEdit = null;
+    if (el.dataset.kind === 'page') { if (s.type === 'page') openSheet({ type: 'delete', kind: 'page', i: s.i, p: s.p, word: '', from: s }); return; }
+    if (el.dataset.x) openSheet({ type: 'delete', kind: 'xp', i: s.i, x: el.dataset.x, word: '', from: s });
+  },
+  'del-go': () => {
+    const s = ui.sheet, iss = curIss();
+    if (!s || s.type !== 'delete' || !iss || !delReady()) return;
+    if (s.kind === 'page') {
+      const n = s.p + 1, d = deletePage(iss, s.p);
+      closeSheet();
+      commit();
+      toast(`Page ${n} is deleted.${fillMsg(d)} Undo brings it back.`, 3);
+      return;
+    }
+    const x = xpOf(iss, s.x);
+    if (!x) { closeSheet(); return; }
+    const nm = xpName(iss, x);
+    iss.xp = iss.xp.filter(z => z.id !== x.id);
+    closeSheet();
+    commit();
+    toast(`${nm} is deleted. Undo brings it back.`, 1);
+  },
   'clr-tg': el => { const s = ui.sheet; if (!s || s.type !== 'clear') return; s.pick[el.dataset.k] = !s.pick[el.dataset.k]; renderSheet(false); },
   'clr-back': () => { const f = ui.sheet && ui.sheet.from; if (f) { ui.sheet = f; renderSheet(false); } else closeSheet(); },
   'clr-go': () => {
@@ -4199,12 +4516,18 @@ const A = {
       toast('Page cleared. Undo brings it back.', 1);
       return;
     }
-    clrApply(clrPages(iss, s), s.pick);
+    const allPages = s.scope !== 'page' && s.pick.pages && iss.pages > 0;
+    if (allPages) { iss.pg = []; iss.pages = 0; } else clrApply(clrPages(iss, s), s.pick);
     if (s.scope !== 'page') {
+      if (s.pick.xp) iss.xp = [];
+      if (s.pick.wrap) tpls(iss).forEach(t => xclrApply(iss, { kind: 'tpl', x: t.id, pick: { list: true, notes: true, hours: true, pics: true } }));
+      if (s.pick.ck) { P.checklist.forEach(c => { if (iss.ck[c.id]) logRemove(iss.n, 'c:' + c.id); }); iss.ck = {}; iss.todos = []; }
+      if (s.pick.ohours) iss.otherHours = 0;
       if (s.pick.whole) { delete iss.script; delete iss.scriptSplit; ui.noteEdit = null; }
       if (s.pick.inotes) iss.notes = '';
       // Notes the script put in are forgotten along with what they went into, so a new paste starts clean.
-      if (iss.scriptIns && (s.pick.notes || s.pick.inotes)) { if (s.pick.notes) iss.scriptIns.pages = {}; if (s.pick.inotes) iss.scriptIns.top = ''; if (!iss.scriptIns.top && !Object.keys(iss.scriptIns.pages).length) delete iss.scriptIns; }
+      const pn = s.pick.notes || allPages;
+      if (iss.scriptIns && (pn || s.pick.inotes)) { if (pn) iss.scriptIns.pages = {}; if (s.pick.inotes) iss.scriptIns.top = ''; if (!iss.scriptIns.top && !Object.keys(iss.scriptIns.pages).length) delete iss.scriptIns; }
     }
     if (s.scope === 'page' && s.from) { ui.sheet = s.from; ui.sheet.open = null; } else closeSheet();
     commit();
@@ -4283,8 +4606,9 @@ document.addEventListener('input', e => {
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
   else if (f === 'imptext') { if (iss) { impText[impKey(iss)] = el.value; impRefresh(iss); } return; }
-  else if (f === 'sfind') { scriptFind.q = el.value; const box = iss && $(`#main .findres[data-i="${iss.n}"]`); if (box) box.innerHTML = findRes(iss); return; }
+  else if (f === 'sfind') { scriptFind.q = el.value; const box = iss && $(`#sheet .findres[data-i="${iss.n}"]`); if (box) box.innerHTML = findRes(iss); return; }
   else if (f === 'wscript') { if (!iss) return; if (el.value.trim()) iss.script = el.value.slice(0, 300000); else { delete iss.script; delete iss.scriptSplit; } }
+  else if (f === 'delword') { if (ui.sheet && ui.sheet.type === 'delete') { ui.sheet.word = el.value; const b = $('#sheet [data-a="del-go"]'); if (b) b.disabled = !delReady(); } return; }
   else if (f === 'clrword') { if (ui.sheet && ui.sheet.type === 'clear') { ui.sheet.word = el.value; const b = $('#sheet [data-a="clr-go"]'); if (b) b.disabled = !clrReady(); } return; }
   else if (f === 'pename') {
     const is = curIss(), t = is && P.extras.find(z => z.id === ui.sheet.x), v = el.value.trim();
@@ -4317,6 +4641,8 @@ document.addEventListener('change', e => {
   const iss = el.dataset.i ? P.issues[el.dataset.i - 1] : null;
   switch (f) {
     case 'pages': setPages(iss, parseInt(el.value, 10) || 0); return;
+    case 'xpcount': setXpCount(iss, parseInt(el.value, 10) || 0); return;
+    case 'wordlimit': P.wordLimit = clamp(parseInt(el.value, 10) || 0, 0, 2000); break;
     case 'pncount': setPanels(iss, +el.dataset.p, parseInt(el.value, 10) || 0); return;
     case 'phours': case 'xhours': case 'xphours': { const t = sheetTarget(); if (t) t.h = num(el.value); break; }
     case 'otherHours': iss.otherHours = num(el.value); break;
@@ -4337,6 +4663,13 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   if (sync.viewOnly && kind !== 'sync') { toast('This copy is view only', 1); return; }
   const val = n => { const x = form.elements.namedItem(n); return x ? String(x.value).trim() : ''; };
+  if (kind === 'checkpoint') {
+    if (!sync.token) { toast('Connect this device to GitHub in Settings first', 1); return; }
+    const nm = saveCheckpoint(val('cpname'));
+    toast(`Saving the checkpoint "${nm}"…`, 1);
+    if (ui.sheet && ui.sheet.type === 'restore') renderSheet(false);
+    return;
+  }
   if (kind === 'todo') {
     const iss = P.issues[form.dataset.i - 1], text = val('ttext');
     if (!text) return;
