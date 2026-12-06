@@ -19,13 +19,30 @@
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
   --tw:110px;--trim:.6463;
 }
+/* Looks, picked on the board: colors move the palette around, and the background is a pattern with no hearts or
+   stars. Diagonal lines on blue to start. */
+:root,html[data-look="blue"]{--hdr-c:#8fd6ff;--bg-c:#fffbea;--pc:rgba(71,178,240,.2);--hpc:rgba(255,255,255,.55)}
+html[data-look="mint"]{--hdr-c:#8fe3bb;--bg-c:#f6f1ff;--pc:rgba(52,168,112,.17);--hpc:rgba(255,255,255,.55)}
+html[data-look="lilac"]{--hdr-c:#c9b6f2;--bg-c:#f0fbf5;--pc:rgba(138,96,210,.16);--hpc:rgba(255,255,255,.5)}
+html[data-look="pink"]{--hdr-c:#ff8fc1;--bg-c:#fffbea;--pc:rgba(255,92,168,.15);--hpc:rgba(255,255,255,.5)}
+html[data-look="yellow"]{--hdr-c:#ffe55c;--bg-c:#eef7ff;--pc:rgba(71,178,240,.17);--hpc:rgba(255,255,255,.6)}
+:root,html[data-pat="lines"]{--bg-img:repeating-linear-gradient(135deg,var(--pc) 0 2.5px,transparent 2.5px 17px);--bg-size:auto;--hdr-img:repeating-linear-gradient(135deg,var(--hpc) 0 2px,transparent 2px 12px);--hdr-size:auto}
+html[data-pat="dots"]{--bg-img:radial-gradient(var(--pc) 2px,transparent 2.6px);--bg-size:22px 22px;--hdr-img:radial-gradient(var(--hpc) 1.6px,transparent 2px);--hdr-size:14px 14px}
+html[data-pat="grid"]{--bg-img:linear-gradient(var(--pc) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pc) 1.5px,transparent 1.5px);--bg-size:28px 28px;--hdr-img:linear-gradient(var(--hpc) 1px,transparent 1px),linear-gradient(90deg,var(--hpc) 1px,transparent 1px);--hdr-size:16px 16px}
+html[data-pat="plain"]{--bg-img:none;--hdr-img:none}
+.looks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:650}
+.looks>span{min-width:92px}
+.looks button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.looks button.on{background:var(--yellow)}
+.looks .sw{width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:var(--swc)}
+.looks .pat{width:22px;height:18px;border:2px solid var(--ink);border-radius:5px;background-color:#fff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--cream);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:40px 40px}
+body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size)}
 button,a,input,select{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 svg{display:block}
-#hdr{position:sticky;top:0;z-index:20;padding:calc(var(--safe-t) + 8px) 12px 10px;background-color:var(--pink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");background-size:24px 24px;border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
+#hdr{position:sticky;top:0;z-index:20;padding:calc(var(--safe-t) + 8px) 12px 10px;background-color:var(--hdr-c);background-image:var(--hdr-img);background-size:var(--hdr-size);border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
 .hrow{display:flex;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
 .logo{width:42px;height:42px;flex:none;display:grid;place-items:center}
 .logo svg{width:40px;height:40px}
@@ -182,6 +199,31 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
+/* In the editor, notes show under the top bar, clear of the tools and the zoom buttons. */
+body.editing #toast{top:calc(var(--safe-t) + 66px);bottom:auto;transform:translate(-50%,-14px)}
+body.editing #toast.show{transform:translate(-50%,0)}
+/* page marks, versions and good turns */
+.tile.marked{box-shadow:2px 2px 0 var(--ink),0 0 0 3px #fff,0 0 0 7.5px var(--mk)}
+.tile.marked.sel{outline-offset:10px}
+.mksign{position:absolute;z-index:3;right:5%;bottom:calc(8% + clamp(8px,calc(var(--tw) * .09),14px));width:clamp(15px,calc(var(--tw) * .2),28px);height:clamp(15px,calc(var(--tw) * .2),28px);display:grid;place-items:center;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
+.mksign svg{width:72%;height:72%}
+.verpill{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(8% + clamp(8px,calc(var(--tw) * .09),14px));padding:0 .4em;font-size:clamp(9px,calc(var(--tw) * .1),14px);font-weight:700;line-height:1.35;background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
+.tiny .verpill,.tiny .mksign{display:none}
+.open{position:relative}
+.turnstar{position:absolute;z-index:4;top:50%;right:calc(-13px - clamp(9px,calc(var(--tw) * .14),17px));width:clamp(18px,calc(var(--tw) * .28),34px);height:clamp(18px,calc(var(--tw) * .28),34px);transform:translateY(-50%);padding:0;background:none;border:0;opacity:.25;cursor:pointer;filter:grayscale(1)}
+.turnstar svg{width:100%;height:100%}
+.turnstar:hover,.turnstar:focus-visible{opacity:.65}
+.turnstar.on{opacity:1;filter:drop-shadow(1.5px 1.5px 0 var(--ink))}
+.legend.marks i,.kinds.marks i{display:inline-grid;place-items:center;width:20px;height:20px;flex:none;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
+.legend.marks i svg,.kinds.marks i svg{width:13px;height:13px}
+.legend.marks i.tstar{background:none;border:0}
+.legend.marks i.tstar svg{width:20px;height:20px}
+.kinds.marks button{display:inline-flex;align-items:center;gap:6px}
+.kinds.marks button.on{background:#fff;box-shadow:0 0 0 3px var(--mk)}
+.verpick{display:inline-flex;align-items:center;gap:4px;padding:1px 4px 1px 8px;font-size:14px;font-weight:600;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.verpick svg{width:18px;height:18px;flex:none}
+.verpick select{max-width:190px;padding:5px 2px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:transparent;border:0;cursor:pointer}
+.verpick.ed{background:#fff;box-shadow:2px 2px 0 var(--ink)}
 /* the page editor */
 #ed{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#efe8d8}
 #ed[hidden]{display:none}
@@ -202,7 +244,49 @@ body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
 .edzoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:5px;background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
 .edzoom .tbtn{box-shadow:none}
 .edpct{min-width:46px;font-size:13.5px;font-weight:650;text-align:center}
-.edbar{padding:8px 10px calc(var(--safe-b) + 8px);background:#fff;border-top:var(--b)}
+.edmain{position:relative;flex:1;min-height:0;display:flex;flex-direction:column-reverse}
+.edbar{flex:none;padding:8px 10px calc(var(--safe-b) + 8px);background:#fff;border-top:var(--b)}
+.tbtn.ghost{background:transparent;box-shadow:none}
+.edink .ants{stroke:var(--ink);stroke-width:2;stroke-dasharray:8 6;animation:ants .7s linear infinite}
+.edink .antsw{stroke:#fff;stroke-width:4.5}
+@keyframes ants{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.edink .ants{animation:none}}
+.verpick .vb{display:none}
+.edtitle .sm{display:none}
+/* A phone's top bar keeps the page's name readable: Done loses its arrow, and a spread shows just its numbers. */
+@media (max-width:560px){
+  .edtop{gap:5px}
+  .edtop [data-a="ed-done"] svg{display:none}
+  .edtop .tbtn[data-a="ed-done"]{padding-left:12px;padding-right:12px}
+  .edtop .tbtn.icon{padding:7px}
+  .edtitle{font-size:16px}
+  .edtitle .lg{display:none}
+  .edtitle .sm{display:inline}
+}
+@media (max-width:360px){
+  .edtop [data-a="ed-done"] svg{display:block}
+  .edtop [data-a="ed-done"] span{display:none}
+  .edtop .tbtn[data-a="ed-done"]{padding:7px}
+  .edtitle{font-size:14.5px}
+}
+/* On a phone the version menu in the editor is an icon with a badge, so the top bar still fits. */
+@media (max-width:699px){
+  .edtop .verpick{position:relative;flex:none;justify-content:center;width:42px;height:40px;padding:0}
+  .edtop .verpick select{position:absolute;inset:0;width:100%;max-width:none;opacity:0;font-size:16px}
+  .edtop .verpick svg{width:22px;height:22px}
+  .edtop .verpick .vb{display:block;position:absolute;top:-8px;right:-8px;padding:0 5px;font-size:11px;font-weight:700;line-height:15px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
+}
+/* On an iPad or a computer the tools stand in a column on the left, like Clip Studio's. */
+@media (min-width:700px){
+  .edmain{flex-direction:row}
+  .edside{display:flex;flex-direction:column;gap:12px;width:190px;padding:12px 10px calc(var(--safe-b) + 12px);border-top:0;border-right:var(--b);overflow-y:auto;scrollbar-width:thin}
+  .edside .edtools{display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible;padding:0}
+  .edside .edtool{min-width:0;padding:6px 4px 5px}
+  .edside .edopts{flex-direction:column;align-items:stretch;gap:10px;min-height:0;margin-top:0}
+  .edside .edopts .swatches{display:grid;grid-template-columns:repeat(4,32px);gap:9px}
+  .edside .edopts .tbtn{justify-content:flex-start}
+  .edside .edhint{font-size:13.5px;line-height:1.35}
+}
 .edtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .edtools::-webkit-scrollbar{display:none}
 .edtool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:5px 6px 4px;font:inherit;font-size:11.5px;font-weight:650;line-height:1.1;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
@@ -300,6 +384,7 @@ const ICON = {
   up: line('M24 33V9M14 18l10-10 10 10M10 40h28'),
   image: svg(`<rect x="7" y="10" width="34" height="28" rx="4" fill="#fff" ${SW}/><circle cx="17" cy="19" r="3.5" fill="#ffe55c" ${sw(2)}/><path d="M9 35l10-10 7 7 5-5 8 8" fill="none" ${sw(2.4)}/>`),
   crop: line('M14 6v28h28M6 14h28v28'),
+  layers: svg(`<rect x="15" y="7" width="22" height="28" rx="3" fill="#dff3ff" ${SW}/><rect x="10" y="13" width="22" height="28" rx="3" fill="#fff" ${SW}/>`),
   pen: svg(`<path d="M10 38l4-12L32 8l8 8-18 18Z" fill="#ffe55c" ${SW}/><path d="M14 26l8 8M28 12l8 8" ${sw(2.2)}/>`)
 };
 
@@ -366,7 +451,24 @@ async function readRemote() {
 let B = null, boardKey = '', sel = null, clip = null, note = '';
 const hist = { undo: [], redo: [] };
 const newItem = (ref, o) => Object.assign({ id: 'b' + uid(), ref: ref || null, ref2: null, span: 1, plan: '' }, o || {});
-function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], crops: { single: null, spread: null }, showWrap: true, zoom: defaultZoom(), at: 0 }; }
+function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], crops: { single: null, spread: null }, turns: [], showExtras: true, showWrap: true, zoom: defaultZoom(), at: 0 }; }
+// A page's art: its picture or pictures, their crops, and its drawing. A page's other versions keep the same things.
+function normArt(x, span) {
+  const a = {}, pc = okPic(x.pic), pc2 = span === 2 && pc ? okPic(x.pic2) : null;
+  if (pc) { a.pic = pc; const c = okCrop(x.crop); if (c) a.crop = c; }
+  if (pc2) { a.pic2 = pc2; const c = okCrop(x.crop2); if (c) a.crop2 = c; }
+  const ed = normEdits(x.ed);
+  if (ed.length) a.ed = ed;
+  return a;
+}
+const verName = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40);
+// Marks show as a colored outline and a small sign on the page. Perfect, don't move keeps a page from being dragged.
+const MARKS = {
+  keep: { name: "Perfect, don't move", color: '#22a35a', sign: 'lock' },
+  fix: { name: 'Needs work', color: '#ff8a1f', sign: 'fix' },
+  move: { name: 'Might move', color: '#2f86e8', sign: 'move' },
+  cut: { name: 'Might cut', color: '#e8343b', sign: 'cut' }
+};
 function normBoard(b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.items)) return null;
   const ids = new Set(), refs = new Set();
@@ -376,16 +478,16 @@ function normBoard(b) {
     if (!id || ids.has(id)) id = 'b' + uid();
     ids.add(id);
     const span = +x.span === 2 ? 2 : 1;
-    const it = { id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' };
-    const pc = okPic(x.pic), pc2 = span === 2 && pc ? okPic(x.pic2) : null;
-    if (pc) { it.pic = pc; const c = okCrop(x.crop); if (c) it.crop = c; }
-    if (pc2) { it.pic2 = pc2; const c = okCrop(x.crop2); if (c) it.crop2 = c; }
-    const ed = normEdits(x.ed);
-    if (ed.length) it.ed = ed;
+    const it = Object.assign({ id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' }, normArt(x, span));
+    if (MARKS[x.st]) it.st = x.st;
+    const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
+    if (vers.length) it.vers = vers;
+    if (vers.length || verName(x.vn)) it.vn = verName(x.vn) || 'Version 1';
     return it;
   });
   const cr = b.crops && typeof b.crops === 'object' ? b.crops : {}, box = c => { const k = okCrop(c); return k && k !== 'all' ? k : null; };
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items, cut: (Array.isArray(b.cut) ? b.cut : []).map(okId).filter(Boolean), crops: { single: box(cr.single), spread: box(cr.spread) }, showWrap: b.showWrap !== false, zoom: clamp(b.zoom == null || isNaN(+b.zoom) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  const turns = (Array.isArray(b.turns) ? b.turns : []).filter(t => typeof t === 'string' && /^[\w-]{1,40}>[\w-]{1,40}$/.test(t)).slice(0, 400);
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items, cut: (Array.isArray(b.cut) ? b.cut : []).map(okId).filter(Boolean), crops: { single: box(cr.single), spread: box(cr.spread) }, turns, showExtras: b.showExtras !== false, showWrap: b.showWrap !== false, zoom: clamp(b.zoom == null || isNaN(+b.zoom) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 function reconcile() {
@@ -398,7 +500,7 @@ function reconcile() {
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
   return add.length > 0;
 }
-const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops });
+const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns });
 function change(fn, msg) {
   const before = snapItems();
   fn();
@@ -412,7 +514,7 @@ function change(fn, msg) {
   if (msg) toast(msg);
   return true;
 }
-function restoreSnap(s) { const o = JSON.parse(s); B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null; }
+function restoreSnap(s) { const o = JSON.parse(s); B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; B.turns = o.turns || []; if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null; }
 function undoStep() { if (!hist.undo.length) return; hist.redo.push(snapItems()); restoreSnap(hist.undo.pop()); save(); render(); toast('Undone'); }
 function redoStep() { if (!hist.redo.length) return; hist.undo.push(snapItems()); restoreSnap(hist.redo.pop()); save(); render(); toast('Redone'); }
 
@@ -500,6 +602,15 @@ function normEdits(list) {
       const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 4).map(v => num(v, -200, 2400));
       if (pts.length !== 4 || pts.includes(null)) continue;
       out.push({ id, t: 'line', s, p: pts });
+    } else if (e.t === 'wpoly') {
+      const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 4000).map(v => num(v, -200, 2400)).filter(v => v != null);
+      if (pts.length % 2) pts.pop();
+      if (pts.length < 6) continue;
+      out.push({ id, t: 'wpoly', p: pts });
+    } else if (e.t === 'img') {
+      const pc = okPic(e.pic), x = num(e.x, -2400, 4800), y = num(e.y, -2400, 4800), w = num(e.w, 4, 6000), h = num(e.h, 4, 6000);
+      if (!pc || [x, y, w, h].includes(null)) continue;
+      out.push({ id, t: 'img', pic: pc, x, y, w, h, r: num(e.r, -360, 360) || 0 });
     }
   }
   return out;
@@ -585,7 +696,7 @@ function artHTML(it, big) {
 function edHTML(it) {
   if (!it.ed || !it.ed.length) return '';
   const W = it.span === 2 ? PAGE_W * 2 : PAGE_W;
-  return `<svg class="ink" viewBox="0 0 ${W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${it.ed.map(edSVG).join('')}</svg>`;
+  return `<svg class="ink" viewBox="0 0 ${W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${it.ed.map(e => edSVG(e, false)).join('')}</svg>`;
 }
 
 // One edit as SVG, in the page's own units.
@@ -606,10 +717,17 @@ function wrapWords(text, w, h, fs0) {
   }
   return { fs: 14, lines: [String(text)] };
 }
-function edSVG(e) {
+function edSVG(e, big) {
   const pts = a => { let d = `M${a[0]} ${a[1]}`; if (a.length === 2) return d + 'l0.1 0'; for (let i = 2; i < a.length; i += 2) d += `L${a[i]} ${a[i + 1]}`; return d; };
   if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}" stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (e.t === 'wr') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>`;
+  if (e.t === 'wpoly') return `<polygon points="${e.p.join(' ')}" fill="#fff"/>`;
+  if (e.t === 'img') {
+    const p = pic(e.pic), tf = e.r ? ` transform="rotate(${e.r} ${e.x + e.w / 2} ${e.y + e.h / 2})"` : '';
+    if (p === 'loading') return '';
+    if (!picReady(p)) return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="3" stroke-dasharray="10 8"${tf}/>`;
+    return `<image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none"${tf}/>`;
+  }
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
   if (e.t === 'text') {
@@ -908,13 +1026,27 @@ async function storeInfo(force) {
   if (B) render();
   return store;
 }
+// Every picture a page uses: its own, the pieces pasted on it, and the same in each of its versions.
+function itemPics(it, out) {
+  const one = a => {
+    if (!a || typeof a !== 'object') return;
+    if (a.pic) out.add(a.pic);
+    if (a.pic2) out.add(a.pic2);
+    (Array.isArray(a.ed) ? a.ed : []).forEach(e => { if (e && e.t === 'img' && e.pic) out.add(e.pic); });
+  };
+  one(it);
+  if (it && Array.isArray(it.vers)) it.vers.forEach(one);
+  return out;
+}
 // Pictures that no board on this device uses anymore, for clearing out.
 async function unusedPics() {
   const s = await storeInfo(true), used = new Set();
   const db = await idb();
   const boards = await new Promise((res, rej) => { const q = db.transaction('boards').objectStore('boards').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
-  boards.concat(B ? [B] : []).forEach(b => (b && Array.isArray(b.items) ? b.items : []).forEach(it => { if (it.pic) used.add(it.pic); if (it.pic2) used.add(it.pic2); }));
-  hist.undo.concat(hist.redo).forEach(sn => { try { JSON.parse(sn).items.forEach(it => { if (it.pic) used.add(it.pic); if (it.pic2) used.add(it.pic2); }); } catch (e) {} });
+  boards.concat(B ? [B] : []).forEach(b => (b && Array.isArray(b.items) ? b.items : []).forEach(it => itemPics(it, used)));
+  hist.undo.concat(hist.redo).forEach(sn => { try { JSON.parse(sn).items.forEach(it => itemPics(it, used)); } catch (e) {} });
+  ed.hist.concat(ed.redo).forEach(h => { try { itemPics({ ed: JSON.parse(h.ed) }, used); } catch (e) {} });
+  if (edClip) used.add(edClip.pic);
   return s.keys.filter(k => !used.has(k));
 }
 const mb = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(1) + ' MB');
@@ -995,7 +1127,7 @@ function openings(L) {
   for (let k = 0; k < out.length; k++) if (!out[k]) out[k] = { o: k, l: null, r: null, wide: null };
   return out;
 }
-const shown = e => e && !(e.t === 'wrap' && !B.showWrap);
+const shown = e => e && !(e.t === 'wrap' && !B.showWrap) && !(e.t === 'extra' && !B.showExtras);
 const visibleOpenings = L => openings(L).filter(op => [op.l, op.r, op.wide].some(shown));
 const itemLabel = e => (e.span === 2 ? `Pages ${e.num} & ${e.num + 1}` : `Page ${e.num}`);
 
@@ -1020,13 +1152,23 @@ function tile(e, big) {
   const kind = isNew ? (PLANS[it.plan] || 'New') : gone ? 'Not in the tracker' : '';
   const where = linked.length ? `Tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '';
   const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, bigMoment ? 'big moment' : ''].filter(Boolean).join(', ');
-  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big);
-  return `<button class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}" style="--c:${col.story}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (it.pic ? ', has a picture' : ''))}">
-    ${art}${bigMoment ? `<span class="star" title="${early ? 'Big moment on a right-hand page: it can get spotted before the turn' : 'Big moment'}">${ICON.star}</span>` : ''}${early ? '<span class="early-dot" title="Right-hand page">!</span>' : ''}
+  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), mk = MARKS[it.st];
+  const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(it.vn || 'Version 1')}">${esc(verShort(it))}</span>` : '';
+  const extra = [it.pic ? 'has a picture' : '', mk ? `marked ${mk.name}` : '', vers ? `showing ${it.vn || 'version 1'} of ${it.vers.length + 1}` : ''].filter(Boolean).join(', ');
+  return `<button class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
+    ${art}${mk ? `<span class="mksign" title="${esc(mk.name)}">${MARK_SIGN[mk.sign]}</span>` : ''}${vers}${bigMoment ? `<span class="star" title="${early ? 'Big moment on a right-hand page: it can get spotted before the turn' : 'Big moment'}">${ICON.star}</span>` : ''}${early ? '<span class="early-dot" title="Right-hand page">!</span>' : ''}
     <span class="num">${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
     ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${linked.length ? dots : ''}
     ${linked.length ? `${big ? `<span class="pct">${fmtPct(frac)}</span>` : ''}<span class="pbar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</button>`;
 }
+// A short label for which version a page shows, like v2.
+function verShort(it) { const all = [it.vn || 'Version 1'].concat((it.vers || []).map(v => v.name)); const m = /(\d+)\s*$/.exec(it.vn || ''); return m ? 'v' + m[1] : `v${all.indexOf(it.vn || 'Version 1') + 1}`; }
+const MARK_SIGN = {
+  lock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#fff" ${sw(3)}/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" ${sw(3)}/>`),
+  fix: svg(`<path d="M24 9 41 38H7Z" fill="#fff" ${sw(3)}/><path d="M24 20v8M24 33v.5" ${sw(3.4)}/>`),
+  move: line('M8 24h32M14 17l-7 7 7 7M34 17l7 7-7 7'),
+  cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(3)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(3)}/><path d="M18 30 34 9M30 30 14 9" ${sw(3)}/>`)
+};
 function header() {
   const issues = P ? (P.issues || []).filter(is => is && (+is.pages > 0 || is === I)) : [];
   const pick = issues.length > 1 ? `<select class="issuepick" data-f="issue" aria-label="Issue">${issues.map(is => `<option value="${is.n}"${is === I ? ' selected' : ''}>Issue ${is.n}</option>`).join('')}</select>` : '';
@@ -1040,10 +1182,21 @@ function header() {
     </div>` : '';
   return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div><a class="hlink" href="${trackerHref()}">${ICON.back}Tracker</a></div>${tools}`;
 }
+// Each gap between openings is a page turn. A star there marks a good one: it's kept for the two pages on either side,
+// so it goes away if they stop meeting at a turn, and comes back if they meet again.
+function turnKey(ops, k) {
+  const a = ops[k], b = ops[k + 1];
+  if (!a || !b) return null;
+  const before = a.wide || a.r, after = b.wide || b.l;
+  return before && after && before.t === 'story' && after.t === 'story' ? `${before.it.id}>${after.it.id}` : null;
+}
 function boardHTML(L) {
-  return `<div class="board" id="board">${visibleOpenings(L).map(op => (op.wide
-    ? `<div class="open">${tile(op.wide)}</div>`
-    : `<div class="open">${tile(op.l)}${tile(op.r)}</div>`)).join('')}</div>`;
+  const all = openings(L), vis = all.filter(op => [op.l, op.r, op.wide].some(shown));
+  return `<div class="board" id="board">${vis.map(op => {
+    const k = all.indexOf(op), key = turnKey(all, k), on = key && B.turns.includes(key);
+    const star = key ? `<button class="turnstar${on ? ' on' : ''}" data-a="turn" data-v="${key}" aria-pressed="${!!on}" aria-label="${on ? 'Good page turn here. Tap to unmark it.' : 'Mark a good page turn here'}" title="${on ? 'Good page turn' : 'Mark a good page turn'}">${ICON.star}</button>` : '';
+    return `<div class="open">${op.wide ? tile(op.wide) : tile(op.l) + tile(op.r)}${star}</div>`;
+  }).join('')}</div>`;
 }
 function body() {
   if (!T || !P) return `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/">Open the tracker</a></div>`;
@@ -1068,12 +1221,25 @@ function body() {
       <p class="fine" style="margin-top:0">${counts.join(' ')}</p>
       <div class="legend"><span>${ICON.star}Big moment, marked on the page in the tracker</span><span><b style="display:inline-grid;place-items:center;width:18px;height:18px;font-size:11px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px">!</b>On a right-hand page, so it can get spotted before the turn</span></div>
       <p class="fine">Pages that face each other sit together, and each gap is a page turn. Tap a page to pick it, then drag it somewhere else or use the buttons that come up. With a finger or the pencil, hold a page for a moment before you drag. ${inTracker ? 'The bar and dots on each page are its stages in the tracker.' : ''}</p>
+      <div class="legend marks">${Object.keys(MARKS).map(k => `<span><i style="--mk:${MARKS[k].color}">${MARK_SIGN[MARKS[k].sign]}</i>${MARKS[k].name}</span>`).join('')}<span><i class="tstar">${ICON.star}</i>Good page turn</span></div>
+      <p class="fine">Mark a page from its bar. Tap the faint star between two openings to mark a good page turn.</p>
       <div style="margin-top:10px">${tg('wrap-toggle', B.showWrap, 'Show the cover and insert', 'They come from the tracker. Page 1 stays on the right either way.')}</div>
+      ${L.slots.some(e => e.t === 'extra') ? tg('extras-toggle', B.showExtras, 'Show the extras pages', 'Like compendium pages. Hiding them keeps every page on the same side.') : ''}
+      <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
+      <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${id === 'dots' ? '8px 8px' : id === 'grid' ? '7px 7px' : 'auto'}"></i>${name}</button>`).join('')}</div>
       <div class="btnrow"><button class="btn ghost small" data-a="file-save">${ICON.down}Download the project file</button><button class="btn ghost small" data-a="file-open">${ICON.up}Open a project file</button><button class="btn warn small" data-a="restart">Start over from the tracker</button></div>
       ${anyPic ? `<div style="margin-top:10px">${tg('file-pics', filePics, 'Put the pictures in the project file', 'Makes the file bigger, but the pictures come along to another device.')}</div>` : ''}
       <p class="fine">The board saves on this device as you go. The project file backs it up or moves it to another device.</p>
       ${st}
     </section>`;
+}
+// Versions of a page: a menu that switches between them, makes a new one, renames or deletes one.
+function verPick(it, where) {
+  const names = [it.vn || 'Version 1'].concat((it.vers || []).map(v => v.name));
+  const cur = `<option value="cur" selected>${esc(names[0])}${names.length > 1 ? ` (${names.length} versions)` : ''}</option>`;
+  const others = (it.vers || []).map((v, i) => `<option value="v:${esc(v.id)}">${esc(v.name)}</option>`).join('');
+  const acts = `<option value="new">New version, a copy of this one</option><option value="blank">New version, blank</option><option value="rename">Rename this version</option>${names.length > 1 ? '<option value="del">Delete this version</option>' : ''}`;
+  return `<label class="verpick ${where}"><span class="sr">Versions of this page</span>${ICON.layers}${names.length > 1 ? `<b class="vb" aria-hidden="true">${esc(verShort(it))}</b>` : ''}<select data-f="ver" aria-label="Versions of this page">${names.length > 1 ? `<optgroup label="Show">${cur}${others}</optgroup>` : cur}<optgroup label="Versions">${acts}</optgroup></select></label>`;
 }
 function tg(action, on, label, sub) {
   return `<button class="tg${on ? ' on' : ''}" data-a="${action}" role="switch" aria-checked="${on}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
@@ -1097,15 +1263,16 @@ function barHTML(L) {
   else info.push('not in the tracker anymore');
   return `<div class="in"><div class="barhead"><div><b>${itemLabel(e)}</b><small>${esc(info.join(' · '))}</small></div><button class="x" data-a="desel" aria-label="Close">${ICON.close}</button></div>
     <div class="acts">
-      <button class="act" data-a="move" data-d="-1" ${k > 0 ? '' : 'disabled'}>${ICON.left}Earlier</button>
-      <button class="act" data-a="move" data-d="1" ${k < B.items.length - 1 ? '' : 'disabled'}>${ICON.right}Later</button>
+      <button class="act" data-a="move" data-d="-1" ${k > 0 && !locked(it) ? '' : 'disabled'}>${ICON.left}Earlier</button>
+      <button class="act" data-a="move" data-d="1" ${k < B.items.length - 1 && !locked(it) ? '' : 'disabled'}>${ICON.right}Later</button>
       <button class="act" data-a="add-near" data-d="0">${ICON.plus}Page before</button>
       <button class="act" data-a="add-near" data-d="1">${ICON.plus}Page after</button>
       <button class="act" data-a="dup">${ICON.copy}Duplicate</button>
       ${it.span === 2 ? `<button class="act" data-a="split">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join">${ICON.spread}${next && next.span !== 2 ? 'Make a spread with the next page' : 'Make it a spread'}</button>`}
       <button class="act warn" data-a="del">${ICON.trash}Delete</button>
     </div>
-    <div class="acts"><button class="act draw" data-a="draw">${ICON.pen}Draw</button>${it.pic ? `<button class="act" data-a="crop-open">${ICON.crop}Crop</button><button class="act" data-a="pic-new">${ICON.image}New picture</button><button class="act" data-a="pic-off">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new">${ICON.image}Add a picture</button>`}</div>
+    <div class="kinds marks"><span>Mark it</span>${Object.keys(MARKS).map(m => `<button data-a="mark" data-v="${m}" class="${it.st === m ? 'on' : ''}" aria-pressed="${it.st === m}" style="--mk:${MARKS[m].color}"><i>${MARK_SIGN[MARKS[m].sign]}</i>${MARKS[m].name}</button>`).join('')}</div>
+    <div class="acts">${verPick(it, 'bar')}<button class="act draw" data-a="draw">${ICON.pen}Draw</button>${it.pic ? `<button class="act" data-a="crop-open">${ICON.crop}Crop</button><button class="act" data-a="pic-new">${ICON.image}New picture</button><button class="act" data-a="pic-off">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new">${ICON.image}Add a picture</button>`}</div>
     ${isNew ? `<div class="kinds"><span>What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function tileWidth(z) { return Math.round(44 + clamp(z, 0, 1) * 236); }
@@ -1126,7 +1293,7 @@ function render() {
   document.title = I ? `ThumbThumb · Issue ${I.n}` : 'ThumbThumb';
   applyZoom();
   if (ui.flip) renderFlip();
-  if (ui.ed) edArt();
+  if (ui.ed) { edArt(); edInk(); }
 }
 
 /* ================= changes ================= */
@@ -1146,6 +1313,18 @@ function closeOver() {
   if (!ui.flip && !ui.ed) document.body.style.overflow = '';
 }
 let filePics = true;
+const LOOKS = [['blue', 'Blue', '#8fd6ff'], ['mint', 'Mint', '#8fe3bb'], ['lilac', 'Lilac', '#c9b6f2'], ['pink', 'Pink', '#ff8fc1'], ['yellow', 'Yellow', '#ffe55c']];
+const PATS = [['lines', 'Diagonal lines'], ['dots', 'Dots'], ['grid', 'Graph paper'], ['plain', 'Plain']];
+const PAT_PREVIEW = { lines: 'repeating-linear-gradient(135deg,#3d2b56 0 1.5px,transparent 1.5px 5px)', dots: 'radial-gradient(#3d2b56 1.2px,transparent 1.6px)', grid: 'linear-gradient(#3d2b56 1px,transparent 1px),linear-gradient(90deg,#3d2b56 1px,transparent 1px)', plain: 'none' };
+const look = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('thumbthumb-look') || '{}') || {}; } catch (e) {} return { look: LOOKS.some(l => l[0] === o.look) ? o.look : 'blue', pat: PATS.some(x => x[0] === o.pat) ? o.pat : 'lines' }; })();
+function saveLook() { try { localStorage.setItem('thumbthumb-look', JSON.stringify(look)); } catch (e) {} applyLook(); render(); }
+function applyLook() {
+  document.documentElement.dataset.look = look.look;
+  document.documentElement.dataset.pat = look.pat;
+  const m = document.querySelector('meta[name="theme-color"]'), c = (LOOKS.find(l => l[0] === look.look) || LOOKS[0])[2];
+  if (m) m.setAttribute('content', c);
+}
+applyLook();
 const selItem = () => (sel && sel.kind === 'item' ? B.items.find(i => i.id === sel.id) || null : null);
 const selIndex = () => (sel && sel.kind === 'item' ? B.items.findIndex(i => i.id === sel.id) : -1);
 function addAt(k, msg) {
@@ -1155,9 +1334,12 @@ function addAt(k, msg) {
   render();
   scrollToSel();
 }
+const locked = it => !!(it && it.st === 'keep');
+function lockedNote(it) { const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id); toast(`${e ? itemLabel(e) : 'This page'} is marked Perfect, don't move. Change its mark to move it.`); }
 function moveBy(d) {
   const k = selIndex(), to = k + d;
   if (k < 0 || to < 0 || to >= B.items.length) return;
+  if (locked(B.items[k])) { lockedNote(B.items[k]); return; }
   change(() => { const [it] = B.items.splice(k, 1); B.items.splice(to, 0, it); });
   scrollToSel();
 }
@@ -1180,6 +1362,51 @@ function dupSel() {
   change(() => { B.items.splice(k + 1, 0, copy); }, 'Duplicated as a new page');
   sel = { kind: 'item', id: copy.id };
   render();
+}
+// A page's versions. The version showing keeps its art on the page itself, so everything else reads it the usual way.
+// The others wait in it.vers. Switching swaps them. In the editor, a switch is part of the drawing session's undo.
+const ART_KEYS = ['pic', 'pic2', 'crop', 'crop2', 'ed'];
+function takeArt(it) { const a = {}; ART_KEYS.forEach(k => { if (it[k] !== undefined) a[k] = it[k]; delete it[k]; }); return a; }
+function putArt(it, a) { ART_KEYS.forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); }
+function verAction(it, v, inEditor) {
+  const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
+  const run = (fn, msg) => { if (inEditor) { fn(); save(); ed.hist = []; ed.redo = []; ed.sel = null; edBuild(); render(); toast(msg); } else change(fn, msg); };
+  if (v === 'new' || v === 'blank') {
+    if (names.length >= 12) { toast('A page can keep up to 12 versions'); return false; }
+    let n = names.length + 1;
+    while (names.includes('Version ' + n)) n++;
+    const was = it.vn || 'Version 1';
+    run(() => {
+      const copy = v === 'new' ? artOf(it) : {};
+      it.vers = (it.vers || []).concat(Object.assign({ id: 'v' + uid(), name: was }, takeArt(it)));
+      putArt(it, copy);
+      it.vn = 'Version ' + n;
+    }, v === 'new' ? `Made Version ${n} as a copy. ${was} is still there.` : `Made Version ${n}, blank. ${was} is still there.`);
+    return true;
+  }
+  if (v.startsWith('v:')) {
+    const k = (it.vers || []).findIndex(x => x.id === v.slice(2));
+    if (k < 0) return false;
+    const to = it.vers[k];
+    run(() => { const cur = Object.assign({ id: 'v' + uid(), name: it.vn || 'Version 1' }, takeArt(it)); it.vers.splice(k, 1, cur); putArt(it, to); it.vn = to.name; }, `Showing ${to.name}`);
+    return true;
+  }
+  if (v === 'rename') {
+    const nm = verName(prompt('Name this version', it.vn || 'Version 1'));
+    if (!nm || nm === (it.vn || 'Version 1')) return false;
+    if ((it.vers || []).some(x => x.name === nm)) { toast('Another version of this page has that name'); return false; }
+    // A name sticks to a page's only version too, ready for when it gets another one.
+    run(() => { it.vn = nm; }, `Renamed it ${nm}`);
+    return true;
+  }
+  if (v === 'del') {
+    if (!it.vers || !it.vers.length) return false;
+    if (!confirm(`Delete ${it.vn || 'Version 1'}? Its picture and drawing go with it.${inEditor ? '' : ' Undo brings it back.'}`)) return false;
+    const gone = it.vn || 'Version 1';
+    run(() => { takeArt(it); const nx = it.vers.shift(); putArt(it, nx); it.vn = nx.name; if (!it.vers.length) delete it.vers; }, `Deleted ${gone}`);
+    return true;
+  }
+  return false;
 }
 // A page's picture, crop and drawing, copied so a new page can have them too.
 function artOf(it) {
@@ -1215,7 +1442,9 @@ async function fileSave() {
   const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { thumby: 1, saved: d.toISOString(), project: P.id, issue: I.id, n: I.n, board: B };
   // With the switch on, each picture on the board goes in the file at full size. The small copies get made again.
-  const ids = filePics ? [...new Set(B.items.flatMap(it => [it.pic, it.pic2]).filter(Boolean))] : [];
+  const all = new Set();
+  B.items.forEach(it => itemPics(it, all));
+  const ids = [...all].filter(id => filePics || /^pc/.test(id));
   if (ids.length) {
     toast('Packing the pictures…');
     data.pics = [];
@@ -1229,10 +1458,19 @@ async function fileSave() {
   a.href = url; a.download = `ThumbThumb Issue ${I.n} ${stamp}.json`;
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  toast(ids.length ? `Saved the board and ${data.pics.length} ${plural(data.pics.length, 'picture')} to a file` : 'Saved the board to a file');
+  const big = (data.pics || []).filter(x => !/^pc/.test(x.id)).length;
+  toast(big ? `Saved the board and ${big} ${plural(big, 'picture')} to a file` : 'Saved the board to a file');
 }
 // A picture from a project file keeps its full size. Only the small copy gets made here.
 async function storePicBlob(id, blob, name, page) {
+  if (/^pc/.test(id)) {
+    // A pasted piece keeps its clear background, so it stays one PNG with no small copy.
+    const im = await loadImage(blob), w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
+    if (im.close) im.close();
+    await picPut({ id, w, h, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() });
+    picForget(id);
+    return;
+  }
   const im = await loadImage(blob), w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
   const t = Math.min(1, PIC_THUMB / Math.max(w, h)), th = canvasFor(w * t, h * t);
   th.getContext('2d').drawImage(im, 0, 0, th.width, th.height);
@@ -1258,7 +1496,7 @@ async function fileOpen(file) {
   for (const x of list) {
     const id = x && okPic(x.id);
     if (!id || typeof x.full !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(x.full)) { bad++; continue; }
-    try { await storePicBlob(id, await (await fetch(x.full)).blob(), x.name, x.page); got++; } catch (e) { bad++; }
+    try { await storePicBlob(id, await (await fetch(x.full)).blob(), x.name, x.page); if (!/^pc/.test(id)) got++; } catch (e) { bad++; }
   }
   change(() => { B.items = b.items; B.cut = b.cut; B.crops = b.crops; }, `Opened the board from the file${got ? ` with ${got} ${plural(got, 'picture')}` : ''}${bad ? `. ${bad} ${plural(bad, "picture didn't", "pictures didn't")} come through` : ''}`);
   if (got) storeInfo(true);
@@ -1314,7 +1552,7 @@ window.addEventListener('resize', () => { if (ui.flip) renderFlip(); if (ui.over
 const TOOLS = [
   ['pen', 'Pen', 'P'], ['eraser', 'Eraser', 'E'], ['wb', 'Whiteout', 'W'], ['wr', 'White box', 'Shift + W'],
   ['box', 'Panel box', 'U'], ['line', 'Panel line', 'L'], ['text', 'Text box', 'T'], ['balloon', 'Balloon', 'Shift + T'],
-  ['move', 'Move', 'M'], ['hand', 'Hand', 'H']
+  ['sel', 'Box select', 'M'], ['lasso', 'Point lasso', 'Shift + M'], ['move', 'Move', 'O'], ['hand', 'Hand', 'H']
 ];
 const SIZES = { pen: [4, 9, 18], eraser: [12, 26, 52], wb: [16, 36, 80], box: [4, 7, 12], line: [4, 7, 12] };
 const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'];
@@ -1334,12 +1572,13 @@ const edSize = tool => SIZES[tool][ed.sizes[tool]];
 function edStory() { return layout().slots.filter(e => e.t === 'story'); }
 function openEditor(id) {
   if (!B.items.some(i => i.id === id)) return;
-  ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = [];
+  ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = []; ed.area = null;
   ed.session = snapItems();
   ui.ed = true;
   const el = $('#ed');
   el.hidden = false;
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('editing');
   edBuild();
 }
 function closeEditor() {
@@ -1350,6 +1589,7 @@ function closeEditor() {
   // The whole drawing session is one step for the board's own undo.
   if (ed.session && now !== ed.session) { hist.undo.push(ed.session); if (hist.undo.length > 100) hist.undo.shift(); hist.redo = []; save(); }
   ui.ed = null; ed.id = null; ed.els = null;
+  document.body.classList.remove('editing');
   const el = $('#ed');
   el.hidden = true; el.innerHTML = '';
   if (!ui.flip && !ui.over) document.body.style.overflow = '';
@@ -1359,7 +1599,7 @@ function edGo(d) {
   const list = edStory(), k = list.findIndex(e => e.it.id === ed.id), nx = list[k + d];
   if (!nx) return;
   edEndAct(true);
-  ed.id = nx.it.id; ed.sel = null; ed.words = null;
+  ed.id = nx.it.id; ed.sel = null; ed.words = null; ed.area = null;
   sel = { kind: 'item', id: ed.id };
   ed.view.fit = true;
   edBuild();
@@ -1383,6 +1623,10 @@ const edIcon = {
   move: svg(`<path d="M13 8l22 14-10 2 6 12-5 2-6-12-7 7Z" fill="#fff" ${SW}/>`),
   hand: svg(`<path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13V11a3 3 0 0 1 6 0v15c0 9-5 14-12 14-5 0-8-2-11-7l-5-8a3 3 0 0 1 5-3l5 6" fill="#fff" ${sw(2.4)}/>`),
   fit: line('M9 17V9h8M31 9h8v8M39 31v8h-8M17 39H9v-8'),
+  sel: svg(`<rect x="8" y="10" width="32" height="28" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-dasharray="5 4"/>`),
+  lasso: svg(`<path d="M10 14 30 8l10 14-8 16-20-4Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="5 4"/><circle cx="10" cy="14" r="3" fill="#ff5ca8" ${sw(2)}/><circle cx="30" cy="8" r="3" fill="#ff5ca8" ${sw(2)}/><circle cx="40" cy="22" r="3" fill="#ff5ca8" ${sw(2)}/>`),
+  cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><path d="M18 30 34 9M30 30 14 9" ${sw(2.6)}/>`),
+  paste: svg(`<rect x="10" y="10" width="28" height="32" rx="3" fill="#fff" ${SW}/><rect x="17" y="6" width="14" height="8" rx="2" fill="#ffe55c" ${sw(2.2)}/><path d="M16 24h16M16 31h10" ${sw(2.4)}/>`),
   zin: line('M24 14v20M14 24h20'),
   zout: line('M14 24h20')
 };
@@ -1392,17 +1636,18 @@ function edBuild() {
   const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I);
   const tools = TOOLS.map(([id, label, key]) => `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${label} (${key})">${edIcon[id]}<span>${label}</span></button>`).join('');
   $('#ed').innerHTML = `<div class="edtop">
-      <button class="tbtn" data-a="ed-done">${ICON.back}Done</button>
+      <button class="tbtn" data-a="ed-done" aria-label="Done">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Page before (Page Up)">${ICON.left}</button>
-      <b class="edtitle">${esc(e ? itemLabel(e) : 'Page')}</b>
+      <b class="edtitle">${!e ? 'Page' : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Page after (Page Down)">${ICON.right}</button>
-      <span class="edgap"></span>
+      <span class="edgap"></span>${verPick(it, 'ed')}
       <button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="Undo (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
     </div>
+    <div class="edmain"><div class="edbar edside"><div class="edtools">${tools}</div><div class="edopts"></div></div>
     <div class="edstage" id="edstage"><div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${col.story}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out (Ctrl or Cmd + minus)">${edIcon.zout}</button><span class="edpct"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in (Ctrl or Cmd + plus)">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
-    <div class="edbar"><div class="edtools">${tools}</div><div class="edopts"></div></div>
+    </div>
     <div class="edwords" hidden></div>`;
   const stage = $('#edstage');
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct') };
@@ -1438,7 +1683,7 @@ function edView() {
   ed.els.page.style.transform = `translate(${v.tx}px,${v.ty}px) scale(${v.z})`;
   const it = edItem(), r = ed.els.stage.getBoundingClientRect(), fitZ = it ? Math.min((r.width - 28) / edW(it), (r.height - 28) / PAGE_H) : 1;
   if (ed.els.pct) ed.els.pct.textContent = Math.round(v.z / fitZ * 100) + '%';
-  if (ed.sel) edInk();
+  if (ed.sel || ed.area) edInk();
 }
 // Zooms around a point on the stage (or its middle), between half the fitted size and 8 times it.
 function edZoom(f, sx, sy) {
@@ -1463,16 +1708,43 @@ function edTools() {
   if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
   if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
   if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
+  if (ed.tool === 'sel' || ed.tool === 'lasso') {
+    const a = ed.area;
+    if (a && a.closed) html += `<button class="tbtn" data-a="ed-copy">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout">${edIcon.wr}White it out</button><button class="tbtn ghost" data-a="ed-unselect">${ICON.close}Clear</button>`;
+    else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect">${ICON.close}Cancel</button>`;
+    else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
+  }
+  if (edClip && ['sel', 'lasso', 'move'].includes(ed.tool)) html += `<button class="tbtn blue" data-a="ed-paste">${edIcon.paste}Paste</button>`;
   ed.els.opts.innerHTML = html;
 }
-const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', box: 'Panel box', line: 'Panel line', text: 'Text' };
+const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', wpoly: 'White shape', box: 'Panel box', line: 'Panel line', text: 'Text', img: 'Pasted piece' };
 function edHist() {
   const u = $('#ed [data-a="ed-undo"]'), r = $('#ed [data-a="ed-redo"]');
   if (u) u.disabled = !ed.hist.length;
   if (r) r.disabled = !ed.redo.length;
 }
+// A pasted piece turns around its middle. These give its corners and turn points into and out of its own frame.
+function imgCorners(e) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = (e.r || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const dx = u * e.w / 2, dy = v * e.h / 2; return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c }; });
+}
+function imgLocal(e, x, y) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = -(e.r || 0) * Math.PI / 180, dx = x - cx, dy = y - cy;
+  return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+function pointInPoly(x, y, p) {
+  let inside = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const xi = p[i], yi = p[i + 1], xj = p[j], yj = p[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function polyBounds(p) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 // The drawing, plus the dashed outline and handles of the picked mark. Handles stay the same size on screen.
 function edBounds(e) {
+  if (e.t === 'wpoly') return polyBounds(e.p);
+  if (e.t === 'img') { const c = imgCorners(e); return polyBounds(c.flatMap(q => [q.x, q.y])); }
   if (e.t === 'pen' || e.t === 'wb') {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (let i = 0; i < e.p.length; i += 2) { x0 = Math.min(x0, e.p[i]); x1 = Math.max(x1, e.p[i]); y0 = Math.min(y0, e.p[i + 1]); y1 = Math.max(y1, e.p[i + 1]); }
@@ -1484,6 +1756,10 @@ function edBounds(e) {
 }
 function edHandles(e) {
   if (e.t === 'line') return [{ k: 'a', x: e.p[0], y: e.p[1] }, { k: 'b', x: e.p[2], y: e.p[3] }];
+  if (e.t === 'img') {
+    const c = imgCorners(e), top = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 }, a = (e.r || 0) * Math.PI / 180, off = 46 / ed.view.z;
+    return [{ k: 'scale', x: c[2].x, y: c[2].y }, { k: 'rot', x: top.x + Math.sin(a) * off, y: top.y - Math.cos(a) * off, rot: true }];
+  }
   if (e.t === 'wr' || e.t === 'box' || e.t === 'text') return [{ k: 'br', x: e.x + e.w, y: e.y + e.h }, { k: 'tl', x: e.x, y: e.y }];
   return [];
 }
@@ -1493,11 +1769,14 @@ function edInk(preview) {
   const list = it.ed || [], s = ed.sel ? list.find(x => x.id === ed.sel) : null, z = ed.view.z;
   let extra = '';
   if (s) {
-    const b = edBounds(s), pad = 8 / z;
-    extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>` +
-      edHandles(s).map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="#ff4fa3" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
+    const b = edBounds(s), pad = 8 / z, hs = edHandles(s);
+    if (s.t === 'img') {
+      const c = imgCorners(s), rot = hs.find(h => h.rot), top = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 };
+      extra = `<polygon points="${c.map(q => `${q.x},${q.y}`).join(' ')}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/><line x1="${top.x}" y1="${top.y}" x2="${rot.x}" y2="${rot.y}" stroke="#ff4fa3" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    } else extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
+    extra += hs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="${h.rot ? '#fff' : '#ff4fa3'}" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
   }
-  ed.els.ink.innerHTML = list.map(edSVG).join('') + (preview || '') + extra;
+  ed.els.ink.innerHTML = list.map(e => edSVG(e, true)).join('') + (preview || '') + extra + edAreaSVG();
 }
 function edSave() { save(); }
 // One step back in the editor: the page's whole list before the change.
@@ -1548,6 +1827,8 @@ function edHit(it, x, y) {
     if ((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= e.s / 2 + slack) return e;
     if (e.t === 'line' && segDist(x, y, e.p[0], e.p[1], e.p[2], e.p[3]) <= e.s / 2 + slack) return e;
     if ((e.t === 'wr' || e.t === 'text') && x >= e.x - slack && x <= e.x + e.w + slack && y >= e.y - slack && y <= e.y + e.h + slack) return e;
+    if (e.t === 'wpoly' && pointInPoly(x, y, e.p)) return e;
+    if (e.t === 'img') { const l = imgLocal(e, x, y); if (Math.abs(l.x) <= e.w / 2 + slack && Math.abs(l.y) <= e.h / 2 + slack) return e; }
     if (e.t === 'box') {
       const inX = x >= e.x - slack && x <= e.x + e.w + slack, inY = y >= e.y - slack && y <= e.y + e.h + slack;
       const nearEdge = Math.min(Math.abs(x - e.x), Math.abs(x - e.x - e.w), Math.abs(y - e.y), Math.abs(y - e.y - e.h)) <= e.s / 2 + slack * 1.5;
@@ -1573,6 +1854,18 @@ function edStartAct(e, tool) {
   if (tool === 'eraser') { ed.act = { kind: 'erase', pid: e.pointerId, before: JSON.stringify(it.ed || []), hit: 0 }; edErase(it, p.x, p.y, sx, sy); return; }
   if (tool === 'wr' || tool === 'box' || tool === 'text' || tool === 'balloon') { ed.act = { kind: 'rect', pid: e.pointerId, tool, x0: p.x, y0: p.y, x1: p.x, y1: p.y }; return; }
   if (tool === 'line') { ed.act = { kind: 'line', pid: e.pointerId, p: [p.x, p.y, p.x, p.y] }; return; }
+  if (tool === 'sel') { ed.area = { kind: 'rect', p: [p.x, p.y, p.x, p.y], closed: false }; ed.act = { kind: 'area', pid: e.pointerId }; edInk(); edTools(); return; }
+  if (tool === 'lasso') {
+    const a = ed.area;
+    if (a && a.kind === 'poly' && !a.closed) {
+      // Tapping the first point closes the shape.
+      if (a.p.length >= 6 && Math.hypot(p.x - a.p[0], p.y - a.p[1]) * ed.view.z <= 16) { edCloseLasso(); return; }
+      a.p.push(p.x, p.y);
+    } else ed.area = { kind: 'poly', p: [p.x, p.y], closed: false };
+    ed.act = { kind: 'lasso', pid: e.pointerId };
+    edInk(); edTools();
+    return;
+  }
   if (tool === 'move') {
     const s = ed.sel ? (it.ed || []).find(x => x.id === ed.sel) : null;
     if (s) {
@@ -1611,6 +1904,12 @@ function edMoveAct(e) {
     }
     if (a.kind === 'erase') { edErase(it, p.x, p.y, sx, sy); continue; }
     if (a.kind === 'rect') { a.x1 = p.x; a.y1 = p.y; edInk(edRectPreview(a)); continue; }
+    if (a.kind === 'area' && ed.area) { ed.area.p[2] = p.x; ed.area.p[3] = p.y; edInk(); continue; }
+    if (a.kind === 'lasso' && ed.area && !ed.area.closed) {
+      const q = ed.area.p, n = q.length;
+      if (Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * ed.view.z >= 7 && n < 4000) { q.push(p.x, p.y); a.free = (a.free || 0) + 1; edInk(); }
+      continue;
+    }
     if (a.kind === 'line') {
       // Close to level or upright, a panel line snaps straight. Shift keeps it as drawn.
       let x = p.x, y = p.y;
@@ -1625,7 +1924,7 @@ function edMoveAct(e) {
       if (k < 0) continue;
       const dx = p.x - a.x, dy = p.y - a.y;
       if (!a.pushed) { if (Math.hypot(dx, dy) * ed.view.z < 3) continue; edPushRaw(it, JSON.stringify(list.map(x => (x.id === a.id ? a.orig : x)))); a.pushed = true; }
-      list[k] = a.kind === 'drag' ? edShift(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y);
+      list[k] = a.kind === 'drag' ? edShift(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y, e.shiftKey);
       edInk();
     }
   }
@@ -1637,8 +1936,24 @@ function edShift(o, dx, dy) {
   if ('x' in e) { e.x = r(e.x + dx); e.y = r(e.y + dy); }
   return e;
 }
-function edResize(o, h, x, y) {
+function edResize(o, h, x, y, shift) {
   const e = JSON.parse(JSON.stringify(o)), r = v => Math.round(v * 10) / 10;
+  if (e.t === 'img') {
+    const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    if (h === 'rot') {
+      // Turning snaps to level and upright when it's close. Shift snaps to every 15 degrees.
+      let deg = Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90;
+      deg = ((deg + 540) % 360) - 180;
+      const step = shift ? 15 : 90, near = Math.round(deg / step) * step;
+      if (shift || Math.abs(deg - near) < 5) deg = near;
+      e.r = r(deg);
+      return e;
+    }
+    // Sizing keeps the piece's shape and its middle.
+    const l = imgLocal(o, x, y), k = Math.max(0.05, Math.max(Math.abs(l.x) / (o.w / 2), Math.abs(l.y) / (o.h / 2)));
+    e.w = r(Math.max(8, o.w * k)); e.h = r(Math.max(8, o.h * k)); e.x = r(cx - e.w / 2); e.y = r(cy - e.h / 2);
+    return e;
+  }
   if (e.t === 'line') { if (h === 'a') { e.p[0] = r(x); e.p[1] = r(y); } else { e.p[2] = r(x); e.p[3] = r(y); } return e; }
   if (h === 'br') { e.w = r(Math.max(20, x - e.x)); e.h = r(Math.max(20, y - e.y)); }
   else { const x1 = e.x + e.w, y1 = e.y + e.h; e.x = r(Math.min(x, x1 - 20)); e.y = r(Math.min(y, y1 - 20)); e.w = r(x1 - e.x); e.h = r(y1 - e.y); }
@@ -1683,6 +1998,19 @@ function edEndAct(cancel) {
     if (got && words) { ed.sel = got.id; edInk(); edWords(got.id, true); }
     return;
   }
+  if (a.kind === 'area') {
+    const q = ed.area && ed.area.p;
+    if (!q || cancel || Math.abs(q[2] - q[0]) < 8 || Math.abs(q[3] - q[1]) < 8) ed.area = null;
+    else { const x0 = Math.min(q[0], q[2]), x1 = Math.max(q[0], q[2]), y0 = Math.min(q[1], q[3]), y1 = Math.max(q[1], q[3]); ed.area = { kind: 'rect', p: [x0, y0, x1, y0, x1, y1, x0, y1], closed: true }; }
+    edInk(); edTools();
+    return;
+  }
+  if (a.kind === 'lasso') {
+    const q = ed.area && !ed.area.closed ? ed.area.p : null;
+    if (q && a.free >= 3 && q.length >= 8 && Math.hypot(q[q.length - 2] - q[0], q[q.length - 1] - q[1]) * ed.view.z <= 28) ed.area.closed = true;
+    edInk(); edTools();
+    return;
+  }
   if (a.kind === 'line') {
     if (!cancel && Math.hypot(a.p[2] - a.p[0], a.p[3] - a.p[1]) >= 10) edAdd(it, { t: 'line', s: edSize('line'), p: a.p.map(v => Math.round(v * 10) / 10) });
     edInk();
@@ -1696,6 +2024,144 @@ function edEndAct(cancel) {
     ed.lastTap = { id: a.id, t: Date.now() };
     edInk(); edTools();
   }
+}
+// The selected area shows as marching ants. An open lasso shows its points, and the first one is bigger to tap.
+function edAreaSVG() {
+  const a = ed.area;
+  if (!a) return '';
+  const z = ed.view.z;
+  if (a.kind === 'rect' && !a.closed) {
+    const [x0, y0, x1, y1] = a.p, x = Math.min(x0, x1), y = Math.min(y0, y1);
+    return `<rect class="antsw" x="${x}" y="${y}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" fill="rgba(71,178,240,.12)" vector-effect="non-scaling-stroke"/><rect class="ants" x="${x}" y="${y}" width="${Math.abs(x1 - x0)}" height="${Math.abs(y1 - y0)}" fill="none" vector-effect="non-scaling-stroke"/>`;
+  }
+  const pts = [];
+  for (let i = 0; i < a.p.length; i += 2) pts.push(`${a.p[i]},${a.p[i + 1]}`);
+  const ve = 'vector-effect="non-scaling-stroke"';
+  if (a.closed) return `<polygon class="antsw" points="${pts.join(' ')}" fill="rgba(71,178,240,.12)" ${ve}/><polygon class="ants" points="${pts.join(' ')}" fill="none" ${ve}/>`;
+  return `<polyline class="antsw" points="${pts.join(' ')}" fill="none" ${ve}/><polyline class="ants" points="${pts.join(' ')}" fill="none" ${ve}/>` +
+    `<circle cx="${a.p[0]}" cy="${a.p[1]}" r="${12 / z}" fill="#ff5ca8" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` +
+    (a.p.length > 2 ? `<circle cx="${a.p[a.p.length - 2]}" cy="${a.p[a.p.length - 1]}" r="${6 / z}" fill="#fff" stroke="${INKC}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : '');
+}
+function edCloseLasso() { const a = ed.area; if (!a || a.kind !== 'poly' || a.p.length < 6) return; a.closed = true; ed.act = null; edInk(); edTools(); }
+function edUnselect() { ed.area = null; edInk(); edTools(); }
+// The copy is the part of the page as it looks: the picture and the drawing, cut to the shape, with nothing behind
+// it. It's saved as a picture on this device, so pasting it anywhere keeps the page light.
+let edClip = (() => {
+  try {
+    const c = JSON.parse(sessionStorage.getItem('thumbthumb-clip') || 'null'), n = v => typeof v === 'number' && isFinite(v);
+    return c && okPic(c.pic) && [c.x, c.y, c.w, c.h].every(n) && c.w > 0 && c.h > 0 ? { pic: c.pic, x: c.x, y: c.y, w: c.w, h: c.h, from: String(c.from || '') } : null;
+  } catch (e) { return null; }
+})();
+const imgCache = new Map();
+function imgFrom(url) {
+  if (!imgCache.has(url)) imgCache.set(url, new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => { imgCache.delete(url); rej(new Error('image')); }; im.src = url; }));
+  return imgCache.get(url);
+}
+async function picNow(id) {
+  let p = pic(id);
+  if (p === 'loading') { try { const r = await picRead(id); p = r ? picEntry(r) : 'missing'; } catch (e) { p = 'missing'; } picCache.set(id, p); }
+  return p;
+}
+async function drawPageInto(g, it) {
+  const W = edW(it), L = picLayout(it);
+  if (L) {
+    const parts = L.two ? [[it.pic, 1, 0, W / 2], [it.pic2, 2, W / 2, W / 2]] : [[it.pic, 1, 0, W]];
+    for (const [id, which, x0, fw] of parts) {
+      const p = id ? await picNow(id) : null;
+      if (!picReady(p)) continue;
+      const im = await imgFrom(p.full).catch(() => null);
+      if (!im) continue;
+      const q = placePic(p, cropFor(it, which, p), fw / PAGE_H);
+      g.save(); g.beginPath(); g.rect(x0, 0, fw, PAGE_H); g.clip();
+      g.drawImage(im, x0 + q.l / 100 * fw, q.t / 100 * PAGE_H, q.w / 100 * fw, q.h / 100 * PAGE_H);
+      g.restore();
+    }
+  }
+  for (const m of it.ed || []) await drawMark(g, m);
+}
+async function drawMark(g, e) {
+  g.save();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  if (e.t === 'pen' || e.t === 'wb') {
+    g.strokeStyle = e.t === 'wb' ? '#fff' : e.c; g.lineWidth = e.s;
+    g.beginPath(); g.moveTo(e.p[0], e.p[1]);
+    if (e.p.length === 2) g.lineTo(e.p[0] + 0.1, e.p[1]);
+    for (let i = 2; i < e.p.length; i += 2) g.lineTo(e.p[i], e.p[i + 1]);
+    g.stroke();
+  } else if (e.t === 'wr') { g.fillStyle = '#fff'; g.fillRect(e.x, e.y, e.w, e.h); }
+  else if (e.t === 'wpoly') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(e.p[0], e.p[1]); for (let i = 2; i < e.p.length; i += 2) g.lineTo(e.p[i], e.p[i + 1]); g.closePath(); g.fill(); }
+  else if (e.t === 'box') { g.strokeStyle = INKC; g.lineWidth = e.s; g.strokeRect(e.x, e.y, e.w, e.h); }
+  else if (e.t === 'line') { g.strokeStyle = INKC; g.lineWidth = e.s; g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(e.p[2], e.p[3]); g.stroke(); }
+  else if (e.t === 'text') {
+    g.fillStyle = '#fff'; g.strokeStyle = INKC;
+    if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
+    const inW = e.b ? e.w * 0.72 : e.w - 24, inH = e.b ? e.h * 0.66 : e.h - 18, t = wrapWords(e.v || '', Math.max(10, inW), Math.max(10, inH), 40);
+    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * t.fs * 1.18 / 2 + t.fs * 0.35;
+    g.fillStyle = INKC; g.font = `500 ${t.fs}px Fredoka, system-ui, sans-serif`; g.textAlign = 'center';
+    t.lines.forEach((l, i) => g.fillText(l, cx, top + i * t.fs * 1.18));
+  } else if (e.t === 'img') {
+    const p = await picNow(e.pic);
+    if (picReady(p)) {
+      const im = await imgFrom(p.full).catch(() => null);
+      if (im) { g.translate(e.x + e.w / 2, e.y + e.h / 2); g.rotate((e.r || 0) * Math.PI / 180); g.drawImage(im, -e.w / 2, -e.h / 2, e.w, e.h); }
+    }
+  }
+  g.restore();
+}
+const pngBlob = c => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
+async function edCopy(cut) {
+  const it = edItem(), a = ed.area;
+  if (!it || !a || !a.closed || ed.copying) return;
+  const W = edW(it), raw = polyBounds(a.p);
+  const bb = { x: clamp(raw.x, 0, W), y: clamp(raw.y, 0, PAGE_H) };
+  bb.w = clamp(raw.x + raw.w, 0, W) - bb.x; bb.h = clamp(raw.y + raw.h, 0, PAGE_H) - bb.y;
+  if (bb.w < 4 || bb.h < 4) { toast('Pick a part that is on the page'); return; }
+  ed.copying = true;
+  try {
+    const S = 1.6, c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bb.w * S)); c.height = Math.max(1, Math.round(bb.h * S));
+    const g = c.getContext('2d');
+    g.scale(S, S); g.translate(-bb.x, -bb.y);
+    g.beginPath(); g.moveTo(a.p[0], a.p[1]); for (let i = 2; i < a.p.length; i += 2) g.lineTo(a.p[i], a.p[i + 1]); g.closePath(); g.clip();
+    await drawPageInto(g, it);
+    const blob = await pngBlob(c), id = 'pc' + uid() + uid();
+    const rec = { id, w: c.width, h: c.height, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() };
+    c.width = c.height = 0;
+    await picPut(rec);
+    picCache.set(id, picEntry(rec));
+    edClip = { pic: id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, from: it.id, inPlace: !!cut };
+    try { sessionStorage.setItem('thumbthumb-clip', JSON.stringify(edClip)); } catch (e) {}
+    if (cut) edWhiteout(true);
+    toast(cut ? 'Cut. Paste puts it on this page or any other.' : 'Copied. Paste puts it on this page or any other.');
+  } catch (e) {
+    toast("That part couldn't be copied");
+  } finally { ed.copying = false; }
+  edTools();
+}
+// White it out covers the selected part of the page, picture and drawing alike. Undo takes it off.
+function edWhiteout(keepMsg) {
+  const it = edItem(), a = ed.area;
+  if (!it || !a || !a.closed) return;
+  const q = a.p, rect = a.kind === 'rect';
+  edAdd(it, rect ? { t: 'wr', x: q[0], y: q[1], w: q[2] - q[0], h: q[5] - q[1] } : { t: 'wpoly', p: q.map(v => Math.round(v * 10) / 10) });
+  ed.area = null;
+  edInk(); edTools();
+  if (!keepMsg) toast('Whited out. Undo brings it back.');
+}
+function edPaste() {
+  const it = edItem(), c = edClip;
+  if (!it || !c) return;
+  const W = edW(it);
+  let x = c.x, y = c.y;
+  if (c.from === it.id && !c.inPlace) { x += 40; y += 40; }
+  c.inPlace = false;
+  x = clamp(x, -c.w / 2, W - c.w / 2); y = clamp(y, -c.h / 2, PAGE_H - c.h / 2);
+  const got = edAdd(it, { t: 'img', pic: c.pic, x, y, w: c.w, h: c.h, r: 0 });
+  if (!got) return;
+  ed.area = null; ed.tool = 'move'; ed.sel = got.id;
+  edPrefs(); edInk(); edTools();
+  toast('Pasted. Drag it, size it with the pink handle, or turn it with the white one.');
 }
 // The words for a text box or balloon. Typing shows on the page right away.
 function edWords(id, fresh) {
@@ -1725,6 +2191,7 @@ function edDelete() {
 function edSetTool(t) {
   if (!TOOLS.some(x => x[0] === t)) return;
   edEndAct(true);
+  if ((t === 'sel' || t === 'lasso') !== (ed.tool === 'sel' || ed.tool === 'lasso') || (ed.area && !ed.area.closed && t !== ed.tool)) ed.area = null;
   ed.tool = t;
   if (t !== 'move') ed.sel = null;
   edPrefs(); edInk(); edTools();
@@ -1792,16 +2259,22 @@ document.addEventListener('wheel', e => {
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (ui.ed) e.preventDefault(); }, { passive: false }));
 window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
 function edKey(e) {
-  const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input');
+  const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input, select');
   if (typing) { if (k === 'Escape' || (k === 'Enter' && !e.shiftKey && e.target.dataset.f === 'ed-words')) { e.preventDefault(); edWordsDone(); } return; }
   if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); edUndoRedo(!e.shiftKey); return; }
   if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); edUndoRedo(false); return; }
   if (mod && (k === '=' || k === '+')) { e.preventDefault(); edZoom(1.25); return; }
   if (mod && (k === '-' || k === '_')) { e.preventDefault(); edZoom(0.8); return; }
   if (mod && k === '0') { e.preventDefault(); edFit(); return; }
+  if (mod && (k === 'c' || k === 'C')) { if (ed.area && ed.area.closed) { e.preventDefault(); edCopy(false); } return; }
+  if (mod && (k === 'x' || k === 'X')) { if (ed.area && ed.area.closed) { e.preventDefault(); edCopy(true); } return; }
+  if (mod && (k === 'v' || k === 'V')) { if (edClip) { e.preventDefault(); edPaste(); } return; }
+  if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); edUnselect(); return; }
   if (mod) return;
+  if (k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
+  if ((k === 'Delete' || k === 'Backspace') && ed.area && ed.area.closed) { e.preventDefault(); edWhiteout(); return; }
   if (k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
-  if (k === 'Escape') { e.preventDefault(); if (ed.words) edWordsDone(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
+  if (k === 'Escape') { e.preventDefault(); if (ed.words) edWordsDone(); else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
   if ((k === 'Delete' || k === 'Backspace') && ed.sel) { e.preventDefault(); edDelete(); return; }
   if (k === 'PageDown' || (e.altKey && k === 'ArrowRight')) { e.preventDefault(); edGo(1); return; }
   if (k === 'PageUp' || (e.altKey && k === 'ArrowLeft')) { e.preventDefault(); edGo(-1); return; }
@@ -1810,9 +2283,10 @@ function edKey(e) {
     if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(ed.sizes[ed.tool] + (k === ']' ? 1 : -1), 0, 2); edPrefs(); edTools(); }
     return;
   }
-  const map = { p: 'pen', b: 'pen', e: 'eraser', w: 'wb', u: 'box', l: 'line', t: 'text', m: 'move', v: 'move', h: 'hand' };
+  const map = { p: 'pen', b: 'pen', e: 'eraser', w: 'wb', u: 'box', l: 'line', t: 'text', m: 'sel', o: 'move', v: 'move', h: 'hand' };
   const lk = k.toLowerCase();
   if (e.shiftKey && lk === 'w') { e.preventDefault(); edSetTool('wr'); return; }
+  if (e.shiftKey && lk === 'm') { e.preventDefault(); edSetTool('lasso'); return; }
   if (e.shiftKey && lk === 't') { e.preventDefault(); edSetTool('balloon'); return; }
   if (map[lk] && !e.altKey) { e.preventDefault(); edSetTool(map[lk]); }
 }
@@ -1835,14 +2309,31 @@ const A = {
     if (!it) return;
     change(() => {
       // Two pages become one spread and keep both of their tracker pages. The last page becomes a spread on its own.
-      if (nx && nx.span !== 2) { const refs = [it.ref, nx.ref].filter(Boolean); B.items.splice(k, 2, newItem(refs[0] || null, { id: it.id, span: 2, ref2: refs[1] || null })); }
-      else it.span = 2;
-    }, 'Made a spread');
+      if (nx && nx.span !== 2) {
+        const refs = [it.ref, nx.ref].filter(Boolean), a = artOf(it), b = artOf(nx);
+        const sp = newItem(refs[0] || null, { id: it.id, span: 2, ref2: refs[1] || null });
+        // The left page's picture stays on the left and the right page's goes on the right. Drawings keep their spots.
+        if (a.pic) { sp.pic = a.pic; if (a.crop) sp.crop = a.crop; if (b.pic) { sp.pic2 = b.pic; if (b.crop) sp.crop2 = b.crop; } }
+        else if (b.pic) { sp.pic = b.pic; if (b.crop) sp.crop = b.crop; }
+        const marks = (a.ed || []).concat((b.ed || []).map(m => edShift(m, PAGE_W, 0)));
+        if (marks.length) sp.ed = marks;
+        if (it.st) sp.st = it.st;
+        B.items.splice(k, 2, sp);
+      } else it.span = 2;
+    }, it.vers || (nx && nx.vers) ? "Made a spread. The pages' other versions didn't come along, and Undo brings them back." : 'Made a spread');
   },
   'split': () => {
     const k = selIndex(), it = B.items[k];
     if (!it || it.span !== 2) return;
-    change(() => { B.items.splice(k, 1, newItem(it.ref, { id: it.id }), newItem(it.ref2)); }, 'Split the spread into two pages');
+    change(() => {
+      // Two pictures go one on each page. A wide picture stays on the first page. Drawings go to the page they're on.
+      const a = { id: it.id }, b = {};
+      if (it.pic) { a.pic = it.pic; if (it.pic2 && it.crop) a.crop = it.crop; }
+      if (it.pic2) { b.pic = it.pic2; if (it.crop2) b.crop = it.crop2; }
+      (it.ed || []).forEach(m => { const bx = edBounds(m), right = bx.x + bx.w / 2 >= PAGE_W; (right ? (b.ed || (b.ed = [])) : (a.ed || (a.ed = []))).push(right ? edShift(m, -PAGE_W, 0) : m); });
+      if (it.st) a.st = it.st;
+      B.items.splice(k, 1, newItem(it.ref, a), newItem(it.ref2, b));
+    }, it.vers ? "Split the spread into two pages. Its other versions didn't come along, and Undo brings them back." : 'Split the spread into two pages');
   },
   'plan': el => { const it = selItem(); if (!it) return; const v = el.dataset.v; change(() => { it.plan = it.plan === v ? '' : v; }); },
   'ghost-fill': () => { if (!sel || sel.kind !== 'ghost') return; const at = sel.at; sel = null; addAt(at, 'Page added'); },
@@ -1868,7 +2359,9 @@ const A = {
       const art = new Map();
       B.items.forEach(it => {
         const a = artOf(it);
-        if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, ed: it.span === 2 ? undefined : a.ed } : a);
+        if (it.st) a.st = it.st;
+        if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; }
+        if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st } : a);
         if (it.ref2 && it.pic2) art.set(it.ref2, { pic: a.pic2, crop: a.crop2 });
       });
       B.items = []; B.cut = []; reconcile();
@@ -1876,6 +2369,12 @@ const A = {
     }, 'Started over from the tracker');
     note = ''; sel = null; render();
   },
+  // ---- marks, turns, looks ----
+  'mark': el => { const it = selItem(), v = el.dataset.v; if (!it || !MARKS[v]) return; const off = it.st === v; change(() => { if (off) delete it.st; else it.st = v; }, off ? 'Took the mark off' : `Marked ${MARKS[v].name}`); },
+  'turn': el => { const key = el.dataset.v, on = B.turns.includes(key); change(() => { if (on) B.turns = B.turns.filter(t => t !== key); else B.turns.push(key); }, on ? 'Took the star off that page turn' : 'Marked a good page turn'); },
+  'extras-toggle': () => { B.showExtras = !B.showExtras; save(); render(); },
+  'look': el => { look.look = el.dataset.v; saveLook(); },
+  'pat': el => { look.pat = el.dataset.v; saveLook(); },
   // ---- the page editor ----
   'draw': () => { const it = selItem(); if (it) openEditor(it.id); },
   'ed-done': () => closeEditor(),
@@ -1892,6 +2391,12 @@ const A = {
   'ed-words': () => { if (ed.sel) edWords(ed.sel); },
   'ed-words-done': () => edWordsDone(),
   'ed-del': () => edDelete(),
+  'ed-copy': () => edCopy(false),
+  'ed-cut': () => edCopy(true),
+  'ed-whiteout': () => edWhiteout(),
+  'ed-unselect': () => edUnselect(),
+  'ed-close-lasso': () => edCloseLasso(),
+  'ed-paste': () => edPaste(),
   // ---- pictures ----
   'pics-add': () => { const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
   'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
@@ -1951,6 +2456,11 @@ document.addEventListener('change', e => {
   if (el.name === 'impmode') { imp.mode = el.value; const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
   if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
+  if (el.dataset && el.dataset.f === 'ver') {
+    const inEd = !!el.closest('#ed'), it = inEd ? edItem() : selItem(), v = el.value;
+    if (!it || v === 'cur') return;
+    if (!verAction(it, v, inEd)) { el.value = 'cur'; render(); if (inEd) edBuild(); }
+  }
 });
 
 /* ================= keys ================= */
@@ -1980,6 +2490,7 @@ document.addEventListener('keydown', e => {
   if (mod && (k === 'c' || k === 'C') && it) { e.preventDefault(); clip = { item: Object.assign({}, it), cut: false }; toast('Copied. Paste puts a new page after the one you pick.'); return; }
   if (mod && (k === 'x' || k === 'X') && it) {
     e.preventDefault();
+    if (locked(it)) { lockedNote(it); return; }
     const at = selIndex();
     clip = { item: Object.assign({}, it), cut: true };
     change(() => { B.items.splice(at, 1); }, 'Cut. Paste puts it after the page you pick.');
@@ -2018,6 +2529,7 @@ function startDrag() {
   if (!press || drag) return;
   const it = B.items.find(i => i.id === press.id), src = document.querySelector(`.tile.story[data-id="${press.id}"]`);
   if (!it || !src) { press = null; return; }
+  if (locked(it)) { press = null; lockedNote(it); return; }
   const r = src.getBoundingClientRect(), ghost = src.cloneNode(true);
   ghost.classList.add('dragging'); ghost.classList.remove('sel');
   ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
@@ -2109,7 +2621,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Asks the browser to keep this site's storage, since boards and pictures live only here until syncing comes.
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id) };
+window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
