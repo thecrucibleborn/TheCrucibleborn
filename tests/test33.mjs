@@ -36,6 +36,9 @@ async function context(dev) {
   return { ctx, page };
 }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
+const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); if (await b.count()) { await (tap ? b.tap() : b.click()); await page.waitForTimeout(120); } };
+const openSet = async (page, tap) => { const b = page.locator('[data-a="set-open"]'); await (tap ? b.tap() : b.click()); await page.waitForTimeout(450); };
+const closeSet = async page => { const b = page.locator('#set [data-a="set-close"]'); if (await b.count()) { await b.click(); await page.waitForTimeout(200); } };
 const items = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board.items)));
 const marks = (page, k = 0) => page.evaluate(k => JSON.parse(JSON.stringify(window.__thumbthumb.board.items[k].ed || [])), k);
 async function at(page, fx, fy) { const b = await page.locator('#edstage .edpage').boundingBox(); return { x: b.x + b.width * fx, y: b.y + b.height * fy }; }
@@ -58,35 +61,40 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   ok('the colors start blue, with diagonal lines behind', JSON.stringify(await lookNow()) === '["blue","lines"]', await lookNow());
   const hdr = await page.evaluate(() => getComputedStyle(document.querySelector('#hdr')).backgroundImage);
   ok('the header has the lines too', /linear-gradient/.test(hdr));
-  await page.locator('[data-a="look"][data-v="mint"]').click(); await W(page);
-  await page.locator('[data-a="pat"][data-v="dots"]').click(); await W(page);
+  await openSet(page);
+  await page.locator('#set [data-a="look"][data-v="mint"]').click(); await W(page);
+  await page.locator('#set [data-a="pat"][data-v="dots"]').click(); await W(page);
   ok('picking Mint and Dots changes the page', JSON.stringify(await lookNow()) === '["mint","dots"]' && /radial-gradient/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)));
   await page.reload(); await W(page, 900);
   ok('and the choice keeps after a reload', JSON.stringify(await lookNow()) === '["mint","dots"]');
-  await page.locator('[data-a="pat"][data-v="plain"]').click(); await W(page);
+  await openSet(page);
+  await page.locator('#set [data-a="pat"][data-v="plain"]').click(); await W(page);
   ok('Plain takes the background pattern away', await page.evaluate(() => getComputedStyle(document.body).backgroundImage) === 'none');
-  await page.locator('[data-a="look"][data-v="blue"]').click(); await page.locator('[data-a="pat"][data-v="lines"]').click(); await W(page);
+  await page.locator('#set [data-a="look"][data-v="blue"]').click(); await page.locator('#set [data-a="pat"][data-v="lines"]').click(); await W(page);
 
   // extras
   const boardText = () => page.locator('#board').textContent();
   ok('extras pages show to start', (await boardText()).includes('Compendium'));
   const side0 = await page.evaluate(() => window.__thumbthumb.layout().slots.filter(e => e.t === 'story').map(e => e.side).join(''));
-  await page.locator('[data-a="extras-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="extras-toggle"]').click(); await W(page);
   ok('the extras switch hides them', !(await boardText()).includes('Compendium') && await page.evaluate(() => window.__thumbthumb.board.showExtras === false));
   const side1 = await page.evaluate(() => window.__thumbthumb.layout().slots.filter(e => e.t === 'story').map(e => e.side).join(''));
   ok('hiding them keeps every page on the same side', side0 === side1, [side0, side1]);
   ok('the cover switch is separate', await page.evaluate(() => window.__thumbthumb.board.showWrap !== false) && (await boardText()).includes('Cover'));
-  await page.locator('[data-a="extras-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="extras-toggle"]').click(); await W(page);
+  await closeSet(page);
 
   // marks
   await page.locator('#board .tile.story[data-k="1"]').click(); await W(page);
-  ok('the bar has the four marks', await page.locator('#bar [data-a="mark"]').count() === 4);
+  await tab(page, 'outlines');
+  ok('the Outlines tab has all eight outlines', await page.locator('#bar [data-a="mark"]').count() === 8);
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page);
   let it = (await items(page))[1];
   ok('Needs work marks the page with an orange ring and a sign', it.st === 'fix' && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 1);
   await page.locator('#bar [data-a="mark"][data-v="keep"]').click(); await W(page);
   it = (await items(page))[1];
   ok('a page has one mark at a time', it.st === 'keep');
+  await tab(page, 'layout');
   ok("Perfect, don't move turns off Earlier and Later", await page.locator('#bar [data-a="move"][data-d="-1"]').isDisabled() && await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled());
   const order0 = (await items(page)).map(x => x.id).join();
   await page.keyboard.press('Shift+ArrowRight'); await W(page);
@@ -94,11 +102,13 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   const tA = await page.locator('#board .tile.story[data-k="1"]').boundingBox(), tB = await page.locator('#board .tile.story[data-k="3"]').boundingBox();
   await dragPx(page, { x: tA.x + tA.width / 2, y: tA.y + tA.height / 2 }, { x: tB.x + tB.width / 2, y: tB.y + tB.height / 2 }, 14);
   ok('dragging it does nothing too', (await items(page)).map(x => x.id).join() === order0);
+  await tab(page, 'outlines');
   await page.locator('#bar [data-a="mark"][data-v="keep"]').click(); await W(page);
+  await tab(page, 'layout');
   ok('tapping the same mark takes it off', !(await items(page))[1].st && !(await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled()));
 
   // good-turn stars
-  const stars = page.locator('#board .turnstar');
+  const stars = page.locator('#board .turnstar.turn');
   ok('a faint star sits between openings', await stars.count() >= 3);
   await stars.nth(1).click(); await W(page);
   let turns = await page.evaluate(() => window.__thumbthumb.board.turns.slice());
@@ -110,6 +120,7 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   // versions from the bar
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
   await page.evaluate(() => { const it = window.__thumbthumb.board.items[0]; it.ed = [{ id: 'e1', t: 'pen', c: '#3d2b56', s: 9, p: [100, 100, 300, 300] }]; window.__thumbthumb.saveNow(); });
+  await tab(page, 'art');
   await page.locator('#bar select[data-f="ver"]').selectOption('blank'); await W(page);
   it = (await items(page))[0];
   ok('New version, blank keeps the old one and starts clean', it.vn === 'Version 2' && it.vers.length === 1 && it.vers[0].name === 'Version 1' && it.vers[0].ed.length === 1 && !it.ed);
@@ -130,6 +141,7 @@ let fileJSON = null;
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   const side = await page.locator('#ed .edside').boundingBox(), st = await page.locator('#edstage').boundingBox();
   ok('the tools stand on the left on an iPad', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2, { side, st });
@@ -254,7 +266,8 @@ let fileJSON = null;
   await page.keyboard.press('Escape'); await W(page);
   ok('the board shows the pasted piece on its tile', await page.locator('#board .tile.story[data-k="1"] svg.ink image').count() === 1);
   const dl = page.waitForEvent('download');
-  await page.locator('[data-a="file-save"]').click();
+  await openSet(page);
+  await page.locator('#set [data-a="file-save"]').click();
   const file = await (await dl).path();
   fileJSON = JSON.parse(fs.readFileSync(file, 'utf8'));
   const ids = (fileJSON.pics || []).map(x => x.id);
@@ -268,14 +281,15 @@ let fileJSON = null;
   const { ctx, page } = await context({ viewport: { width: 1100, height: 820 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   fs.writeFileSync('/tmp/tt31/pieces.json', JSON.stringify(fileJSON));
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-a="file-open"]').click()]);
+  await openSet(page);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#set [data-a="file-open"]').click()]);
   await chooser.setFiles('/tmp/tt31/pieces.json');
   ok('opening the file brings the pieces along', await until(page, () => { const it = window.__thumbthumb.board.items[1]; return it && it.ed && it.ed.some(e => e.t === 'img'); }, null, 6000));
   await W(page, 600);
   const keys = await page.evaluate(() => window.__thumbthumb.picKeys());
   ok('they land in this device\'s pictures', fileJSON.pics.every(x => keys.includes(x.id)));
   ok('and show on the tile', await until(page, () => !!document.querySelector('#board .tile.story[data-k="1"] svg.ink image')));
-  ok('the toast only counts real pictures', !(await page.locator('#toast').textContent()).includes('picture'));
+  ok('the toast only counts real pictures', !/\d+ pictures?/.test(await page.locator('#toast').textContent()));
   await ctx.close();
 }
 
@@ -286,6 +300,7 @@ let fileJSON = null;
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p.x, y: p.y, id: i })) });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('#board .tile.story[data-k="0"]').tap(); await W(page);
+  await tab(page, 'art', true);
   await page.locator('#bar [data-a="draw"]').tap(); await W(page, 500);
   const bar = await page.locator('#ed .edbar').boundingBox();
   const vh = page.viewportSize().height;

@@ -33,6 +33,9 @@ async function context(dev) {
   return { ctx, page };
 }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
+const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); if (await b.count()) { await (tap ? b.tap() : b.click()); await page.waitForTimeout(120); } };
+const openSet = async (page, tap) => { const b = page.locator('[data-a="set-open"]'); await (tap ? b.tap() : b.click()); await page.waitForTimeout(450); };
+const closeSet = async page => { const b = page.locator('#set [data-a="set-close"]'); if (await b.count()) { await b.click(); await page.waitForTimeout(200); } };
 const marks = (page, k = 0) => page.evaluate(k => JSON.parse(JSON.stringify(window.__thumbthumb.board.items[k].ed || [])), k);
 // A point on the page, from 0 to 1 across and down.
 async function at(page, fx, fy) { const b = await page.locator('#edstage .edpage').boundingBox(); return { x: b.x + b.width * fx, y: b.y + b.height * fy }; }
@@ -47,6 +50,7 @@ async function drag(page, a, b, steps = 8) {
   const { ctx, page } = await context({ viewport: { width: 1200, height: 860 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
+  await tab(page, 'art');
   ok('a picked page has Draw, even with no picture', await page.locator('#bar [data-a="draw"]').count() === 1);
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   ok('Draw opens the page editor on that page', await page.locator('#ed:not([hidden]) .edtitle').textContent() === 'Page 1');
@@ -142,6 +146,7 @@ async function drag(page, a, b, steps = 8) {
   const { ctx, page } = await context({ viewport: { width: 1200, height: 860 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 400);
   await drag(page, [0.2, 0.2], [0.4, 0.3]); await drag(page, [0.2, 0.5], [0.4, 0.6]);
   await page.keyboard.press('Escape'); await W(page, 300);
@@ -158,6 +163,7 @@ async function drag(page, a, b, steps = 8) {
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p.x, y: p.y, id: i })) });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('#board .tile.story[data-k="0"]').tap(); await W(page);
+  await tab(page, 'art', true);
   await page.locator('#bar [data-a="draw"]').tap(); await W(page, 500);
   const tb = await page.locator('#ed .edbar').boundingBox();
   ok('on a phone the tools fit at the bottom', tb.y + tb.height <= 844 && tb.height < 170, tb);

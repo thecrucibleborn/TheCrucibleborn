@@ -58,6 +58,9 @@ async function context(dev) {
   return { ctx, page };
 }
 const W = (page, ms) => page.waitForTimeout(ms || 250);
+const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); if (await b.count()) { await (tap ? b.tap() : b.click()); await page.waitForTimeout(120); } };
+const openSet = async (page, tap) => { const b = page.locator('[data-a="set-open"]'); await (tap ? b.tap() : b.click()); await page.waitForTimeout(450); };
+const closeSet = async page => { const b = page.locator('#set [data-a="set-close"]'); if (await b.count()) { await b.click(); await page.waitForTimeout(200); } };
 const board = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
 const keys = page => page.evaluate(() => window.__thumbthumb.picKeys());
 async function pick(page, files, button) {
@@ -86,7 +89,9 @@ async function waitDone(page, n) {
   await W(page, 400);
   ok('the tiles show them', await page.locator('#board .tile.story.hasart .art img').count() === 6 && (await page.locator('#board .tile.story .art img').first().getAttribute('src')).startsWith('blob:'));
   ok('the hello card goes away', await page.locator('.card.hello').count() === 0);
-  ok('and the issue card says how many pictures are here', (await page.locator('main .fine', { hasText: 'pictures on this device' }).textContent()).startsWith('6 pictures on this device'));
+  await openSet(page);
+  ok('and Settings says how many pictures are here', (await page.locator('#set .fine', { hasText: 'pictures on this device' }).textContent()).startsWith('6 pictures on this device'));
+  await closeSet(page);
   // The same file again reuses the pictures.
   await pick(page, DIR + '/thumbs.pdf', '.addend [data-a="pics-add"]');
   await W(page, 1200);
@@ -97,6 +102,7 @@ async function waitDone(page, n) {
   // Crop every single page. (The import picks the first page it used, so start from nothing picked.)
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 500);
   ok('Crop opens the picture with a box', await page.locator('#crop .cropstage img').count() === 1 && await page.locator('#crop .cropbox').count() === 1);
   const before = await page.locator('#crop .cropbox').boundingBox();
@@ -113,6 +119,7 @@ async function waitDone(page, n) {
   ok('and every tile shows it', /width:1\d\d\.\d+%/.test(st), st);
   // One page's own crop, then the whole picture on another
   await page.locator('#board .tile.story[data-k="1"]').click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 400);
   ok('the crop box says the page uses the crop for every single page', (await page.locator('#crop .fine').textContent()).startsWith('This page uses the crop for every single page.'));
   await page.locator('#crop input[data-f="cropsize"]').fill('600'); await page.locator('#crop input[data-f="cropsize"]').dispatchEvent('input'); await W(page);
@@ -120,6 +127,7 @@ async function waitDone(page, n) {
   b = await board(page);
   ok('Use on this page only gives that page its own crop', b.items[1].crop && b.items[1].crop.w > 0.55 && b.items[1].crop.w < 0.65 && !b.items[2].crop);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 300);
   await page.locator('#crop [data-a="crop-none"]').click(); await W(page, 300);
   ok('Show the whole picture works for one page', (await board(page)).items[2].crop === 'all');
@@ -138,7 +146,9 @@ async function waitDone(page, n) {
   // A spread of two tall pictures
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page);
+  await tab(page, 'layout');
   await page.locator('#bar [data-a="join"]').click(); await W(page, 300);
+  await tab(page, 'art');
   await pick(page, [DIR + '/half-1.jpg', DIR + '/half-2.jpg'], '#bar [data-a="pic-new"]');
   await W(page, 900);
   ok('a picked page starts the pictures there', (await page.locator('#imp select[data-f="imp-on"]').inputValue()) === '2');
@@ -151,6 +161,7 @@ async function waitDone(page, n) {
   // Take a picture off, then undo
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator(`#board .tile.story[data-id="${b.items[4].id}"]`).click(); await W(page);
+  await tab(page, 'art');
   await page.locator('#bar [data-a="pic-off"]').click(); await W(page, 300);
   ok('Take the picture off works', !(await board(page)).items[4].pic);
   await page.keyboard.press('Control+z'); await W(page, 300);
@@ -162,8 +173,9 @@ async function waitDone(page, n) {
   // The project file carries the pictures
   await page.locator('#bar [data-a="desel"]').click().catch(() => {});
   await W(page, 200);
-  ok('the switch for pictures in the file is on', await page.locator('.tg[data-a="file-pics"].on').count() === 1);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a="file-save"]').click()]);
+  await openSet(page);
+  ok('the switch for pictures in the file is on', await page.locator('#set .tg[data-a="file-pics"].on').count() === 1);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#set [data-a="file-save"]').click()]);
   const path = DIR + '/board.json';
   await dl.saveAs(path);
   const file = JSON.parse(fs.readFileSync(path, 'utf8'));
@@ -175,7 +187,8 @@ async function waitDone(page, n) {
   const two = await context({ viewport: { width: 1200, height: 900 } });
   await two.page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(two.page, 900);
   ok('a fresh browser starts with no pictures', (await keys(two.page)).length === 0);
-  const [ch] = await Promise.all([two.page.waitForEvent('filechooser'), two.page.locator('[data-a="file-open"]').click()]);
+  await openSet(two.page);
+  const [ch] = await Promise.all([two.page.waitForEvent('filechooser'), two.page.locator('#set [data-a="file-open"]').click()]);
   await ch.setFiles(path);
   for (let i = 0; i < 80 && (await board(two.page)).items.length !== 7; i++) await W(two.page, 250);
   const b2 = await board(two.page);
@@ -184,9 +197,11 @@ async function waitDone(page, n) {
   ok('and the tiles show them', await two.page.locator('#board .tile.story .art img').count() === 8);
   // Clearing out unused pictures, after a reload so undo can't need them anymore
   await two.page.locator('#board .tile.story[data-k="0"]').click(); await W(two.page);
+  await tab(two.page, 'art');
   await two.page.locator('#bar [data-a="pic-off"]').click(); await W(two.page, 400);
   await two.page.reload(); await W(two.page, 1200);
-  await two.page.locator('[data-a="pics-clean"]').click(); await W(two.page, 800);
+  await openSet(two.page);
+  await two.page.locator('#set [data-a="pics-clean"]').click(); await W(two.page, 800);
   ok('Clear out removes the picture no board uses', (await keys(two.page)).length === 7);
   await two.ctx.close();
 }
@@ -201,6 +216,7 @@ async function waitDone(page, n) {
   await page.locator('#imp [data-a="imp-go"]').tap(); await waitDone(page);
   await W(page, 500);
   await page.screenshot({ path: DIR + '/phone-board.png' });
+  await tab(page, 'art', true);
   ok('on a phone, the import picks page 1 and the bar has Crop', await page.locator('#bar [data-a="crop-open"]').count() === 1);
   await page.locator('#bar [data-a="crop-open"]').tap(); await W(page, 500);
   const box = await page.locator('#crop .cropbox').boundingBox(), stage = await page.locator('#crop .cropstage').boundingBox();

@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test33.mjs` make up their own data, so they run without them.
+  `test34.mjs` make up their own data, so they run without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 - `thumbthumb/app.html` is ThumbThumb, the pacing board, at
@@ -197,18 +197,43 @@ as:
   `test32.mjs` covers it, with a pencil sent through CDP.
 - ThumbThumb phase 4, on the board: five color sets and four backgrounds
   (`thumbthumb-look` in localStorage, set on `<html>` as `data-look` and
-  `data-pat`; blue with diagonal lines to start). A switch hides the extras
-  pages (`B.showExtras`), separate from the cover switch, and hidden pages
-  keep their place so no page changes sides. Page marks are `it.st` (`keep`,
-  `fix`, `move`, `cut`), shown as a colored ring plus a sign so color isn't
-  the only cue. `keep` (Perfect, don't move) locks the page: Earlier and
-  Later turn off, and dragging, Shift + arrows and cutting it out stop with a
-  note. Good page turns are `B.turns`, a list of keys like `a1>b2` (the
-  ids of the pages on either side of the turn), shown as stars between
-  openings. Versions: the page shows one version, and the others wait in
+  `data-pat`; blue with diagonal lines to start), used by the editor's
+  stage too. Settings (the gear at the top, `#set`) holds the cover and
+  extras switches, the colors, the project file, the pictures on the device
+  and Start over. A switch hides the extras pages (`B.showExtras`),
+  separate from the cover switch, and hidden pages keep their place so no
+  page changes sides. Outlines (page marks) are `it.st`: `keep`, `fix`,
+  `move`, `cut`, `split`, `spread`, `squeeze` and `script`, shown as a
+  colored ring plus a sign so color isn't the only cue. `keep` (Perfect,
+  don't move) locks the page: Earlier and Later turn off, and dragging,
+  Shift + arrows and cutting it out stop with a note. A picked page's bar
+  has three tabs (`thumbthumb-bartab` remembers the last): Layout (moves,
+  new pages, spreads, Delete), Art (versions, Draw, picture and crop) and
+  Outlines (the key, tap to assign). Stars are `B.turns`, a list of keys
+  like `a1>b2` for the two pages they sit between: a page turn (in the gap
+  after a spread) or the two facing pages of a spread (in the middle). They
+  sit on the bottom edge of the spreads; at the end of a row the turn star
+  tucks into the spread's corner (`markRowEnds`). Flip through shows the
+  star for the turn into the pages on screen, and it can be tapped there.
+  A tile that moved away from its neighbors gets a tag like "was 4" (a link
+  icon and its tracker page). `movedSet` finds them: the longest run of
+  pages still in tracker order stays untagged, so pages that only shifted
+  because others came in or went out in front of them don't get one. Versions: the page shows one version, and the others wait in
   `it.vers` (up to 11, each `{id, name, pic, pic2, crop, crop2, ed}`), with
   the shown one's name in `it.vn`. The version menu sits in a picked page's
   bar and in the editor's top bar (an icon with a badge on a phone).
+- ThumbThumb layouts: a board shows one layout (`B.items`, `B.cut`,
+  `B.turns`, named `B.ln`, id `B.lid`) and keeps up to 11 more in `B.lays`.
+  The menu at the top makes a copy, makes one in the tracker's order (each
+  tracker page keeps its picture, drawing, outline and versions), switches,
+  renames and deletes (Delete asks). Each layout is a full copy, so its
+  drawings are its own. Each layout keeps its own undo while the page is
+  open (`histBy`); layout actions aren't undo steps. Crops, colors and
+  switches belong to the whole board. Project files carry every layout, and
+  opening one is a single undo step for the whole board (`snapFull`).
+- ThumbThumb crop box: Center it, and a choice of moving both ways, side to
+  side or up and down (`thumbthumb-cropaxis`). Center follows that choice.
+  Shift while dragging keeps a drag to one way.
 - ThumbThumb phase 4, in the editor: on screens 700 px and wider the tools
   stand in a column on the left; phones keep them at the bottom. Box select
   (M) and Point lasso (Shift + M: tap points, tap the first to close, or
@@ -224,7 +249,8 @@ as:
   degrees with Shift). The copy lasts for the tab (`thumbthumb-clip` in
   sessionStorage). Pieces count as in use wherever an `img` edit, a version,
   the editor's undo or the copy waiting to paste refers to them, and project
-  files always carry them. `test33.mjs` covers phase 4.
+  files always carry them. `test33.mjs` covers phase 4, and `test34.mjs`
+  its second round (Settings, tabs, outlines, stars, tags, layouts, crop).
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -251,10 +277,14 @@ The tracker grew over a long chat. To carry on somewhere fresh:
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
 - ThumbThumb (renamed from Thumby): phase 1, the board, came out with version
-  18. Phases 2 (pictures), 3 (drawing) and 4 (looks, marks, turn stars,
-  versions, the left tool column, selection with copy and paste) are out
-  too. Phase 5 (sync, Send this order to the tracker and printable pacing
-  cards, maybe drafts of a whole board) comes next. All the phases are planned in her
+  18. Phases 2 (pictures), 3 (drawing) and 4 (looks, outlines, stars,
+  page versions, layouts, Settings at the top, tabs in the bar, the left
+  tool column, selection with copy and paste) are out too. Phase 5 (sync,
+  Send this order to the tracker with a preview, and printable pacing
+  cards) comes next. "Send this order" is the remedy for her question about
+  tracker info following a moved page: tiles already carry their tracker
+  page by id, and sending the order rewrites the tracker's page order so the
+  notes, stages and touch-ups move for real. All the phases are planned in her
   Claude doc "Next up: the pacing board and small
   tracker fixes" (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her
   answers: she works on an iPad with a pencil and a computer (and sometimes

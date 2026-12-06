@@ -46,6 +46,9 @@ async function context(dev, seed) {
   return { ctx, page };
 }
 const W = (pg, ms) => pg.waitForTimeout(ms || 250);
+const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); if (await b.count()) { await (tap ? b.tap() : b.click()); await page.waitForTimeout(120); } };
+const openSet = async (page, tap) => { const b = page.locator('[data-a="set-open"]'); await (tap ? b.tap() : b.click()); await page.waitForTimeout(450); };
+const closeSet = async page => { const b = page.locator('#set [data-a="set-close"]'); if (await b.count()) { await b.click(); await page.waitForTimeout(200); } };
 
 // ================= the tracker gives pages ids =================
 {
@@ -170,10 +173,12 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
   ok('Split turns the spread back into two pages', b.items[1].span === 1 && b.items[1].ref === 'giss1-1' && b.items[2].ref === 'giss1-2');
 
   // cover and insert, size
-  await page.locator('#main [data-a="wrap-toggle"]').click(); await W(page);
+  await openSet(page);
+  await page.locator('#set [data-a="wrap-toggle"]').click(); await W(page);
   const op1 = page.locator('#board .open').filter({ has: tileOf(2) });
   ok('hiding the cover and insert keeps page 1 on the right', await page.locator('#board .tile.fixed').count() === 1 && (await page.locator('#board .open').first().locator('.tile').nth(0).getAttribute('class')).includes('none'));
-  await page.locator('#main [data-a="wrap-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="wrap-toggle"]').click(); await W(page);
+  await closeSet(page);
   const w0 = (await tileOf(2).boundingBox()).width;
   await page.locator('#hdr input[data-f="zoom"]').fill('80'); await W(page);
   const w1 = (await tileOf(2).boundingBox()).width;
@@ -194,14 +199,15 @@ const W = (pg, ms) => pg.waitForTimeout(ms || 250);
 
   // project file
   const dlP = page.waitForEvent('download');
-  await page.locator('#main [data-a="file-save"]').click();
+  await openSet(page);
+  await page.locator('#set [data-a="file-save"]').click();
   const dl = await dlP;
   const path = '/home/claude/cbp/shots/thumby-board.json';
   await dl.saveAs(path);
   const fs = await import('node:fs');
   const saved = JSON.parse(fs.readFileSync(path, 'utf8'));
   ok('Download saves the board as a file', saved.thumby === 1 && saved.issue === 'iss1' && saved.board.items.length === (await TB()).items.length && /^ThumbThumb Issue 1 \d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-  await page.locator('#main [data-a="restart"]').click(); await W(page, 300);
+  await page.locator('#set [data-a="restart"]').click(); await W(page, 300);
   b = await TB();
   ok('Start over goes back to the tracker order', JSON.stringify(b.items.map(i => i.ref)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && b.cut.length === 0);
   await page.setInputFiles('#openfile', path); await W(page, 500);
