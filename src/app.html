@@ -90,7 +90,7 @@ svg{display:block}
 .stat span{font-size:12.5px;line-height:1.2;color:var(--ink2)}
 
 /* issue cards */
-.issues{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.issues{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 18px}
 @media(min-width:700px){.issues{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .icard{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;color:inherit;text-decoration:none}
 .icard:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -180,7 +180,8 @@ svg{display:block}
 .pnchev{width:14px;height:14px;flex:none;color:var(--ink2)}
 .pnchev svg{width:100%;height:100%}
 .pnl.open .pnchev{transform:rotate(180deg)}
-.fxmini{min-width:20px;height:20px;padding:0 5px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px}
+.fxmini{height:22px;padding:0 7px 0 3px;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--hot);border-radius:7px}
+.fxmini svg{width:15px;height:15px;flex:none}
 .pnst{display:flex;gap:5px;flex:none}
 .pst{width:40px;height:40px;padding:4px;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:11px;cursor:pointer}
 .pst svg{width:100%;height:100%;opacity:.3;filter:grayscale(1)}
@@ -820,6 +821,11 @@ button.mb:active{transform:translate(1px,1px)}
 .limrow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:600}
 .limrow input{width:78px;padding:6px 8px;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:#fff;border:var(--b);border-radius:12px}
 .limtips{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fmtkey{width:100%;margin-top:8px;border-collapse:collapse;font-size:14px;line-height:1.35}
+.fmtkey td{padding:6px 6px;vertical-align:top;border-bottom:1.5px solid rgba(61,43,86,.15)}
+.fmtkey td:first-child{width:42%;padding-left:0}
+.fmtkey code{display:inline-block;padding:2px 6px;font:600 13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:6px;overflow-wrap:anywhere}
+.fmtkey td:last-child{color:var(--ink2)}
 .limtip{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--yellowpale);border:2px solid var(--ink);border-radius:12px}
 .limtip p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.35;color:var(--ink2)}
 .limtip b{font-weight:650;color:var(--ink)}
@@ -1072,10 +1078,13 @@ const DEFAULT_PAPERS = [
   ['salmon', 'Salmon', '#ffb7a1'], ['orange', 'Orange', '#ffa552'], ['gray', 'Gray', '#d6d6dc'], ['tan', 'Tan', '#e6cfa3']
 ];
 
-const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
+// Version 18: each story page has an id that moves with it, so Thumby (the pacing board) can tell pages apart.
+const newPage = () => ({ id: 'g' + uid(), d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
+const okPageId = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
+function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; while (seen && seen.has(id)) id = `g${issueId}-${i + 1}${'abcdefghijklmnopqrstuvwxyz'[k++ % 26]}${k > 26 ? k : ''}`; return id; }
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 17;
+const SCHEMA = 18;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1144,7 +1153,7 @@ function normPage(p) {
   // sk marks stages a page doesn't need (a silent page with no lettering). They count as done.
   const sk = {};
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
-  const out = withPic({ d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
+  const out = withPic({ id: okPageId(p.id), d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
   if (typeof p.script === 'string' && p.script.trim()) out.script = p.script.slice(0, 20000);
   // big: a big moment, like a reveal, for the page-turn planner. nowc: don't flag this page as wordy.
   if (p.big) out.big = true;
@@ -1158,7 +1167,11 @@ function normIssue(src, n) {
   o.title = String(o.title || '');
   o.pages = clamp(parseInt(o.pages, 10) || 0, 0, 400);
   o.pg = (Array.isArray(o.pg) ? o.pg : []).slice(0, o.pages).map(normPage);
-  while (o.pg.length < o.pages) o.pg.push(newPage());
+  while (o.pg.length < o.pages) o.pg.push(Object.assign(newPage(), { id: '' }));
+  // Version 18: pages saved before ids get one made from the issue and the page's place, so every device makes the same
+  // ones. Thumby makes them the same way.
+  const seen = new Set();
+  o.pg.forEach((p, i) => { if (!p.id || seen.has(p.id)) p.id = pageIdFor(o.id, i, seen); seen.add(p.id); });
   const ex = {};
   if (o.ex && typeof o.ex === 'object') for (const k in o.ex) {
     const e = o.ex[k] || {};
@@ -2179,7 +2192,7 @@ function storyCard(iss, S, pm) {
   const clearBtn = sync.viewOnly ? '' : `<button class="btn warn small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button>${sync.token ? `<button class="btn ghost small stack" data-a="rs-open" data-i="${iss.n}">Go back in time<small>Checkpoints and earlier saves</small></button>` : ''}`;
   const body = view === 'script' ? `${scriptPanel(iss)}<div class="btnrow">${clearBtn}</div>` : view === 'turns' ? turnsPanel(iss, pm) : `${chips}${hint}${note}
     ${view === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>`}
-    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>${clearBtn}</div>
+    <div class="btnrow">${f ? `<button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button>` : ''}${thumbyBtn(iss)}<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>${clearBtn}</div>
     <p class="fine">To change the page count, go to <button class="linkbtn" data-a="goto" data-t="print" data-k="i-count">Pages and sheets on the Print tab</button>. To take out one page, open it and use Delete this page at the bottom.</p>`;
   return sec('i-story', ICON.thumbs, 'Story', body, { badge: `${Math.floor(S.storyDone)}/${S.storyTotal} steps`, tools });
 }
@@ -2187,6 +2200,9 @@ function storyCard(iss, S, pm) {
 // places on the story paper are left-hand pages: readers see those first, right after turning. Extras before the story
 // move every story page over one, which flips the sides.
 const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length + i + 1) % 2 === 0 ? 'l' : 'r');
+// Thumby, the pacing board, is its own page on the site. It reads this issue's pages and shows their progress.
+const thumbyHref = iss => `../thumby/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
+const thumbyBtn = iss => (iss.pages && !sync.viewOnly ? `<a class="btn blue small stack" href="${thumbyHref(iss)}">Open in Thumby<small>Plan the page order on a board</small></a>` : '');
 function turnsPanel(iss, pm) {
   const c = colorsOf(iss), hex = hexOf(c.story) || '#fff', seq = [];
   FRONT.filter(id => slotOn(iss, id)).forEach(id => seq.push({ other: true, lab: SLOT[id] ? shortSlot(id) : 'Cover' }));
@@ -2208,7 +2224,7 @@ function turnsPanel(iss, pm) {
   const sum = bigs.length ? `<ul class="turnsum">${bigs.map(({ i }) => pageSide(iss, i) === 'l'
       ? `<li class="l">${ICON.star}<span><b>Page ${i + 1}</b> is a left-hand page. It shows right after a page turn.</span></li>`
       : `<li class="r">${ICON.papers}<span><b>Page ${i + 1}</b> is a right-hand page, so readers can spot it while they read ${i > 0 && pageSide(iss, i - 1) === 'l' ? `page ${i}` : 'the page next to it'}. Adding or cutting a page before it would move it to the left.</span></li>`).join('')}</ul>` : '';
-  return `<p class="fine" style="margin-top:0">Tap a page to mark a big moment, like a reveal, and tap again to unmark it. A left-hand page (L) is the first thing a reader sees after turning, so a big moment there stays hidden until the turn. On a right-hand page (R), it can get spotted early. This follows the page count and any extras up front.</p>
+  return `${thumbyBtn(iss) ? `<div class="btnrow" style="margin:0 0 10px">${thumbyBtn(iss)}</div>` : ''}<p class="fine" style="margin-top:0">Tap a page to mark a big moment, like a reveal, and tap again to unmark it. A left-hand page (L) is the first thing a reader sees after turning, so a big moment there stays hidden until the turn. On a right-hand page (R), it can get spotted early. This follows the page count and any extras up front.</p>
     <div class="turns">${rows.join('')}</div>${sum}`;
 }
 // A short label for an extras page, like Comp 2, the way the book map and the sheets show it.
@@ -2730,8 +2746,8 @@ function numWord(t) {
 }
 const SNUM = '(\\d{1,3}|[a-z]+(?:[\\s-][a-z]+)?)';
 const PSEP = '(&|and|\\+|/|,|-|\u2013|\u2014|to|thru|through)';
-const HEAD_RE = new RegExp(`^\\s*pages?\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?\\s*(?:\\([^)]*\\))?\\s*[:.]?\\s*$`, 'i');
-const NOTE_RE = new RegExp(`^\\s*(pages?\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?)(?:\\s*,\\s*((?:p|panels?)\\s?\\d{1,2}(?:\\s*\\.\\s*\\d{1,2})?))?\\s*:\\s*(\\S.*)$`, 'i');
+const HEAD_RE = new RegExp(`^\\s*(?:pages?|pgs?\\.?)\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?\\s*(?:\\([^)]*\\))?\\s*[:.]?\\s*$`, 'i');
+const NOTE_RE = new RegExp(`^\\s*((?:pages?|pgs?\\.?)\\s*${SNUM}(?:\\s*${PSEP}\\s*${SNUM})?)(?:\\s*,\\s*((?:p|panels?)\\s?\\d{1,2}(?:\\s*\\.\\s*\\d{1,2})?))?\\s*:\\s*(\\S.*)$`, 'i');
 const CHAP_RE = new RegExp(`^\\s*(?:chapter|issue|ch\\.?)\\s*#?\\s*${SNUM}\\s*[:.]?\\s*$`, 'i');
 // The page numbers a heading covers: PAGE 5 is [5], PAGE 16 & 17 is [16, 17], PAGES 6-8 is [6, 7, 8].
 function pageNums(x, sep, y) {
@@ -2929,6 +2945,20 @@ function impGo(iss, plan, text, mode) {
     ${String(text || '').trim() || iss.script ? `<div class="btnrow center"><button class="btn ghost small" data-a="imp-clear" data-i="${iss.n}">${iss.script ? 'Keep the script I have' : 'Empty the paste box'}</button></div>` : ''}
     ${sync.token ? '<p class="fine">Scripts sync to your public GitHub repo with the rest of your progress. The tracker hides them from visitors.</p>' : ''}`;
 }
+// Version 18: a key to the script format, on the Script tab. It lists what the whole-script paste understands.
+const FORMAT_KEY = [
+  ['CHAPTER 3', 'Above page 1. Gets checked against the issue number.'],
+  ['Page 20: a note', 'Above page 1. Goes into page 20\'s Notes. "Pages 6 to 8:" goes on all three.'],
+  ['PAGE 1', 'Starts a page, on a line by itself. PG 1 works too.'],
+  ['PAGE 16 & 17', 'A two-page spread.'],
+  ['P1 FULL', 'Panel 1. Words after the number show up as its tag.'],
+  ['P2.5', 'An extra panel squeezed in after panel 2.'],
+  ['AIM: words', 'A balloon. Its words count toward the page.'],
+  ['CAPTION: words', 'A caption. NARRATION and TEXT work too, and count the same way.'],
+  ['SFX: BOOM', 'A sound effect. It gets counted, but not as words.']
+];
+const formatKey = () => miniTwirl('fmtkey', 'Format key', `<table class="fmtkey">${FORMAT_KEY.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join('')}</table>
+  <p class="fine">Nothing else can share a line with PAGE 1, so a note like "splash page" goes on the next line, or in brackets: PAGE 1 (splash). A line like "P3 thru P6 small squares" reads as a note about those panels, not a panel. The rest of what's above page 1 can go into the issue's Notes, with the switch that shows up after you paste.</p>`);
 // The Script tab of Story. Before a script is added it's a paste box. After, it's the whole script in a box you can
 // scroll and edit like notes, with a way to update the pages when it changes.
 function scriptPanel(iss) {
@@ -2943,11 +2973,13 @@ function scriptPanel(iss) {
       ${editing ? '<p class="fine">Changes save as you type. Tap Done, then you can update the pages from it.</p>' : `<div class="btnrow"><button class="btn ghost small" data-a="imp-new" data-i="${iss.n}">Paste a new version</button></div>
       ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
       ${letterBlock(iss)}
+      ${formatKey()}
       ${list}`;
   }
   return `${iss.script ? `<div class="impwarn"><b>This issue already has a script.</b><p>Adding this one replaces it. Tap Keep the script I have to go back.</p></div>` : ''}
     <p class="hint">Paste the script for the whole issue and each page gets its part. A line like PAGE 5 or PAGE 16 &amp; 17, on its own, starts each page. Lines that start with P1, P2 and so on count as panels.</p>
     <div class="btnrow"><button class="btn blue small" data-a="imp-paste" data-i="${iss.n}">Paste from the clipboard</button></div>
+    ${formatKey()}
     <label class="field"><span>Or paste it here</span><textarea class="imptext" data-f="imptext" data-i="${iss.n}" rows="6" spellcheck="false" autocomplete="off" placeholder="PAGE 1&#10;P1 FULL&#10;What happens in the first panel">${esc(text)}</textarea></label>
     <div class="impbox" data-i="${iss.n}" data-mode="add">${impBox(iss, impPlan(iss, text, o), o, text, 'add')}</div>
     ${text.trim() ? '' : letterBlock(iss)}
@@ -3490,7 +3522,7 @@ function panelSection(p) {
   const rows = p.pn.map((x, k) => {
     const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id, ch = chunks[k];
     return `<li class="pnl${isOpen ? ' open' : ''}"><div class="pnrow">
-        <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${ch && ch.tag ? `<span class="pntag">${esc(trimTo(ch.tag, 16))}</span>` : ''}${fxOpen ? `<span class="fxmini">${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
+        <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${ch && ch.tag ? `<span class="pntag">${esc(trimTo(ch.tag, 16))}</span>` : ''}${fxOpen ? `<span class="fxmini" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${ICON.brush}${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
         <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
       ${isOpen ? `<div class="pnbody">${ch && (ch.text || ch.tag) ? `<div class="pnlabel">From the script</div><div class="pnscript"><b>${esc(ch.mark)}</b>${ch.text ? `\n${hiMark(ch.text, ui.find)}` : ''}</div>` : ''}<div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');

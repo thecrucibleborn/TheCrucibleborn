@@ -25,13 +25,18 @@ on the `tracker-data` branch.
   own data, so it runs without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
+- `thumby/app.html` is Thumby, the pacing board, at
+  https://www.thecrucibleborn.com/thumby/. `build.mjs` builds it into
+  `dist/thumby/` with the same font.
 
 ## Publishing a change
 
 1. Edit `src/app.html`.
 2. Run `node build.mjs`.
 3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
-   they changed) into the `progress/` folder on `main`, then push `main`.
+   they changed) into the `progress/` folder on `main`. For Thumby, copy
+   `dist/thumby/index.html` and `dist/thumby/sw.js` into `thumby/`. Then
+   push `main`.
    If the Pages run says "try again later", wait a couple of minutes and
    rerun it.
 
@@ -103,6 +108,22 @@ as:
   can be turned off in Settings. Version 16 also added a Step-back check
   stage, and version 17 takes it back out, along with its checks, Not needed
   marks and logged steps (`GONE_STAGES_17`).
+- Version 18 gives every story page an `id` that moves with it. Pages saved
+  before that get `g<issue id>-<place>` (so `g4wv5uyr-3` is the third page of
+  that issue), the same on every device. New pages get `g` plus a random id.
+  Thumby makes old ids the same way, so both agree before the tracker saves.
+- The whole-script paste also takes `PG 5` as a page line, and the Script tab
+  has a Format key (`FORMAT_KEY`).
+- Thumby reads the tracker's copy in this browser (same site, same
+  localStorage) and the copy on GitHub, and uses whichever has the newer
+  `updatedAt`. It never writes to the tracker yet. Each issue's board saves in
+  IndexedDB (`thumby` database, key `<project id>:<issue id>`): `items` are
+  story pages (`ref` is a tracker page id, `ref2` the second page of a spread,
+  `plan` is splash, breath or chart for new pages) and `cut` lists tracker
+  pages taken off the board, so they don't come back. Pages new in the
+  tracker go on the end. The page a spread needs in front of it is worked out
+  on the fly, never saved. Project files are the same board as JSON with
+  `thumby: 1`. `test28.mjs` covers the ids and Thumby.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -128,10 +149,22 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   numbered items.
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
-- Next up after version 17: the pacing board, planned in her Claude doc
-  "Next up: the pacing board and small tracker fixes"
-  (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Version 17 did the
-  three small fixes in that doc.
-- Still open: a reorganization plan for the whole app (proposed, waiting on a
-  yes), plus two ideas parked for later: importing crit notes and an ashcan
-  feedback tally.
+- Thumby phase 1 (the board) is out with version 18. Phases 2 to 5 (pictures,
+  drawing, selection, sync and sending the order back) are planned in her
+  Claude doc "Next up: the pacing board and small tracker fixes"
+  (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her answers: the name
+  is Thumby, she works on an iPad with a pencil and a computer (and sometimes
+  her phone), keys should follow Clip Studio Paint with P to draw, pictures
+  sync through a separate GitHub repo, tiles show the tracker's stage
+  progress, no beat titles (just page numbers), and yes to a one-way "Send
+  this order to the tracker" with a preview.
+- Next: linking her Google Doc master script through a Google Apps Script web
+  app. Her setup steps are in the Claude doc "Linking the master script to the
+  tracker" (https://claude.ai/artifact/17iNkPgiKDfZrJvt1xNhNs). The web app
+  answers with `{ name, read, tabs: [{ id, title, text }] }`. The link should
+  stay in localStorage on each device, never in progress.json.
+- Still open: the reorganization plan for the whole app (waiting on a yes;
+  she asked whether issue Notes can stay on the Checklist tab and whether the
+  Page turns view is still needed now that Thumby shows the book), plus two
+  ideas parked for later: importing crit notes and an ashcan feedback
+  tally.

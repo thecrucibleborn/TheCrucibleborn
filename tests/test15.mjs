@@ -23,7 +23,7 @@ const toastText = () => page.locator('#toast').textContent();
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
 let st = await S();
-ok('migrates to the newest version', st.v === 17, st.v);
+ok('migrates to the newest version', st.v === 18, st.v);
 ok('titles off for her project', st.projects[0].titles === false);
 ok('pages get an empty skip map', st.projects[0].issues[0].pg.every(p => p.sk && !Object.keys(p.sk).length));
 ok('old Panels tab opens Pages in list view', await page.locator('.tabbtn.on').textContent() === 'Pages' && await page.locator('.plist').count() === 1);
@@ -166,7 +166,7 @@ ok('title box is back', await page.locator('input[data-f="title"]').count() === 
 // reload keeps everything
 await page.reload(); await W(400);
 st = await S();
-ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 17);
+ok('skip survives a reload', st.projects[0].issues[0].pg[17].sk.pencils === true && st.v === 18);
 ok('undo starts empty after a reload', await page.locator('#undo.show').count() === 0);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED', 'ERR', JSON.stringify(errs));
 await browser.close();

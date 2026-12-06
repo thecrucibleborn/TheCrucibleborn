@@ -13,6 +13,10 @@ const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/ho
 const font = fs.readFileSync(fontPath).toString('base64');
 const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
+// Thumby, the pacing board, builds into dist/thumby/ and goes in thumby/ on main.
+const thumbyDist = path.join(dist, 'thumby');
+fs.mkdirSync(thumbyDist, { recursive: true });
+fs.writeFileSync(path.join(thumbyDist, 'index.html'), fs.readFileSync(path.join(root, 'thumby/app.html'), 'utf8').replace('__FONT__', font));
 
 // ---- icon art (same ink bottle mascot as the app) ----
 const INK = '#3d2b56';
@@ -69,14 +73,14 @@ fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
 // the last copy it kept. It only handles the tracker's own files; GitHub requests go straight through. The cache name
 // changes with every build, so old copies get cleared out.
 const stamp = Date.now().toString(36);
-fs.writeFileSync(path.join(dist, 'sw.js'), `// Keeps the progress tracker opening without signal.
-const CACHE = 'cb-tracker-${stamp}';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const swFor = (what, prefix, files) => `// Keeps ${what} opening without signal.
+const CACHE = '${prefix}-${stamp}';
+const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('cb-tracker-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('${prefix}-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -88,5 +92,8 @@ self.addEventListener('fetch', e => {
     return res;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });
-`);
-console.log('built', fs.readdirSync(dist).map(f => f + ' ' + fs.statSync(path.join(dist, f)).size).join(', '));
+`;
+fs.writeFileSync(path.join(dist, 'sw.js'), swFor('the progress tracker', 'cb-tracker', ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png']));
+fs.writeFileSync(path.join(thumbyDist, 'sw.js'), swFor('Thumby', 'cb-thumby', ['./', './index.html']));
+const sizes = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f + ' ' + fs.statSync(path.join(dir, f)).size).join(', ');
+console.log('built', sizes(dist), '| thumby:', sizes(thumbyDist));

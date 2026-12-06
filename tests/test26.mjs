@@ -262,7 +262,7 @@ await page.locator('#sheet [data-a="rs-back"]').tap(); await W(page, 300);
 await page.locator("#sheet .sh-head .close").tap(); await W(page, 300);
 await page.evaluate(() => window.__cbp.push()); await W(page, 800);
 const saved = JSON.parse(saves[0].text);
-ok('the save on GitHub is version 17 and keeps the checkpoint', saved.v === 17 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
+ok('the save on GitHub is version 18 and keeps the checkpoint', saved.v === 18 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
 
 // ---- the page screenshot tab ----
 await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 600);

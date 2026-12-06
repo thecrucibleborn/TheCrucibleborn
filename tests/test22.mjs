@@ -40,7 +40,7 @@ const mid = async sel => { const b = await page.locator(sel).first().boundingBox
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/3'); await W(500);
 let st = await S();
-ok('newest version', st.v === 17, st.v);
+ok('newest version', st.v === 18, st.v);
 ok('the old guide link moves to the site', st.projects[0].guide === 'https://www.thecrucibleborn.com/print-guide/', st.projects[0].guide);
 
 // The parser on her Issue 3 script
