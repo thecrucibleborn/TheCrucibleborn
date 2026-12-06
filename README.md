@@ -38,7 +38,8 @@ on the `tracker-data` branch.
 2. Run `node build.mjs`.
 3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
    they changed) into the `progress/` folder on `main`. For ThumbThumb, copy
-   everything in `dist/thumbthumb/` into `thumbthumb/`. The forwarding page
+   everything in `dist/thumbthumb/` into `thumbthumb/` (with its `pdfjs/`
+   folder). The forwarding page
    in `dist/thumby/` goes into `thumby/` and rarely changes. Then push `main`.
    If the Pages run says "try again later", wait a couple of minutes and
    rerun it.
@@ -158,6 +159,27 @@ as:
   on the fly, never saved. Project files are the same board as JSON with
   `thumby: 1`. `test28.mjs` covers the ids and ThumbThumb, and that the old
   address forwards.
+- ThumbThumb pictures (phase 2): Add pictures takes a PDF (read with pdf.js)
+  or PNG and JPEG files, sorted by name. Each page becomes a JPEG about 1,600
+  px on the long side plus a 440 px copy for the board, on white. They live in
+  the `pics` store of the `thumby` IndexedDB (version 2), keyed
+  `<first 20 hex of the file's SHA-256>-<page>`, so the same file again reuses
+  them. Pictures go on the pages in order from a picked page (a spread takes
+  one wide picture or two tall ones, `pic` and `pic2`; extra pictures become
+  new pages at the end) or as new pages after a picked page (a wide picture
+  becomes a spread). A page's own crop is `crop`/`crop2` (a box from 0 to 1 in
+  the picture, or `'all'`); otherwise `B.crops.single` or `B.crops.spread`
+  applies. The crop box keeps the trim shape (6 5/8 × 10 1/4, doubled for a
+  wide spread picture). "Crop every single page like this" clears the single
+  pages' own crops. The project file carries the pictures as data URLs when
+  its switch is on. "Clear out pictures no board uses" checks every board on
+  the device and the undo history. pdf.js is Mozilla's legacy build 6.2.108,
+  kept in `thumbthumb/pdfjs/` with its license, renamed from `.mjs` to `.js`
+  so GitHub Pages serves it as a script, and cached by the service worker.
+  `test31.mjs` makes its own PDF and pictures.
+- Board items also keep `ed`, a page's drawing (phase 3): edits in page units
+  (1,000 across a page, 2,000 across a spread, 1,547 down). `normEdits`
+  checks them and `edSVG` draws them, on tiles too.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

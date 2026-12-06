@@ -44,7 +44,7 @@ svg{display:block}
 .tbtn.blue{background:var(--blue)}
 .zoom{flex:1;min-width:150px;display:flex;align-items:center;gap:8px;padding:4px 12px;font-size:14px;font-weight:650;background:rgba(255,255,255,.85);border:2px solid var(--ink);border-radius:99px}
 .zoom input{flex:1;min-width:60px;accent-color:var(--hot)}
-#main{max-width:1180px;margin:0 auto;padding:16px 12px calc(150px + var(--safe-b))}
+#main{max-width:1180px;margin:0 auto;padding:16px 12px calc(var(--barh,130px) + 20px + var(--safe-b))}
 .card{background:#fff;border:var(--b);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin:0 0 16px}
 .card h3{margin:0 0 6px;font-size:18px;font-weight:650}
 .fine{font-size:14px;line-height:1.4;color:var(--ink2);margin:8px 0 0}
@@ -82,6 +82,52 @@ svg{display:block}
 #dropmark{position:fixed;z-index:80;width:6px;margin-left:-3px;background:var(--hot);border:2px solid var(--ink);border-radius:99px;pointer-events:none;display:none}
 body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .addend{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+/* pictures on tiles: the picture fills the page, and the number, star and bar sit on top */
+.tile .art{position:absolute;inset:0;display:flex;overflow:hidden;border-radius:4.5px;background:var(--c,#fff)}
+.tile .art .half{position:relative;flex:1;min-width:0;overflow:hidden}
+.tile .art.two .half+.half{border-left:1.5px solid rgba(61,43,86,.4)}
+.tile .art img{position:absolute;max-width:none;max-height:none;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.tile .art .half.missing{display:grid;place-items:center;padding:6px;background:repeating-linear-gradient(-45deg,#fff 0 7px,var(--lilac) 7px 14px)}
+.tile .art .half.missing em{font-size:clamp(8px,calc(var(--tw) * .1),13px);font-style:normal;font-weight:600;color:var(--ink2)}
+.tile .art .ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tile.hasart{background:var(--c,#fff);justify-content:flex-start}
+.tile.hasart.isnew{border-style:dashed}
+.tile.hasart .num{position:absolute;top:4%;left:5%;z-index:2;min-width:1.7em;padding:.08em .32em;font-size:clamp(10px,calc(var(--tw) * .13),20px);line-height:1.1;background:#fff;border:2px solid var(--ink);border-radius:99px}
+.tile.hasart .dots,.tile.hasart .lab,.tile.hasart .sub{display:none}
+.tile.hasart .pbar,.tile.hasart .star,.tile.hasart .early-dot{z-index:2}
+.tile.hasart .early-dot{top:auto;bottom:calc(8% + clamp(9px,calc(var(--tw) * .1),15px));left:5%}
+.tile.hasart .pct{z-index:2;left:auto;right:6%;width:auto;padding:0 .3em;background:#fff;border:1.5px solid var(--ink);border-radius:99px}
+.tiny .tile.hasart .num{top:3%;left:4%;border-width:1.5px;font-size:10px}
+.hello{display:flex;gap:14px;align-items:flex-start;background:var(--bluepale)}
+.hello b{display:block;font-size:17px;font-weight:650}
+.hello p{margin:4px 0 10px;font-size:14.5px;line-height:1.4}
+.helloic{width:48px;height:48px;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.helloic svg{width:36px;height:36px}
+.btn svg{width:20px;height:20px}
+.linkbtn{padding:0;font:inherit;font-weight:650;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:0;cursor:pointer}
+/* overlays: adding pictures and the crop box */
+.over{position:fixed;inset:0;z-index:65;overflow:auto;background:var(--cream);padding:calc(var(--safe-t) + 12px) 14px calc(var(--safe-b) + 18px)}
+.over[hidden]{display:none}
+.overhead{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto 12px}
+.overhead b{flex:1;font-size:20px;font-weight:650}
+.overbody{max-width:760px;margin:0 auto}
+.impline{margin:0 0 10px;font-size:15.5px;overflow-wrap:anywhere}
+.impline b{font-weight:650}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;margin:0 0 10px;background:#fff;border:2px solid var(--ink);border-radius:14px;cursor:pointer}
+.radio.on{background:var(--yellowpale)}
+.radio input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--hot)}
+.radio b{font-weight:650}
+.radio small{display:block;margin-top:5px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+.radio select{margin:4px 0 0;padding:5px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
+.prog{height:16px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--hot);transition:width .25s}
+.cropstage{position:relative;max-width:100%;margin:6px auto 0;overflow:hidden;border:2px solid var(--ink);border-radius:6px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+.cropstage img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.cropbox{position:absolute;box-sizing:border-box;border:2.5px solid #fff;outline:2px solid var(--ink);box-shadow:0 0 0 9999px rgba(61,43,86,.55);cursor:move;touch-action:none}
+.cropbox .grip{position:absolute;right:-13px;bottom:-13px;width:28px;height:28px;background:var(--hot);border:2.5px solid var(--ink);border-radius:50%;cursor:nwse-resize;touch-action:none}
+.cropsize{display:flex;align-items:center;gap:10px;max-width:420px;margin:14px auto 0;font-size:14.5px;font-weight:650}
+.cropsize input{flex:1;accent-color:var(--hot)}
+.btnrow.col{flex-direction:column;align-items:stretch;max-width:420px;margin-left:auto;margin-right:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);text-decoration:none;background:var(--pink);border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
 .btn svg{width:18px;height:18px}
 .btn:active{transform:translate(2px,2px);box-shadow:none}
@@ -135,7 +181,9 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .flipbook .tile{cursor:default}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-body.hasbar #toast{bottom:calc(150px + var(--safe-b))}
+body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
+/* On a phone, each row of buttons in the bar scrolls sideways, so the bar covers less of the board. */
+@media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -145,9 +193,13 @@ body.hasbar #toast{bottom:calc(150px + var(--safe-b))}
 <main id="main"></main>
 <div id="bar" hidden></div>
 <div id="flip" hidden></div>
+<div id="imp" class="over" hidden></div>
+<div id="crop" class="over" hidden></div>
+<div id="ed" hidden></div>
 <div id="dropmark"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="openfile" accept=".json,application/json" hidden>
+<input type="file" id="picfile" accept="application/pdf,.pdf,image/png,image/jpeg,.png,.jpg,.jpeg" multiple hidden>
 <script>
 'use strict';
 /* ThumbThumb, the pacing board for The Crucibleborn's progress tracker. It reads each issue's pages from the tracker (the
@@ -203,7 +255,9 @@ const ICON = {
   spread: line('M7 12h16v26H7zM25 12h16v26H25z'),
   split: line('M6 12h14v26H6zM28 12h14v26H28z'),
   down: line('M24 8v24M14 23l10 10 10-10M10 40h28'),
-  up: line('M24 33V9M14 18l10-10 10 10M10 40h28')
+  up: line('M24 33V9M14 18l10-10 10 10M10 40h28'),
+  image: svg(`<rect x="7" y="10" width="34" height="28" rx="4" fill="#fff" ${SW}/><circle cx="17" cy="19" r="3.5" fill="#ffe55c" ${sw(2)}/><path d="M9 35l10-10 7 7 5-5 8 8" fill="none" ${sw(2.4)}/>`),
+  crop: line('M14 6v28h28M6 14h28v28')
 };
 
 /* ================= the tracker's pages ================= */
@@ -262,10 +316,14 @@ async function readRemote() {
 /* ================= boards ================= */
 // One board per issue. Each item is a story page: a tracker page (ref), a new page, or a two-page spread (span 2,
 // with ref2 for its second tracker page). Pages taken off the board are remembered in cut, so they don't come back.
+// A page can have a picture (pic, the picture's name in this browser's storage). A spread can have one wide picture,
+// or two single pages side by side (pic and pic2). crop and crop2 are a page's own crop: a box in the picture, from
+// 0 to 1 across and down, or 'all' for the whole picture. Otherwise the board's crops apply: single for single
+// pages, spread for wide pictures on spreads.
 let B = null, boardKey = '', sel = null, clip = null, note = '';
 const hist = { undo: [], redo: [] };
 const newItem = (ref, o) => Object.assign({ id: 'b' + uid(), ref: ref || null, ref2: null, span: 1, plan: '' }, o || {});
-function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], showWrap: true, zoom: defaultZoom(), at: 0 }; }
+function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], crops: { single: null, spread: null }, showWrap: true, zoom: defaultZoom(), at: 0 }; }
 function normBoard(b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.items)) return null;
   const ids = new Set(), refs = new Set();
@@ -275,9 +333,16 @@ function normBoard(b) {
     if (!id || ids.has(id)) id = 'b' + uid();
     ids.add(id);
     const span = +x.span === 2 ? 2 : 1;
-    return { id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' };
+    const it = { id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' };
+    const pc = okPic(x.pic), pc2 = span === 2 && pc ? okPic(x.pic2) : null;
+    if (pc) { it.pic = pc; const c = okCrop(x.crop); if (c) it.crop = c; }
+    if (pc2) { it.pic2 = pc2; const c = okCrop(x.crop2); if (c) it.crop2 = c; }
+    const ed = normEdits(x.ed);
+    if (ed.length) it.ed = ed;
+    return it;
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items, cut: (Array.isArray(b.cut) ? b.cut : []).map(okId).filter(Boolean), showWrap: b.showWrap !== false, zoom: clamp(b.zoom == null || isNaN(+b.zoom) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  const cr = b.crops && typeof b.crops === 'object' ? b.crops : {}, box = c => { const k = okCrop(c); return k && k !== 'all' ? k : null; };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items, cut: (Array.isArray(b.cut) ? b.cut : []).map(okId).filter(Boolean), crops: { single: box(cr.single), spread: box(cr.spread) }, showWrap: b.showWrap !== false, zoom: clamp(b.zoom == null || isNaN(+b.zoom) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 function reconcile() {
@@ -290,7 +355,7 @@ function reconcile() {
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
   return add.length > 0;
 }
-const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut });
+const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops });
 function change(fn, msg) {
   const before = snapItems();
   fn();
@@ -304,7 +369,7 @@ function change(fn, msg) {
   if (msg) toast(msg);
   return true;
 }
-function restoreSnap(s) { const o = JSON.parse(s); B.items = o.items; B.cut = o.cut; if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null; }
+function restoreSnap(s) { const o = JSON.parse(s); B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null; }
 function undoStep() { if (!hist.undo.length) return; hist.redo.push(snapItems()); restoreSnap(hist.undo.pop()); save(); render(); toast('Undone'); }
 function redoStep() { if (!hist.redo.length) return; hist.undo.push(snapItems()); restoreSnap(hist.redo.pop()); save(); render(); toast('Redone'); }
 
@@ -313,13 +378,19 @@ function redoStep() { if (!hist.redo.length) return; hist.undo.push(snapItems())
 // The storage and the project files keep the name from before ThumbThumb was renamed (thumby), so older boards and
 // files still open.
 let dbp = null;
+// Version 2 of the storage adds pictures. An older copy open in another tab holds the upgrade until it closes.
 function idb() {
   if (!dbp) dbp = new Promise((res, rej) => {
     if (!window.indexedDB) { rej(new Error('no indexedDB')); return; }
-    const r = indexedDB.open('thumby', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('boards');
-    r.onsuccess = () => res(r.result);
+    const r = indexedDB.open('thumby', 2);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('boards')) db.createObjectStore('boards');
+      if (!db.objectStoreNames.contains('pics')) db.createObjectStore('pics');
+    };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); res(db); };
     r.onerror = () => rej(r.error);
+    r.onblocked = () => toast('Close any other Thumby or ThumbThumb tabs, so this one can save');
   });
   return dbp;
 }
@@ -340,6 +411,470 @@ function save() { if (!B) return; B.at = Date.now(); clearTimeout(saveT); saveT 
 function saveNow() { clearTimeout(saveT); if (B && boardKey) return dbPut(boardKey, JSON.parse(JSON.stringify(B))); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else refreshLocal(); });
 window.addEventListener('pagehide', () => { saveNow(); });
+
+/* ================= pictures ================= */
+// A picture is one page's art: a PDF page, or a PNG or JPEG, made about 1,600 px on its long side, plus a small copy
+// for the board. Both stay in this browser's storage (IndexedDB) and never get uploaded. A picture is named by the file
+// it came from and its page in that file, so bringing in the same file again reuses what's there.
+const PIC_LONG = 1600, PIC_THUMB = 440, TRIM = 0.6463;
+const okPic = v => (typeof v === 'string' && /^[\w.-]{1,90}$/.test(v) ? v : null);
+function okCrop(c) {
+  if (c === 'all') return 'all';
+  if (!c || typeof c !== 'object') return null;
+  const n = k => (typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : NaN);
+  const x = n('x'), y = n('y'), w = n('w'), h = n('h');
+  if ([x, y, w, h].some(isNaN) || w < 0.02 || h < 0.02 || x < -0.002 || y < -0.002 || x + w > 1.002 || y + h > 1.002) return null;
+  const r = v => Math.round(clamp(v, 0, 1) * 10000) / 10000;
+  return { x: r(x), y: r(y), w: r(w), h: r(h) };
+}
+// Drawings on a page (phase 3) are a list of edits in the page's own units: 1,000 across a page (2,000 across a
+// spread) and 1,547 down, the shape of the trimmed page.
+const PAGE_W = 1000, PAGE_H = Math.round(1000 / TRIM);
+const PENS = ['#3d2b56', '#e8343b', '#ff8a1f', '#ffd21f', '#2fb45a', '#2f86e8', '#8a4fd8'];
+function normEdits(list) {
+  if (!Array.isArray(list)) return [];
+  const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, lo, hi) * 10) / 10 : null);
+  const out = [], ids = new Set();
+  for (const e of list.slice(0, 3000)) {
+    if (!e || typeof e !== 'object') continue;
+    let id = okId(e.id);
+    if (!id || ids.has(id)) id = 'e' + uid();
+    ids.add(id);
+    const s = num(e.s, 1, 400) || 8;
+    if (e.t === 'pen' || e.t === 'wb') {
+      const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 8000).map(v => num(v, -200, 2400)).filter(v => v != null);
+      if (pts.length < 2) continue;
+      if (pts.length % 2) pts.pop();
+      out.push(e.t === 'pen' ? { id, t: 'pen', c: PENS.includes(e.c) ? e.c : PENS[0], s, p: pts } : { id, t: 'wb', s, p: pts });
+    } else if (e.t === 'wr' || e.t === 'box' || e.t === 'text') {
+      const x = num(e.x, -200, 2400), y = num(e.y, -200, 2400), w = num(e.w, 1, 2600), h = num(e.h, 1, 2600);
+      if ([x, y, w, h].includes(null)) continue;
+      const o = { id, t: e.t, x, y, w, h };
+      if (e.t === 'box') o.s = s;
+      if (e.t === 'text') { o.v = String(e.v == null ? '' : e.v).slice(0, 400); o.b = e.b ? 1 : 0; }
+      out.push(o);
+    } else if (e.t === 'line') {
+      const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 4).map(v => num(v, -200, 2400));
+      if (pts.length !== 4 || pts.includes(null)) continue;
+      out.push({ id, t: 'line', s, p: pts });
+    }
+  }
+  return out;
+}
+async function picTx(mode, fn) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('pics', mode), st = tx.objectStore('pics');
+    let out;
+    Promise.resolve(fn(st, v => { out = v; })).catch(rej);
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error);
+    tx.onabort = () => rej(tx.error || new Error('aborted'));
+  });
+}
+const picPut = rec => picTx('readwrite', st => { st.put(rec, rec.id); });
+const picRead = id => picTx('readonly', (st, done) => { const q = st.get(id); q.onsuccess = () => done(q.result || null); });
+const picHas = id => picTx('readonly', (st, done) => { const q = st.count(id); q.onsuccess = () => done(q.result > 0); });
+const picKeys = () => picTx('readonly', (st, done) => { const q = st.getAllKeys(); q.onsuccess = () => done(q.result || []); });
+const picDrop = ids => picTx('readwrite', st => { ids.forEach(id => st.delete(id)); });
+
+// Pictures on screen use object URLs, made once per picture and kept while the page is open.
+const picCache = new Map();
+let picQueue = null;
+function pic(id) {
+  if (!id) return null;
+  const p = picCache.get(id);
+  if (p !== undefined) return p;
+  picCache.set(id, 'loading');
+  if (!picQueue) { picQueue = new Set(); setTimeout(loadPics, 0); }
+  picQueue.add(id);
+  return 'loading';
+}
+async function loadPics() {
+  const ids = picQueue ? [...picQueue] : [];
+  picQueue = null;
+  for (const id of ids) {
+    try { const r = await picRead(id); picCache.set(id, r ? picEntry(r) : 'missing'); } catch (e) { picCache.set(id, 'missing'); }
+  }
+  if (ids.length) render();
+}
+const picEntry = r => ({ w: r.w, h: r.h, thumb: URL.createObjectURL(r.thumb), full: URL.createObjectURL(r.full) });
+const picReady = p => !!(p && p !== 'loading' && p !== 'missing');
+const isWide = p => picReady(p) && p.w / p.h > 1.15;
+// How a page's picture shows. A spread shows one wide picture across both pages, or two single pages side by side.
+function picLayout(it) {
+  if (!it.pic) return null;
+  const a = pic(it.pic);
+  if (it.span === 2 && (it.pic2 || (picReady(a) && !isWide(a)))) return { two: true, a, b: it.pic2 ? pic(it.pic2) : null };
+  return { two: false, a };
+}
+// The crop a picture uses: its own, or the board's for that kind of page. Wide pictures on single pages show whole.
+function cropFor(it, which, p) {
+  const own = which === 2 ? it.crop2 : it.crop;
+  if (own) return own;
+  if (!picReady(p)) return null;
+  if (it.span === 2 && !it.pic2 && isWide(p)) return B.crops.spread;
+  return isWide(p) ? null : B.crops.single;
+}
+// Where the picture sits in a frame of the given shape (width over height), in percent of the frame.
+function placePic(p, crop, shape) {
+  if (crop && crop !== 'all') return { l: -crop.x / crop.w * 100, t: -crop.y / crop.h * 100, w: 100 / crop.w, h: 100 / crop.h };
+  const pr = p.w / p.h;
+  if (pr > shape) { const h = shape / pr * 100; return { l: 0, t: (100 - h) / 2, w: 100, h }; }
+  const w = pr / shape * 100;
+  return { l: (100 - w) / 2, t: 0, w, h: 100 };
+}
+function halfHTML(it, which, p, shape, big) {
+  if (p === 'loading') return '<span class="half"></span>';
+  if (!p) return '<span class="half empty"></span>';
+  if (p === 'missing') return '<span class="half missing"><em>Not on this device</em></span>';
+  const g = placePic(p, cropFor(it, which, p), shape), f = v => v.toFixed(3);
+  return `<span class="half"><img src="${big ? p.full : p.thumb}" alt="" draggable="false" decoding="async" style="left:${f(g.l)}%;top:${f(g.t)}%;width:${f(g.w)}%;height:${f(g.h)}%"></span>`;
+}
+function artHTML(it, big) {
+  const L = picLayout(it);
+  const ink = edHTML(it);
+  if (!L) return ink ? `<span class="art blank">${ink}</span>` : '';
+  if (L.two) return `<span class="art two">${halfHTML(it, 1, L.a, TRIM, big)}${halfHTML(it, 2, L.b, TRIM, big)}${ink}</span>`;
+  return `<span class="art">${halfHTML(it, 1, L.a, it.span === 2 ? TRIM * 2 : TRIM, big)}${ink}</span>`;
+}
+// Drawings show on the board as a drawing over the page, the same shape as the page.
+function edHTML(it) {
+  if (!it.ed || !it.ed.length) return '';
+  const W = it.span === 2 ? PAGE_W * 2 : PAGE_W;
+  return `<svg class="ink" viewBox="0 0 ${W} ${PAGE_H}" preserveAspectRatio="none" aria-hidden="true">${it.ed.map(edSVG).join('')}</svg>`;
+}
+
+// One edit as SVG, in the page's own units.
+const INKC = '#3d2b56';
+function wrapWords(text, w, h, fs0) {
+  let fs = fs0;
+  for (; fs >= 14; fs -= 2) {
+    const per = Math.max(1, Math.floor(w / (fs * 0.56))), lines = [];
+    String(text).split(/\n/).forEach(par => {
+      let cur = '';
+      par.split(/\s+/).filter(Boolean).forEach(word => {
+        while (word.length > per) { if (cur) { lines.push(cur); cur = ''; } lines.push(word.slice(0, per)); word = word.slice(per); }
+        if (!cur) cur = word; else if ((cur + ' ' + word).length <= per) cur += ' ' + word; else { lines.push(cur); cur = word; }
+      });
+      lines.push(cur);
+    });
+    if (lines.length * fs * 1.18 <= h || fs <= 14) return { fs, lines };
+  }
+  return { fs: 14, lines: [String(text)] };
+}
+function edSVG(e) {
+  const pts = a => { let d = `M${a[0]} ${a[1]}`; if (a.length === 2) return d + 'l0.1 0'; for (let i = 2; i < a.length; i += 2) d += `L${a[i]} ${a[i + 1]}`; return d; };
+  if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}" stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (e.t === 'wr') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>`;
+  if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
+  if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
+  if (e.t === 'text') {
+    const inW = e.b ? e.w * 0.72 : e.w - 24, inH = e.b ? e.h * 0.66 : e.h - 18, t = wrapWords(e.v || '', Math.max(10, inW), Math.max(10, inH), 40);
+    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * t.fs * 1.18 / 2 + t.fs * 0.35;
+    const shape = e.b ? `<ellipse cx="${cx}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
+    return `${shape}<text x="${cx}" y="${top}" font-size="${t.fs}" text-anchor="middle" fill="${INKC}" font-family="Fredoka, system-ui, sans-serif" font-weight="500">${t.lines.map((l, i) => `<tspan x="${cx}" dy="${i ? t.fs * 1.18 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+  }
+  return '';
+}
+
+/* ---- bringing pictures in ---- */
+const imp = { srcs: [], total: 0, mode: 'on', at: 0, busy: false, stop: false, done: 0, err: '' };
+let pdfjsP = null;
+function pdfjs() {
+  // pdf.js comes from the site itself (Mozilla's, under the Apache license), so imports work offline too. The files
+  // end in .js so GitHub Pages serves them as scripts.
+  if (!pdfjsP) pdfjsP = import(new URL('pdfjs/pdf.min.js', location.href).href).then(m => {
+    m.GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.js', location.href).href;
+    return m;
+  }).catch(e => { pdfjsP = null; throw e; });
+  return pdfjsP;
+}
+async function fileHash(buf, file) {
+  try {
+    if (crypto && crypto.subtle) {
+      const d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+      return Array.from(d.slice(0, 10), b => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) {}
+  let h = 2166136261;
+  const v = new Uint8Array(buf), step = Math.max(1, Math.floor(v.length / 200000));
+  for (let i = 0; i < v.length; i += step) h = Math.imul(h ^ v[i], 16777619) >>> 0;
+  return 'f' + h.toString(36) + v.length.toString(36);
+}
+const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+// Picks where the pictures go, then asks for files. The overlay opens once the files are read.
+function startImport(k, mode) {
+  if (imp.busy) return;
+  imp.mode = mode || 'on'; imp.at = clamp(k == null ? 0 : k, 0, Math.max(0, B.items.length - (imp.mode === 'after' ? 1 : 0)));
+  const f = $('#picfile'); f.value = ''; f.click();
+}
+async function readFiles(list) {
+  const files = [...list].filter(f => isPdf(f) || /^image\//.test(f.type) || /\.(png|jpe?g)$/i.test(f.name));
+  if (!files.length) { toast('Pick a PDF, or PNG or JPEG pictures'); return; }
+  files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+  closeImp();
+  imp.busy = true; imp.stop = false; imp.err = ''; imp.done = 0; imp.srcs = []; imp.total = 0;
+  openOver('imp'); renderImp('Reading the files…');
+  try {
+    for (const f of files) {
+      const buf = await f.arrayBuffer(), hash = await fileHash(buf, f);
+      if (isPdf(f)) {
+        const lib = await pdfjs();
+        const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+        imp.srcs.push({ kind: 'pdf', name: f.name, hash, doc, n: doc.numPages });
+        imp.total += doc.numPages;
+      } else {
+        imp.srcs.push({ kind: 'img', name: f.name, hash, file: f, n: 1 });
+        imp.total += 1;
+      }
+    }
+  } catch (e) {
+    imp.busy = false;
+    imp.err = /pdf/i.test(String(e && e.message)) || imp.srcs.length < files.length ? "That PDF wouldn't open. If it has a password, export it again without one." : "Those files wouldn't open.";
+    renderImp();
+    return;
+  }
+  imp.busy = false;
+  if (imp.total > 300) { imp.err = `That's ${imp.total} pages. ThumbThumb takes up to 300 at a time.`; }
+  renderImp();
+}
+function closeImp() {
+  imp.srcs.forEach(s => { if (s.doc) { try { s.doc.destroy(); } catch (e) {} } });
+  imp.srcs = []; imp.total = 0;
+  if (ui.over === 'imp') closeOver();
+}
+function impTarget() {
+  const L = layout(), items = L.slots.filter(e => e.t === 'story');
+  return { items, label: k => (items[k] ? itemLabel(items[k]) : '') };
+}
+function renderImp(busyText) {
+  const el = $('#imp');
+  if (!el || ui.over !== 'imp') return;
+  const names = imp.srcs.map(s => s.name);
+  const what = names.length === 1 ? names[0] : `${names.length} files`;
+  const head = `<div class="overhead"><b>Add pictures</b><button class="x" data-a="imp-close" aria-label="Close">${ICON.close}</button></div>`;
+  if (busyText || (imp.busy && !imp.done)) { el.innerHTML = `${head}<div class="overbody"><p class="fine">${esc(busyText || 'Reading the files…')}</p></div>`; return; }
+  if (imp.err) { el.innerHTML = `${head}<div class="overbody"><div class="note"><span>${esc(imp.err)}</span></div><div class="btnrow"><button class="btn" data-a="imp-pick">Pick other files</button><button class="btn ghost" data-a="imp-close">Close</button></div></div>`; return; }
+  if (imp.busy) {
+    const pc = imp.total ? Math.round(imp.done / imp.total * 100) : 0;
+    el.innerHTML = `${head}<div class="overbody"><p class="impline">Making page ${Math.min(imp.done + 1, imp.total)} of ${imp.total}…</p><div class="prog"><i style="width:${pc}%"></i></div><div class="btnrow"><button class="btn ghost" data-a="imp-stop">Stop</button></div><p class="fine">Pages that are done stay, even if you stop.</p></div>`;
+    return;
+  }
+  const T = impTarget(), n = T.items.length, opts = sel => T.items.map((e, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(itemLabel(e))}</option>`).join('');
+  const onAt = clamp(imp.at, 0, Math.max(0, n - 1)), afterAt = imp.mode === 'after' ? clamp(imp.at, 0, Math.max(0, n - 1)) : Math.max(0, n - 1);
+  const left = n - onAt, extra = Math.max(0, imp.total - left);
+  const rows = n ? `<label class="radio${imp.mode === 'on' ? ' on' : ''}"><input type="radio" name="impmode" value="on"${imp.mode === 'on' ? ' checked' : ''}><span><b>On the pages, in order, starting with</b> <select data-f="imp-on">${opts(onAt)}</select>
+        <small>${imp.total === 1 ? 'That page gets the picture.' : 'That page gets the first picture, the next page the second, and so on.'} A page that has a picture gets the new one.${extra && imp.mode === 'on' ? ` ${extra === 1 ? 'The last picture becomes a new page' : `The last ${extra} become new pages`} at the end.` : ''}</small></span></label>
+      <label class="radio${imp.mode === 'after' ? ' on' : ''}"><input type="radio" name="impmode" value="after"${imp.mode === 'after' ? ' checked' : ''}><span><b>As new ${plural(imp.total, 'page')}, after</b> <select data-f="imp-after">${opts(afterAt)}</select>
+        <small>A wide picture becomes a spread.</small></span></label>` : '<p class="fine">This board has no pages yet, so each picture becomes a new page. A wide one becomes a spread.</p>';
+  el.innerHTML = `${head}<div class="overbody"><p class="impline"><b>${esc(what)}</b> · ${imp.total} ${plural(imp.total, imp.srcs.some(s => s.kind === 'pdf') ? 'page' : 'picture')}</p>
+    ${rows}
+    <div class="btnrow"><button class="btn" data-a="imp-go">Add ${imp.total === 1 ? 'the picture' : `${imp.total} pictures`}</button><button class="btn ghost" data-a="imp-pick">Pick other files</button></div>
+    <p class="fine">Pictures stay on this device. The project file can carry them to another one.</p></div>`;
+}
+function canvasFor(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c; }
+const canvasBlob = (c, q) => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/jpeg', q));
+// The full picture and the board's small copy, both on white so see-through parts turn white.
+async function savePic(id, src, w, h, name, page) {
+  const k = Math.min(1, PIC_LONG / Math.max(w, h)), full = canvasFor(w * k, h * k);
+  full.getContext('2d').drawImage(src, 0, 0, full.width, full.height);
+  const t = Math.min(1, PIC_THUMB / Math.max(full.width, full.height)), th = canvasFor(full.width * t, full.height * t);
+  th.getContext('2d').drawImage(full, 0, 0, th.width, th.height);
+  const rec = { id, w: full.width, h: full.height, full: await canvasBlob(full, 0.86), thumb: await canvasBlob(th, 0.8), name: String(name || '').slice(0, 120), page, at: Date.now() };
+  full.width = full.height = th.width = th.height = 0;
+  await picPut(rec);
+  picForget(id);
+  return { id, w: rec.w, h: rec.h };
+}
+function picForget(id) { const p = picCache.get(id); if (picReady(p)) { URL.revokeObjectURL(p.thumb); URL.revokeObjectURL(p.full); } picCache.delete(id); }
+async function picSize(id) { try { const r = await picRead(id); return r ? { id, w: r.w, h: r.h } : null; } catch (e) { return null; } }
+async function loadImage(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (e) {} }
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); setTimeout(() => URL.revokeObjectURL(u), 1000); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('image')); }; im.src = u; });
+}
+async function runImport() {
+  if (imp.busy || !imp.total) return;
+  imp.busy = true; imp.stop = false; imp.done = 0; imp.err = '';
+  renderImp();
+  const made = [];
+  try {
+    for (const s of imp.srcs) {
+      for (let n = 1; n <= s.n && !imp.stop; n++) {
+        const id = `${s.hash}-${n}`;
+        let got = (await picHas(id).catch(() => false)) ? await picSize(id) : null;
+        if (!got && s.kind === 'pdf') {
+          const page = await s.doc.getPage(n), vp1 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: PIC_LONG / Math.max(vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+          got = await savePic(id, c, c.width, c.height, s.name, n);
+          c.width = c.height = 0;
+          try { page.cleanup(); } catch (e) {}
+        } else if (!got) {
+          const im = await loadImage(s.file);
+          got = await savePic(id, im, im.width || im.naturalWidth, im.height || im.naturalHeight, s.name, 1);
+          if (im.close) im.close();
+        }
+        made.push(got);
+        imp.done++;
+        renderImp();
+      }
+      if (imp.stop) break;
+    }
+  } catch (e) {
+    imp.err = made.length ? `Something went wrong after ${made.length} ${plural(made.length, 'page')}. Those went in.` : (/quota/i.test(String(e && (e.name + e.message))) ? "This device is out of room for pictures." : "Those pictures couldn't be made. Try a smaller PDF, or PNG or JPEG files.");
+  }
+  imp.busy = false;
+  if (made.length) {
+    let res = null;
+    change(() => { res = placePics(made, B.items.length ? imp.mode : 'after', imp.mode === 'after' ? imp.at : imp.at); }, `${made.length} ${plural(made.length, 'picture')} added. Undo takes ${made.length === 1 ? 'it' : 'them'} back.`);
+    if (res && res.first) { sel = { kind: 'item', id: res.first.id }; render(); scrollToSel(); }
+    storeInfo(true);
+  }
+  if (imp.err) renderImp(); else closeImp();
+}
+// Puts the pictures on the board: on the pages from k in order, or as new pages after k. Returns the first page used.
+function placePics(list, mode, k0) {
+  const wide = x => x.w / x.h > 1.15, fresh = x => newItem(null, wide(x) ? { span: 2, pic: x.id } : { pic: x.id });
+  if (mode === 'after' || !B.items.length) {
+    const add = list.map(fresh), at = B.items.length ? clamp(k0 + 1, 0, B.items.length) : 0;
+    B.items.splice(at, 0, ...add);
+    return { first: add[0] };
+  }
+  let k = clamp(k0, 0, B.items.length), half = false, first = null;
+  for (const x of list) {
+    const it = B.items[k];
+    if (!it) { const nw = fresh(x); B.items.push(nw); first = first || nw; k++; continue; }
+    first = first || it;
+    if (it.span === 2) {
+      if (half) { it.pic2 = x.id; delete it.crop2; half = false; k++; }
+      else { it.pic = x.id; delete it.pic2; delete it.crop; delete it.crop2; if (wide(x)) k++; else half = true; }
+    } else { it.pic = x.id; delete it.crop; k++; }
+  }
+  return { first };
+}
+
+/* ---- the crop box ---- */
+// The box keeps the shape of the trimmed page (two pages wide for a spread's wide picture). Dragging it moves it, and
+// the round handle or the slider sizes it.
+function cropShape(it, which, p) { return it.span === 2 && !it.pic2 && isWide(p) && which === 1 ? TRIM * 2 : TRIM; }
+function cropStart(it, which) {
+  const p = pic(which === 2 ? it.pic2 : it.pic);
+  if (!picReady(p)) return null;
+  const shape = cropShape(it, which, p), cur = cropFor(it, which, p);
+  if (cur && cur !== 'all') return cur;
+  return fitCrop({ x: 0, y: 0, w: 1, h: 1 }, p, shape, true);
+}
+// Keeps a box in the picture and in the right shape. A new box is as big as the picture allows, in the middle.
+function fitCrop(c, p, shape, centre) {
+  const maxW = Math.min(1, shape * p.h / p.w);
+  const w = clamp(c.w, 0.05, maxW), h = w * p.w / (shape * p.h);
+  let x = centre ? (1 - w) / 2 : c.x, y = centre ? (1 - h) / 2 : c.y;
+  return { x: clamp(x, 0, 1 - w), y: clamp(y, 0, 1 - h), w, h };
+}
+function openCrop(which) {
+  const it = selItem();
+  if (!it || !it.pic) return;
+  which = which === 2 && it.pic2 ? 2 : 1;
+  const c = cropStart(it, which);
+  if (!c) { toast("That picture isn't on this device"); return; }
+  ui.crop = { id: it.id, which, c };
+  openOver('crop');
+  renderCrop();
+}
+function renderCrop() {
+  const el = $('#crop'), cr = ui.crop, it = cr && B.items.find(i => i.id === cr.id);
+  if (!el || !it) { closeOver(); return; }
+  const p = pic(cr.which === 2 ? it.pic2 : it.pic), shape = cropShape(it, cr.which, p), L = layout(), e = L.slots.find(x => x.t === 'story' && x.it.id === it.id);
+  const spreadArt = shape > 1, own = cr.which === 2 ? it.crop2 : it.crop;
+  const maxW = Math.min(760, window.innerWidth - 28), maxH = Math.max(200, window.innerHeight - 330);
+  const dw = Math.round(Math.min(maxW, maxH * p.w / p.h)), maxBox = Math.min(1, shape * p.h / p.w);
+  const sideTabs = it.pic2 ? `<div class="kinds"><span>Which page?</span><button data-a="crop-side" data-v="1" class="${cr.which === 1 ? 'on' : ''}">Left</button><button data-a="crop-side" data-v="2" class="${cr.which === 2 ? 'on' : ''}">Right</button></div>` : '';
+  const uses = own === 'all' ? 'This page shows its whole picture now.' : own ? 'This page has its own crop.' : (spreadArt ? B.crops.spread : B.crops.single) ? `This page uses the crop for every ${spreadArt ? 'spread' : 'single page'}.` : 'No crop yet, so the whole picture shows.';
+  el.innerHTML = `<div class="overhead"><b>Crop ${esc(e ? itemLabel(e).toLowerCase() : 'this page')}</b><button class="x" data-a="crop-close" aria-label="Close">${ICON.close}</button></div>
+    <div class="overbody">${sideTabs}
+      <div class="cropstage" style="width:${dw}px"><img src="${p.full}" alt="" draggable="false"><div class="cropbox" data-crop="box"><span class="grip" data-crop="grip"></span></div></div>
+      <label class="cropsize"><span>Size</span><input type="range" min="50" max="${Math.round(maxBox * 1000)}" step="1" value="${Math.round(cr.c.w * 1000)}" data-f="cropsize" aria-label="Crop size"></label>
+      <p class="fine">${uses} The box keeps the shape of ${spreadArt ? 'two trimmed pages side by side' : 'your trimmed page'}. Drag it onto the crop line, and use the round handle or the slider to size it.</p>
+      <div class="btnrow col"><button class="btn" data-a="crop-all">Crop every ${spreadArt ? 'spread' : 'single page'} like this</button><button class="btn blue" data-a="crop-one">Use on this page only</button>${own !== 'all' ? '<button class="btn ghost" data-a="crop-none">Show the whole picture on this page</button>' : ''}</div>
+    </div>`;
+  cropDraw();
+}
+function cropDraw() {
+  const b = $('#crop .cropbox'), c = ui.crop && ui.crop.c;
+  if (b && c) Object.assign(b.style, { left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%' });
+}
+function cropPic() { const cr = ui.crop, it = cr && B.items.find(i => i.id === cr.id); return it ? { it, p: pic(cr.which === 2 ? it.pic2 : it.pic) } : null; }
+// "Every single page" or "every spread" clears the pages' own crops of that kind, so they all match. Undo brings
+// them back.
+function cropApply(kind) {
+  const cr = ui.crop, o = cropPic();
+  if (!o || !picReady(o.p)) return;
+  const { it, p } = o, shape = cropShape(it, cr.which, p), c = fitCrop(cr.c, p, shape), spreadArt = shape > 1;
+  if (kind === 'all') {
+    change(() => {
+      if (spreadArt) { B.crops.spread = c; B.items.forEach(x => { if (x.span === 2 && !x.pic2 && isWide(pic(x.pic))) delete x.crop; }); }
+      else {
+        B.crops.single = c;
+        B.items.forEach(x => {
+          if (x.pic && !(x.span === 2 && !x.pic2 && isWide(pic(x.pic))) && !isWide(pic(x.pic))) delete x.crop;
+          if (x.pic2 && !isWide(pic(x.pic2))) delete x.crop2;
+        });
+      }
+    }, `Every ${spreadArt ? 'spread' : 'single page'} has this crop now`);
+  } else if (kind === 'one') change(() => { if (cr.which === 2) it.crop2 = c; else it.crop = c; }, 'Cropped');
+  else change(() => { if (cr.which === 2) it.crop2 = 'all'; else it.crop = 'all'; }, 'This page shows its whole picture');
+  closeOver();
+}
+let cropDrag = null;
+document.addEventListener('pointerdown', e => {
+  if (ui.over !== 'crop' || !e.target.closest) return;
+  const h = e.target.closest('[data-crop]');
+  if (!h) return;
+  const stage = $('#crop .cropstage'), o = cropPic();
+  if (!stage || !o || !picReady(o.p)) return;
+  e.preventDefault();
+  cropDrag = { kind: h.dataset.crop, x: e.clientX, y: e.clientY, c: Object.assign({}, ui.crop.c), r: stage.getBoundingClientRect(), p: o.p, shape: cropShape(o.it, ui.crop.which, o.p), pid: e.pointerId };
+  try { h.setPointerCapture(e.pointerId); } catch (er) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!cropDrag || e.pointerId !== cropDrag.pid) return;
+  e.preventDefault();
+  const d = cropDrag, dx = (e.clientX - d.x) / d.r.width, dy = (e.clientY - d.y) / d.r.height;
+  // The handle follows whichever way the drag goes most: across, or down (turned into the width the shape needs).
+  const down = dy * d.shape * d.p.h / d.p.w, grow = Math.abs(dx) >= Math.abs(down) ? dx : down;
+  ui.crop.c = d.kind === 'grip' ? fitCrop({ x: d.c.x, y: d.c.y, w: d.c.w + grow }, d.p, d.shape) : fitCrop({ x: d.c.x + dx, y: d.c.y + dy, w: d.c.w }, d.p, d.shape);
+  cropDraw();
+  const r = $('#crop input[data-f="cropsize"]');
+  if (r) r.value = Math.round(ui.crop.c.w * 1000);
+});
+const endCropDrag = e => { if (cropDrag && (!e || e.pointerId === cropDrag.pid)) cropDrag = null; };
+document.addEventListener('pointerup', endCropDrag);
+document.addEventListener('pointercancel', endCropDrag);
+
+/* ---- what's stored on this device ---- */
+let store = null;
+async function storeInfo(force) {
+  if (store && !force) return store;
+  try {
+    const keys = await picKeys();
+    let bytes = 0;
+    if (keys.length && navigator.storage && navigator.storage.estimate) { const est = await navigator.storage.estimate(); bytes = est.usage || 0; }
+    store = { n: keys.length, bytes, keys };
+  } catch (e) { store = { n: 0, bytes: 0, keys: [] }; }
+  if (B) render();
+  return store;
+}
+// Pictures that no board on this device uses anymore, for clearing out.
+async function unusedPics() {
+  const s = await storeInfo(true), used = new Set();
+  const db = await idb();
+  const boards = await new Promise((res, rej) => { const q = db.transaction('boards').objectStore('boards').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  boards.concat(B ? [B] : []).forEach(b => (b && Array.isArray(b.items) ? b.items : []).forEach(it => { if (it.pic) used.add(it.pic); if (it.pic2) used.add(it.pic2); }));
+  hist.undo.concat(hist.redo).forEach(sn => { try { JSON.parse(sn).items.forEach(it => { if (it.pic) used.add(it.pic); if (it.pic2) used.add(it.pic2); }); } catch (e) {} });
+  return s.keys.filter(k => !used.has(k));
+}
+const mb = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(1) + ' MB');
 
 /* ================= routes and loading ================= */
 function route() {
@@ -442,9 +977,9 @@ function tile(e, big) {
   const kind = isNew ? (PLANS[it.plan] || 'New') : gone ? 'Not in the tracker' : '';
   const where = linked.length ? `Tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '';
   const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, bigMoment ? 'big moment' : ''].filter(Boolean).join(', ');
-  const on = sel && sel.kind === 'item' && sel.id === it.id;
-  return `<button class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}" style="--c:${col.story}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said)}">
-    ${bigMoment ? `<span class="star" title="${early ? 'Big moment on a right-hand page: it can get spotted before the turn' : 'Big moment'}">${ICON.star}</span>` : ''}${early ? '<span class="early-dot" title="Right-hand page">!</span>' : ''}
+  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big);
+  return `<button class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}" style="--c:${col.story}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (it.pic ? ', has a picture' : ''))}">
+    ${art}${bigMoment ? `<span class="star" title="${early ? 'Big moment on a right-hand page: it can get spotted before the turn' : 'Big moment'}">${ICON.star}</span>` : ''}${early ? '<span class="early-dot" title="Right-hand page">!</span>' : ''}
     <span class="num">${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
     ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${linked.length ? dots : ''}
     ${linked.length ? `${big ? `<span class="pct">${fmtPct(frac)}</span>` : ''}<span class="pbar"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</button>`;
@@ -478,18 +1013,23 @@ function body() {
   if (B.cut.length) counts.push(`${B.cut.length} ${plural(B.cut.length, 'page is', 'pages are')} off the board but still in the tracker for now.`);
   if (gone) counts.push(`${gone} ${plural(gone, 'page here isn\'t', 'pages here aren\'t')} in the tracker anymore.`);
   if (ghosts) counts.push(`${ghosts} ${plural(ghosts, 'spot needs', 'spots need')} a page so a spread doesn't cross a page turn.`);
-  const empty = !B.items.length ? `<div class="card empty"><p>Issue ${I.n} has no story pages yet. Add pages here, or set the page count on the tracker's Print tab.</p></div>` : '';
+  const empty = !B.items.length ? `<div class="card empty"><p>Issue ${I.n} has no story pages yet. Add pages here, or set the page count on the tracker's Print tab. Pictures you add become pages too.</p><button class="btn blue" data-a="pics-add">${ICON.image}Add pictures</button></div>` : '';
+  const anyPic = B.items.some(it => it.pic);
+  const hello = B.items.length && !anyPic ? `<div class="card hello"><span class="helloic">${ICON.image}</span><div><b>Put your pages' pictures on the board</b><p>Bring in a PDF from Clip Studio, or PNG and JPEG files. They go on the pages in order, and you can crop them to the trim.</p><button class="btn blue small" data-a="pics-add">${ICON.image}Add pictures</button></div></div>` : '';
+  const st = store && store.n ? `<p class="fine">${store.n} ${plural(store.n, 'picture')} on this device${store.bytes ? `, with ThumbThumb and the tracker using about ${mb(store.bytes)}` : ''}. <button class="linkbtn" data-a="pics-clean">Clear out pictures no board uses</button></p>` : '';
   return `${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
-    ${empty}${boardHTML(L)}
-    <div class="addend"><button class="btn" data-a="add-end">${ICON.plus}Add a page at the end</button></div>
+    ${empty}${hello}${boardHTML(L)}
+    <div class="addend">${B.items.length ? `<button class="btn" data-a="add-end">${ICON.plus}Add a page at the end</button><button class="btn ghost" data-a="pics-add">${ICON.image}Add pictures</button>` : ''}</div>
     <section class="card" style="margin-top:20px">
       <h3>Issue ${I.n}</h3>
       <p class="fine" style="margin-top:0">${counts.join(' ')}</p>
-      <div class="legend"><span>${ICON.star}Big moment, marked under Page turns in the tracker</span><span><b style="display:inline-grid;place-items:center;width:18px;height:18px;font-size:11px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px">!</b>On a right-hand page, so it can get spotted before the turn</span></div>
+      <div class="legend"><span>${ICON.star}Big moment, marked on the page in the tracker</span><span><b style="display:inline-grid;place-items:center;width:18px;height:18px;font-size:11px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px">!</b>On a right-hand page, so it can get spotted before the turn</span></div>
       <p class="fine">Pages that face each other sit together, and each gap is a page turn. Tap a page to pick it, then drag it somewhere else or use the buttons that come up. With a finger or the pencil, hold a page for a moment before you drag. ${inTracker ? 'The bar and dots on each page are its stages in the tracker.' : ''}</p>
       <div style="margin-top:10px">${tg('wrap-toggle', B.showWrap, 'Show the cover and insert', 'They come from the tracker. Page 1 stays on the right either way.')}</div>
       <div class="btnrow"><button class="btn ghost small" data-a="file-save">${ICON.down}Download the project file</button><button class="btn ghost small" data-a="file-open">${ICON.up}Open a project file</button><button class="btn warn small" data-a="restart">Start over from the tracker</button></div>
+      ${anyPic ? `<div style="margin-top:10px">${tg('file-pics', filePics, 'Put the pictures in the project file', 'Makes the file bigger, but the pictures come along to another device.')}</div>` : ''}
       <p class="fine">The board saves on this device as you go. The project file backs it up or moves it to another device.</p>
+      ${st}
     </section>`;
 }
 function tg(action, on, label, sub) {
@@ -522,6 +1062,7 @@ function barHTML(L) {
       ${it.span === 2 ? `<button class="act" data-a="split">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join">${ICON.spread}${next && next.span !== 2 ? 'Make a spread with the next page' : 'Make it a spread'}</button>`}
       <button class="act warn" data-a="del">${ICON.trash}Delete</button>
     </div>
+    <div class="acts">${it.pic ? `<button class="act" data-a="crop-open">${ICON.crop}Crop</button><button class="act" data-a="pic-new">${ICON.image}New picture</button><button class="act" data-a="pic-off">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new">${ICON.image}Add a picture</button>`}</div>
     ${isNew ? `<div class="kinds"><span>What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function tileWidth(z) { return Math.round(44 + clamp(z, 0, 1) * 236); }
@@ -537,13 +1078,30 @@ function render() {
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
   bar.innerHTML = html; bar.hidden = !html;
   document.body.classList.toggle('hasbar', !!html);
+  // The page keeps room at the bottom for the bar, however tall it is, so nothing hides behind it.
+  document.documentElement.style.setProperty('--barh', (html ? bar.offsetHeight : 110) + 'px');
   document.title = I ? `ThumbThumb · Issue ${I.n}` : 'ThumbThumb';
   applyZoom();
   if (ui.flip) renderFlip();
 }
 
 /* ================= changes ================= */
-const ui = { flip: null };
+const ui = { flip: null, over: null, crop: null, ed: null };
+// One overlay at a time over the board: adding pictures (imp), the crop box (crop), or the page editor (ed).
+function openOver(name) {
+  ['imp', 'crop'].forEach(n => { const el = $('#' + n); if (el && n !== name) { el.hidden = true; el.innerHTML = ''; } });
+  ui.over = name;
+  const el = $('#' + name);
+  if (el) el.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeOver() {
+  const n = ui.over;
+  ui.over = null; ui.crop = null;
+  if (n) { const el = $('#' + n); if (el) { el.hidden = true; el.innerHTML = ''; } }
+  if (!ui.flip && !ui.ed) document.body.style.overflow = '';
+}
+let filePics = true;
 const selItem = () => (sel && sel.kind === 'item' ? B.items.find(i => i.id === sel.id) || null : null);
 const selIndex = () => (sel && sel.kind === 'item' ? B.items.findIndex(i => i.id === sel.id) : -1);
 function addAt(k, msg) {
@@ -574,10 +1132,17 @@ function delSel() {
 function dupSel() {
   const k = selIndex(), it = B.items[k];
   if (!it) return;
-  const copy = newItem(null, { span: it.span, plan: it.plan });
+  const copy = newItem(null, Object.assign({ span: it.span, plan: it.plan }, artOf(it)));
   change(() => { B.items.splice(k + 1, 0, copy); }, 'Duplicated as a new page');
   sel = { kind: 'item', id: copy.id };
   render();
+}
+// A page's picture, crop and drawing, copied so a new page can have them too.
+function artOf(it) {
+  const o = {};
+  ['pic', 'pic2', 'crop', 'crop2'].forEach(k => { if (it[k]) o[k] = typeof it[k] === 'object' ? Object.assign({}, it[k]) : it[k]; });
+  if (it.ed && it.ed.length) o.ed = JSON.parse(JSON.stringify(it.ed)).map(e => Object.assign(e, { id: 'e' + uid() }));
+  return o;
 }
 function scrollToSel() {
   if (!sel || sel.kind !== 'item') return;
@@ -601,15 +1166,37 @@ function toast(msg) {
 }
 
 /* ================= project files ================= */
-function fileSave() {
+const blobUrlData = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });
+async function fileSave() {
   const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const data = { thumby: 1, saved: d.toISOString(), project: P.id, issue: I.id, n: I.n, board: B };
+  // With the switch on, each picture on the board goes in the file at full size. The small copies get made again.
+  const ids = filePics ? [...new Set(B.items.flatMap(it => [it.pic, it.pic2]).filter(Boolean))] : [];
+  if (ids.length) {
+    toast('Packing the pictures…');
+    data.pics = [];
+    for (const id of ids) {
+      const r = await picRead(id).catch(() => null);
+      if (r) data.pics.push({ id, w: r.w, h: r.h, name: r.name || '', page: r.page || 1, full: await blobUrlData(r.full) });
+    }
+  }
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url; a.download = `ThumbThumb Issue ${I.n} ${stamp}.json`;
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  toast('Saved the board to a file');
+  toast(ids.length ? `Saved the board and ${data.pics.length} ${plural(data.pics.length, 'picture')} to a file` : 'Saved the board to a file');
+}
+// A picture from a project file keeps its full size. Only the small copy gets made here.
+async function storePicBlob(id, blob, name, page) {
+  const im = await loadImage(blob), w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
+  const t = Math.min(1, PIC_THUMB / Math.max(w, h)), th = canvasFor(w * t, h * t);
+  th.getContext('2d').drawImage(im, 0, 0, th.width, th.height);
+  if (im.close) im.close();
+  const rec = { id, w, h, full: blob, thumb: await canvasBlob(th, 0.8), name: String(name || '').slice(0, 120), page: +page || 1, at: Date.now() };
+  th.width = th.height = 0;
+  await picPut(rec);
+  picForget(id);
 }
 async function fileOpen(file) {
   let d;
@@ -621,7 +1208,16 @@ async function fileOpen(file) {
   if (!target) { toast("That board's issue isn't in the tracker"); return; }
   if (!confirm(`Replace the board for Issue ${target.n} with the one in this file?`)) return;
   if (target !== I) { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${target.n}`; useData(T); await openBoard(); }
-  change(() => { B.items = b.items; B.cut = b.cut; }, 'Opened the board from the file');
+  let got = 0, bad = 0;
+  const list = Array.isArray(d.pics) ? d.pics.slice(0, 600) : [];
+  if (list.length) toast(`Bringing in ${list.length} ${plural(list.length, 'picture')}…`);
+  for (const x of list) {
+    const id = x && okPic(x.id);
+    if (!id || typeof x.full !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(x.full)) { bad++; continue; }
+    try { await storePicBlob(id, await (await fetch(x.full)).blob(), x.name, x.page); got++; } catch (e) { bad++; }
+  }
+  change(() => { B.items = b.items; B.cut = b.cut; B.crops = b.crops; }, `Opened the board from the file${got ? ` with ${got} ${plural(got, 'picture')}` : ''}${bad ? `. ${bad} ${plural(bad, "picture didn't", "pictures didn't")} come through` : ''}`);
+  if (got) storeInfo(true);
   B.showWrap = b.showWrap; B.zoom = b.zoom;
   reconcile();
   save(); render();
@@ -665,7 +1261,7 @@ $('#flip').addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - s.t < 800) flipBy(dx < 0 ? 1 : -1);
 }, { passive: true });
-window.addEventListener('resize', () => { if (ui.flip) renderFlip(); });
+window.addEventListener('resize', () => { if (ui.flip) renderFlip(); if (ui.over === 'crop') renderCrop(); });
 
 /* ================= taps ================= */
 const A = {
@@ -710,9 +1306,45 @@ const A = {
   'file-save': () => fileSave(),
   'file-open': () => { const f = $('#openfile'); f.value = ''; f.click(); },
   'restart': () => {
-    if (!confirm("Start over from the tracker's page order? This board's changes go away. Undo can bring them back.")) return;
-    change(() => { B.items = []; B.cut = []; reconcile(); }, 'Started over from the tracker');
+    const keepArt = B.items.some(it => it.pic || (it.ed && it.ed.length));
+    if (!confirm(`Start over from the tracker's page order? New pages and spreads go away${keepArt ? ', and pictures and drawings stay on their tracker pages' : ''}. Undo can bring it all back.`)) return;
+    change(() => {
+      // A spread's two tracker pages each get one of its pictures. A wide picture stays with the first page.
+      const art = new Map();
+      B.items.forEach(it => {
+        const a = artOf(it);
+        if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, ed: it.span === 2 ? undefined : a.ed } : a);
+        if (it.ref2 && it.pic2) art.set(it.ref2, { pic: a.pic2, crop: a.crop2 });
+      });
+      B.items = []; B.cut = []; reconcile();
+      B.items.forEach(it => { const a = art.get(it.ref); if (a) Object.keys(a).forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); });
+    }, 'Started over from the tracker');
     note = ''; sel = null; render();
+  },
+  // ---- pictures ----
+  'pics-add': () => { const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
+  'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
+  'pic-off': () => { const it = selItem(); if (!it || !it.pic) return; change(() => { delete it.pic; delete it.pic2; delete it.crop; delete it.crop2; }, 'Took the picture off. Undo puts it back.'); },
+  'imp-pick': () => { const f = $('#picfile'); f.value = ''; f.click(); },
+  'imp-close': () => { if (imp.busy) { imp.stop = true; return; } closeImp(); },
+  'imp-stop': () => { imp.stop = true; },
+  'imp-go': () => runImport(),
+  'crop-open': () => openCrop(1),
+  'crop-close': () => closeOver(),
+  'crop-side': el => { if (ui.crop) { const it = B.items.find(i => i.id === ui.crop.id); if (it) { ui.crop.which = +el.dataset.v === 2 ? 2 : 1; ui.crop.c = cropStart(it, ui.crop.which); renderCrop(); } } },
+  'crop-all': () => cropApply('all'),
+  'crop-one': () => cropApply('one'),
+  'crop-none': () => cropApply('none'),
+  'file-pics': () => { filePics = !filePics; render(); },
+  'pics-clean': async () => {
+    let ids;
+    try { ids = await unusedPics(); } catch (e) { toast("Couldn't check the pictures"); return; }
+    if (!ids.length) { toast('Every picture here is on a board'); return; }
+    if (!confirm(`Clear out ${ids.length} ${plural(ids.length, 'picture')} that no board on this device uses? This can't be undone.`)) return;
+    await picDrop(ids).catch(() => {});
+    ids.forEach(picForget);
+    toast(`Cleared out ${ids.length} ${plural(ids.length, 'picture')}`);
+    storeInfo(true);
   }
 };
 let swallow = false;
@@ -725,10 +1357,23 @@ document.addEventListener('click', e => {
   e.preventDefault();
   fn(el, e);
 }, true);
-document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100); });
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
+  if (el.dataset && el.dataset.f === 'cropsize' && ui.crop) {
+    const o = cropPic();
+    if (!o || !picReady(o.p)) return;
+    const c = ui.crop.c, w = +el.value / 1000, cx = c.x + c.w / 2, cy = c.y + c.h / 2, shape = cropShape(o.it, ui.crop.which, o.p), h = w * o.p.w / (shape * o.p.h);
+    ui.crop.c = fitCrop({ x: cx - w / 2, y: cy - h / 2, w }, o.p, shape);
+    cropDraw();
+  }
+});
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'openfile') { const f = el.files && el.files[0]; if (f) fileOpen(f); return; }
+  if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
+  if (el.name === 'impmode') { imp.mode = el.value; const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
+  if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
 });
 
@@ -741,6 +1386,7 @@ document.addEventListener('keydown', e => {
   if (tgt && tgt.closest('input:not([type=range]), textarea, select')) return;
   // On the size slider, plain keys move the slider. The Ctrl and Cmd keys still work.
   const mod = e.metaKey || e.ctrlKey, k = e.key, onSlider = !!(tgt && tgt.matches('input[type=range]'));
+  if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else closeOver(); } return; }
   if (ui.flip) {
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); flipBy(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); flipBy(-1); }
@@ -769,7 +1415,7 @@ document.addEventListener('keydown', e => {
     const used = new Set(); B.items.forEach(i => { if (i.ref) used.add(i.ref); if (i.ref2) used.add(i.ref2); });
     // A cut page moves, so it keeps its tracker page. A copied page becomes a new page.
     const keep = clip.cut && !used.has(clip.item.ref) && !used.has(clip.item.ref2);
-    const nw = keep ? Object.assign({}, clip.item) : newItem(null, { span: clip.item.span, plan: clip.item.plan });
+    const nw = keep ? Object.assign({}, clip.item) : newItem(null, Object.assign({ span: clip.item.span, plan: clip.item.plan }, artOf(clip.item)));
     if (keep) clip = null;
     change(() => { B.items.splice(at, 0, nw); }, 'Pasted');
     sel = { kind: 'item', id: nw.id }; render(); scrollToSel();
@@ -847,7 +1493,7 @@ function endDrag(cancel) {
 }
 function quiet() { swallow = true; setTimeout(() => { swallow = false; }, 400); }
 document.addEventListener('pointerdown', e => {
-  if (e.pointerType !== 'mouse' || e.button !== 0 || ui.flip) return;
+  if (e.pointerType !== 'mouse' || e.button !== 0 || ui.flip || ui.over || ui.ed) return;
   const t = e.target.closest && e.target.closest('.tile.story');
   if (t) press = { id: t.dataset.id, x: e.clientX, y: e.clientY };
 });
@@ -864,7 +1510,7 @@ document.addEventListener('pointerup', e => {
 document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.tile')) e.preventDefault(); });
 function cancelPress() { if (press && press.timer) clearTimeout(press.timer); press = null; }
 document.addEventListener('touchstart', e => {
-  if (ui.flip || drag) return;
+  if (ui.flip || ui.over || ui.ed || drag) return;
   if (e.touches.length !== 1) { cancelPress(); return; }
   const t = e.target.closest && e.target.closest('.tile.story');
   if (!t) return;
@@ -884,8 +1530,10 @@ document.addEventListener('touchcancel', () => { if (drag) endDrag(true); cancel
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
-window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow };
-load();
+// Asks the browser to keep this site's storage, since boards and pictures live only here until syncing comes.
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id) };
+load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
 </html>

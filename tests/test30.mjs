@@ -82,7 +82,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   await card.locator('input[name="gdocurl"]').fill('https://script.google.com/macros/s/AKfycbz1234567890abcdefghijklmnopqrstuv/dev');
   await card.locator('form[data-form="gdoc"] button').tap(); await W(page, 300);
   ok('the test link (/dev) gets turned away, with why', (await page.locator('#toast').textContent()).includes('ends in /exec') && !(await page.evaluate(k => localStorage.getItem(k + '-gdoc'), KEY)));
-  await card.locator('input[name="gdocurl"]').fill('https://docs.google.com/document/d/1DDmb9/edit');
+  await card.locator('input[name="gdocurl"]').fill('https://docs.google.com/document/d/1abcDEFghiJKL/edit');
   await card.locator('form[data-form="gdoc"] button').tap(); await W(page, 300);
   ok("so does the doc's own address", (await page.locator('#toast').textContent()).includes('script.google.com'));
   await card.locator('input[name="gdocurl"]').fill(APP);

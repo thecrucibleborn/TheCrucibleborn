@@ -134,6 +134,9 @@ self.addEventListener('fetch', e => {
 });
 `;
 fs.writeFileSync(path.join(dist, 'sw.js'), swFor('the progress tracker', 'cb-tracker', ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png']));
-fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html']));
+// pdf.js (Mozilla, Apache license) for reading PDFs, kept in thumbthumb/pdfjs/ so imports work offline.
+fs.mkdirSync(path.join(ttDist, 'pdfjs'), { recursive: true });
+for (const f of ['pdf.min.js', 'pdf.worker.min.js', 'LICENSE.txt']) fs.copyFileSync(path.join(root, 'thumbthumb/pdfjs', f), path.join(ttDist, 'pdfjs', f));
+fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js']));
 const sizes = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f + ' ' + fs.statSync(path.join(dir, f)).size).join(', ');
 console.log('built', sizes(dist), '| thumbthumb:', sizes(ttDist), '| thumby:', sizes(oldDist));
