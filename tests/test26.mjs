@@ -1,5 +1,6 @@
 // Version 16: extras that follow the story page count, Delete page, a clear that takes everything, touch-up
-// suggestions per issue, Find in the header, checkpoints, page turns, the word limit and two new stages.
+// suggestions per issue, Find in the header, checkpoints, page turns, the word limit and Spot blacks. (Version 16 also
+// added a Step-back check stage, and version 17 took it back out.)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire('/opt/npm-tools/node_modules/');
@@ -53,10 +54,10 @@ page.on('console', m => { if (m.type() === 'error' && !/404|Failed to load resou
 page.on('dialog', x => x.accept());
 await page.goto(SITE + '#/p/crucibleborn/i/2'); await W(page, 1000);
 
-// ---- version 16 brings two new stages ----
+// ---- version 16 brings Spot blacks (version 17 took its Step-back check back out) ----
 let st = await S(page);
-ok('Spot blacks goes in after Inks, and Step-back check goes last', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'tones', 'stepback']) && st.projects[0].stages.every(s => s.on), st.projects[0].stages.map(s => s.id));
-ok('Step-back check is for the whole page, Spot blacks can go panel by panel', st.projects[0].stages.find(s => s.id === 'stepback').panel === false && st.projects[0].stages.find(s => s.id === 'blacks').panel === true);
+ok('Spot blacks goes in after Inks, and there is no Step-back check', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'tones']) && st.projects[0].stages.every(s => s.on), st.projects[0].stages.map(s => s.id));
+ok('Spot blacks can go panel by panel', st.projects[0].stages.find(s => s.id === 'blacks').panel === true);
 ok('the progress bar buddy is bigger', await page.locator('.bar .mascot').first().evaluate(e => e.getBoundingClientRect().width) === 60);
 
 // ---- the calculator ----
@@ -261,7 +262,7 @@ await page.locator('#sheet [data-a="rs-back"]').tap(); await W(page, 300);
 await page.locator("#sheet .sh-head .close").tap(); await W(page, 300);
 await page.evaluate(() => window.__cbp.push()); await W(page, 800);
 const saved = JSON.parse(saves[0].text);
-ok('the save on GitHub is version 16 and keeps the checkpoint', saved.v === 16 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
+ok('the save on GitHub is version 17 and keeps the checkpoint', saved.v === 17 && saved.checkpoints.length === 1 && saved.checkpoints[0].sha === st.checkpoints[0].sha);
 
 // ---- the page screenshot tab ----
 await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 600);

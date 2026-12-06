@@ -21,7 +21,8 @@ on the `tracker-data` branch.
   real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c`,
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
-  script in the same format works in their place.
+  script in the same format works in their place. `test27.mjs` makes up its
+  own data, so it runs without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 
@@ -96,9 +97,20 @@ as:
   even places on the story paper are left-hand pages. `p.big` marks a big
   moment.
 - `P.wordLimit` flags wordy pages in the lettering bars (0 is off), and
-  `p.nowc` lets one page opt out.
-- Version 16 added the Spot blacks and Step-back check stages to older
-  projects, after Inks and at the end. Both can be turned off in Settings.
+  `p.nowc` lets one page opt out. Use 150 and Use 210 under the box set it
+  in one tap, each next to the rule of thumb it comes from (`WORD_TIPS`).
+- Version 16 added the Spot blacks stage to older projects, after Inks. It
+  can be turned off in Settings. Version 16 also added a Step-back check
+  stage, and version 17 takes it back out, along with its checks, Not needed
+  marks and logged steps (`GONE_STAGES_17`).
+- Touch-up words can change. Tapping the words on a page changes them on that
+  page or panel only (the box still checks it off). Rename, in the Checklist
+  tab's Touch-ups card, changes every page in the issue, or every issue with
+  its switch on. Finished touch-ups can be renamed there too. Two touch-ups
+  on one page or panel that end up with the same words and the same check
+  become one (`fxDedupe`). The new words take the old ones' place in the
+  device's recent list (`-fxrecent`), and suggestions only list words some
+  page still uses, so old wording drops out once nothing uses it.
 
 ## Picking this up in a new chat
 
@@ -116,6 +128,10 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   numbered items.
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
-- Still open as of December 6, 2026: a reorganization plan for the whole app
-  (proposed, waiting on a yes), plus two ideas parked for later: importing
-  crit notes and an ashcan feedback tally.
+- Next up after version 17: the pacing board, planned in her Claude doc
+  "Next up: the pacing board and small tracker fixes"
+  (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Version 17 did the
+  three small fixes in that doc.
+- Still open: a reorganization plan for the whole app (proposed, waiting on a
+  yes), plus two ideas parked for later: importing crit notes and an ashcan
+  feedback tally.

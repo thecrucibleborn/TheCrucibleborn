@@ -31,7 +31,7 @@ const type = async t => { await page.locator('#sheet input[data-f="clrword"]').f
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/2'); await W(500);
 let st = await S();
-ok('newest version', st.v === 16, st.v);
+ok('newest version', st.v === 17, st.v);
 let i2 = await iss(2);
 ok('starting point: Issue 2 holds the Issue 3 script', i2.pages === 24 && i2.pg.filter(p => p.script).length === 24 && i2.pg.reduce((a, p) => a + p.pn.length, 0) === 137 && i2.pg.filter(p => p.d.thumbs).length === 22);
 const thumbs0 = JSON.stringify(i2.pg.map(p => !!p.d.thumbs));

@@ -39,7 +39,7 @@ ok('page pop-up sections, Not needed at the bottom and closed', (await secs()) =
 ok('the big done button sits inside Stages', await page.locator('#sheet details[data-pkey="stages"] [data-a="stage-next"]').count() === 1 && await page.locator('#sheet .panel > [data-a="stage-next"]').count() === 0);
 ok('progress card has no label and the percentage beside the bar', await page.locator('#sheet .pgbar-top').count() === 0 && /^\d+(\.\d)?%$/.test(await page.locator('#sheet .pgbar-row > .pgpct').textContent()) && !(await page.locator('#sheet .pgbar').textContent()).includes('This page'));
 ok('Picture and Script tabs live in the progress card, closed at first', (await page.locator('#sheet .pgbar .ctab').allTextContents()).join(',') === 'Page screenshot,Script' && await page.locator('#sheet .pgbar .ctab.on, #sheet .ctabbody').count() === 0);
-ok('closed sections still say what is inside', (await page.locator('#sheet details[data-pkey="panels"] .cnt').textContent()) === '4 panels · 8 touch-ups' && /^\d of 7 done$/.test(await page.locator('#sheet details[data-pkey="stages"] .cnt').textContent()));
+ok('closed sections still say what is inside', (await page.locator('#sheet details[data-pkey="panels"] .cnt').textContent()) === '4 panels · 8 touch-ups' && /^\d of 6 done$/.test(await page.locator('#sheet details[data-pkey="stages"] .cnt').textContent()));
 await twirl('panels');
 ok('Panels folds', !(await isOpen('panels')) && !(await page.locator('#sheet .pnstep').isVisible()));
 await page.locator('[data-a="sheet-next"]').tap(); await W(300);

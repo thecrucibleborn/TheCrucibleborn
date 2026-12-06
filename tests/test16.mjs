@@ -22,7 +22,7 @@ const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PAS
 const h3 = () => page.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent.trim());
 
 await page.goto('http://localhost:8765/index.html#/p/crucibleborn/i/1'); await W(400);
-ok('newest version with inserts on each issue', (await S()).v === 16 && (await I()).inserts === true);
+ok('newest version with inserts on each issue', (await S()).v === 17 && (await I()).inserts === true);
 // A: finished stages get confetti
 const done = await page.locator('.minibars .mb.done .mbtop span').allTextContents();
 ok('finished stage bars get confetti', done.join(',') === 'Thumbnails,Lettering' && await page.locator('.mb.done .burst svg').count() === 2, done);
@@ -51,7 +51,7 @@ await page.locator('.sectools [data-a="pview"][data-v="grid"]').tap(); await W()
 // C: map pages keep a frame of their paper color
 await page.locator('[data-a="hero-view"][data-v="map"]').tap(); await W();
 const st3 = await page.locator('button.mp[data-p="2"]').getAttribute('style');
-ok('map page carries its fill amount', st3.includes('--fr:0.571') && st3.includes('--c:#bfe4fa'), st3);
+ok('map page carries its fill amount', st3.includes('--fr:0.667') && st3.includes('--c:#bfe4fa'), st3);
 ok('untouched map pages show no fill', (await page.locator('button.mp[data-x="fc"]').getAttribute('class')).includes('zero'));
 await page.locator('[data-a="hero-view"][data-v="bar"]').tap(); await W();
 

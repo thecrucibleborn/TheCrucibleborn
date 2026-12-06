@@ -196,6 +196,15 @@ svg{display:block}
 .items.fx .box{width:24px;height:24px;border-radius:8px}
 .items.fx .box svg{width:15px;height:15px}
 .items.fx .x{width:30px;height:30px}
+.items.fx .fxrow{padding:0;gap:0;cursor:default}
+.fxtick{flex:none;display:grid;place-items:center;padding:5px 4px 5px 9px;background:none;border:0;border-radius:12px 0 0 12px;cursor:pointer}
+.fxwords{flex:1;min-width:0;align-self:stretch;padding:7px 10px 7px 8px;font:inherit;font-size:15px;color:var(--ink);text-align:left;background:none;border:0;border-radius:0 12px 12px 0;cursor:text;overflow-wrap:anywhere}
+.items li.fxediting{display:block}
+.fxedit{margin-top:0}
+.fxedit .btn.small{padding:7px 12px}
+.fxediting .fine{margin-top:6px;font-size:13px}
+.fxdone{margin-top:6px}
+.btnpair{display:flex;gap:10px}
 .fxfield .addrow{margin-top:8px}
 .fxsugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fxsugg .chipbtn{padding:6px 11px;font-size:13.5px;background:#fff}
@@ -810,6 +819,12 @@ button.mb:active{transform:translate(1px,1px)}
 .letrow.over .lbar i{background:#ff6b6b}
 .limrow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;font-weight:600}
 .limrow input{width:78px;padding:6px 8px;font:inherit;font-size:16px;text-align:center;color:var(--ink);background:#fff;border:var(--b);border-radius:12px}
+.limtips{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.limtip{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--yellowpale);border:2px solid var(--ink);border-radius:12px}
+.limtip p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.35;color:var(--ink2)}
+.limtip b{font-weight:650;color:var(--ink)}
+.limtip .chipbtn{flex:none;padding:7px 12px;font-size:14px;white-space:nowrap;background:#fff}
+.limtip .chipbtn.on{background:var(--yellow)}
 .overnote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:8px 11px;font-size:14.5px;background:#ffe3e3;border:2px solid var(--ink);border-radius:12px}
 .overnote.off{background:#fff}
 .letrow .lnum{font-size:12.5px;color:var(--ink2);white-space:nowrap}
@@ -979,7 +994,6 @@ const ICON = {
   gear: svg(`<path d="${gearD(24, 24, 21, 16.5, 9)}" fill="#ffe55c" ${SW}/><circle cx="24" cy="24" r="11" fill="#ffc2de" ${sw(2)}/>${face(24, 23.5, .7)}`),
   house: svg(`<rect x="31" y="9" width="5.5" height="10" rx="1.5" fill="#ff8fc1" ${SW}/><rect x="10.5" y="20" width="27" height="22" rx="3" fill="#ffe55c" ${SW}/><path d="M6.5 23.5 24 8l17.5 15.5" fill="#ff8fc1" ${SW}/><rect x="27" y="29" width="7" height="13" rx="2" fill="#8fd6ff" ${sw(2)}/>${face(18.5, 30.5, .62)}`),
   panels: svg(`<rect x="8" y="5" width="32" height="38" rx="5" fill="#fff" ${SW}/><rect x="12.5" y="9.5" width="11" height="12" rx="2" fill="#ffc2de" ${sw(1.8)}/><rect x="26.5" y="9.5" width="9" height="12" rx="2" fill="#ffe55c" ${sw(1.8)}/><rect x="12.5" y="24.5" width="23" height="14" rx="2" fill="#bfe8ff" ${sw(1.8)}/>${face(24, 30.5, .7)}`),
-  eye: svg(`<path d="M4 24q20-19 40 0-20 19-40 0z" fill="#fff" ${SW}/><circle cx="24" cy="24" r="8.5" fill="#8fd6ff" ${SW}/><circle cx="24" cy="24" r="3.6" fill="${INK}"/><circle cx="27" cy="21" r="2" fill="#fff"/>`),
   plus: line('M24 12v24M12 24h24'),
   search: svg(`<circle cx="20.5" cy="20.5" r="12.5" fill="#bfe8ff" ${SW}/><path d="M30 30 40.5 40.5" ${sw(6)}/><path d="M30 30 40.5 40.5" stroke="#ff8fc1" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 18a7 7 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
   minus: line('M12 24h24'),
@@ -991,7 +1005,7 @@ const ICON = {
   check: line('M12 25l8 8 16-17'),
   undo: line('M17 12 8 21l9 9M9 21h19a11 11 0 0 1 0 22h-9')
 };
-const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle', 'eye'];
+const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle'];
 const STAGE_COLORS = ['#fff3b0', '#ffe55c', '#c4ebff', '#8fd6ff', '#ffc2de', '#dccdf7', '#c6f1d8', '#ffd2a8', '#b9efe9', '#e6f6ff'];
 
 /* ================= data ================= */
@@ -1001,11 +1015,12 @@ const DEFAULT_STAGES = [
   { id: 'inks', name: 'Inks', icon: 'nib', color: '#c4ebff', panel: true },
   { id: 'blacks', name: 'Spot blacks', icon: 'bottle', color: '#d9d0f5', panel: true },
   { id: 'letters', name: 'Lettering', icon: 'bubble', color: '#8fd6ff', panel: true },
-  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true },
-  { id: 'stepback', name: 'Step-back check', icon: 'eye', color: '#c9f2d9', panel: false }
+  { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true }
 ];
-// Version 16 adds these two to projects that came before them. Each can be turned off in Settings, under Page stages.
-const NEW_STAGES_16 = ['blacks', 'stepback'];
+// Version 16 adds Spot blacks to projects that came before it. It can be turned off in Settings, under Page stages.
+const NEW_STAGES_16 = ['blacks'];
+// Version 16 also added a Step-back check stage. Version 17 takes it back out, along with any checks it got.
+const GONE_STAGES_17 = ['stepback'];
 // Cover sheet = one folded card-stock sheet. Insert = one folded sheet that wraps the story pages.
 // Ids stay fixed (they set each page's spot in the book); names and checklists can be edited in Settings.
 const DEFAULT_EXTRAS = [
@@ -1060,7 +1075,7 @@ const DEFAULT_PAPERS = [
 const newPage = () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about.
-const SCHEMA = 16;
+const SCHEMA = 17;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1200,6 +1215,7 @@ function normProject(s, ver) {
     id: String(x.id), name: String(x.name || 'Stage').slice(0, 40), icon: ICON[x.icon] && STAGE_ICONS.includes(x.icon) ? x.icon : 'star',
     color: isHex(x.color) ? x.color : '#ffe55c', on: x.on !== false, custom: !!x.custom,
     panel: x.panel == null ? String(x.id) !== 'thumbs' : !!x.panel }));
+  if (ver < 17) out.stages = out.stages.filter(x => x.custom || !GONE_STAGES_17.includes(x.id));
   if (!out.stages.length) out.stages = d.stages;
   if (ver < 16 && out.stages.length) NEW_STAGES_16.forEach(id => {
     if (out.stages.some(x => x.id === id)) return;
@@ -1226,6 +1242,11 @@ function normProject(s, ver) {
   out.checklist = Array.isArray(s.checklist) ? s.checklist.filter(x => x && x.id).map(x => ({ id: String(x.id), name: String(x.name || 'Step').slice(0, 60) })) : d.checklist;
   out.issues = (Array.isArray(s.issues) ? s.issues : []).slice(0, 60).map((iss, k) => normIssue(iss, k + 1));
   if (!out.issues.length) out.issues = d.issues;
+  // Version 17: a stage that's gone takes its checks and Not needed marks with it.
+  if (ver < 17) {
+    const gone = GONE_STAGES_17.filter(id => !out.stages.some(x => x.id === id));
+    if (gone.length) out.issues.forEach(iss => iss.pg.forEach(p => gone.forEach(id => { delete p.d[id]; delete p.sk[id]; p.pn.forEach(x => { delete x.d[id]; }); })));
+  }
   // Version 7 lets a project turn issue titles off. Older projects keep titles only if an issue already has one.
   out.titles = typeof s.titles === 'boolean' ? s.titles : out.issues.some(i => i.title);
   // Version 10 adds the trimmed page size and a print guide link for the Print tab.
@@ -1283,6 +1304,8 @@ function normalize(s) {
   if (!out.projects.length) out.projects = [cruciblebornProject()];
   const first = out.projects[0].id;
   out.log = (Array.isArray(s.log) ? s.log : []).filter(e => e && typeof e.t === 'number').map(e => ({ t: e.t, p: String(e.p || first), i: +e.i || 0, k: String(e.k || '') })).slice(-3000);
+  // Version 17: steps logged for a stage that's gone come out too, so the weekly count matches what's still checked.
+  if (ver < 17) out.log = out.log.filter(e => { const m = /^p:\d+:(.+)$/.exec(e.k); return !(m && GONE_STAGES_17.includes(m[1])); });
   out.lastBackup = +s.lastBackup || 0;
   out.updatedAt = +s.updatedAt || 0;
   // Checkpoints: saves you named. Each one remembers the GitHub save it went into, once that save is done.
@@ -1832,6 +1855,41 @@ function addFx(p, text, pl) {
   noteFx(text);
   return true;
 }
+// Version 17: touch-up words can change. Two touch-ups on the same page or panel that end up with the same words and
+// the same check turn into one.
+function fxSame(p, f, k) { return p.fx.some(z => z !== f && (z.pl || null) === (f.pl || null) && !!z.done === !!f.done && fxKey(z.text) === k); }
+function fxDedupe(p) {
+  const seen = new Set();
+  p.fx = p.fx.filter(f => { const k = `${f.pl || ''}|${f.done ? 1 : 0}|${fxKey(f.text)}`; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+// Renames a touch-up on every page of these issues. Returns how many pages it was on.
+function fxRename(issues, key, text) {
+  text = String(text).trim().slice(0, 80);
+  let n = 0;
+  issues.forEach(is => is.pg.forEach(p => {
+    let hit = false;
+    p.fx.forEach(f => { if (fxKey(f.text) === key) { f.text = text; hit = true; } });
+    if (hit) { n++; fxDedupe(p); }
+  }));
+  return n;
+}
+const fxPagesWith = (iss, key) => iss.pg.map((p, i) => (p.fx.some(f => fxKey(f.text) === key) ? i : -1)).filter(i => i >= 0);
+// The new words take the old ones' spot among the touch-ups added lately.
+function fxRecentRename(oldText, newText) {
+  const ko = fxKey(oldText), kn = fxKey(newText), j = fxRecent.findIndex(t => fxKey(t) === ko);
+  if (j < 0 || !kn) return;
+  const out = fxRecent.map((t, m) => (m === j ? String(newText).trim().slice(0, 80) : t)).filter((t, m) => m === j || (fxKey(t) !== kn && fxKey(t) !== ko));
+  fxRecent.length = 0;
+  out.forEach(t => fxRecent.push(t));
+  lsSet(KEY + '-fxrecent', JSON.stringify(fxRecent));
+}
+// Old words leave the touch-ups added lately once no page uses them. (Suggestions only list words that some page uses.)
+function fxForget(text) {
+  const k = fxKey(text);
+  if (state.projects.some(pr => pr.issues.some(is => is.pg.some(p => p.fx.some(f => fxKey(f.text) === k))))) return;
+  const j = fxRecent.findIndex(t => fxKey(t) === k);
+  if (j >= 0) { fxRecent.splice(j, 1); lsSet(KEY + '-fxrecent', JSON.stringify(fxRecent)); }
+}
 function mapLabel(name) {
   const w = (String(name).trim().split(/\s+/)[0] || '').toLowerCase();
   return w.length > 7 ? w.slice(0, 6) : w;
@@ -2168,9 +2226,9 @@ function fxCard(iss) {
   const left = open.reduce((a, g) => a + g.open.length, 0);
   const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} left</span></div>
       <div class="fxpages">${g.open.map(o => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${o.i}"${o.pl ? ` data-pl="${o.pl}"` : ''} aria-label="Open page ${o.i + 1}">${o.label}</button>`).join('')}</div>
-      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all these pages</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></div></div>`).join('');
+      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Done on all these pages</button><span class="btnpair"><button class="btn small ghost" data-a="fx-rename" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Rename</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></span></div></div>`).join('');
   const body = `${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Touch-ups are little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once with the button below. Any page that still has one shows a pink number on the Pages tab.'}</p>`}
-    ${done.length ? `<p class="fine">Finished: ${done.map(g => esc(g.text)).join(', ')}</p>` : ''}
+    ${done.length ? `<p class="fine">Finished. Tap one to rename it.</p><div class="fxsugg fxdone">${done.map(g => `<button class="chipbtn" data-a="fx-rename" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}" aria-label="Rename ${esc(g.text)}">${esc(g.text)}</button>`).join('')}</div>` : ''}
     ${groups.some(g => g.open.some(o => o.pl)) ? '<p class="fine">A number like 4.2 means page 4, panel 2.</p>' : ''}
     <div class="btnrow"><button class="btn blue small" data-a="fx-bulk" data-i="${iss.n}">Add a touch-up to several pages</button></div>`;
   return sec('i-fx', ICON.brush, 'Touch-ups', body, { badge: left ? `${left} left` : '' });
@@ -2966,6 +3024,12 @@ function letterLine(text) {
   const who = Object.entries(c.who).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return `<p class="fine letline">${lcParts(c)}, ${c.words.toLocaleString('en-US')} ${plural(c.words, 'word')}.${who.length ? ` Most lines: ${esc(joinList(who.map(([n, k]) => `${n} (${k})`)))}.` : ''}</p>`;
 }
+// Rules of thumb for the word limit, each a tap away. Sources: Alan Moore in Zarjaz #3 (via downthetubes.net), Dark Horse's
+// script format guide, and blackageofcomics.com.
+const WORD_TIPS = [
+  { n: 150, head: '120 to 150 words a page.', text: 'A stricter ceiling some writers keep to, with captions and sound effects counted.' },
+  { n: 210, head: 'About 210 words a page.', text: 'Alan Moore passed this one on from DC editor Mort Weisinger: 35 words a panel on a six-panel page, and no more than 25 in one balloon.' }
+];
 // The Script tab's lettering summary, with a bar per page so the wordy ones stand out.
 function letterBlock(iss) {
   const rows = iss.pg.map((p, i) => ({ i, c: letterCount(p.script) })).filter(r => lcAny(r.c));
@@ -2979,7 +3043,8 @@ function letterBlock(iss) {
   const overList = [...over].map(i => String(i + 1));
   const said = lim ? (overList.length ? `${overList.length === 1 ? 'Page' : 'Pages'} ${joinList(overList)} ${overList.length === 1 ? 'is' : 'are'} over your ${lim}-word limit. The red bars show ${overList.length === 1 ? 'it' : 'them'}.` : `No page is over your ${lim}-word limit.`) : 'The pink bars are the wordiest pages.';
   const limField = sync.viewOnly ? '' : `<label class="limrow"><span>Flag pages over</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="2000" data-f="wordlimit" value="${lim || ''}" placeholder="Off" aria-label="Word limit per page"><span>words</span></label>
-    <p class="fine" style="margin-top:4px">Leave it empty to turn this off. A page can opt out on its own Script tab. A common rule of thumb is about 210 words on a six-panel page.</p>`;
+    <div class="limtips">${WORD_TIPS.map(t => `<div class="limtip"><p><b>${t.head}</b> ${t.text}</p><button class="chipbtn${lim === t.n ? ' on' : ''}" data-a="wordlimit-use" data-n="${t.n}" aria-pressed="${lim === t.n}">Use ${t.n}</button></div>`).join('')}</div>
+    <p class="fine" style="margin-top:6px">Dark Horse's script guide says about 25 words a balloon and 50 a panel at most. Leave the box empty to turn this off. A page can opt out on its own Script tab.</p>`;
   return `<div class="field letfield"><span>Lettering</span>
     <p class="fine" style="margin:0">${lcParts(tot)}, about ${tot.words.toLocaleString('en-US')} words. ${said}</p>
     ${miniTwirl('letpages', 'Page by page (balloons · words)', `<div class="letlist">${list}</div>${limField}`)}</div>`;
@@ -3405,15 +3470,20 @@ function fxList(p, pl, k) {
   const items = p.fx.filter(f => (f.pl || null) === (pl || null));
   const have = new Set(items.filter(f => !f.done).map(f => fxKey(f.text)));
   const iss = curIss(), sugg = fxSuggest(iss, p, have), other = fxSuggest(iss, p, have, 60, true);
-  const kk = k == null ? '' : ` data-k="${k}"`;
-  return `${items.length ? `<ul class="items fx">${items.map(f => `<li><button class="check${f.done ? ' on' : ''}" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(f.text)}</span></button><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`).join('')}</ul>` : ''}
+  const kk = k == null ? '' : ` data-k="${k}"`, ed = ui.sheet && ui.sheet.fxEdit;
+  // The box checks a touch-up off. Tapping its words changes them, here only.
+  const row = f => (ed && ed.id === f.id && !sync.viewOnly
+    ? `<li class="fxediting"><form class="addrow fxedit" data-form="fxedit" data-it="${f.id}"><input name="ftext" data-f="fxedit" value="${esc(ed.text)}" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="New words for this touch-up"><button class="btn small" type="submit">Save</button><button class="btn small ghost" type="button" data-a="fx-edit-cancel">Cancel</button></form>
+      <p class="fine">This changes it on ${pl ? 'this panel' : 'this page'} only. To change it on every page, use Rename under Touch-ups on the Checklist tab.</p></li>`
+    : `<li><div class="check fxrow${f.done ? ' on' : ''}"><button class="fxtick" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}" aria-label="${esc(f.text)}${f.done ? ', done' : ''}"><span class="box">${ICON.check}</span></button><button class="ctext fxwords" data-a="fx-edit" data-it="${f.id}" aria-label="Change the words: ${esc(f.text)}">${esc(f.text)}</button></div><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`);
+  return `${items.length ? `<ul class="items fx">${items.map(row).join('')}</ul>` : ''}
     <form class="addrow" data-form="fx"${kk}><input name="ftext" placeholder="${pl ? 'Touch-up for this panel' : 'Like eye highlights'}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
     ${sugg.length ? miniTwirl('sugg', 'Suggested touch-ups', `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>`) : ''}
     ${fxOthers(iss, other.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join(''))}`;
 }
 function fxSection(p) {
   const left = p.fx.filter(f => !f.pl && !f.done).length;
-  return psec('fx', 'Touch-ups', `<p class="fine" style="margin-top:0">These are for the whole page. Touch-ups for one panel go under that panel, up in Panels. None of them change the percentage.</p>${fxList(p, null, null)}`, left ? `${left} left` : '');
+  return psec('fx', 'Touch-ups', `<p class="fine" style="margin-top:0">These are for the whole page. Touch-ups for one panel go under that panel, up in Panels. None of them change the percentage. Tap a touch-up's words to change them.</p>${fxList(p, null, null)}`, left ? `${left} left` : '');
 }
 function panelSection(p) {
   const pst = enabled().filter(s => s.panel && !skipped(p, s)), n = p.pn.length, open = ui.sheet && ui.sheet.open, chunks = panelChunks(p.script);
@@ -3551,6 +3621,30 @@ function sheetFxBulk(iss) {
       <button class="btn big" type="submit" style="margin-top:16px" ${sel.size ? '' : 'disabled'}>Add to ${sel.size} ${plural(sel.size, 'page')}</button>
     </form>`;
 }
+// Rename a touch-up from the Checklist tab. It changes every page in this issue, or in every issue with the switch on.
+const pageWords = pages => (pages.length > 8 ? `${pages.length} pages` : `${plural(pages.length, 'page')} ${joinList(pages.map(i => String(i + 1)))}`);
+function fxRenameNote(iss) {
+  const s = ui.sheet, k = fxKey(s.text || '');
+  if (!k || k === s.key) return '';
+  const scope = s.all ? P.issues : [iss], hits = scope.map(is => ({ n: is.n, pages: fxPagesWith(is, k) })).filter(x => x.pages.length);
+  if (!hits.length) return '';
+  const where = s.all && P.issues.length > 1 ? joinList(hits.map(x => `Issue ${x.n} (${pageWords(x.pages)})`)) : pageWords(hits[0].pages);
+  return `There's already a touch-up with those words on ${where}. Renaming puts the two together.`;
+}
+function sheetFxRename(iss) {
+  const s = ui.sheet, here = fxPagesWith(iss, s.key);
+  const others = P.issues.filter(x => x !== iss).map(x => ({ n: x.n, pages: fxPagesWith(x, s.key) })).filter(x => x.pages.length);
+  const away = others.reduce((a, x) => a + x.pages.length, 0), total = here.length + (s.all ? away : 0);
+  const g = fxGroups(iss).find(x => x.key === s.key) || { text: s.text, done: [] };
+  return `<div class="sh-head"><span class="hspace"></span><h3>Rename a touch-up<small>Issue ${iss.n}</small></h3>${closeBtn}</div>
+    <p class="fine" style="margin:0">Right now it says <b>${esc(g.text)}</b> on ${pageWords(here)}${g.done.length ? ', counting the ones already checked off' : ''}.</p>
+    <form data-form="fxrename">
+      <label class="field"><span>New words</span><input name="ftext" data-f="fxrename" value="${esc(s.text || '')}" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+      <p class="fine fxrnote" aria-live="polite">${fxRenameNote(iss)}</p>
+      ${others.length ? `<div class="toggles">${tg('fxr-all', !!s.all, 'Change it in every issue', 'type="button"', `It's also on ${away} ${plural(away, 'page')} in ${joinList(others.map(x => `Issue ${x.n}`))}.`)}</div>` : ''}
+      <button class="btn big" type="submit" style="margin-top:12px">Rename on ${total} ${plural(total, 'page')}</button>
+    </form>`;
+}
 function sheetChoice() {
   const c = ui.choice, rd = c.remote.data || {};
   const rt = rd.updatedAt ? fmtWhen(rd.updatedAt) : 'a while ago';
@@ -3609,6 +3703,7 @@ function renderSheet(first) {
   else if (s.type === 'stage') { if (!stageById(s.s)) { closeSheet(); return; } body = sheetStage(s.s); }
   else if (s.type === 'choice') { if (!ui.choice) { closeSheet(); return; } body = sheetChoice(); }
   else if (s.type === 'fxbulk') { if (!iss || !iss.pages) { closeSheet(); return; } body = sheetFxBulk(iss); }
+  else if (s.type === 'fxrename') { if (!iss || !fxPagesWith(iss, s.key).length) { closeSheet(); return; } body = sheetFxRename(iss); }
   else if (s.type === 'sync') body = sheetSync();
   else if (s.type === 'restore') { if (!iss) { closeSheet(); return; } body = sheetRestore(iss); }
   else if (s.type === 'find') { if (!iss) { closeSheet(); return; } body = sheetFind(iss); }
@@ -3937,8 +4032,8 @@ async function backupSave() {
 const A = {
   'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
-  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(-1); },
-  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(1); },
+  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(-1); },
+  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(1); },
   // On a page with panels, the big button checks off the next panel instead of every panel at once.
   'stage-next': () => {
     const iss = curIss(), i = ui.sheet.p, nx = nextStep(iss.pg[i], enabled());
@@ -4078,6 +4173,7 @@ const A = {
   'undo': () => undoStep(),
   'titles-toggle': () => { P.titles = !P.titles; commit(); },
   'hours-add': el => { const t = sheetTarget(); if (!t) return; t.h = Math.round(((t.h || 0) + parseFloat(el.dataset.h)) * 100) / 100; commit(); toast(`${fmtH(t.h)} on this page`, 1); },
+  'wordlimit-use': el => { const n = clamp(parseInt(el.dataset.n, 10) || 0, 0, 2000); if (!n) return; P.wordLimit = n; commit(); toast(`Flagging pages over ${n} words`, 1); },
   'pages-step': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + (+el.dataset.d)); },
   'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + pmath(storyPaper(iss)).add); if (pmath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages. Every sheet is full!`, 1); },
   'xp-add': el => {
@@ -4286,6 +4382,21 @@ const A = {
   'pn-step': el => setPanels(curIss(), ui.sheet.p, curIss().pg[ui.sheet.p].pn.length + (+el.dataset.d)),
   'pn-stage': el => setPanelStage(curIss(), ui.sheet.p, +el.dataset.k, el.dataset.s),
   'fx-del': el => { const p = curIss().pg[ui.sheet.p]; p.fx = p.fx.filter(z => z.id !== el.dataset.it); commit(); },
+  'fx-edit': el => {
+    const p = curIss().pg[ui.sheet.p], f = p && p.fx.find(z => z.id === el.dataset.it);
+    if (!f) return;
+    ui.sheet.fxEdit = { id: f.id, text: f.text };
+    renderSheet(false);
+    const inp = $('#sheet input[data-f="fxedit"]');
+    if (inp) { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+  },
+  'fx-edit-cancel': () => { if (ui.sheet) ui.sheet.fxEdit = null; renderSheet(false); },
+  // Rename on the Checklist tab: new words for a touch-up on every page of the issue, or of every issue.
+  'fx-rename': el => {
+    const iss = P.issues[el.dataset.i - 1], k = decodeURIComponent(el.dataset.k), g = iss && fxGroups(iss).find(x => x.key === k);
+    if (g) openSheet({ type: 'fxrename', i: iss.n, key: k, text: g.text, all: false });
+  },
+  'fxr-all': () => { if (ui.sheet && ui.sheet.type === 'fxrename') { ui.sheet.all = !ui.sheet.all; renderSheet(false); } },
   'ptab': el => {
     psecState.ptab = psecState.ptab === el.dataset.t ? '' : el.dataset.t;
     if (psecState.ptab) psecState.plast = psecState.ptab;
@@ -4605,6 +4716,8 @@ document.addEventListener('input', e => {
   else if (f === 'xpname') { const t = sheetTarget(); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'ptname') { const t = ptype(el.dataset.pt); if (t) t.name = el.value.trim() || t.name; }
   else if (f === 'fxtext') { if (ui.sheet) ui.sheet.text = el.value; return; }
+  else if (f === 'fxedit') { if (ui.sheet && ui.sheet.fxEdit) ui.sheet.fxEdit.text = el.value; return; }
+  else if (f === 'fxrename') { if (ui.sheet && ui.sheet.type === 'fxrename') { ui.sheet.text = el.value; const box = $('#sheet .fxrnote'); if (box) box.innerHTML = fxRenameNote(curIss()); } return; }
   else if (f === 'imptext') { if (iss) { impText[impKey(iss)] = el.value; impRefresh(iss); } return; }
   else if (f === 'sfind') { scriptFind.q = el.value; const box = iss && $(`#sheet .findres[data-i="${iss.n}"]`); if (box) box.innerHTML = findRes(iss); return; }
   else if (f === 'wscript') { if (!iss) return; if (el.value.trim()) iss.script = el.value.slice(0, 300000); else { delete iss.script; delete iss.scriptSplit; } }
@@ -4699,6 +4812,29 @@ document.addEventListener('submit', e => {
     commit();
     const inp = $(`form[data-form="fx"]${k != null ? `[data-k="${k}"]` : ':not([data-k])'} input`);
     if (inp) inp.focus({ preventScroll: true });
+  } else if (kind === 'fxedit') {
+    // New words for one touch-up, on this page or panel only.
+    const p = ui.sheet && ui.sheet.type === 'page' ? curIss().pg[ui.sheet.p] : null, f = p && p.fx.find(z => z.id === form.dataset.it);
+    const text = val('ftext').slice(0, 80);
+    if (!f) return;
+    if (!text) { toast('Type the new words first. The x next to a touch-up removes it.', 1); return; }
+    if (fxSame(p, f, fxKey(text))) { toast(f.pl ? 'That one is already on this panel' : 'That one is already on this page', 1); return; }
+    ui.sheet.fxEdit = null;
+    if (text !== f.text) { const old = f.text; f.text = text; noteFx(text); undo.hint = 'tap:fxedit'; commit(); fxForget(old); }
+    else renderSheet(false);
+  } else if (kind === 'fxrename') {
+    const s = ui.sheet, iss = curIss(), text = val('ftext').slice(0, 80);
+    if (!s || s.type !== 'fxrename' || !iss) return;
+    if (!text) { toast('Type the new words first', 1); return; }
+    const g = fxGroups(iss).find(x => x.key === s.key);
+    if (!g) { closeSheet(); return; }
+    const n = fxRename(s.all ? P.issues : [iss], s.key, text);
+    fxRecentRename(g.text, text);
+    closeSheet();
+    undo.hint = 'tap:fxrename';
+    commit();
+    fxForget(g.text);
+    toast(`Changed on ${n} ${plural(n, 'page')}${s.all && P.issues.length > 1 ? ' across your issues' : ''}`, 1);
   } else if (kind === 'pnfill') {
     const iss = P.issues[form.dataset.i - 1], n = clamp(parseInt(val('pn'), 10) || 0, 0, 40);
     if (!n) { toast('Type a number of panels first', 1); return; }
@@ -4858,7 +4994,12 @@ document.addEventListener('toggle', e => {
   if (k && psecOpen(k) !== d.open) { psecState[k] = d.open; lsSet(KEY + '-psec', JSON.stringify(psecState)); }
   if (d.open) growAll(d);
 }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheet) closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !ui.sheet) return;
+  // Escape while changing a touch-up's words just stops the change.
+  if (ui.sheet.fxEdit && e.target && e.target.closest && e.target.closest('.fxedit')) { ui.sheet.fxEdit = null; renderSheet(false); return; }
+  closeSheet();
+});
 const scrolls = {};
 let lastHash = location.hash || '#/';
 window.addEventListener('hashchange', () => {
