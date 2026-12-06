@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /progress/
+Disallow: /thumbthumb/
+Disallow: /thumby/
 
 Sitemap: https://thecrucibleborn.com/sitemap.xml
