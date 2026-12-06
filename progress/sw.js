@@ -1,5 +1,5 @@
 // Keeps the progress tracker opening without signal.
-const CACHE = 'cb-tracker-mxb4hdbs';
+const CACHE = 'cb-tracker-mxba23pu';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
