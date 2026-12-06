@@ -177,9 +177,23 @@ as:
   kept in `thumbthumb/pdfjs/` with its license, renamed from `.mjs` to `.js`
   so GitHub Pages serves it as a script, and cached by the service worker.
   `test31.mjs` makes its own PDF and pictures.
-- Board items also keep `ed`, a page's drawing (phase 3): edits in page units
-  (1,000 across a page, 2,000 across a spread, 1,547 down). `normEdits`
-  checks them and `edSVG` draws them, on tiles too.
+- ThumbThumb drawing (phase 3): Draw in a picked page's bar opens the page
+  editor (`#ed`). A page's drawing is `it.ed`, a list of edits in page units
+  (1,000 across a page, 2,000 across a spread, 1,547 down): `pen` (color from
+  the seven `PENS`, size, points), `wb` (whiteout stroke), `wr` (white box),
+  `box` (panel border), `line` (panel line, snaps level or upright unless
+  Shift is held) and `text` (words, `b: 1` for a balloon). `normEdits` checks
+  them and `edSVG` draws them, on tiles and in flip mode too. The picture
+  underneath never changes. The eraser only takes `pen` and `wb` strokes.
+  The editor has its own undo while open, and closing it puts the whole
+  session on the board's undo as one step. Keys: P (and B) pen, E eraser, W
+  whiteout, Shift + W white box, U panel box, L panel line, T text box,
+  Shift + T balloon, M (and V) move, H hand, Space to pan, [ and ] for size,
+  Ctrl or Cmd + Z, Shift + Z, plus, minus and 0, Delete, Page Up and Page
+  Down for the page before and after, Escape. Two fingers pinch and pan. Once
+  a pencil has drawn, a finger moves the page instead of drawing. Tool, color
+  and sizes are remembered in localStorage (`thumbthumb-editor`).
+  `test32.mjs` covers it, with a pencil sent through CDP.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -205,9 +219,11 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   numbered items.
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
-- ThumbThumb (renamed from Thumby) phase 1, the board, came out with version
-  18. Phases 2 to 5 (pictures, drawing, selection, sync and sending the order
-  back) are planned in her Claude doc "Next up: the pacing board and small
+- ThumbThumb (renamed from Thumby): phase 1, the board, came out with version
+  18. Phases 2 (pictures) and 3 (drawing) are out too. Phases 4 and 5
+  (selection with cut and paste, then sync, Send this order to the tracker
+  and printable pacing cards) come next. All the phases are planned in her
+  Claude doc "Next up: the pacing board and small
   tracker fixes" (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her
   answers: she works on an iPad with a pencil and a computer (and sometimes
   her phone), keys should follow Clip Studio Paint with P to draw, pictures

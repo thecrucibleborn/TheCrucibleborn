@@ -182,6 +182,48 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
+/* the page editor */
+#ed{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#efe8d8}
+#ed[hidden]{display:none}
+.edtop{display:flex;align-items:center;gap:8px;padding:calc(var(--safe-t) + 8px) 10px 8px;background:var(--pink);border-bottom:var(--b)}
+.edtitle{min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edgap{flex:1}
+.edstage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;background-image:radial-gradient(rgba(61,43,86,.12) 1.2px,transparent 1.4px);background-size:22px 22px}
+.edstage.panning{cursor:grab}
+.edpage{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--c,#fff);box-shadow:0 0 0 2.5px var(--ink),8px 10px 0 rgba(61,43,86,.22);border-radius:3px}
+.edpage .art{position:absolute;inset:0;display:flex;overflow:hidden}
+.edpage .art .half{position:relative;flex:1;min-width:0;overflow:hidden}
+.edpage .art.two .half+.half{border-left:2px solid rgba(61,43,86,.35)}
+.edpage .art img{position:absolute;max-width:none;max-height:none;pointer-events:none;-webkit-user-drag:none}
+.edpage .art .half.missing{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,#fff 0 14px,var(--lilac) 14px 28px)}
+.edpage .art .half.missing em{font-size:40px;font-style:normal;font-weight:600;color:var(--ink2)}
+.edink{position:absolute;left:0;top:0;overflow:visible}
+.edlive{position:absolute;left:0;top:0;pointer-events:none}
+.edzoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:5px;background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
+.edzoom .tbtn{box-shadow:none}
+.edpct{min-width:46px;font-size:13.5px;font-weight:650;text-align:center}
+.edbar{padding:8px 10px calc(var(--safe-b) + 8px);background:#fff;border-top:var(--b)}
+.edtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.edtools::-webkit-scrollbar{display:none}
+.edtool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:5px 6px 4px;font:inherit;font-size:11.5px;font-weight:650;line-height:1.1;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
+.edtool svg{width:26px;height:26px}
+.edtool.on{background:var(--yellow);box-shadow:inset 0 0 0 2px #fff}
+.edopts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:40px;margin-top:8px}
+.swatches,.sizes{display:flex;gap:7px;align-items:center}
+.swatch{width:32px;height:32px;padding:0;background:var(--sc);border:2.5px solid var(--ink);border-radius:50%;cursor:pointer}
+.swatch.on{outline:3px solid var(--hot);outline-offset:2px}
+.sizebtn{width:36px;height:36px;display:grid;place-items:center;padding:0;background:#fff;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
+.sizebtn i{display:block;background:var(--ink);border-radius:50%}
+.sizebtn.on{background:var(--yellowpale);outline:3px solid var(--hot);outline-offset:1px}
+.edhint{font-size:14px;color:var(--ink2);font-weight:500}
+.tbtn.warn{background:#ff8a8a}
+.edwords{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px 10px calc(var(--safe-b) + 10px);background:#fff;border-top:var(--b);box-shadow:0 -4px 0 rgba(61,43,86,.12)}
+.edwords[hidden]{display:none}
+.edwordsin{max-width:760px;margin:0 auto}
+.edwordsin label span{display:block;margin-bottom:4px;font-size:14px;font-weight:650}
+.edwordsin textarea{width:100%;padding:9px 11px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;resize:vertical}
+.act.draw{background:var(--yellowpale)}
+@media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edtop{gap:6px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
 /* On a phone, each row of buttons in the bar scrolls sideways, so the bar covers less of the board. */
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
@@ -257,7 +299,8 @@ const ICON = {
   down: line('M24 8v24M14 23l10 10 10-10M10 40h28'),
   up: line('M24 33V9M14 18l10-10 10 10M10 40h28'),
   image: svg(`<rect x="7" y="10" width="34" height="28" rx="4" fill="#fff" ${SW}/><circle cx="17" cy="19" r="3.5" fill="#ffe55c" ${sw(2)}/><path d="M9 35l10-10 7 7 5-5 8 8" fill="none" ${sw(2.4)}/>`),
-  crop: line('M14 6v28h28M6 14h28v28')
+  crop: line('M14 6v28h28M6 14h28v28'),
+  pen: svg(`<path d="M10 38l4-12L32 8l8 8-18 18Z" fill="#ffe55c" ${SW}/><path d="M14 26l8 8M28 12l8 8" ${sw(2.2)}/>`)
 };
 
 /* ================= the tracker's pages ================= */
@@ -1062,7 +1105,7 @@ function barHTML(L) {
       ${it.span === 2 ? `<button class="act" data-a="split">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join">${ICON.spread}${next && next.span !== 2 ? 'Make a spread with the next page' : 'Make it a spread'}</button>`}
       <button class="act warn" data-a="del">${ICON.trash}Delete</button>
     </div>
-    <div class="acts">${it.pic ? `<button class="act" data-a="crop-open">${ICON.crop}Crop</button><button class="act" data-a="pic-new">${ICON.image}New picture</button><button class="act" data-a="pic-off">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new">${ICON.image}Add a picture</button>`}</div>
+    <div class="acts"><button class="act draw" data-a="draw">${ICON.pen}Draw</button>${it.pic ? `<button class="act" data-a="crop-open">${ICON.crop}Crop</button><button class="act" data-a="pic-new">${ICON.image}New picture</button><button class="act" data-a="pic-off">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new">${ICON.image}Add a picture</button>`}</div>
     ${isNew ? `<div class="kinds"><span>What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function tileWidth(z) { return Math.round(44 + clamp(z, 0, 1) * 236); }
@@ -1083,6 +1126,7 @@ function render() {
   document.title = I ? `ThumbThumb · Issue ${I.n}` : 'ThumbThumb';
   applyZoom();
   if (ui.flip) renderFlip();
+  if (ui.ed) edArt();
 }
 
 /* ================= changes ================= */
@@ -1263,6 +1307,517 @@ $('#flip').addEventListener('touchend', e => {
 }, { passive: true });
 window.addEventListener('resize', () => { if (ui.flip) renderFlip(); if (ui.over === 'crop') renderCrop(); });
 
+/* ================= the page editor ================= */
+// Drawing on a page never changes its picture. Each mark is an edit in the page's list: pen strokes, whiteout
+// strokes and boxes, panel borders and lines, text boxes and balloons. The eraser only takes strokes, and undo drops
+// the last edit. Keys follow Clip Studio Paint where they can, with P to draw and Space to move around.
+const TOOLS = [
+  ['pen', 'Pen', 'P'], ['eraser', 'Eraser', 'E'], ['wb', 'Whiteout', 'W'], ['wr', 'White box', 'Shift + W'],
+  ['box', 'Panel box', 'U'], ['line', 'Panel line', 'L'], ['text', 'Text box', 'T'], ['balloon', 'Balloon', 'Shift + T'],
+  ['move', 'Move', 'M'], ['hand', 'Hand', 'H']
+];
+const SIZES = { pen: [4, 9, 18], eraser: [12, 26, 52], wb: [16, 36, 80], box: [4, 7, 12], line: [4, 7, 12] };
+const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'];
+const EDK = 'thumbthumb-editor';
+const ed = (() => {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(EDK) || '{}') || {}; } catch (e) {}
+  const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
+  if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes,
+    view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), space: false, words: null, els: null };
+})();
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes })); } catch (e) {} };
+const edItem = () => (B && ed.id ? B.items.find(i => i.id === ed.id) || null : null);
+const edW = it => (it && it.span === 2 ? PAGE_W * 2 : PAGE_W);
+const edSize = tool => SIZES[tool][ed.sizes[tool]];
+function edStory() { return layout().slots.filter(e => e.t === 'story'); }
+function openEditor(id) {
+  if (!B.items.some(i => i.id === id)) return;
+  ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = [];
+  ed.session = snapItems();
+  ui.ed = true;
+  const el = $('#ed');
+  el.hidden = false;
+  document.body.style.overflow = 'hidden';
+  edBuild();
+}
+function closeEditor() {
+  if (!ui.ed) return;
+  edEndAct(true);
+  ed.words = null;
+  const now = snapItems();
+  // The whole drawing session is one step for the board's own undo.
+  if (ed.session && now !== ed.session) { hist.undo.push(ed.session); if (hist.undo.length > 100) hist.undo.shift(); hist.redo = []; save(); }
+  ui.ed = null; ed.id = null; ed.els = null;
+  const el = $('#ed');
+  el.hidden = true; el.innerHTML = '';
+  if (!ui.flip && !ui.over) document.body.style.overflow = '';
+  render();
+}
+function edGo(d) {
+  const list = edStory(), k = list.findIndex(e => e.it.id === ed.id), nx = list[k + d];
+  if (!nx) return;
+  edEndAct(true);
+  ed.id = nx.it.id; ed.sel = null; ed.words = null;
+  sel = { kind: 'item', id: ed.id };
+  ed.view.fit = true;
+  edBuild();
+}
+// The picture under the drawing, placed the same way as on its tile.
+function edArtHTML(it) {
+  const L = picLayout(it);
+  if (!L) return '';
+  if (L.two) return `<div class="art two">${halfHTML(it, 1, L.a, TRIM, true)}${halfHTML(it, 2, L.b, TRIM, true)}</div>`;
+  return `<div class="art">${halfHTML(it, 1, L.a, it.span === 2 ? TRIM * 2 : TRIM, true)}</div>`;
+}
+const edIcon = {
+  pen: svg(`<path d="M10 38l4-12L32 8l8 8-18 18Z" fill="#ffe55c" ${SW}/><path d="M14 26l8 8M28 12l8 8" ${sw(2.2)}/>`),
+  eraser: svg(`<path d="M8 32 26 14l14 14-12 12H16Z" fill="#ffb3d6" ${SW}/><path d="M18 22l14 14M16 40h24" ${sw(2.2)}/>`),
+  wb: svg(`<path d="M12 36c6-10 12 4 24-14" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M12 36c6-10 12 4 24-14" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>`),
+  wr: svg(`<rect x="9" y="12" width="30" height="24" rx="2" fill="#fff" ${SW}/><path d="M15 18h18M15 24h12" stroke="#d8d0e4" stroke-width="3" stroke-linecap="round"/>`),
+  box: svg(`<rect x="7" y="9" width="34" height="30" rx="2" fill="none" ${sw(3.2)}/><path d="M7 24h34M24 24v15" ${sw(3.2)}/>`),
+  line: line('M8 38 40 10'),
+  text: svg(`<rect x="7" y="10" width="34" height="28" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M17 18h14M24 18v14" ${sw(2.8)}/>`),
+  balloon: svg(`<path d="M24 9c9.4 0 17 5.6 17 12.5S33.4 34 24 34c-1.6 0-3.1-.2-4.6-.5L11 39l2.4-7.6C9.5 29.1 7 25.5 7 21.5 7 14.6 14.6 9 24 9Z" fill="#fff" ${SW}/>`),
+  move: svg(`<path d="M13 8l22 14-10 2 6 12-5 2-6-12-7 7Z" fill="#fff" ${SW}/>`),
+  hand: svg(`<path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13V11a3 3 0 0 1 6 0v15c0 9-5 14-12 14-5 0-8-2-11-7l-5-8a3 3 0 0 1 5-3l5 6" fill="#fff" ${sw(2.4)}/>`),
+  fit: line('M9 17V9h8M31 9h8v8M39 31v8h-8M17 39H9v-8'),
+  zin: line('M24 14v20M14 24h20'),
+  zout: line('M14 24h20')
+};
+function edBuild() {
+  const it = edItem();
+  if (!it) { closeEditor(); return; }
+  const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I);
+  const tools = TOOLS.map(([id, label, key]) => `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${label} (${key})">${edIcon[id]}<span>${label}</span></button>`).join('');
+  $('#ed').innerHTML = `<div class="edtop">
+      <button class="tbtn" data-a="ed-done">${ICON.back}Done</button>
+      <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Page before (Page Up)">${ICON.left}</button>
+      <b class="edtitle">${esc(e ? itemLabel(e) : 'Page')}</b>
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Page after (Page Down)">${ICON.right}</button>
+      <span class="edgap"></span>
+      <button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="Undo (Ctrl or Cmd + Z)">${ICON.undo}</button>
+      <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
+    </div>
+    <div class="edstage" id="edstage"><div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${col.story}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas>
+      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out (Ctrl or Cmd + minus)">${edIcon.zout}</button><span class="edpct"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in (Ctrl or Cmd + plus)">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
+    <div class="edbar"><div class="edtools">${tools}</div><div class="edopts"></div></div>
+    <div class="edwords" hidden></div>`;
+  const stage = $('#edstage');
+  ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct') };
+  edSizeCanvas();
+  if (ed.view.fit) edFit(); else edView();
+  edInk(); edTools(); edHist();
+}
+// Brings the picture in when it finishes loading.
+function edArt() {
+  const it = edItem(), page = ed.els && ed.els.page;
+  if (!it || !page) return;
+  const old = page.querySelector('.art'), html = edArtHTML(it);
+  if (old) old.outerHTML = html || ''; else if (html) page.insertAdjacentHTML('afterbegin', html);
+}
+function edSizeCanvas() {
+  const c = ed.els && ed.els.live;
+  if (!c) return;
+  const r = ed.els.stage.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+}
+function edFit() {
+  const it = edItem(), st = ed.els && ed.els.stage;
+  if (!it || !st) return;
+  const r = st.getBoundingClientRect(), W = edW(it), z = Math.max(0.05, Math.min((r.width - 28) / W, (r.height - 28) / PAGE_H));
+  ed.view = { z, tx: (r.width - W * z) / 2, ty: (r.height - PAGE_H * z) / 2, fit: true };
+  edView();
+}
+function edView() {
+  if (!ed.els) return;
+  const v = ed.view;
+  ed.els.page.style.transform = `translate(${v.tx}px,${v.ty}px) scale(${v.z})`;
+  const it = edItem(), r = ed.els.stage.getBoundingClientRect(), fitZ = it ? Math.min((r.width - 28) / edW(it), (r.height - 28) / PAGE_H) : 1;
+  if (ed.els.pct) ed.els.pct.textContent = Math.round(v.z / fitZ * 100) + '%';
+  if (ed.sel) edInk();
+}
+// Zooms around a point on the stage (or its middle), between half the fitted size and 8 times it.
+function edZoom(f, sx, sy) {
+  const it = edItem(), st = ed.els && ed.els.stage;
+  if (!it || !st) return;
+  const r = st.getBoundingClientRect(), fitZ = Math.min((r.width - 28) / edW(it), (r.height - 28) / PAGE_H);
+  const v = ed.view, z = clamp(v.z * f, fitZ * 0.5, fitZ * 8);
+  if (sx == null) { sx = r.width / 2; sy = r.height / 2; }
+  ed.view = { z, tx: sx - (sx - v.tx) * z / v.z, ty: sy - (sy - v.ty) * z / v.z, fit: false };
+  edView();
+}
+const edToPage = (sx, sy) => ({ x: (sx - ed.view.tx) / ed.view.z, y: (sy - ed.view.ty) / ed.view.z });
+function edLocal(e) { const r = ed.els.stage.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
+function edTools() {
+  if (!ed.els) return;
+  document.querySelectorAll('#ed .edtool').forEach(b => { const on = b.dataset.v === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const it = edItem(), s = ed.sel && it && it.ed ? it.ed.find(x => x.id === ed.sel) : null;
+  let html = '';
+  if (ed.tool === 'pen') html += `<div class="swatches" role="group" aria-label="Pen color">${PENS.map((c, i) => `<button class="swatch${ed.color === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-color" data-v="${c}" aria-label="${COLOR_NAMES[i]}" aria-pressed="${ed.color === c}"></button>`).join('')}</div>`;
+  if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]} ([ and ] change it)"><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color}` : ''}"></i></button>`).join('')}</div>`;
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${s.t === 'text' ? '<button class="tbtn" data-a="ed-words">Change the words</button>' : ''}<button class="tbtn warn" data-a="ed-del">${ICON.trash}Delete</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
+  if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
+  if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
+  if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
+  ed.els.opts.innerHTML = html;
+}
+const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', box: 'Panel box', line: 'Panel line', text: 'Text' };
+function edHist() {
+  const u = $('#ed [data-a="ed-undo"]'), r = $('#ed [data-a="ed-redo"]');
+  if (u) u.disabled = !ed.hist.length;
+  if (r) r.disabled = !ed.redo.length;
+}
+// The drawing, plus the dashed outline and handles of the picked mark. Handles stay the same size on screen.
+function edBounds(e) {
+  if (e.t === 'pen' || e.t === 'wb') {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < e.p.length; i += 2) { x0 = Math.min(x0, e.p[i]); x1 = Math.max(x1, e.p[i]); y0 = Math.min(y0, e.p[i + 1]); y1 = Math.max(y1, e.p[i + 1]); }
+    const h = e.s / 2;
+    return { x: x0 - h, y: y0 - h, w: x1 - x0 + e.s, h: y1 - y0 + e.s };
+  }
+  if (e.t === 'line') { const [a, b, c, d] = e.p; return { x: Math.min(a, c), y: Math.min(b, d), w: Math.abs(c - a), h: Math.abs(d - b) }; }
+  return { x: e.x, y: e.y, w: e.w, h: e.h };
+}
+function edHandles(e) {
+  if (e.t === 'line') return [{ k: 'a', x: e.p[0], y: e.p[1] }, { k: 'b', x: e.p[2], y: e.p[3] }];
+  if (e.t === 'wr' || e.t === 'box' || e.t === 'text') return [{ k: 'br', x: e.x + e.w, y: e.y + e.h }, { k: 'tl', x: e.x, y: e.y }];
+  return [];
+}
+function edInk(preview) {
+  const it = edItem();
+  if (!it || !ed.els) return;
+  const list = it.ed || [], s = ed.sel ? list.find(x => x.id === ed.sel) : null, z = ed.view.z;
+  let extra = '';
+  if (s) {
+    const b = edBounds(s), pad = 8 / z;
+    extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>` +
+      edHandles(s).map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="#ff4fa3" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
+  }
+  ed.els.ink.innerHTML = list.map(edSVG).join('') + (preview || '') + extra;
+}
+function edSave() { save(); }
+// One step back in the editor: the page's whole list before the change.
+function edPush(it) {
+  ed.hist.push({ id: it.id, ed: JSON.stringify(it.ed || []) });
+  if (ed.hist.length > 300) ed.hist.shift();
+  ed.redo = [];
+  edHist();
+}
+function edUndoRedo(back) {
+  const from = back ? ed.hist : ed.redo, to = back ? ed.redo : ed.hist, step = from.pop();
+  if (!step) return;
+  const it = B.items.find(i => i.id === step.id);
+  if (!it) { edHist(); return; }
+  to.push({ id: it.id, ed: JSON.stringify(it.ed || []) });
+  const list = JSON.parse(step.ed);
+  if (list.length) it.ed = list; else delete it.ed;
+  if (ed.sel && !(it.ed || []).some(x => x.id === ed.sel)) ed.sel = null;
+  edSave();
+  if (it.id !== ed.id) { ed.id = it.id; edBuild(); } else { edInk(); edTools(); }
+  edHist();
+}
+function edAdd(it, mark) {
+  edPush(it);
+  const clean = normEdits([mark]);
+  if (!clean.length) { ed.hist.pop(); edHist(); return null; }
+  it.ed = (it.ed || []).concat(clean);
+  edSave();
+  return clean[0];
+}
+// Distance from a point to a stroke's line, for the eraser and for picking marks.
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  const t = l ? clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function strokeDist(e, x, y) {
+  const p = e.p;
+  if (p.length === 2) return Math.hypot(x - p[0], y - p[1]);
+  let d = Infinity;
+  for (let i = 0; i + 3 < p.length; i += 2) d = Math.min(d, segDist(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]));
+  return d;
+}
+function edHit(it, x, y) {
+  const list = it.ed || [], slack = 10 / ed.view.z;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if ((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= e.s / 2 + slack) return e;
+    if (e.t === 'line' && segDist(x, y, e.p[0], e.p[1], e.p[2], e.p[3]) <= e.s / 2 + slack) return e;
+    if ((e.t === 'wr' || e.t === 'text') && x >= e.x - slack && x <= e.x + e.w + slack && y >= e.y - slack && y <= e.y + e.h + slack) return e;
+    if (e.t === 'box') {
+      const inX = x >= e.x - slack && x <= e.x + e.w + slack, inY = y >= e.y - slack && y <= e.y + e.h + slack;
+      const nearEdge = Math.min(Math.abs(x - e.x), Math.abs(x - e.x - e.w), Math.abs(y - e.y), Math.abs(y - e.y - e.h)) <= e.s / 2 + slack * 1.5;
+      if (inX && inY && nearEdge) return e;
+    }
+  }
+  return null;
+}
+// What a pointer does, by tool. With a pencil around, a finger only moves and zooms the page.
+const edLiveCtx = () => ed.els.live.getContext('2d');
+function edClearLive() { const c = ed.els && ed.els.live; if (c) { const g = c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore(); } }
+function edStartAct(e, tool) {
+  const it = edItem(), { sx, sy } = edLocal(e), p = edToPage(sx, sy);
+  if (!it) return;
+  if (tool === 'hand') { ed.act = { kind: 'pan', pid: e.pointerId, sx, sy, tx: ed.view.tx, ty: ed.view.ty }; return; }
+  if (tool === 'pen' || tool === 'wb') {
+    ed.act = { kind: 'stroke', pid: e.pointerId, tool, pts: [p.x, p.y], last: { sx, sy }, t0: Date.now(), color: tool === 'pen' ? ed.color : '#fff', size: edSize(tool) };
+    const g = edLiveCtx();
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ed.act.color; g.lineWidth = ed.act.size * ed.view.z;
+    g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.01, sy); g.stroke();
+    return;
+  }
+  if (tool === 'eraser') { ed.act = { kind: 'erase', pid: e.pointerId, before: JSON.stringify(it.ed || []), hit: 0 }; edErase(it, p.x, p.y, sx, sy); return; }
+  if (tool === 'wr' || tool === 'box' || tool === 'text' || tool === 'balloon') { ed.act = { kind: 'rect', pid: e.pointerId, tool, x0: p.x, y0: p.y, x1: p.x, y1: p.y }; return; }
+  if (tool === 'line') { ed.act = { kind: 'line', pid: e.pointerId, p: [p.x, p.y, p.x, p.y] }; return; }
+  if (tool === 'move') {
+    const s = ed.sel ? (it.ed || []).find(x => x.id === ed.sel) : null;
+    if (s) {
+      const h = edHandles(s).find(h => Math.hypot(h.x - p.x, h.y - p.y) <= 18 / ed.view.z);
+      if (h) { ed.act = { kind: 'resize', pid: e.pointerId, id: s.id, h: h.k, orig: JSON.parse(JSON.stringify(s)), x: p.x, y: p.y, pushed: false }; return; }
+    }
+    const hit = edHit(it, p.x, p.y);
+    ed.sel = hit ? hit.id : null;
+    edInk(); edTools();
+    if (hit) ed.act = { kind: 'drag', pid: e.pointerId, id: hit.id, orig: JSON.parse(JSON.stringify(hit)), x: p.x, y: p.y, pushed: false, t0: Date.now() };
+  }
+}
+function edErase(it, x, y, sx, sy) {
+  const r = edSize('eraser') / 2, list = it.ed || [];
+  const keep = list.filter(e => !((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= r + e.s / 2));
+  if (keep.length !== list.length) { ed.act.hit += list.length - keep.length; if (keep.length) it.ed = keep; else delete it.ed; edInk(); }
+  edClearLive();
+  const g = edLiveCtx();
+  g.beginPath(); g.arc(sx, sy, r * ed.view.z, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#ff4fa3'; g.stroke();
+}
+function edMoveAct(e) {
+  const a = ed.act, it = edItem();
+  if (!a || !it) return;
+  const evs = a.kind === 'stroke' && e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of evs.length ? evs : [e]) {
+    const { sx, sy } = edLocal(ev), p = edToPage(sx, sy);
+    if (a.kind === 'pan') { ed.view.tx = a.tx + sx - a.sx; ed.view.ty = a.ty + sy - a.sy; ed.view.fit = false; edView(); continue; }
+    if (a.kind === 'stroke') {
+      const n = a.pts.length, lx = a.pts[n - 2], ly = a.pts[n - 1];
+      if (Math.hypot(p.x - lx, p.y - ly) < 1.6 / ed.view.z || n >= 8000) continue;
+      a.pts.push(p.x, p.y);
+      const g = edLiveCtx();
+      g.beginPath(); g.moveTo(a.last.sx, a.last.sy); g.lineTo(sx, sy); g.stroke();
+      a.last = { sx, sy };
+      continue;
+    }
+    if (a.kind === 'erase') { edErase(it, p.x, p.y, sx, sy); continue; }
+    if (a.kind === 'rect') { a.x1 = p.x; a.y1 = p.y; edInk(edRectPreview(a)); continue; }
+    if (a.kind === 'line') {
+      // Close to level or upright, a panel line snaps straight. Shift keeps it as drawn.
+      let x = p.x, y = p.y;
+      const dx = x - a.p[0], dy = y - a.p[1], ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+      if (!e.shiftKey) { if (ang < 7 || ang > 173) y = a.p[1]; else if (Math.abs(ang - 90) < 7) x = a.p[0]; }
+      a.p[2] = x; a.p[3] = y;
+      edInk(`<line x1="${a.p[0]}" y1="${a.p[1]}" x2="${x}" y2="${y}" stroke="${INKC}" stroke-width="${edSize('line')}" stroke-linecap="round" opacity=".8"/>`);
+      continue;
+    }
+    if (a.kind === 'drag' || a.kind === 'resize') {
+      const list = it.ed || [], k = list.findIndex(x => x.id === a.id);
+      if (k < 0) continue;
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (!a.pushed) { if (Math.hypot(dx, dy) * ed.view.z < 3) continue; edPushRaw(it, JSON.stringify(list.map(x => (x.id === a.id ? a.orig : x)))); a.pushed = true; }
+      list[k] = a.kind === 'drag' ? edShift(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y);
+      edInk();
+    }
+  }
+}
+function edPushRaw(it, json) { ed.hist.push({ id: it.id, ed: json }); if (ed.hist.length > 300) ed.hist.shift(); ed.redo = []; edHist(); }
+function edShift(o, dx, dy) {
+  const e = JSON.parse(JSON.stringify(o)), r = v => Math.round(v * 10) / 10;
+  if (e.p) e.p = e.p.map((v, i) => r(v + (i % 2 ? dy : dx)));
+  if ('x' in e) { e.x = r(e.x + dx); e.y = r(e.y + dy); }
+  return e;
+}
+function edResize(o, h, x, y) {
+  const e = JSON.parse(JSON.stringify(o)), r = v => Math.round(v * 10) / 10;
+  if (e.t === 'line') { if (h === 'a') { e.p[0] = r(x); e.p[1] = r(y); } else { e.p[2] = r(x); e.p[3] = r(y); } return e; }
+  if (h === 'br') { e.w = r(Math.max(20, x - e.x)); e.h = r(Math.max(20, y - e.y)); }
+  else { const x1 = e.x + e.w, y1 = e.y + e.h; e.x = r(Math.min(x, x1 - 20)); e.y = r(Math.min(y, y1 - 20)); e.w = r(x1 - e.x); e.h = r(y1 - e.y); }
+  return e;
+}
+function edRectPreview(a) {
+  const x = Math.min(a.x0, a.x1), y = Math.min(a.y0, a.y1), w = Math.abs(a.x1 - a.x0), h = Math.abs(a.y1 - a.y0);
+  if (a.tool === 'wr') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
+  if (a.tool === 'box') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${INKC}" stroke-width="${edSize('box')}" opacity=".8"/>`;
+  if (a.tool === 'balloon') return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5" opacity=".85"/>`;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9" opacity=".85"/>`;
+}
+// Ends what the pointer was doing. cancel drops a stroke that was only the start of a pinch.
+function edEndAct(cancel) {
+  const a = ed.act, it = edItem();
+  ed.act = null;
+  if (!a || !it) { edClearLive(); return; }
+  if (a.kind === 'stroke') {
+    edClearLive();
+    if (cancel === 'pinch' || cancel === true && a.pts.length < 2) { edInk(); return; }
+    edAdd(it, a.tool === 'pen' ? { t: 'pen', c: a.color, s: a.size, p: a.pts.map(v => Math.round(v * 10) / 10) } : { t: 'wb', s: a.size, p: a.pts.map(v => Math.round(v * 10) / 10) });
+    edInk();
+    return;
+  }
+  if (a.kind === 'erase') {
+    edClearLive();
+    if (a.hit) { edPushRaw(it, a.before); edSave(); }
+    return;
+  }
+  if (a.kind === 'rect') {
+    if (cancel) { edInk(); return; }
+    let x = Math.min(a.x0, a.x1), y = Math.min(a.y0, a.y1), w = Math.abs(a.x1 - a.x0), h = Math.abs(a.y1 - a.y0);
+    const words = a.tool === 'text' || a.tool === 'balloon';
+    if (w < 12 || h < 12) {
+      if (!words) { edInk(); return; }
+      // A tap makes a box of a usual size, centred where it landed.
+      w = a.tool === 'balloon' ? 320 : 300; h = a.tool === 'balloon' ? 200 : 150; x = a.x0 - w / 2; y = a.y0 - h / 2;
+    }
+    const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box') } : { t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 };
+    const got = edAdd(it, mark);
+    edInk();
+    if (got && words) { ed.sel = got.id; edInk(); edWords(got.id, true); }
+    return;
+  }
+  if (a.kind === 'line') {
+    if (!cancel && Math.hypot(a.p[2] - a.p[0], a.p[3] - a.p[1]) >= 10) edAdd(it, { t: 'line', s: edSize('line'), p: a.p.map(v => Math.round(v * 10) / 10) });
+    edInk();
+    return;
+  }
+  if (a.kind === 'drag' || a.kind === 'resize') {
+    if (a.pushed) edSave();
+    // A quick second tap on text opens its words.
+    const s = (it.ed || []).find(x => x.id === a.id);
+    if (!a.pushed && s && s.t === 'text' && ed.lastTap && ed.lastTap.id === s.id && Date.now() - ed.lastTap.t < 450) edWords(s.id);
+    ed.lastTap = { id: a.id, t: Date.now() };
+    edInk(); edTools();
+  }
+}
+// The words for a text box or balloon. Typing shows on the page right away.
+function edWords(id, fresh) {
+  const it = edItem(), e = it && (it.ed || []).find(x => x.id === id);
+  if (!e || e.t !== 'text' || !ed.els) return;
+  if (!fresh) edPush(it);
+  ed.words = { id };
+  const w = ed.els.words;
+  w.hidden = false;
+  w.innerHTML = `<div class="edwordsin"><label><span>${e.b ? 'Words in the balloon' : 'Words in the box'}</span><textarea data-f="ed-words" rows="2" maxlength="400" placeholder="Leave it empty for a placeholder">${esc(e.v || '')}</textarea></label><div class="btnrow"><button class="btn small" data-a="ed-words-done">Done</button><button class="btn ghost small" data-a="ed-del">${ICON.trash}Delete it</button></div></div>`;
+  const ta = w.querySelector('textarea');
+  setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (er) {} }, 30);
+}
+function edWordsDone() { ed.words = null; if (ed.els) { ed.els.words.hidden = true; ed.els.words.innerHTML = ''; } edTools(); }
+function edDelete() {
+  const it = edItem();
+  if (!it || !ed.sel) return;
+  const list = it.ed || [];
+  if (!list.some(x => x.id === ed.sel)) return;
+  edPush(it);
+  const keep = list.filter(x => x.id !== ed.sel);
+  if (keep.length) it.ed = keep; else delete it.ed;
+  ed.sel = null;
+  edSave();
+  edWordsDone(); edInk(); edTools();
+}
+function edSetTool(t) {
+  if (!TOOLS.some(x => x[0] === t)) return;
+  edEndAct(true);
+  ed.tool = t;
+  if (t !== 'move') ed.sel = null;
+  edPrefs(); edInk(); edTools();
+}
+// Pointers on the page. Two fingers pinch to zoom and move. A mouse moves the page with Space held, the middle
+// button, or the scroll wheel, and zooms with Ctrl or Cmd and the wheel (or a trackpad pinch).
+let edPinch = null;
+function edToolFor(e) {
+  if (ed.space || e.button === 1) return 'hand';
+  if (e.pointerType === 'touch' && ed.penSeen) return 'hand';
+  return ed.tool;
+}
+function edDown(e) {
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom')) return;
+  e.preventDefault();
+  if (e.pointerType === 'pen') ed.penSeen = true;
+  try { ed.els.stage.setPointerCapture(e.pointerId); } catch (er) {}
+  ed.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  const touches = [...ed.ptrs.values()].filter(p => p.type === 'touch');
+  if (e.pointerType === 'touch' && touches.length >= 2) {
+    // A second finger turns whatever the first one started into a pinch.
+    if (ed.act && ed.act.kind !== 'pan') edEndAct(ed.act.kind === 'stroke' ? 'pinch' : true); else ed.act = null;
+    const [a, b] = touches, r = ed.els.stage.getBoundingClientRect();
+    edPinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, view: Object.assign({}, ed.view) };
+    return;
+  }
+  if (e.pointerType === 'pen' && ed.act && ed.act.kind !== 'pan') edEndAct('pinch');
+  if (ed.words) edWordsDone();
+  if (!ed.act) edStartAct(e, edToolFor(e));
+}
+function edMove(e) {
+  if (!ui.ed || !ed.ptrs.has(e.pointerId)) return;
+  e.preventDefault();
+  ed.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  if (edPinch) {
+    const touches = [...ed.ptrs.values()].filter(p => p.type === 'touch');
+    if (touches.length < 2) return;
+    const [a, b] = touches, r = ed.els.stage.getBoundingClientRect(), d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top, v0 = edPinch.view;
+    const fitZ = Math.min((r.width - 28) / edW(edItem()), (r.height - 28) / PAGE_H), z = clamp(v0.z * d / edPinch.d, fitZ * 0.5, fitZ * 8);
+    ed.view = { z, tx: cx - (edPinch.cx - v0.tx) * z / v0.z, ty: cy - (edPinch.cy - v0.ty) * z / v0.z, fit: false };
+    edView();
+    return;
+  }
+  if (ed.act && ed.act.pid === e.pointerId) edMoveAct(e);
+}
+function edUp(e) {
+  if (!ed.ptrs.has(e.pointerId)) return;
+  ed.ptrs.delete(e.pointerId);
+  if (edPinch) { if ([...ed.ptrs.values()].filter(p => p.type === 'touch').length < 2) edPinch = null; return; }
+  if (ed.act && ed.act.pid === e.pointerId) edEndAct(e.type === 'pointercancel');
+}
+document.addEventListener('pointerdown', edDown, { passive: false });
+document.addEventListener('pointermove', edMove, { passive: false });
+document.addEventListener('pointerup', edUp);
+document.addEventListener('pointercancel', edUp);
+document.addEventListener('wheel', e => {
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage')) return;
+  e.preventDefault();
+  const { sx, sy } = edLocal(e);
+  if (e.ctrlKey || e.metaKey) edZoom(Math.exp(-e.deltaY * 0.01), sx, sy);
+  else { ed.view.tx -= e.deltaX; ed.view.ty -= e.deltaY; ed.view.fit = false; edView(); }
+}, { passive: false });
+// Safari's own pinch gestures stay off the editor.
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (ui.ed) e.preventDefault(); }, { passive: false }));
+window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
+function edKey(e) {
+  const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input');
+  if (typing) { if (k === 'Escape' || (k === 'Enter' && !e.shiftKey && e.target.dataset.f === 'ed-words')) { e.preventDefault(); edWordsDone(); } return; }
+  if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); edUndoRedo(!e.shiftKey); return; }
+  if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); edUndoRedo(false); return; }
+  if (mod && (k === '=' || k === '+')) { e.preventDefault(); edZoom(1.25); return; }
+  if (mod && (k === '-' || k === '_')) { e.preventDefault(); edZoom(0.8); return; }
+  if (mod && k === '0') { e.preventDefault(); edFit(); return; }
+  if (mod) return;
+  if (k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
+  if (k === 'Escape') { e.preventDefault(); if (ed.words) edWordsDone(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
+  if ((k === 'Delete' || k === 'Backspace') && ed.sel) { e.preventDefault(); edDelete(); return; }
+  if (k === 'PageDown' || (e.altKey && k === 'ArrowRight')) { e.preventDefault(); edGo(1); return; }
+  if (k === 'PageUp' || (e.altKey && k === 'ArrowLeft')) { e.preventDefault(); edGo(-1); return; }
+  if (k === '[' || k === ']') {
+    e.preventDefault();
+    if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(ed.sizes[ed.tool] + (k === ']' ? 1 : -1), 0, 2); edPrefs(); edTools(); }
+    return;
+  }
+  const map = { p: 'pen', b: 'pen', e: 'eraser', w: 'wb', u: 'box', l: 'line', t: 'text', m: 'move', v: 'move', h: 'hand' };
+  const lk = k.toLowerCase();
+  if (e.shiftKey && lk === 'w') { e.preventDefault(); edSetTool('wr'); return; }
+  if (e.shiftKey && lk === 't') { e.preventDefault(); edSetTool('balloon'); return; }
+  if (map[lk] && !e.altKey) { e.preventDefault(); edSetTool(map[lk]); }
+}
+document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space) { ed.space = false; if (ed.els) ed.els.stage.classList.remove('panning'); } });
+
 /* ================= taps ================= */
 const A = {
   'sel': el => { const id = el.dataset.id; sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); },
@@ -1321,6 +1876,22 @@ const A = {
     }, 'Started over from the tracker');
     note = ''; sel = null; render();
   },
+  // ---- the page editor ----
+  'draw': () => { const it = selItem(); if (it) openEditor(it.id); },
+  'ed-done': () => closeEditor(),
+  'ed-prev': () => edGo(-1),
+  'ed-next': () => edGo(1),
+  'ed-undo': () => edUndoRedo(true),
+  'ed-redo': () => edUndoRedo(false),
+  'ed-zin': () => edZoom(1.25),
+  'ed-zout': () => edZoom(0.8),
+  'ed-fit': () => edFit(),
+  'ed-tool': el => edSetTool(el.dataset.v),
+  'ed-color': el => { if (PENS.includes(el.dataset.v)) { ed.color = el.dataset.v; if (ed.tool !== 'pen') ed.tool = 'pen'; edPrefs(); edTools(); } },
+  'ed-size': el => { if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(+el.dataset.v, 0, 2); edPrefs(); edTools(); } },
+  'ed-words': () => { if (ed.sel) edWords(ed.sel); },
+  'ed-words-done': () => edWordsDone(),
+  'ed-del': () => edDelete(),
   // ---- pictures ----
   'pics-add': () => { const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
   'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
@@ -1360,6 +1931,11 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
+  if (el.dataset && el.dataset.f === 'ed-words' && ed.words) {
+    const it = edItem(), m = it && (it.ed || []).find(x => x.id === ed.words.id);
+    if (m) { m.v = el.value.slice(0, 400); edSave(); edInk(); }
+    return;
+  }
   if (el.dataset && el.dataset.f === 'cropsize' && ui.crop) {
     const o = cropPic();
     if (!o || !picReady(o.p)) return;
@@ -1382,6 +1958,7 @@ document.addEventListener('change', e => {
 // Ctrl + Y to redo, Ctrl or Cmd + plus and minus to zoom, Ctrl or Cmd + 0 to go back to the usual size, and
 // copy, cut and paste for pages. Arrows pick the page next to this one, and Shift + arrow moves it.
 document.addEventListener('keydown', e => {
+  if (ui.ed) { edKey(e); return; }
   const tgt = e.target && e.target.closest ? e.target : null;
   if (tgt && tgt.closest('input:not([type=range]), textarea, select')) return;
   // On the size slider, plain keys move the slider. The Ctrl and Cmd keys still work.
