@@ -23,10 +23,19 @@
   --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
   --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  /* The header and page background. Pink with hearts and stars to start; Settings can change them on a device. */
+  --hdr-c:#ff8fc1;--hdr-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");--hdr-size:24px 24px;
+  --bg-c:#fffbea;--bg-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");--bg-size:40px 40px;
 }
 *{box-sizing:border-box}
+.looks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;font-size:14.5px;font-weight:650}
+.looks>span{min-width:96px}
+.looks button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.looks button.on{background:var(--yellow)}
+.looks .sw{width:18px;height:18px;flex:none;border:2px solid var(--ink);border-radius:50%;background:var(--swc)}
+.looks .pat{width:26px;height:20px;flex:none;border:2px solid var(--ink);border-radius:5px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--cream);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:40px 40px;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size);-webkit-tap-highlight-color:transparent}
 button,a,input,textarea{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -34,7 +43,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 svg{display:block}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;display:block;padding:calc(var(--safe-t) + 10px) 14px 12px;background-color:var(--pink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");background-size:24px 24px;border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
+#hdr{position:sticky;top:0;z-index:20;display:block;padding:calc(var(--safe-t) + 10px) 14px 12px;background-color:var(--hdr-c);background-image:var(--hdr-img);background-size:var(--hdr-size);border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
 .htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
 .htitle small{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .htitle span{font-size:22px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1330,6 +1339,53 @@ function normalize(s) {
 /* ================= storage ================= */
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+
+/* ================= colors and background, for this device ================= */
+// The tracker's own colors and backgrounds, a different set from ThumbThumb's. They stay on this device and never go
+// in progress.json. Each color set has the header color, the page color and two pale colors for the pattern.
+const LOOK_KEY = KEY + '-look';
+const LOOKS = [
+  ['pink', 'Pink', { hdr: '#ff8fc1', bg: '#fffbea', a: '#ffcde3', b: '#c7ebff' }],
+  ['peach', 'Peach', { hdr: '#ffb380', bg: '#fff9f2', a: '#ffd8bd', b: '#c6edd6' }],
+  ['lime', 'Lime', { hdr: '#b2e086', bg: '#fafff0', a: '#d6f0bb', b: '#ffe0a0' }],
+  ['teal', 'Teal', { hdr: '#7fd6cc', bg: '#f4fffc', a: '#bfece5', b: '#ffd3e6' }],
+  ['grape', 'Grape', { hdr: '#c6a8ff', bg: '#fbf9ff', a: '#e2d4ff', b: '#ffe6a0' }]
+];
+const PATS = [['hearts', 'Hearts and stars'], ['checks', 'Checks'], ['waves', 'Waves'], ['confetti', 'Confetti'], ['plain', 'Plain']];
+const look = (() => { let o = {}; try { o = JSON.parse(lsGet(LOOK_KEY) || '{}') || {}; } catch (e) {} return { c: LOOKS.some(l => l[0] === o.c) ? o.c : 'pink', p: PATS.some(x => x[0] === o.p) ? o.p : 'hearts' }; })();
+const lookColors = () => (LOOKS.find(l => l[0] === look.c) || LOOKS[0])[2];
+const svgUrl = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
+const hexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+// Each pattern comes in the pale colors for the page and in see-through white for the header.
+function patArt(id, L) {
+  const svgOf = (w, h, vb, inner) => `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='${vb}'>${inner}</svg>`;
+  if (id === 'hearts') {
+    const art = (px, c1, c2, op) => svgOf(px, px, '0 0 40 40', `<path d='M10 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10 13.56Z' fill='${c1}' fill-opacity='${op}'/><polygon points='30,24 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='${c2}' fill-opacity='${op}' stroke='${c2}' stroke-opacity='${op}' stroke-width='1' stroke-linejoin='round'/>`);
+    return { bg: svgUrl(art(40, L.a, L.b, 1)), bgSize: '40px 40px', hdr: svgUrl(art(24, '#fff', '#fff', 0.42)), hdrSize: '24px 24px' };
+  }
+  if (id === 'checks') {
+    const g = c => `linear-gradient(90deg,${c} 50%,transparent 50%),linear-gradient(${c} 50%,transparent 50%)`;
+    return { bg: g(hexA(L.a, 0.55)), bgSize: '30px 30px', hdr: g('rgba(255,255,255,.24)'), hdrSize: '22px 22px' };
+  }
+  if (id === 'waves') {
+    const art = (w, h, c1, c2, op) => svgOf(w, h, '0 0 48 32', `<path d='M0 8c6-6 18-6 24 0s18 6 24 0' fill='none' stroke='${c1}' stroke-opacity='${op}' stroke-width='3.2' stroke-linecap='round'/><path d='M0 24c6-6 18-6 24 0s18 6 24 0' fill='none' stroke='${c2}' stroke-opacity='${op}' stroke-width='3.2' stroke-linecap='round'/>`);
+    return { bg: svgUrl(art(48, 32, L.a, L.b, 1)), bgSize: '48px 32px', hdr: svgUrl(art(30, 20, '#fff', '#fff', 0.42)), hdrSize: '30px 20px' };
+  }
+  if (id === 'confetti') {
+    const art = (px, c1, c2, op) => svgOf(px, px, '0 0 56 56', `<g fill-opacity='${op}'><rect x='5' y='8' width='11' height='4.4' rx='2.2' fill='${c1}' transform='rotate(25 10.5 10.2)'/><rect x='33' y='5' width='11' height='4.4' rx='2.2' fill='${c2}' transform='rotate(-35 38.5 7.2)'/><circle cx='25' cy='25' r='2.8' fill='${c1}'/><rect x='39' y='31' width='11' height='4.4' rx='2.2' fill='${c1}' transform='rotate(62 44.5 33.2)'/><rect x='7' y='39' width='11' height='4.4' rx='2.2' fill='${c2}' transform='rotate(-15 12.5 41.2)'/><circle cx='48' cy='50' r='2.4' fill='${c2}'/><circle cx='27' cy='48' r='2.1' fill='${c1}'/></g>`);
+    return { bg: svgUrl(art(56, L.a, L.b, 1)), bgSize: '56px 56px', hdr: svgUrl(art(34, '#fff', '#fff', 0.42)), hdrSize: '34px 34px' };
+  }
+  return { bg: 'none', bgSize: 'auto', hdr: 'none', hdrSize: 'auto' };
+}
+function applyLook() {
+  const L = lookColors(), a = patArt(look.p, L), st = document.documentElement.style;
+  [['--hdr-c', L.hdr], ['--bg-c', L.bg], ['--bg-img', a.bg], ['--bg-size', a.bgSize], ['--hdr-img', a.hdr], ['--hdr-size', a.hdrSize]].forEach(([k, v]) => st.setProperty(k, v));
+  document.documentElement.dataset.look = look.c;
+  document.documentElement.dataset.pat = look.p;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', L.hdr);
+}
+applyLook();
 const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
 let saveOK = lsSet(KEY + '-probe', '1');
 const hadLocal = !!lsGet(KEY);
@@ -2568,9 +2624,18 @@ function viewSettings() {
       <p class="fine" style="margin-top:0">Clears every project${sync.token ? ', here and on GitHub' : ' on this device'}.</p>
       <div class="btnrow"><button class="btn warn" data-a="reset">Erase all progress</button></div>`, { open: false, cls: 'danger' })}`;
   const device = `<div class="setup-head"><span>This device</span></div>
-    ${syncCard()}`;
+    ${syncCard()}${lookCard()}`;
   return `${banner()}${sync.token ? comic + every + device : device + comic + every}
     <p class="foot">Progress tracker</p>`;
+}
+// Colors and background for the tracker on this device. Each background shows in the picked colors.
+function lookCard() {
+  const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(' ').map(x => parseFloat(x) / 2 + 'px').join(' '));
+  const cs = LOOKS.map(([id, name, c]) => `<button data-a="look-c" data-v="${id}" class="${look.c === id ? 'on' : ''}" aria-pressed="${look.c === id}"><i class="sw" style="--swc:${c.hdr}"></i>${name}</button>`).join('');
+  const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
+  return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">For the tracker on this device. ThumbThumb has its own set, under its Settings.</p>
+    <div class="looks"><span>Colors</span>${cs}</div>
+    <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
 }
 function syncCard() {
   const steps = `<details class="tpl" data-key="sync-help" ${openSet.has('sync-help') ? 'open' : ''}><summary><span>How to make a GitHub key</span></summary><div class="tplbody"><ol class="steps">
@@ -4441,6 +4506,8 @@ const A = {
     commit();
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
+  'look-c': el => { const v = el.dataset.v; if (!LOOKS.some(l => l[0] === v)) return; look.c = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
+  'look-p': el => { const v = el.dataset.v; if (!PATS.some(x => x[0] === v)) return; look.p = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
   'extra': el => openSheet({ type: 'extra', i: +el.dataset.i, x: el.dataset.x }),
   'extra-status': el => {
     const iss = curIss(), x = P.extras.find(z => z.id === ui.sheet.x), e = exOf(iss, x.id), v = +el.dataset.v, was = e.s, before = stats(iss).pct;

@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test34.mjs` make up their own data, so they run without them.
+  `test35.mjs` make up their own data, so they run without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 - `thumbthumb/app.html` is ThumbThumb, the pacing board, at
@@ -251,6 +251,15 @@ as:
   the editor's undo or the copy waiting to paste refers to them, and project
   files always carry them. `test33.mjs` covers phase 4, and `test34.mjs`
   its second round (Settings, tabs, outlines, stars, tags, layouts, crop).
+- The tracker's colors and background (Settings, This device): five color
+  sets (Pink, Peach, Lime, Teal, Grape) and five backgrounds (Hearts and
+  stars, Checks, Waves, Confetti, Plain), a different set from ThumbThumb's.
+  Kept per device in localStorage (`crucibleborn-progress-v1-look`), never
+  in progress.json, so no SCHEMA change. `patArt` draws each pattern in the
+  picked colors for the page and in see-through white for the header, and
+  `applyLook` sets the CSS variables (`--hdr-c`, `--bg-c`, `--bg-img` and
+  the rest) and the phone's theme color. Pink with hearts and stars is the
+  default, the way the tracker always looked. `test35.mjs` covers it.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
