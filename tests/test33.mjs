@@ -28,7 +28,7 @@ async function context(dev) {
   const ctx = await browser.newContext({ ...dev, acceptDownloads: true });
   await ctx.route('https://api.github.com/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   await ctx.route('https://raw.githubusercontent.com/**', r => r.fulfill({ status: 404, body: '' }));
-  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(data)]);
+  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); localStorage.setItem('thumbthumb-key', '0'); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(data)]);
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
@@ -36,6 +36,8 @@ async function context(dev) {
   return { ctx, page };
 }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
+// The picker took the place of the version menus: open it from where the button is, then pick an action.
+const pickDo = async (page, where, a, v) => { await page.locator(`${where} [data-a="pick-open"]`).first().click(); await page.waitForTimeout(250); await page.locator(`#pick [data-a="${a}"][data-v="${v}"]`).click(); await page.waitForTimeout(300); if (await page.locator('#pick').isVisible()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); if (await b.count()) { await (tap ? b.tap() : b.click()); await page.waitForTimeout(120); } };
 const openSet = async (page, tap) => { const b = page.locator('[data-a="set-open"]'); await (tap ? b.tap() : b.click()); await page.waitForTimeout(450); };
 const closeSet = async page => { const b = page.locator('#set [data-a="set-close"]'); if (await b.count()) { await b.click(); await page.waitForTimeout(200); } };
@@ -121,15 +123,15 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
   await page.evaluate(() => { const it = window.__thumbthumb.board.items[0]; it.ed = [{ id: 'e1', t: 'pen', c: '#3d2b56', s: 9, p: [100, 100, 300, 300] }]; window.__thumbthumb.saveNow(); });
   await tab(page, 'art');
-  await page.locator('#bar select[data-f="ver"]').selectOption('blank'); await W(page);
+  await pickDo(page, '#bar', 'pick-new', 'blank');
   it = (await items(page))[0];
   ok('New version, blank keeps the old one and starts clean', it.vn === 'Version 2' && it.vers.length === 1 && it.vers[0].name === 'Version 1' && it.vers[0].ed.length === 1 && !it.ed);
   ok('the tile shows which version it is on', (await page.locator('#board .tile.story[data-k="0"] .verpill').textContent()).trim() === 'v2');
-  await page.locator('#bar select[data-f="ver"]').selectOption(`v:${it.vers[0].id}`); await W(page);
+  await pickDo(page, '#bar', 'pick-show', it.vers[0].id);
   it = (await items(page))[0];
   ok('switching back brings the drawing back', it.vn === 'Version 1' && it.ed && it.ed.length === 1 && it.vers[0].name === 'Version 2');
-  ok('the menu counts the versions', (await page.locator('#bar select[data-f="ver"] option[value="cur"]').textContent()).includes('(2 versions)'));
-  await page.locator('#bar select[data-f="ver"]').selectOption('del'); await W(page);
+  ok('the versions button counts the versions', (await page.locator('#bar .verpick').getAttribute('title')).includes('one of 2 versions'));
+  await pickDo(page, '#bar', 'pick-del', 'cur');
   it = (await items(page))[0];
   ok('Delete this version takes the one on show away', it.vn === 'Version 2' && !(it.vers && it.vers.length), it);
   await ctx.close();
@@ -145,9 +147,9 @@ let fileJSON = null;
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   const side = await page.locator('#ed .edside').boundingBox(), st = await page.locator('#edstage').boundingBox();
   ok('the tools stand on the left on an iPad', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2, { side, st });
-  ok('in two columns', await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edtools')).display) === 'grid');
+  ok('in color-coded groups of two columns', await page.locator('#ed .edside .edgroup').count() === 4 && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
   ok('with Box select and Point lasso among them', await page.locator('#ed .edtool[data-v="sel"]').count() === 1 && await page.locator('#ed .edtool[data-v="lasso"]').count() === 1);
-  ok('the version menu sits in the top bar', await page.locator('#ed .edtop select[data-f="ver"]').isVisible());
+  ok('the versions button sits in the top bar', await page.locator('#ed .edtop .verpick').isVisible());
   for (const [key, tool] of [['m', 'sel'], ['Shift+M', 'lasso'], ['o', 'move'], ['v', 'move'], ['p', 'pen']]) {
     await page.keyboard.press(key); await W(page, 60);
     ok(`${key} picks ${tool}`, await page.locator(`#ed .edtool.on[data-v="${tool}"]`).count() === 1);
@@ -249,13 +251,13 @@ let fileJSON = null;
   ok('Escape clears the selection and keeps the editor open', await page.locator('#ed .edink .ants').count() === 0 && await page.locator('#ed').isVisible());
 
   // versions in the editor
-  await page.locator('#ed .edtop select[data-f="ver"]').selectOption('new'); await W(page, 300);
+  await pickDo(page, '#ed .edtop', 'pick-new', 'new');
   let it0 = (await items(page))[0];
   ok('the editor can make a new version as a copy', it0.vn === 'Version 2' && it0.vers.length === 1 && it0.ed.length === it0.vers[0].ed.length);
-  ok('on an iPad the menu says which version', (await page.locator('#ed .edtop select[data-f="ver"] option[value="cur"]').textContent()).startsWith('Version 2'));
+  ok('on an iPad the button says which version', (await page.locator('#ed .edtop .verpick .pkname').textContent()).startsWith('Version 2'));
   await page.keyboard.press('p'); await drag(page, [0.6, 0.2], [0.8, 0.25]);
   it0 = (await items(page))[0];
-  await page.locator('#ed .edtop select[data-f="ver"]').selectOption(`v:${it0.vers[0].id}`); await W(page, 300);
+  await pickDo(page, '#ed .edtop', 'pick-show', it0.vers[0].id);
   const it1 = (await items(page))[0];
   ok('switching versions in the editor swaps the drawing', it1.vn === 'Version 1' && it1.ed.length === it0.ed.length - 1 && it1.vers[0].ed.length === it0.ed.length);
 

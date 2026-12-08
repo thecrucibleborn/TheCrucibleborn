@@ -50,7 +50,7 @@ async function context(dev) {
   const ctx = await browser.newContext(Object.assign({ acceptDownloads: true }, dev));
   await ctx.route('https://api.github.com/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   await ctx.route('https://raw.githubusercontent.com/**', r => r.fulfill({ status: 404, body: '' }));
-  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(data)]);
+  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); localStorage.setItem('thumbthumb-key', '0'); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(data)]);
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
@@ -64,6 +64,8 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
 const board = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
 const keys = page => page.evaluate(() => window.__thumbthumb.picKeys());
 async function pick(page, files, button) {
+  // 'menu' means the Pictures choice under Add at the top.
+  if (button === 'menu') { await page.locator('#hdr [data-a="add-menu"]').click(); await page.waitForTimeout(150); button = '.addmenu [data-a="pics-add"]'; }
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator(button).first().click()]);
   await chooser.setFiles(files);
 }
@@ -76,7 +78,9 @@ async function waitDone(page, n) {
   const { ctx, page } = await context({ viewport: { width: 1200, height: 900 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   ok('a board with no pictures says how to add them', await page.locator('.card.hello [data-a="pics-add"]').count() === 1);
-  ok('the bar under the board has Add pictures too', await page.locator('.addend [data-a="pics-add"]').count() === 1);
+  await page.locator('#hdr [data-a="add-menu"]').click(); await W(page, 150);
+  ok('Add at the top has Pictures too', await page.locator('.addmenu [data-a="pics-add"]').count() === 1);
+  await page.keyboard.press('Escape'); await W(page, 150);
   await pick(page, DIR + '/thumbs.pdf', '.card.hello [data-a="pics-add"]');
   await W(page, 1500);
   ok('the PDF opens and its pages get counted', (await page.locator('#imp .impline').textContent()).includes('thumbs.pdf · 6 pages'), await page.locator('#imp').textContent());
@@ -93,7 +97,7 @@ async function waitDone(page, n) {
   ok('and Settings says how many pictures are here', (await page.locator('#set .fine', { hasText: 'pictures on this device' }).textContent()).startsWith('6 pictures on this device'));
   await closeSet(page);
   // The same file again reuses the pictures.
-  await pick(page, DIR + '/thumbs.pdf', '.addend [data-a="pics-add"]');
+  await pick(page, DIR + '/thumbs.pdf', 'menu');
   await W(page, 1200);
   const t0 = Date.now();
   await page.locator('#imp [data-a="imp-go"]').click();
@@ -112,7 +116,8 @@ async function waitDone(page, n) {
   await page.mouse.move(grip.x + grip.width / 2 + 8, grip.y + grip.height / 2 + 6, { steps: 4 }); await page.mouse.up(); await W(page);
   const after = await page.locator('#crop .cropbox').boundingBox();
   ok('the slider sizes the box and dragging moves it', after.width < before.width && Math.abs(after.width / after.height - 0.6463) < 0.02, { before, after });
-  await page.locator('#crop [data-a="crop-all"]').click(); await W(page, 400);
+  ok('a page with no crop of its own starts on Every single page', await page.locator('#crop [data-a="crop-mode"][data-v="all"].on').count() === 1);
+  await page.locator('#crop [data-a="crop-save"]').click(); await W(page, 400);
   b = await board(page);
   ok('Crop every single page sets the crop for all of them', !!b.crops.single && b.crops.single.w > 0.85 && b.crops.single.w < 0.95 && b.items.every(it => !it.crop));
   const st = await page.locator('#board .tile.story[data-k="3"] .art img').getAttribute('style');
@@ -121,9 +126,10 @@ async function waitDone(page, n) {
   await page.locator('#board .tile.story[data-k="1"]').click(); await W(page);
   await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 400);
-  ok('the crop box says the page uses the crop for every single page', (await page.locator('#crop .fine').textContent()).startsWith('This page uses the crop for every single page.'));
+  ok('the crop box says the page uses the crop every single page shares', (await page.locator('#crop .fine').textContent()).startsWith('Page 2 uses the crop every single page shares.'), await page.locator('#crop .fine').textContent());
   await page.locator('#crop input[data-f="cropsize"]').fill('600'); await page.locator('#crop input[data-f="cropsize"]').dispatchEvent('input'); await W(page);
-  await page.locator('#crop [data-a="crop-one"]').click(); await W(page, 300);
+  await page.locator('#crop [data-a="crop-mode"][data-v="one"]').click(); await W(page, 200);
+  await page.locator('#crop [data-a="crop-save"]').click(); await W(page, 300);
   b = await board(page);
   ok('Use on this page only gives that page its own crop', b.items[1].crop && b.items[1].crop.w > 0.55 && b.items[1].crop.w < 0.65 && !b.items[2].crop);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page);
@@ -133,7 +139,7 @@ async function waitDone(page, n) {
   ok('Show the whole picture works for one page', (await board(page)).items[2].crop === 'all');
   // New pages after page 6, one of them wide
   await page.locator('#board .tile.story[data-k="5"]').click(); await W(page);
-  await pick(page, [DIR + '/extra-2.png', DIR + '/extra-1.png'], '.addend [data-a="pics-add"]');
+  await pick(page, [DIR + '/extra-2.png', DIR + '/extra-1.png'], 'menu');
   await W(page, 900);
   ok('pictures come in by file name', (await page.locator('#imp .impline').textContent()).includes('2 files · 2 pictures'));
   await page.locator('#imp input[name="impmode"][value="after"]').check(); await W(page);
@@ -233,7 +239,7 @@ async function waitDone(page, n) {
   const b2 = await page.locator('#crop .cropbox').boundingBox();
   ok('a finger drags the crop box', b2.x < b1.x - 5 && b2.y < b1.y - 5, { b1, b2 });
   await page.screenshot({ path: DIR + '/phone-crop.png' });
-  await page.locator('#crop [data-a="crop-all"]').tap(); await W(page, 300);
+  await page.locator('#crop [data-a="crop-save"]').tap(); await W(page, 300);
   ok('and the crop applies from a phone too', !!(await board(page)).crops.single);
   await ctx.close();
 }

@@ -38,7 +38,7 @@ async function context(dev, seed) {
   const ctx = await browser.newContext(dev);
   await ctx.route('https://api.github.com/**', r => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
   await ctx.route('https://raw.githubusercontent.com/**', r => r.fulfill({ status: 404, body: '' }));
-  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); localStorage.setItem(k + '-tab', 'pages'); localStorage.setItem(k + '-pview', 'grid'); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(seed)]);
+  await ctx.addInitScript(([k, s]) => { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem(k, s); localStorage.setItem(k + '-tab', 'pages'); localStorage.setItem(k + '-pview', 'grid'); localStorage.setItem('thumbthumb-key', '0'); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(seed)]);
   const page = await ctx.newPage();
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
@@ -130,7 +130,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await page.locator('#bar [data-a="del"]').click(); await W(page);
   b = await TB();
   ok('Delete takes a tracker page off the board and remembers it', b.items.length === 6 && JSON.stringify(b.cut) === '["giss1-4"]', b.cut);
-  ok('the counts say it is still in the tracker', (await page.locator('#main .card .fine').first().textContent()).includes('1 page is off the board but still in the tracker for now'));
+  ok('the status line counts it as off the board', (await page.locator('#main .status').textContent()).includes('1 off the board'));
   await page.evaluate(() => window.__thumbthumb.saveNow()); await W(page, 300);
   await page.reload(); await W(page, 900);
   b = await TB();
@@ -161,7 +161,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   b = await TB();
   ok('page 1 and 2 become one spread that keeps both tracker pages', b.items[0].span === 2 && b.items[0].ref === 'giss1-1' && b.items[0].ref2 === 'giss1-2' && b.items.length === 5);
   ok('a spread cannot start on a right-hand page, so a page is needed in front of it', await page.locator('#board .tile.ghost').count() === 1 && (await page.locator('#board .tile.ghost .num').textContent()) === '1' && await page.locator('#board .tile.story.wide').count() === 1 && (await page.locator('#board .tile.story.wide .num').textContent()) === '2 & 3');
-  ok('the counts mention it', (await page.locator('#main .card .fine').first().textContent()).includes("1 spot needs a page so a spread doesn't cross a page turn"));
+  ok('the status line mentions it', (await page.locator('#main .status').textContent()).includes('1 spot needs a page'));
   await page.locator('#board .tile.ghost').click(); await W(page);
   ok('tapping it explains why', (await page.locator('#bar .barhead b').textContent()) === 'Page 1 is needed here');
   await page.locator('#bar [data-a="ghost-fill"]').click(); await W(page);
@@ -180,9 +180,9 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await page.locator('#set [data-a="wrap-toggle"]').click(); await W(page);
   await closeSet(page);
   const w0 = (await tileOf(2).boundingBox()).width;
-  await page.locator('#hdr input[data-f="zoom"]').fill('80'); await W(page);
+  await page.locator('#zoomctl input[data-f="zoom"]').fill('80'); await W(page);
   const w1 = (await tileOf(2).boundingBox()).width;
-  ok('the size slider makes the pages bigger', w1 > w0 + 100, [w0, w1]);
+  ok('the size control on the right makes the pages bigger', w1 > w0 + 100, [w0, w1]);
   await page.keyboard.press('Control+0'); await W(page);
   ok('Ctrl+0 goes back to the usual size', Math.abs((await tileOf(2).boundingBox()).width - w0) < 2);
 
@@ -207,9 +207,9 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   const fs = await import('node:fs');
   const saved = JSON.parse(fs.readFileSync(path, 'utf8'));
   ok('Download saves the board as a file', saved.thumby === 1 && saved.issue === 'iss1' && saved.board.items.length === (await TB()).items.length && /^ThumbThumb Issue 1 \d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()), dl.suggestedFilename());
-  await page.locator('#set [data-a="restart"]').click(); await W(page, 300);
+  await page.locator('#set [data-a="restart-all"]').click(); await W(page, 300);
   b = await TB();
-  ok('Start over goes back to the tracker order', JSON.stringify(b.items.map(i => i.ref)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && b.cut.length === 0);
+  ok('Start the whole board over goes back to the tracker order', JSON.stringify(b.items.map(i => i.ref)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && b.cut.length === 0);
   await page.setInputFiles('#openfile', path); await W(page, 500);
   b = await TB();
   ok('Open brings the saved board back', b.items.length === saved.board.items.length && JSON.stringify(b.cut) === '["giss1-4"]');

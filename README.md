@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test35.mjs` make up their own data, so they run without them.
+  `test36.mjs` make up their own data, so they run without them.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 - `thumbthumb/app.html` is ThumbThumb, the pacing board, at
@@ -260,6 +260,69 @@ as:
   `applyLook` sets the CSS variables (`--hdr-c`, `--bg-c`, `--bg-img` and
   the rest) and the phone's theme color. Pink with hearts and stars is the
   default, the way the tracker always looked. `test35.mjs` covers it.
+- ThumbThumb, the audit round (her answers to the 25 items in the Claude doc
+  "ThumbThumb audit and cleanup plan",
+  https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A). The top has one Add
+  button (a menu: a page at the end, or pictures), the issue, the layouts
+  button, undo and redo, Flip through and Key. A status line counts the story
+  pages, the tracker's pages, new and gone pages, needed spots, broken links
+  and the pages off the board. The Key (`thumbthumb-key`, on to start)
+  explains every mark, star, heart, link, tag and bar, and while it's on the
+  Marks tab shows a line under each mark. Marks are still `it.st` and the tab
+  is called Marks (its id stays `outlines`). Delete puts a page in Off the
+  board (`B.bin`, up to 40 entries `{it, at, t}`, per layout), where Put back
+  returns it where it was and Forget it drops the saved copy. Pages cut in
+  older boards (`B.cut` only) come back between their tracker neighbors.
+  The Layout tab has Duplicate, Copy, Cut and Paste after (Ctrl or Cmd + C,
+  X and V), Delete, and Put it back for a page with a "was 4" tag. The bar
+  folds down to its tabs (`thumbthumb-barfold`). The size control sits on
+  the right (+, a slider and -), faded until you point at it, with its own
+  lane so it never covers a page; pinching works on touch screens. Settings
+  has On the board (cover, extras, and what shows on the pages:
+  `thumbthumb-show` for the stage bar, dots, big moments, version tags and
+  moved tags), Colors, Backup and storage, and Start over, which clears the
+  whole board, every layout included (one undo step while the page is open).
+  Stage bars are gray until you point at them or pick the page; clicking one
+  opens that page in the tracker. The tracker answers
+  `#/p/<project>/i/<issue>/pg/<page>` by opening the page's card, then puts
+  the address back to the issue. The tab title names the issue and the
+  layout. Notes sit above the bar, at the top in the crop box, import and
+  Flip through, and at the bottom in the other panels.
+- ThumbThumb links (`B.links`, per layout, each `{k: 'a>b', t: 'turn' or
+  'face'}`). The Layout tab offers a link to the page across (facing) and to
+  the pages on either side of a page turn. `linkHolds` checks a link against
+  the layout: facing pages sit left and right in one spread, and a page turn
+  ends one spread on a right-hand page with the other starting the next.
+  Links that hold show a chain at the top of the gap or between the pages,
+  and linked pages move as one (`linkGroups`, `runOf`, `unitsOf`): Earlier
+  and Later go as many steps as it takes (up to three) to keep their links,
+  a drag lands on the nearest spot that keeps them, and new pages, pastes
+  and copies never land between them. A link breaks when its pages stop
+  meeting that way (usually a page going in or out before them). `change`
+  compares the broken links before and after and says so in the note; broken
+  links put a red broken chain on both pages, a count in the status line,
+  and Fix it and Unlink in the bar. `linkFix` tries sliding the pages over by
+  one, or bringing them back together, and keeps the change that moves the
+  fewest pages without moving a page marked Perfect, don't move or breaking
+  another link. A link waits while one of its pages is off the board.
+  Joining two linked facing pages into a spread drops their link.
+- ThumbThumb's picker (`#pick`, over everything, the editor too): the
+  layouts button at the top and the versions button (Art tab and the
+  editor's top bar) open one panel with previews (a small board for a
+  layout, the page for a version), New, Rename and Delete for any of them,
+  and Compare, which puts two side by side and outlines the pages that sit
+  somewhere else in the other layout.
+- ThumbThumb crop box: Use this crop on Every single page (or spread) or Just
+  this page, in a row that stays at the bottom with Save the crop and Show
+  the whole picture. The shared crop never clears a page's own crop, and a
+  page with its own crop gets Go back to the shared crop. A new box starts
+  at the last size used (`thumbthumb-cropw`).
+- ThumbThumb editor: the tools come in four color-coded groups (Draw,
+  Panels, Words, Pick and move) that fold up (`thumbthumb-edgroups`); on a
+  phone they stay in one row with each group's name. A marked page shows its
+  mark in the top bar (on the page itself on a phone), and the space around
+  the page takes on the mark's color. Every control in ThumbThumb has a
+  hover explanation. `test36.mjs` covers this round.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -288,7 +351,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
 - ThumbThumb (renamed from Thumby): phase 1, the board, came out with version
   18. Phases 2 (pictures), 3 (drawing) and 4 (looks, outlines, stars,
   page versions, layouts, Settings at the top, tabs in the bar, the left
-  tool column, selection with copy and paste) are out too. Phase 5 (sync,
+  tool column, selection with copy and paste) are out too, and so is the
+  audit round (links, the picker, the status line and Key, Off the board).
+  Phase 5 (sync,
   Send this order to the tracker with a preview, and printable pacing
   cards) comes next. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
