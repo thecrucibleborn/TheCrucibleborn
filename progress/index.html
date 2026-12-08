@@ -22,7 +22,7 @@
   --yellow:#ffe55c;--gold:#ffc93c;--yellowpale:#fff6c4;
   --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
   --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
-  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),24px));
   /* The header and page background. Pink with hearts and stars to start; Settings can change them on a device. */
   --hdr-c:#ff8fc1;--hdr-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");--hdr-size:24px 24px;
   --bg-c:#fffbea;--bg-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");--bg-size:40px 40px;
@@ -763,6 +763,8 @@ button.mb:active{transform:translate(1px,1px)}
 .noteview.empty{color:var(--ink2);font-style:normal;background:transparent;border-style:dashed}
 .notebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .notebar .end{margin-left:auto}
+.ttpage{gap:6px;padding-left:9px;background:var(--bluepale)}
+.ttpage svg{width:24px;height:24px;flex:none}
 
 /* edit page */
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -2290,6 +2292,9 @@ function issueTools(iss) {
 const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length + i + 1) % 2 === 0 ? 'l' : 'r');
 // ThumbThumb, the pacing board, is its own page on the site. It reads this issue's pages and shows their progress.
 const ttHref = iss => `../thumbthumb/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
+// From a page's screenshot: ThumbThumb opens with that page picked. Other pages open the issue's board.
+const ttPageHref = d => `../thumbthumb/#/p/${encodeURIComponent(d.pid)}/i/${d.n}${d.kind === 'page' ? `/pg/${d.id + 1}` : ''}`;
+const ttPageBtn = d => (sync.viewOnly ? '' : `<a class="btn ghost small ttpage" href="${esc(ttPageHref(d))}" title="${esc(d.kind === 'page' ? `Open ThumbThumb with ${d.label} picked on the board, to see where it falls in the issue, mark it, or draw on it in Sketch & Edit` : `Open this issue's board in ThumbThumb, to see the pages in order and draw on them in Sketch & Edit`)}">${ICON.thumbs}Open in ThumbThumb</a>`);
 const ttLink = iss => (iss.pages && !sync.viewOnly ? `<a class="card ttlink" href="${ttHref(iss)}"><span class="ttic">${ICON.thumbs}</span><span class="ttwords"><b>Open in ThumbThumb</b><small>Plan the page order on a board</small></span><span class="ttgo">${ICON.chevR}</span></a>` : '');
 // A short label for an extras page, like Comp 2, the way the book map and the sheets show it.
 function xpLab(iss, x) { const t = ptype(x.type), nm = xpName(iss, x), k = nm === x.name ? '' : nm.slice(x.name.length).trim(); return (t && t.short ? t.short : mapLabel(x.name)) + (k ? ' ' + k : ''); }
@@ -2769,10 +2774,10 @@ function picBody(d, pic) {
   if (pic) {
     return `${picView(d, pic)}
       <p class="fine">${busy ? 'Saving the new screenshot…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole screenshot${pic.crop ? ', past the crop line' : ''}.`}</p>
-      ${edit && !busy ? `<div class="notebar">${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
+      ${edit && !busy ? `<div class="notebar">${ttPageBtn(d)}${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ttPageBtn(d) ? `<div class="notebar">${ttPageBtn(d)}</div>` : ''}`;
   }
-  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `${pick('Add a page screenshot')}<p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
-  return '<p class="fine" style="margin-top:0">To add a screenshot of this page, connect this device to GitHub in Settings first.</p>';
+  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `<div class="notebar">${pick('Add a page screenshot')}${ttPageBtn(d)}</div><p class="fine">Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.</p>`;
+  return `<p class="fine" style="margin-top:0">To add a screenshot of this page, connect this device to GitHub in Settings first.</p>${ttPageBtn(d) ? `<div class="notebar">${ttPageBtn(d)}</div>` : ''}`;
 }
 // Under a page's script: how far over your word limit it is, with a switch to stop flagging this page.
 function wordyNote(d, p) {

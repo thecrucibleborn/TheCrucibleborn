@@ -16,7 +16,7 @@
   --yellow:#ffe55c;--gold:#ffc93c;--yellowpale:#fff6c4;
   --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
   --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
-  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),24px));
   --tw:110px;--trim:.6463;
 }
 /* Looks, picked on the board: colors move the palette around, and the background is a pattern with no hearts or
@@ -67,7 +67,7 @@ svg{display:block}
 .fine{font-size:14px;line-height:1.4;color:var(--ink2);margin:8px 0 0}
 .note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 14px;font-size:14.5px;background:var(--yellowpale);border:2px solid var(--ink);border-radius:14px}
 .note b{font-weight:650}
-.board{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px 26px;padding:4px 0 22px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--tw) * 2 + 17px));justify-content:center;align-items:end;gap:24px 26px;padding:4px 0 22px}
 .open{display:flex;gap:3px;padding:5px;background:rgba(255,255,255,.55);border:2px solid rgba(61,43,86,.16);border-radius:12px}
 .tile{position:relative;flex:none;width:var(--tw);height:calc(var(--tw) / var(--trim));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;font:inherit;color:var(--ink);text-align:center;background:var(--c,#fff);border:2.5px solid var(--ink);border-radius:7px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tile.wide{width:calc(var(--tw) * 2 + 3px)}
@@ -110,7 +110,7 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .tile.hasart{background:var(--c,#fff);justify-content:flex-start}
 .tile.hasart.isnew{border-style:dashed}
 .tile.hasart .num{position:absolute;top:4%;left:5%;z-index:2;min-width:1.7em;padding:.08em .32em;font-size:clamp(10px,calc(var(--tw) * .13),20px);line-height:1.1;background:#fff;border:2px solid var(--ink);border-radius:99px}
-.tile.hasart .dots,.tile.hasart .lab,.tile.hasart .sub{display:none}
+.tile.hasart>.dots,.tile.hasart .lab,.tile.hasart .sub{display:none}
 .tile.hasart .pbar,.tile.hasart .star,.tile.hasart .early-dot{z-index:2}
 .tile.hasart .early-dot{top:auto;bottom:calc(8% + clamp(9px,calc(var(--tw) * .1),15px));left:5%}
 .tile.hasart .pct{z-index:2;left:auto;right:6%;width:auto;padding:0 .3em;background:#fff;border:1.5px solid var(--ink);border-radius:99px}
@@ -396,6 +396,69 @@ body.overopen #toast.show{transform:translate(-50%,0)}
 body[data-over="crop"] #toast,body[data-over="imp"] #toast,body.flipopen #toast{top:calc(var(--safe-t) + 64px);bottom:auto;transform:translate(-50%,-14px)}
 body[data-over="crop"] #toast.show,body[data-over="imp"] #toast.show,body.flipopen #toast.show{transform:translate(-50%,0)}
 #toast{width:max-content;text-align:center;line-height:1.3;border-radius:22px}
+/* Settings slides in from the right and leaves the board showing, so colors and patterns change in front of you.
+   On a phone it comes up from the bottom over about half the screen. */
+#set.over{left:auto;width:min(430px,94vw);padding-left:16px;padding-right:16px;border-left:var(--b);box-shadow:-5px 0 0 rgba(61,43,86,.16)}
+#set .overhead{position:sticky;top:calc(-12px - var(--safe-t));z-index:2;margin:calc(-12px - var(--safe-t)) -16px 12px;padding:calc(var(--safe-t) + 12px) 16px 10px;background:var(--cream);border-bottom:2px solid rgba(61,43,86,.12)}
+body[data-over="set"] #toast{right:auto}
+@media (max-width:560px){
+  #set.over{top:auto;left:0;width:auto;height:min(64vh,600px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
+  #set .overhead{top:0;margin-top:0;padding-top:12px}
+}
+/* A page's corners. Top left: the number. Top right: its mark, big moment and the side it wants. Bottom left: the
+   version. Bottom center: the stage dots and how far along it is, gray until the page is picked. */
+.tile .rcol{position:absolute;z-index:3;top:4%;right:5%;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tile .rcol .mksign,.tile .rcol .star{position:static}
+.tile .rcol .star{width:clamp(15px,calc(var(--tw) * .2),28px);height:auto}
+.tile .side{display:grid;place-items:center;width:clamp(15px,calc(var(--tw) * .17),24px);height:clamp(15px,calc(var(--tw) * .17),24px);font-size:clamp(10px,calc(var(--tw) * .12),15px);font-weight:800;line-height:1;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:50%}
+.tile .side svg{width:72%;height:72%}
+.tile .side.wrong{background:var(--yellow);box-shadow:0 0 0 2px #fff}
+.tile .verpill{left:5%;bottom:5%;transform:none}
+.tile .bcol{position:absolute;z-index:3;left:50%;bottom:5%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;max-width:64%}
+.tile .bcol .dots{max-width:none;padding:2px 4px;background:rgba(255,255,255,.9);border-radius:99px}
+.tile .pctg{display:inline-flex;align-items:center;gap:2px;padding:.05em .45em;font-size:clamp(9px,calc(var(--tw) * .1),14px);font-weight:700;line-height:1.5;white-space:nowrap;color:#8b8299;background:#ece9f2;border-radius:5px}
+.tile .pctg svg{display:none;width:1.05em;height:1.05em}
+.tile.sel .pctg{color:#fff;background:var(--hot);box-shadow:0 0 0 2px var(--ink);cursor:pointer}
+.tile.sel .pctg svg{display:inline}
+@media (hover:hover){.tile:hover .pctg{color:var(--ink2);background:#e2dcec}.tile.sel .pctg:hover{color:#fff;background:#f53d95}}
+.no-bar .tile .pctg{display:none}
+.no-big .tile .side.bigonly{display:none}
+/* A maybe mark is fainter. A sure Perfect, don't move gets faint green lines across the page. */
+.tile.marked.maybe{box-shadow:2px 2px 0 var(--ink),0 0 0 3px #fff,0 0 0 7.5px color-mix(in srgb,var(--mk) 36%,transparent)}
+.tile.maybe .mksign{opacity:.5}
+.tile.perfect::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4.5px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.26) 0 2.5px,transparent 2.5px 10px)}
+.outkey button.maybe i{opacity:.5}
+.outkey button.on.maybe{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--mk) 40%,transparent)}
+.bartab .tabdot.maybe{opacity:.5}
+.edmark.maybe i{opacity:.5}
+.edstage.marked.maybe{background-color:color-mix(in srgb,var(--mk) 10%,var(--bg-c));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--mk) 40%,transparent)}
+.kring.maybe{opacity:1;background:color-mix(in srgb,var(--mk) 45%,#fff);box-shadow:0 0 0 2.5px #fff,0 0 0 5px color-mix(in srgb,var(--mk) 36%,transparent)}
+.kring.maybe svg{opacity:.55}
+.perfdemo{display:block;width:26px;height:34px;border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.45) 0 2.5px,#fff 2.5px 8px);box-shadow:0 0 0 2px #fff,0 0 0 4.5px #22a35a}
+.sidedemo{display:grid;place-items:center;width:22px;height:22px;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.sidedemo svg{width:15px;height:15px}
+.pctdemo{padding:0 6px;font-size:12px;font-weight:700;line-height:1.6;color:#8b8299;background:#ece9f2;border-radius:5px}
+.opendemo{padding:2px 6px;font-size:11px;font-weight:700;color:var(--ink2);border:2px dashed var(--ink2);border-radius:5px}
+.statbtn .bang{display:grid;place-items:center;width:20px;height:20px;font-size:13px;font-weight:800;background:var(--yellow);border:2px solid var(--ink);border-radius:50%}
+.tile.fixed.opening{border:2.5px dashed var(--ink2);opacity:.95}
+button.tile.fixed{cursor:pointer}
+.tile.fixed.hasart{opacity:1;border-color:var(--ink)}
+.tile.fixed.hasart .lab{display:block;position:absolute;left:5%;bottom:4%;z-index:2;max-width:90%;padding:0 .35em;font-size:clamp(8px,calc(var(--tw) * .1),13px);color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:5px}
+.tile.fixed.sel{opacity:1;border-color:var(--ink);box-shadow:0 0 0 4px var(--hot)}
+/* The Marks tab: how sure, the marks, the page turn and links */
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:9px}
+.mlab{font-size:13.5px;font-weight:650;color:var(--ink2)}
+.tg.mini{width:auto;justify-content:flex-start;gap:8px;padding:3px 12px 3px 4px;font-size:14.5px;background:#fff;border:2px solid var(--ink);border-radius:99px}
+.tg.mini .track{width:40px;height:24px}
+.tg.mini .track::after{width:15px;height:15px}
+.tg.mini.on .track::after{left:18px}
+.tg.mini .tgt small{font-size:12px}
+.tg.mini:disabled{opacity:.75;cursor:default}
+.sidenow{margin:5px 0 0}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 0}
+.setrow>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:220px}
+.setrow>span b{font-weight:600}
+.setrow>span small{font-size:13.5px;color:var(--ink2);line-height:1.3}
 .cropapply{position:sticky;bottom:calc(-18px - var(--safe-b));z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:14px 0 0;padding:12px 14px calc(12px + var(--safe-b));background:#fff;border:var(--b);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 0 rgba(61,43,86,.08)}
 .cropuse{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14.5px;font-weight:650}
 .cropbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto}
@@ -411,6 +474,47 @@ body[data-over="crop"] #toast.show,body[data-over="imp"] #toast.show,body.flipop
 .edgroup.shut .edgtools{display:none}
 .edgtools{display:flex;gap:5px}
 .edgroup .edtool.on{background:var(--gc);box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--ink)}
+/* Sketch & Edit: its name over the page's name, the pen's see-through levels, layers and the spread sheet */
+.edtitlewrap{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.edname{font-size:11.5px;font-weight:750;letter-spacing:.02em;color:var(--ink2)}
+.opacs{display:flex;gap:6px}
+.opbtn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 5px;font:inherit;font-size:12.5px;font-weight:650;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.opbtn i{display:block;width:20px;height:20px;flex:none;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.opbtn i b{display:block;width:100%;height:100%}
+.opbtn.on{background:var(--yellowpale);outline:3px solid var(--hot);outline-offset:1px}
+.pagetool{position:relative}
+.pagetool:disabled{opacity:.5;cursor:default}
+.pagetool .ldot{position:absolute;top:3px;right:3px;width:11px;height:11px;background:var(--hot);border:2px solid var(--ink);border-radius:50%}
+.pagetool .ldot[hidden]{display:none}
+.edstage.nopic .edpage .art{visibility:hidden}
+.edlayers{position:absolute;z-index:4;top:10px;right:10px;width:min(320px,calc(100% - 20px));max-height:calc(100% - 80px);overflow-y:auto;padding:10px 12px 12px;background:#fff;border:var(--b);border-radius:16px;box-shadow:var(--sh);cursor:default;touch-action:auto}
+.edlayers[hidden]{display:none}
+.edlhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edlhead b{font-size:17px}
+.edlayers .fine{margin:6px 0 8px;font-size:13px;line-height:1.35}
+.edlayers ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.edlayers li{display:flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;background:var(--cream);border:2px solid var(--ink);border-radius:12px}
+.edlayers li.hid{opacity:.7}
+.edlayers li.locked{background:var(--yellowpale)}
+.lname{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.2}
+.lname b{font-size:14.5px}
+.lname small{font-size:12px;color:var(--ink2)}
+.lbtn{display:grid;place-items:center;width:38px;height:38px;flex:none;padding:0;background:#fff;border:2px solid var(--ink);border-radius:10px;cursor:pointer}
+.lbtn svg{width:24px;height:24px}
+.lbtn.on{background:var(--yellow)}
+.edsheet{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(61,43,86,.35)}
+.edsheet[hidden]{display:none}
+.edsheetin{width:min(440px,100%);padding:16px 16px 12px;background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh)}
+.edsheetin>b{display:block;font-size:18px}
+.edsheetin .fine{margin:6px 0 12px}
+.sheetbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sheetbtn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 10px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:var(--cream);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.sheetbtn:hover{background:var(--yellowpale)}
+.sdemo{display:flex;gap:2px}
+.sdemo i{display:block;width:34px;height:50px;background:#fff;border:2px solid var(--ink);border-radius:3px}
+.sdemo i.on{background:repeating-linear-gradient(-45deg,#ffd6ea 0 5px,#fff 5px 10px)}
+@media (min-width:700px){.edside .opacs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.edside .opbtn{flex-direction:column;gap:3px;padding:5px 2px 4px;border-radius:12px;font-size:12px}.edside .opbtn i{width:22px;height:22px}}
+@media (max-width:560px){.edname{display:none}}
 /* The page's mark in the editor: a chip in the top bar, and its color around the page */
 .edmark{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 11px 3px 4px;font-size:14px;font-weight:650;background:#fff;border:2px solid var(--ink);border-radius:99px}
 .edmark i{display:grid;place-items:center;width:26px;height:26px;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
@@ -433,6 +537,21 @@ body[data-over="crop"] #toast.show,body[data-over="imp"] #toast.show,body.flipop
 .pcard{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start;padding:12px;background:#fff;border:var(--b);border-radius:16px}
 .pcard.cur{background:var(--yellowpale);box-shadow:3px 3px 0 var(--ink)}
 .pcard.ver{grid-template-columns:auto minmax(0,1fr)}
+.pcard[data-a]{cursor:pointer}
+.pcard[data-a]:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pcard.picked{outline:4px solid var(--hot);outline-offset:2px}
+.phint{display:flex;align-items:flex-start;gap:5px;margin:0 0 8px;font-size:13.5px;font-weight:650;line-height:1.3}
+.phint svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--hot)}
+.cmptop{align-items:center;justify-content:space-between}
+.cmpsize{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 12px;background:#fff;border:2px solid var(--ink);border-radius:99px}
+.cmpsize input{width:150px;accent-color:var(--hot);cursor:pointer}
+.cmpsize .tbtn.icon{width:32px;height:32px}
+/* Compare: one size for both layouts. At 1, each side fits two spreads in a row. */
+.cmpgrid.lay .miniboard{--tw:calc(22px + var(--cz,.3) * 42px)}
+@supports (width:1cqw){
+  .cmpgrid.lay .cmpprev{container-type:inline-size}
+  .cmpgrid.lay .miniboard{--tw:calc(22px + var(--cz,.3) * max(0px, (100cqw - 24px) / 4 - 22px))}
+}
 .pinfo b{display:block;font-size:17px;overflow-wrap:anywhere}
 .pinfo small{display:block;margin:2px 0 8px;font-size:13.5px;color:var(--ink2)}
 .pacts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -577,6 +696,12 @@ span.linkchain{cursor:default}
   .outkey button i{width:21px;height:21px}
   .outkey button i svg{width:13px;height:13px}
   .outkey+.bartip{display:none}
+}
+/* On a phone the Marks tab is tall, so the bar stops at about half the screen and its buttons scroll inside it. */
+@media (max-width:560px){
+  #bar .in{display:flex;flex-direction:column;max-height:52vh;max-height:min(52vh,calc(100dvh - 230px))}
+  #bar .barbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -12px -12px;padding:0 12px 12px}
+  #bar .sidenow,#bar .barbody>.bartip{display:none}
 }
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
@@ -740,10 +865,24 @@ async function readRemote() {
 let B = null, boardKey = '', sel = null, clip = null, note = '';
 const hist = { undo: [], redo: [] };
 const newItem = (ref, o) => Object.assign({ id: 'b' + uid(), ref: ref || null, ref2: null, span: 1, plan: '' }, o || {});
-function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], crops: { single: null, spread: null }, turns: [], links: [], bin: [], lays: [], ln: '', lid: 'l' + uid(), showExtras: true, showWrap: true, zoom: defaultZoom(), at: 0 }; }
+function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], crops: { single: null, spread: null }, turns: [], links: [], bin: [], fixed: {}, lays: [], ln: '', lid: 'l' + uid(), showExtras: true, showCover: true, showInserts: true, opens: '', zoom: defaultZoom(), at: 0 }; }
+// Art on the pages around the story: the covers, the insert pages, the extras and the opening page. Each layout
+// keeps its own, by slot: w: and the slot's name for covers, inserts and the opening page, x: and the extra's id.
+const fixKey = e => (e.t === 'extra' ? 'x:' + e.id : 'w:' + e.id);
+const fixedArt = key => (B && B.fixed && B.fixed[key]) || null;
+function normFixed(f) {
+  const out = {};
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return out;
+  Object.keys(f).slice(0, 80).forEach(k => {
+    if (!/^(w|x):[\w-]{1,40}$/.test(k)) return;
+    const a = normArt(f[k] || {}, 1);
+    if (a.ed || a.pic) out[k] = Object.assign({ id: 'f:' + k, span: 1 }, a);
+  });
+  return out;
+}
 // A page's art: its picture or pictures, their crops, and its drawing. A page's other versions keep the same things.
 function normArt(x, span) {
-  const a = {}, pc = okPic(x.pic), pc2 = span === 2 && pc ? okPic(x.pic2) : null;
+  const a = {}, pc = okPic(x.pic), pc2 = span === 2 ? okPic(x.pic2) : null;
   if (pc) { a.pic = pc; const c = okCrop(x.crop); if (c) a.crop = c; }
   if (pc2) { a.pic2 = pc2; const c = okCrop(x.crop2); if (c) a.crop2 = c; }
   const ed = normEdits(x.ed);
@@ -751,27 +890,40 @@ function normArt(x, span) {
   return a;
 }
 const verName = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40);
-// Marks show as a colored outline and a small sign on the page. Perfect, don't move keeps a page from being dragged.
+// Marks show as a colored outline and a small sign on the page. Each one comes sure or as a maybe, and a maybe is drawn
+// fainter. A sure Perfect, don't move keeps a page from moving and gets faint green lines across it.
 const MARKS = {
-  keep: { name: "Perfect, don't move", color: '#22a35a', sign: 'lock' },
-  fix: { name: 'Needs work', color: '#ff8a1f', sign: 'fix' },
-  move: { name: 'Might move', color: '#2f86e8', sign: 'move' },
-  cut: { name: 'Might cut', color: '#e8343b', sign: 'cut' },
-  split: { name: 'Split it up', color: '#8a4fd8', sign: 'split' },
-  spread: { name: 'Make it a spread', color: '#d6338a', sign: 'spread' },
-  squeeze: { name: 'Squeeze it', color: '#12a19a', sign: 'squeeze' },
-  script: { name: 'Check the script', color: '#e0a800', sign: 'script' }
+  keep: { name: "Perfect, don't move", maybe: 'Maybe perfect', color: '#22a35a', sign: 'lock' },
+  fix: { name: 'Needs work', maybe: 'Might need work', color: '#ff8a1f', sign: 'fix' },
+  move: { name: 'Move it', maybe: 'Might move', color: '#2f86e8', sign: 'move' },
+  cut: { name: 'Cut it', maybe: 'Might cut', color: '#e8343b', sign: 'cut' },
+  split: { name: 'Split it up', maybe: 'Might split it', color: '#8a4fd8', sign: 'split' },
+  spread: { name: 'Make it a spread', maybe: 'Might be a spread', color: '#d6338a', sign: 'spread' },
+  squeeze: { name: 'Squeeze it', maybe: 'Might squeeze it', color: '#12a19a', sign: 'squeeze' },
+  script: { name: 'Check the script', maybe: 'Might not match the script', color: '#e0a800', sign: 'script' }
 };
 const MARK_DESC = {
   keep: "This page is done and should stay right where it is. ThumbThumb won't let it move until you take this mark off.",
   fix: 'This page needs more work before it is ready.',
-  move: "You're thinking about moving this page somewhere else in the issue.",
-  cut: "You're thinking about cutting this page from the issue.",
-  split: 'There is too much on this page. It probably wants to become two pages.',
+  move: 'This page should move somewhere else in the issue.',
+  cut: 'This page should come out of the issue.',
+  split: 'There is too much on this page. It wants to become two pages.',
   spread: 'This moment wants more room, across two pages that face each other.',
   squeeze: 'There is not quite enough here for a whole page. It could fold into the page next to it.',
   script: "The thumbnail and the script don't match yet. Check one against the other."
 };
+const MARK_MAYBE_DESC = {
+  keep: "This page might be done. It's marked so you remember, but it can still move.",
+  fix: "This page might need more work. You haven't decided yet.",
+  move: "You're thinking about moving this page somewhere else in the issue.",
+  cut: "You're thinking about cutting this page from the issue.",
+  split: 'There might be too much on this page for one page.',
+  spread: 'This moment might want more room, across two pages that face each other.',
+  squeeze: 'This page might be thin enough to fold into the page next to it.',
+  script: "The thumbnail and the script might not match. It's worth a look."
+};
+const markName = (st, may) => (MARKS[st] ? (may ? MARKS[st].maybe : MARKS[st].name) : '');
+const markDesc = (st, may) => (MARKS[st] ? (may ? MARK_MAYBE_DESC[st] : MARK_DESC[st]) : '');
 function normItems(list) {
   const ids = new Set(), refs = new Set();
   const ref = v => { const r = okId(v); if (!r || refs.has(r)) return null; refs.add(r); return r; };
@@ -781,7 +933,9 @@ function normItems(list) {
     ids.add(id);
     const span = +x.span === 2 ? 2 : 1;
     const it = Object.assign({ id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' }, normArt(x, span));
-    if (MARKS[x.st]) it.st = x.st;
+    if (MARKS[x.st]) { it.st = x.st; if (x.may) it.may = true; }
+    if (x.big) it.big = true;
+    if (['l', 'r', 'x'].includes(x.want)) it.want = x.want;
     const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
     if (vers.length) it.vers = vers;
     if (vers.length || verName(x.vn)) it.vn = verName(x.vn) || 'Version 1';
@@ -806,9 +960,9 @@ function normBoard(b) {
     let id = okId(l.id);
     if (!id || lids.has(id)) id = 'l' + uid();
     lids.add(id);
-    return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin) };
+    return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed) };
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showWrap: b.showWrap !== false, zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 function reconcile() {
@@ -821,9 +975,9 @@ function reconcile() {
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
   return add.length > 0;
 }
-const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin });
+const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} });
 function change(fn, msg) {
-  const before = snapItems(), lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null;
+  const before = snapItems(), lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
   fn();
   pruneLinks();
   if (snapItems() === before) { render(); return false; }
@@ -833,18 +987,19 @@ function change(fn, msg) {
   hist.redo = [];
   save();
   render();
-  const say = joinSay(msg || '', lb || B.links.length ? linkNews(lb || new Set()) : '');
+  const say = joinSay(joinSay(msg || '', lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb));
   if (say) toast(say);
   return true;
 }
 // Opening a project file replaces every layout, so that undo step keeps the whole board.
-const snapFull = () => JSON.stringify({ full: 1, items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, lays: B.lays, ln: B.ln, lid: B.lid });
+const snapFull = () => JSON.stringify({ full: 1, items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, lays: B.lays, ln: B.ln, lid: B.lid });
 const isFull = s => s.startsWith('{"full":1');
 function restoreSnap(s) {
   const o = JSON.parse(s);
-  B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; B.turns = o.turns || []; B.links = o.links || []; B.bin = o.bin || [];
+  B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; B.turns = o.turns || []; B.links = o.links || []; B.bin = o.bin || []; B.fixed = o.fixed || {};
   if (o.full) { B.lays = o.lays || []; B.ln = o.ln || ''; B.lid = o.lid || B.lid; }
   if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null;
+  if (ui.ed && ed.id && ed.id.startsWith('f:') && ed.els) edBuild();
 }
 function undoStep() { if (!hist.undo.length) return; const s = hist.undo.pop(); hist.redo.push(isFull(s) ? snapFull() : snapItems()); restoreSnap(s); save(); render(); toast('Undone'); }
 function redoStep() { if (!hist.redo.length) return; const s = hist.redo.pop(); hist.undo.push(isFull(s) ? snapFull() : snapItems()); restoreSnap(s); save(); render(); toast('Redone'); }
@@ -854,8 +1009,8 @@ function redoStep() { if (!hist.redo.length) return; const s = hist.redo.pop(); 
 // undo steps themselves: the layouts stay saved, and Delete asks first.
 const histBy = new Map();
 const layNames = () => [B.ln || 'Layout 1'].concat(B.lays.map(l => l.name));
-const layCur = () => ({ id: B.lid, name: B.ln || 'Layout 1', items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin });
-function layPut(l) { B.lid = l.id; B.ln = l.name; B.items = l.items; B.cut = l.cut; B.turns = l.turns; B.links = l.links || []; B.bin = l.bin || []; }
+const layCur = () => ({ id: B.lid, name: B.ln || 'Layout 1', items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} });
+function layPut(l) { B.lid = l.id; B.ln = l.name; B.items = l.items; B.cut = l.cut; B.turns = l.turns; B.links = l.links || []; B.bin = l.bin || []; B.fixed = l.fixed || {}; }
 function layStash() { histBy.set(B.lid, { undo: hist.undo, redo: hist.redo }); }
 function layLoad(id) { const h = histBy.get(id); hist.undo = h ? h.undo : []; hist.redo = h ? h.redo : []; }
 // The tracker's page order, with each tracker page keeping its picture, drawing, mark and versions. A spread's two
@@ -864,9 +1019,13 @@ function trackerOrder(items) {
   const art = new Map();
   items.forEach(it => {
     const a = artOf(it);
-    if (it.st) a.st = it.st;
+    if (it.st) { a.st = it.st; if (it.may) a.may = true; }
+    if (it.big) a.big = true;
+    if (it.want && it.span !== 2) a.want = it.want;
     if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; }
-    if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st } : a);
+    // A page made into a spread with itself on the right keeps its picture and drawing on the right half.
+    if (it.ref && !it.ref2 && it.span === 2 && !it.pic && it.pic2) { const own = { pic: a.pic2, crop: a.crop2, st: a.st, may: a.may, big: a.big }; const mk = (a.ed || []).filter(m => { const b = edBounds(m); return b.x + b.w / 2 >= PAGE_W; }).map(m => edShift(m, -PAGE_W, 0)); if (mk.length) own.ed = mk; art.set(it.ref, own); return; }
+    if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st, may: a.may, big: a.big } : a);
     if (it.ref2 && it.pic2) art.set(it.ref2, { pic: a.pic2, crop: a.crop2 });
   });
   return pages.map(x => { const it = newItem(x.id), a = art.get(x.id); if (a) Object.keys(a).forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); return it; });
@@ -879,7 +1038,7 @@ function layAction(v) {
     let n = names.length + 1;
     while (names.includes('Layout ' + n)) n++;
     const name = 'Layout ' + n;
-    const next = v === 'new' ? JSON.parse(JSON.stringify({ items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin })) : { items: trackerOrder(B.items), cut: [], turns: [], links: [], bin: [] };
+    const next = v === 'new' ? JSON.parse(JSON.stringify({ items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} })) : { items: trackerOrder(B.items), cut: [], turns: [], links: [], bin: [], fixed: JSON.parse(JSON.stringify(B.fixed || {})) };
     layStash();
     B.lays.push(layCur());
     layPut(Object.assign({ id: 'l' + uid(), name }, next));
@@ -947,7 +1106,7 @@ function openPick(kind, fromEd) {
   const it = kind === 'ver' ? (fromEd ? edItem() : selItem()) : null;
   if (kind === 'ver' && !it) return;
   ui.addMenu = false;
-  ui.pick = { kind, ed: !!fromEd, id: it ? it.id : null, cmp: null };
+  ui.pick = { kind, ed: !!fromEd, id: it ? it.id : null, cmp: null, tap: null };
   openOver('pick');
   renderPick();
 }
@@ -978,7 +1137,7 @@ function numsOf(items) {
   try { const m = new Map(); layout().slots.forEach(e => { if (e.t === 'story') m.set(e.it.ref || e.it.id, e.num); }); return m; } finally { B.items = keep; }
 }
 // A small board for a layout's preview. Compare marks the pages that sit somewhere else in the other layout.
-function layPrev(items, tw, other) {
+function layPrev(items, tw, other, big) {
   const keep = B.items;
   B.items = items;
   try {
@@ -987,11 +1146,11 @@ function layPrev(items, tw, other) {
       if (!e) return '<span class="tile none"></span>';
       if (e.t === 'ghost') return '<span class="tile ghost"></span>';
       if (e.t !== 'story') return `<span class="tile fixed" style="--c:${e.t === 'extra' ? col.story : e.part === 'insert' ? col.insert : col.cover}"></span>`;
-      const art = artHTML(e.it, false), on = other ? other.nums.get(e.it.ref || e.it.id) : undefined;
+      const art = artHTML(e.it, !!big), on = other ? other.nums.get(e.it.ref || e.it.id) : undefined;
       const diff = other && on !== e.num ? (on === undefined ? `Page ${e.num} isn't in ${other.name}` : `Page ${e.num} here is page ${on} in ${other.name}`) : '';
       return `<span class="tile story${e.span === 2 ? ' wide' : ''}${art ? ' hasart' : ''}${diff ? ' diff' : ''}" style="--c:${col.story}"${diff ? ` title="${esc(diff)}"` : ''}>${art}<span class="num">${e.span === 2 ? `${e.num}&#8202;&amp;&#8202;${e.num + 1}` : e.num}</span></span>`;
     };
-    return `<span class="miniboard" style="--tw:${tw}px">${ops.map(op => `<span class="mop">${op.wide ? t(op.wide) : t(op.l) + t(op.r)}</span>`).join('')}</span>`;
+    return `<span class="miniboard"${tw ? ` style="--tw:${tw}px"` : ''}>${ops.map(op => `<span class="mop">${op.wide ? t(op.wide) : t(op.l) + t(op.r)}</span>`).join('')}</span>`;
   } finally { B.items = keep; }
 }
 function layFacts(items) {
@@ -1012,30 +1171,34 @@ function renderPick() {
   const word = lay ? 'layout' : 'version';
   const e0 = !lay ? layout().slots.find(x => x.t === 'story' && x.it.id === it.id) : null, pageName = e0 ? itemLabel(e0).toLowerCase() : 'this page';
   const title = lay ? 'Layouts of this board' : `Versions of ${pageName}`;
-  const intro = lay ? `A layout is one order of the pages, with its own pictures, drawings, marks, stars and links. Make a new one to try a different order without losing this one. Compare shows two layouts side by side, and points out the pages that sit somewhere else.`
-    : `A version is another try at this page's picture and drawing. Make a new one to try something different without losing what's there. Compare shows two versions side by side.`;
+  const intro = lay ? `A layout is one order of the pages, with its own pictures, drawings, marks, stars and links. Make a new one to try a different order without losing this one. Tap a layout to pick it, and tap it again to show it on the board. Compare shows two layouts side by side, and points out the pages that sit somewhere else.`
+    : `A version is another try at this page's picture and drawing. Make a new one to try something different without losing what's there. Tap a version to pick it, and tap it again to show it. Compare shows two versions side by side.`;
   const showBtn = x => (x.cur ? `<span class="pnow" title="This ${word} is the one showing ${lay ? 'on the board' : 'on the page'} now">Showing now</span>` : `<button class="btn blue small" data-a="pick-show" data-v="${esc(x.id)}" title="${esc(`Show ${x.name} ${lay ? 'on the board' : 'on this page'}. ${es[0].name} stays saved, and you can switch back any time.`)}">Show this one</button>`);
   const acts = x => `${showBtn(x)}<button class="btn ghost small" data-a="pick-rename" data-v="${esc(x.id)}" title="${esc(`Give ${x.name} a new name`)}">Rename</button>${many ? `<button class="btn ghost small" data-a="pick-del" data-v="${esc(x.id)}" title="${esc(`Delete ${x.name}${lay ? ' with its page order, pictures, drawings, marks, stars and links' : ' with its picture and drawing'}. It asks first.`)}">Delete</button>` : ''}`;
-  const head = `<div class="overhead"><b>${esc(title)}</b><button class="x" data-a="pick-close" aria-label="Close" title="Close this panel and go back to ${p.ed ? 'the editor' : 'the board'}">${ICON.close}</button></div>`;
+  const head = `<div class="overhead"><b>${esc(title)}</b><button class="x" data-a="pick-close" aria-label="Close" title="Close this panel and go back to ${p.ed ? 'Sketch &amp; Edit' : 'the board'}">${ICON.close}</button></div>`;
   if (p.cmp) {
     const ent = p.cmp.map(id => es.find(x => x.id === id));
     const nums = lay ? ent.map(x => numsOf(x.items)) : null;
     const pane = (x, s) => {
       const o = ent[1 - s];
-      const prev = lay ? layPrev(x.items, 40, { nums: nums[1 - s], name: o.name }) : verPrev(it, x.art, it.span === 2 ? 150 : 200, true);
+      const prev = lay ? layPrev(x.items, 0, { nums: nums[1 - s], name: o.name }, (p.big = cmpSize >= 0.5)) : verPrev(it, x.art, it.span === 2 ? 150 : 200, true);
       return `<section class="cmppane" aria-label="${esc(x.name)}"><div class="cmpchips" role="group" aria-label="Which ${word} shows on this side">${es.map(y => `<button class="cmpchip${y.id === x.id ? ' on' : ''}" data-a="pick-side" data-s="${s}" data-v="${esc(y.id)}" aria-pressed="${y.id === x.id}" title="${esc(`Show ${y.name} on this side`)}">${esc(y.name)}</button>`).join('')}</div>
         <div class="cmpprev">${prev}</div>${lay ? `<p class="fine">${esc(layFacts(x.items))}</p>` : ''}<div class="pacts">${showBtn(x)}</div></section>`;
     };
-    el.innerHTML = `${head}<div class="overbody${lay ? ' wide' : ''}"><div class="btnrow"><button class="btn ghost small" data-a="pick-cmp" title="Go back to the list of ${word}s">${ICON.back}Back to the list</button></div>
-      <p class="fine">${lay ? 'Pages with a pink outline sit somewhere else in the other layout. Point at one to see where it goes there. Tap a name to change what shows on that side.' : 'Tap a name to change what shows on that side.'}</p>
-      <div class="cmpgrid${lay ? ' lay' : ''}">${pane(ent[0], 0)}${pane(ent[1], 1)}</div></div>`;
+    const sizer = lay ? `<div class="cmpsize" role="group" aria-label="Size of both layouts"><span class="mlab">Size</span><button class="tbtn icon" data-a="cmp-size" data-d="-1" aria-label="Smaller" title="Make both layouts smaller, so more spreads fit in a row">${edIcon.zout}</button><input type="range" min="0" max="100" step="1" value="${Math.round(cmpSize * 100)}" data-f="cmp-size" aria-label="Size of both layouts" title="Slide right to make both layouts bigger together, up to two spreads in a row on each side. Slide left to fit more spreads in a row."><button class="tbtn icon" data-a="cmp-size" data-d="1" aria-label="Bigger" title="Make both layouts bigger together. At the biggest, each side shows two spreads in a row.">${edIcon.zin}</button></div>` : '';
+    el.innerHTML = `${head}<div class="overbody${lay ? ' wide' : ''}"><div class="btnrow cmptop"><button class="btn ghost small" data-a="pick-cmp" title="Go back to the list of ${word}s">${ICON.back}Back to the list</button>${sizer}</div>
+      <p class="fine">${lay ? 'Pages with a pink outline sit somewhere else in the other layout. Point at one to see where it goes there. Tap a name to change what shows on that side. Size changes both sides together, up to two spreads in a row on each side.' : 'Tap a name to change what shows on that side.'}</p>
+      <div class="cmpgrid${lay ? ' lay' : ''}"${lay ? ` style="--cz:${cmpSize}"` : ''}>${pane(ent[0], 0)}${pane(ent[1], 1)}</div></div>`;
   } else {
     const max = lay ? 12 : 12, full = es.length >= max;
     const newBtns = lay ? `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : `Make a new layout that starts as a copy of ${es[0].name}, then change it however you like. ${es[0].name} stays as it is.`)}">${ICON.copy}New layout, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="fresh" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : "Make a new layout with the pages in the tracker's order. Each page keeps its picture, drawing, mark and versions. Links and stars start fresh.")}">${ICON.plus}New layout in the tracker's order</button>`
       : `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version that starts as a copy of ${es[0].name}, so you can change it and still keep ${es[0].name}`)}">${ICON.copy}New version, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="blank" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version with no picture and no drawing, to start this page again. ${es[0].name} stays saved.`)}">${ICON.plus}New version, blank</button>`;
     const cmp = `<button class="btn small" data-a="pick-cmp" ${many ? '' : 'disabled'} title="${esc(many ? `Put two ${word}s side by side to compare them` : `Compare needs two ${word}s. Make a new one first.`)}">${ICON.spread}Compare two side by side</button>`;
-    const cards = es.map(x => `<li class="pcard${lay ? ' lay' : ' ver'}${x.cur ? ' cur' : ''}"><div class="pprev">${lay ? layPrev(x.items, 24) : verPrev(it, x.art, it.span === 2 ? 64 : 88)}</div>
-      <div class="pinfo"><b>${esc(x.name)}</b><small>${lay ? esc(layFacts(x.items)) : (verTemp(it, x.art).pic || (x.art.ed && x.art.ed.length) ? [verTemp(it, x.art).pic ? 'Has a picture' : 'No picture', x.art.ed && x.art.ed.length ? 'a drawing' : 'no drawing'].join(' and ') : 'Blank: no picture and no drawing')}</small><div class="pacts">${acts(x)}</div></div></li>`).join('');
+    const back = p.ed ? 'Sketch & Edit' : lay ? 'the board' : 'the page';
+    const where = lay ? 'on the board' : p.ed ? 'in Sketch & Edit' : 'on this page';
+    const hint = x => (x.cur ? `This is the ${word} showing now. Tap it again to go back to ${back}.` : `Tap it again to show ${x.name} ${where}.`);
+    const cards = es.map(x => { const on = p.tap === x.id; return `<li class="pcard${lay ? ' lay' : ' ver'}${x.cur ? ' cur' : ''}${on ? ' picked' : ''}" data-a="pick-tap" data-v="${esc(x.id)}" tabindex="0" title="${esc(on ? hint(x) : `Tap to pick ${x.name}. Tap it again to ${x.cur ? `go back to ${back}` : `show it ${where}`}.`)}"><div class="pprev">${lay ? layPrev(x.items, 24) : verPrev(it, x.art, it.span === 2 ? 64 : 88)}</div>
+      <div class="pinfo"><b>${esc(x.name)}</b><small>${lay ? esc(layFacts(x.items)) : (verTemp(it, x.art).pic || (x.art.ed && x.art.ed.length) ? [verTemp(it, x.art).pic ? 'Has a picture' : 'No picture', x.art.ed && x.art.ed.length ? 'a drawing' : 'no drawing'].join(' and ') : 'Blank: no picture and no drawing')}</small>${on ? `<p class="phint">${ICON.next}<span>${esc(hint(x))}</span></p>` : ''}<div class="pacts">${acts(x)}</div></div></li>`; }).join('');
     el.innerHTML = `${head}<div class="overbody"><p class="fine" style="margin-top:0">${esc(intro)}</p><div class="btnrow">${newBtns}${cmp}</div><ul class="picklist">${cards}</ul></div>`;
   }
   el.scrollTop = top;
@@ -1126,7 +1289,7 @@ function okCrop(c) {
 // Drawings on a page (phase 3) are a list of edits in the page's own units: 1,000 across a page (2,000 across a
 // spread) and 1,547 down, the shape of the trimmed page.
 const PAGE_W = 1000, PAGE_H = Math.round(1000 / TRIM);
-const PENS = ['#3d2b56', '#e8343b', '#ff8a1f', '#ffd21f', '#2fb45a', '#2f86e8', '#8a4fd8'];
+const PENS = ['#3d2b56', '#e8343b', '#ff8a1f', '#ffd21f', '#2fb45a', '#2f86e8', '#8a4fd8', '#ff5ca8'];
 function normEdits(list) {
   if (!Array.isArray(list)) return [];
   const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, lo, hi) * 10) / 10 : null);
@@ -1141,7 +1304,12 @@ function normEdits(list) {
       const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 8000).map(v => num(v, -200, 2400)).filter(v => v != null);
       if (pts.length < 2) continue;
       if (pts.length % 2) pts.pop();
-      out.push(e.t === 'pen' ? { id, t: 'pen', c: PENS.includes(e.c) ? e.c : PENS[0], s, p: pts } : { id, t: 'wb', s, p: pts });
+      if (e.t === 'pen') {
+        // o is how see-through the stroke is, from 0.1 to 1. Solid strokes leave it out.
+        const m = { id, t: 'pen', c: PENS.includes(e.c) ? e.c : PENS[0], s, p: pts }, o = num(e.o, 0.1, 1);
+        if (o && o < 1) m.o = o;
+        out.push(m);
+      } else out.push({ id, t: 'wb', s, p: pts });
     } else if (e.t === 'wr' || e.t === 'box' || e.t === 'text') {
       const x = num(e.x, -200, 2400), y = num(e.y, -200, 2400), w = num(e.w, 1, 2600), h = num(e.h, 1, 2600);
       if ([x, y, w, h].includes(null)) continue;
@@ -1208,8 +1376,8 @@ const picReady = p => !!(p && p !== 'loading' && p !== 'missing');
 const isWide = p => picReady(p) && p.w / p.h > 1.15;
 // How a page's picture shows. A spread shows one wide picture across both pages, or two single pages side by side.
 function picLayout(it) {
-  if (!it.pic) return null;
-  const a = pic(it.pic);
+  if (!it.pic && !(it.span === 2 && it.pic2)) return null;
+  const a = it.pic ? pic(it.pic) : null;
   if (it.span === 2 && (it.pic2 || (picReady(a) && !isWide(a)))) return { two: true, a, b: it.pic2 ? pic(it.pic2) : null };
   return { two: false, a };
 }
@@ -1270,7 +1438,7 @@ function wrapWords(text, w, h, fs0) {
 }
 function edSVG(e, big) {
   const pts = a => { let d = `M${a[0]} ${a[1]}`; if (a.length === 2) return d + 'l0.1 0'; for (let i = 2; i < a.length; i += 2) d += `L${a[i]} ${a[i + 1]}`; return d; };
-  if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}" stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}"${e.o ? ` stroke-opacity="${e.o}"` : ''} stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (e.t === 'wr') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>`;
   if (e.t === 'wpoly') return `<polygon points="${e.p.join(' ')}" fill="#fff"/>`;
   if (e.t === 'img') {
@@ -1488,8 +1656,8 @@ function fitCrop(c, p, shape, centre) {
 }
 function openCrop(which) {
   const it = selItem();
-  if (!it || !it.pic) return;
-  which = which === 2 && it.pic2 ? 2 : 1;
+  if (!it || !(it.pic || it.pic2)) return;
+  which = (which === 2 && it.pic2) || !it.pic ? 2 : 1;
   const c = cropStart(it, which);
   if (!c) { toast("That picture isn't on this device"); return; }
   ui.crop = { id: it.id, which, c };
@@ -1505,7 +1673,7 @@ function renderCrop() {
   const dw = Math.round(Math.min(maxW, maxH * p.w / p.h)), maxBox = Math.min(1, shape * p.h / p.w);
   const lab = e ? itemLabel(e) : 'This page', low = lab.toLowerCase(), kind = spreadArt ? 'spread' : 'single page', kinds = spreadArt ? 'spreads' : 'single pages';
   if (cr.mode == null) cr.mode = own && own !== 'all' ? 'one' : 'all';
-  const sideTabs = it.pic2 ? `<div class="kinds"><span title="This spread has two pictures, one on each page. Each one has its own crop box.">Which page?</span><button data-a="crop-side" data-v="1" class="${cr.which === 1 ? 'on' : ''}" title="Crop the picture on the left-hand page">Left</button><button data-a="crop-side" data-v="2" class="${cr.which === 2 ? 'on' : ''}" title="Crop the picture on the right-hand page">Right</button></div>` : '';
+  const sideTabs = it.pic && it.pic2 ? `<div class="kinds"><span title="This spread has two pictures, one on each page. Each one has its own crop box.">Which page?</span><button data-a="crop-side" data-v="1" class="${cr.which === 1 ? 'on' : ''}" title="Crop the picture on the left-hand page">Left</button><button data-a="crop-side" data-v="2" class="${cr.which === 2 ? 'on' : ''}" title="Crop the picture on the right-hand page">Right</button></div>` : '';
   const uses = own === 'all' ? `${lab} shows its whole picture now, with no crop.` : own ? `${lab} has its own crop, so the crop every ${kind} shares leaves it alone.` : shared ? `${lab} uses the crop every ${kind} shares.` : `There's no crop yet, so ${low} shows its whole picture.`;
   const ownOthers = B.items.filter(x => x !== it && (spreadArt ? x.span === 2 && !x.pic2 && x.crop && isWide(pic(x.pic)) : (x.crop && x.pic && !isWide(pic(x.pic))) || (x.crop2 && x.pic2))).length;
   el.innerHTML = `<div class="overhead"><b>Crop ${esc(low)}</b><button class="x" data-a="crop-close" aria-label="Close" title="Close the crop box without changing anything">${ICON.close}</button></div>
@@ -1620,12 +1788,12 @@ async function unusedPics() {
   const s = await storeInfo(true), used = new Set();
   const db = await idb();
   const boards = await new Promise((res, rej) => { const q = db.transaction('boards').objectStore('boards').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
-  const fromBoard = b => { if (!b || typeof b !== 'object') return; (Array.isArray(b.items) ? b.items : []).forEach(it => itemPics(it, used)); (Array.isArray(b.bin) ? b.bin : []).forEach(x => x && itemPics(x.it, used)); (Array.isArray(b.lays) ? b.lays : []).forEach(l => fromBoard(l)); };
+  const fromBoard = b => { if (!b || typeof b !== 'object') return; (Array.isArray(b.items) ? b.items : []).forEach(it => itemPics(it, used)); (Array.isArray(b.bin) ? b.bin : []).forEach(x => x && itemPics(x.it, used)); if (b.fixed && typeof b.fixed === 'object') Object.values(b.fixed).forEach(f => itemPics(f, used)); (Array.isArray(b.lays) ? b.lays : []).forEach(l => fromBoard(l)); };
   boards.concat(B ? [B] : []).forEach(fromBoard);
   const fromSnap = sn => { try { fromBoard(JSON.parse(sn)); } catch (e) {} };
   hist.undo.concat(hist.redo).forEach(fromSnap);
   histBy.forEach(h => h.undo.concat(h.redo).forEach(fromSnap));
-  ed.hist.concat(ed.redo).forEach(h => { try { itemPics({ ed: JSON.parse(h.ed) }, used); } catch (e) {} });
+  ed.hist.concat(ed.redo).forEach(h => { try { itemPics(h.item ? JSON.parse(h.item) : { ed: JSON.parse(h.ed) }, used); } catch (e) {} });
   if (edClip) used.add(edClip.pic);
   return s.keys.filter(k => !used.has(k));
 }
@@ -1633,8 +1801,25 @@ const mb = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6
 
 /* ================= routes and loading ================= */
 function route() {
-  const m = location.hash.match(/^#\/(?:p\/([^/]+)\/)?i\/(\d+)/);
-  return { pid: m && m[1] ? decodeURIComponent(m[1]) : null, n: m ? +m[2] : 0 };
+  const m = location.hash.match(/^#\/(?:p\/([^/]+)\/)?i\/(\d+)(?:\/pg\/(\d+))?/);
+  return { pid: m && m[1] ? decodeURIComponent(m[1]) : null, n: m ? +m[2] : 0, pg: m && m[3] ? +m[3] : 0 };
+}
+// The tracker links to one page with #/p/<project>/i/<issue>/pg/<page>. That page gets picked on the board, and the
+// address goes back to the issue's, so a reload doesn't pick it again.
+function goToPg() {
+  const r = route();
+  if (!r.pg || !B || !I || r.n !== I.n) return;
+  try { history.replaceState(null, '', `${location.pathname}${location.search}#/p/${encodeURIComponent(P.id)}/i/${I.n}`); } catch (e) {}
+  const a = pages[r.pg - 1];
+  if (!a) { toast(`Issue ${I.n} doesn't have a page ${r.pg} in the tracker`); return; }
+  const it = B.items.find(x => x.ref === a.id || x.ref2 === a.id);
+  if (!it) { toast(`Tracker page ${r.pg} isn't on the board right now. Off the board, at the top, has the pages you took off.`); return; }
+  if (ui.ed) closeEditor();
+  if (ui.flip) closeFlip();
+  if (ui.over) closeOver();
+  sel = { kind: 'item', id: it.id };
+  render();
+  requestAnimationFrame(() => { const el = document.querySelector(`#board .tile[data-id="${it.id}"]`); if (el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} } });
 }
 const trackerHref = () => (P ? `../progress/#/p/${encodeURIComponent(P.id)}${I ? `/i/${I.n}` : ''}` : '../progress/');
 // A link that opens one page's sheet in the tracker.
@@ -1664,9 +1849,11 @@ async function openBoard() {
 async function load() {
   useData(readLocal());
   await openBoard();
+  goToPg();
   // A newer copy on GitHub wins, so another device's progress shows up here too.
   const remote = await readRemote();
   if (remote && (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0))) { useData(remote); await openBoard(); }
+  goToPg();
 }
 function refreshLocal() {
   const d = readLocal();
@@ -1678,6 +1865,7 @@ window.addEventListener('storage', e => { if (e.key === KEY) refreshLocal(); });
 window.addEventListener('hashchange', async () => {
   const r = route();
   if (T && (!I || r.n !== I.n || (r.pid && r.pid !== P.id))) { useData(T); await openBoard(); window.scrollTo(0, 0); }
+  goToPg();
 });
 
 /* ================= layout ================= */
@@ -1690,6 +1878,8 @@ function layout() {
   const put = e => { e.pos = pos; e.side = pos === 0 || pos % 2 === 0 ? 'r' : 'l'; pos += e.span || 1; slots.push(e); };
   FRONT.filter(id => ins || !INSERT_SLOTS.includes(id)).forEach(id => put({ t: 'wrap', id, lab: SHORT[id], part: INSERT_SLOTS.includes(id) ? 'insert' : 'cover' }));
   (I.xp || []).filter(x => x && x.place === 'before').forEach(x => put({ t: 'extra', id: x.id, lab: xpLab(x) }));
+  // The story can open on either side. An opening page in front of page 1 moves every page over by one.
+  if ((B.opens === 'l' || B.opens === 'r') && B.opens !== (pos % 2 === 0 ? 'r' : 'l')) put({ t: 'wrap', id: 'open', lab: 'Opening page', part: 'open' });
   B.items.forEach((it, k) => {
     const span = it.span === 2 ? 2 : 1;
     if (span === 2 && pos % 2 === 0) put({ t: 'ghost', at: k, num: num++ });
@@ -1709,7 +1899,24 @@ function openings(L) {
   for (let k = 0; k < out.length; k++) if (!out[k]) out[k] = { o: k, l: null, r: null, wide: null };
   return out;
 }
-const shown = e => e && !(e.t === 'wrap' && !B.showWrap) && !(e.t === 'extra' && !B.showExtras);
+const shown = e => e && !(e.t === 'wrap' && e.part === 'cover' && !B.showCover) && !(e.t === 'wrap' && e.part === 'insert' && !B.showInserts) && !(e.t === 'extra' && !B.showExtras);
+// The side a page wants: the one picked in its Marks tab, or a left-hand page for a big moment, since readers see a
+// left-hand page right after they turn to it. 'x' means either side is fine. Spreads always start on the left.
+const bigFromTracker = it => [it.ref, it.ref2].some(r => { const x = r && byId.get(r); return !!(x && x.p.big); });
+const isBig = it => !!it.big || bigFromTracker(it);
+const wantOf = it => (it.span === 2 || it.want === 'x' ? '' : it.want || (isBig(it) ? 'l' : ''));
+const sideWord = s => (s === 'l' ? 'a left-hand page' : 'a right-hand page');
+function wrongSides(L) { return (L || layout()).slots.filter(e => e.t === 'story' && wantOf(e.it) && e.side !== wantOf(e.it)); }
+// After a change: say which pages it moved off the side they want, or back onto it.
+function sideNews(was) {
+  const L = layout(), now = wrongSides(L), ids = new Set(now.map(e => e.it.id)), nw = now.filter(e => !was.has(e.it.id));
+  const back = [...was].filter(id => !ids.has(id)).map(id => L.slots.find(e => e.t === 'story' && e.it.id === id)).filter(Boolean);
+  if (nw.length === 1) return `${itemLabel(nw[0])} wants ${sideWord(wantOf(nw[0].it))}, but it's on ${sideWord(nw[0].side)} now, so it shows a !.`;
+  if (nw.length > 1) return `That put ${nw.length} pages on the side they don't want. Each one shows a !.`;
+  if (back.length === 1) return `${itemLabel(back[0])} is back on ${sideWord(back[0].side)}, the side it wants.`;
+  if (back.length > 1) return `${back.length} pages are back on the side they want.`;
+  return '';
+}
 const visibleOpenings = L => openings(L).filter(op => [op.l, op.r, op.wide].some(shown));
 const itemLabel = e => (e.span === 2 ? `Pages ${e.num} & ${e.num + 1}` : `Page ${e.num}`);
 
@@ -1736,8 +1943,10 @@ function tile(e, big) {
   if (!shown(e)) return '<span class="tile none"></span>';
   const col = paperOf(I);
   if (e.t === 'wrap' || e.t === 'extra') {
-    const c = e.t === 'extra' ? col.story : e.part === 'insert' ? col.insert : col.cover;
-    return `<span class="tile fixed" style="--c:${c}"><span class="lab">${esc(e.lab)}</span></span>`;
+    const key = fixKey(e), f = fixedArt(key), art = f ? artHTML(f, big) : '', on = sel && sel.kind === 'fixed' && sel.key === key, open = e.part === 'open';
+    const c = e.t === 'extra' || open ? col.story : e.part === 'insert' ? col.insert : col.cover;
+    const about = open ? `The opening page sits in front of page 1, so the story opens on ${sideWord(B.opens)}. It isn't in the tracker yet. To make it real, add an extras page before the story there. Change which side the story opens on in Settings.` : e.t === 'extra' ? `${e.lab}: an extras page from the tracker.` : `${e.lab}: ${e.part === 'insert' ? 'one of the insert pages' : 'part of the cover'}.`;
+    return `<button class="tile fixed${open ? ' opening' : ''}${art ? ' hasart' : ''}${on ? ' sel' : ''}" style="--c:${c}" data-a="sel-fixed" data-k="${esc(key)}" aria-pressed="${!!on}" aria-label="${esc(`${e.lab}${art ? ', has a drawing' : ''}`)}" title="${esc(`${about}${art ? ' It has a drawing.' : ''} Tap to pick it, then Sketch & Edit to draw on it. Each layout keeps its own drawing here.`)}">${art}<span class="lab">${esc(e.lab)}</span></button>`;
   }
   if (e.t === 'ghost') {
     const on = sel && sel.kind === 'ghost' && sel.at === e.at;
@@ -1746,24 +1955,34 @@ function tile(e, big) {
   const it = e.it, a = it.ref ? byId.get(it.ref) : null, b = it.ref2 ? byId.get(it.ref2) : null;
   const linked = [a, b].filter(Boolean), gone = (it.ref && !a) || (it.ref2 && !b), isNew = !linked.length && !gone;
   const frac = linked.length ? linked.reduce((s, x) => s + pageFrac(x.p), 0) / (it.span === 2 ? 2 : linked.length) : 0;
-  const bigMoment = linked.some(x => x.p.big), early = bigMoment && e.side === 'r' && it.span !== 2;
+  const bigT = linked.some(x => x.p.big), bigMoment = bigT || !!it.big;
+  const want = wantOf(it), wrong = !!want && e.side !== want, wantSet = it.span !== 2 && (it.want === 'l' || it.want === 'r');
   const st = stagesOn();
   const dots = linked.length === 1 && st.length ? `<span class="dots" title="${esc('Stages in the tracker: ' + st.map(s => { const f = sFrac(linked[0].p, s); return `${s.name} ${f >= 1 ? 'done' : f > 0 ? 'started' : 'not started'}`; }).join(', '))}">${st.map(s => { const f = sFrac(linked[0].p, s); return `<i class="${f >= 1 ? 'on' : f > 0 ? 'part' : ''}" style="--dc:${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#ffe55c'}"></i>`; }).join('')}</span>` : '';
   const kind = isNew ? (PLANS[it.plan] || 'New') : gone ? 'Not in the tracker' : '';
   const where = linked.length ? `Tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '';
-  const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, bigMoment ? 'big moment' : ''].filter(Boolean).join(', ');
-  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), mk = MARKS[it.st];
+  const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, bigMoment ? 'big moment' : '', wrong ? `wants ${sideWord(want)}` : ''].filter(Boolean).join(', ');
+  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), mk = MARKS[it.st], may = !!(mk && it.may), perfect = it.st === 'keep' && !it.may;
+  const mkName = mk ? markName(it.st, may) : '';
   const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(`Showing ${it.vn || 'Version 1'} of ${it.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(it))}</span>` : '';
   const wn = linked.map(x => x.i + 1).join(' & ');
   const was = linked.length && movedNow.has(it.id) ? `<span class="was" title="${esc(`Moved: this page left its neighbors in the tracker's order. It still carries tracker page ${wn}'s stages, notes and touch-ups.`)}">${ICON.link}<b>was ${wn}</b></span>` : '';
   const lb = linksNow.brokenBy.get(it.id), broke = lb ? `<span class="linkbroke" title="${esc(lb)}">${ICON.chainbroke}</span>` : '';
-  const extra = [it.pic ? 'has a picture' : '', mk ? `marked ${mk.name}` : '', vers ? `showing ${it.vn || 'version 1'} of ${it.vers.length + 1}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
+  // The top right holds the mark, the big moment and the side the page wants. The bottom holds the stage dots and
+  // how far along the page is, which stays gray until the page is picked.
+  const sign = mk ? `<span class="mksign" title="${esc(`Marked ${mkName}: ${markDesc(it.st, may)}${perfect ? ' The faint green lines across the page mean the same thing.' : ''}`)}">${MARK_SIGN[mk.sign]}</span>` : '';
+  const burst = bigMoment ? `<span class="star" title="${esc(`Big moment${bigT ? ', marked in the tracker' : ', marked here in ThumbThumb'}. ${wrong && !wantSet ? 'It is on a right-hand page, where readers can see it before they turn to it.' : 'A reveal or turn the reader shouldn\'t see coming.'}`)}">${ICON.burst}</span>` : '';
+  const sideTag = wrong ? `<span class="side wrong${wantSet ? '' : ' bigonly'}" title="${esc(wantSet ? `This page wants ${sideWord(want)}, but it's on ${sideWord(e.side)} now. Move it, or change the side it wants in the Marks tab.` : 'Big moment on a right-hand page. Readers can see a right-hand page before they turn to it, so a surprise there can get spoiled. If you want it here anyway, pick Either side in its Marks tab.')}">!</span>`
+    : wantSet ? `<span class="side" title="${esc(`This page wants ${sideWord(want)}, and it's there. A ! shows if it ever lands on the other side.`)}">${want === 'l' ? ICON.left : ICON.right}</span>` : '';
+  const pctg = linked.length && !big ? `<span class="pctg" data-go="${esc(trackerPageHref(linked[0]))}" title="${esc(`${fmtPct(frac)} done in the tracker. ${on ? `Tap this to open tracker page ${linked[0].i + 1} there.` : 'Pick the page first, then tap this to open it in the tracker.'}`)}">${fmtPct(frac)}${ICON.go}</span>` : '';
+  const bottom = big ? `${linked.length ? dots : ''}${linked.length ? `<span class="pct">${fmtPct(frac)}</span><span class="pbar" data-go="${esc(trackerPageHref(linked[0]))}" data-pct="${fmtPct(frac)}" title="${esc(`${fmtPct(frac)} done in the tracker. Click the bar to open tracker page ${linked[0].i + 1} there.`)}"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}`
+    : (linked.length && dots) || pctg ? `<span class="bcol">${linked.length ? dots : ''}${pctg}</span>` : '';
+  const extra = [it.pic ? 'has a picture' : '', mk ? `marked ${mkName}` : '', vers ? `showing ${it.vn || 'version 1'} of ${it.vers.length + 1}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
   const tip = `${said}${extra ? ', ' + extra : ''}. ${big ? '' : 'Tap to pick it and see what you can do with it in the bar at the bottom. Drag it to move it.'}`;
-  return `<button title="${esc(tip.trim())}" class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
-    ${art}${mk ? `<span class="mksign" title="${esc(`Marked ${mk.name}: ${MARK_DESC[it.st]}`)}">${MARK_SIGN[mk.sign]}</span>` : ''}${vers}${was}${broke}${bigMoment ? `<span class="star" title="${early ? 'Big moment on a right-hand page. Readers can see this page before they turn to it, so a surprise here can get spoiled.' : 'Big moment: this page is marked as a big moment in the tracker'}">${ICON.burst}</span>` : ''}${early ? '<span class="early-dot" title="This big moment is on a right-hand page, where readers can see it before they turn to it">!</span>' : ''}
+  return `<button title="${esc(tip.trim())}" class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}${perfect ? ' perfect' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
+    ${art}${was}${broke}${sign || burst || sideTag ? `<span class="rcol">${sign}${burst}${sideTag}</span>` : ''}${vers}
     <span class="num">${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
-    ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${linked.length ? dots : ''}
-    ${linked.length ? `${big ? `<span class="pct">${fmtPct(frac)}</span>` : ''}<span class="pbar" data-go="${esc(trackerPageHref(linked[0]))}" data-pct="${fmtPct(frac)}" title="${esc(`${fmtPct(frac)} done in the tracker. Click the bar to open tracker page ${linked[0].i + 1} there.`)}"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}</button>`;
+    ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${bottom}</button>`;
 }
 // A short label for which version a page shows, like v2.
 function verShort(it) { const all = [it.vn || 'Version 1'].concat((it.vers || []).map(v => v.name)); const m = /(\d+)\s*$/.exec(it.vn || ''); return m ? 'v' + m[1] : `v${all.indexOf(it.vn || 'Version 1') + 1}`; }
@@ -1974,12 +2193,23 @@ function fixLink(k) {
   change(() => { B.items = fx.out; }, 'Fixed the link.');
   scrollToSel();
 }
+// Which side the story opens on. ThumbThumb adds an opening page in front of page 1 when the tracker's pages would
+// open on the other side. It isn't in the tracker until you add an extras page before the story there.
+function setOpens(v) {
+  if (v !== 'l' && v !== 'r') return;
+  const first = layout().slots.find(e => e.t === 'story' || e.t === 'ghost');
+  if (first && first.side === v) { B.opens = v; save(); return; }
+  const lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
+  B.opens = v;
+  save(); render();
+  toast(joinSay(joinSay(`The story opens on ${sideWord(v)} now, so every page switched sides.`, lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb)));
+}
 function pickLink(l) {
   if (!l) return;
   const id = l.k.split('>').find(x => B.items.some(i => i.id === x));
   if (!id) return;
   sel = { kind: 'item', id };
-  barTab = 'layout'; lsSet('thumbthumb-bartab', 'layout');
+  barTab = 'outlines'; lsSet('thumbthumb-bartab', 'outlines');
   if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); }
   render(); scrollToSel();
 }
@@ -1987,7 +2217,7 @@ function pickLink(l) {
 function chainBtn(key, gut, tag) {
   const l = B.links.find(x => x.k === key);
   if (!l) return '';
-  const tip = `${capFirst(linkWords(l, linksNow.m))} are linked as ${LINK_AS[l.t]}. They move together, and ThumbThumb tells you if they stop ${gut ? 'facing each other' : 'meeting at a page turn'}.${tag ? '' : " Tap to pick them and see the link in the Layout tab."}`;
+  const tip = `${capFirst(linkWords(l, linksNow.m))} are linked as ${LINK_AS[l.t]}. They move together, and ThumbThumb tells you if they stop ${gut ? 'facing each other' : 'meeting at a page turn'}.${tag ? '' : " Tap to pick them and see the link in the Marks tab."}`;
   return `<${tag || 'button'} class="linkchain ${gut ? 'gut' : 'turn'}"${tag ? '' : ` data-a="link-pick" data-v="${esc(key)}"`} aria-label="${esc(tip)}" title="${esc(tip)}">${ICON.chain}</${tag || 'button'}>`;
 }
 function linksScan() {
@@ -2086,30 +2316,36 @@ function statusHTML(L, c) {
   if (c.gone) bits.push(`<span title="Pages on this board whose page was deleted in the tracker">${c.gone} gone from the tracker</span>`);
   if (c.ghosts) bits.push(`<span title="A spread can't cross a page turn, so each of these spots needs a page in front of the spread. Tap the spot on the board to fill it.">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
   const nb = linksNow.broken.length;
-  if (nb) bits.push(`<button class="statbtn warn" data-a="links-broken" title="${esc(`${nb === 1 ? 'Two linked pages' : `${nb} pairs of linked pages`} don't face each other or meet at a page turn the way they were linked. Tap to pick ${nb === 1 ? 'one of them' : 'the first pair'}, then fix the link or unlink it in the Layout tab.`)}">${ICON.chainbroke}<span>${nb} broken ${plural(nb, 'link')}</span></button>`);
+  if (nb) bits.push(`<button class="statbtn warn" data-a="links-broken" title="${esc(`${nb === 1 ? 'Two linked pages' : `${nb} pairs of linked pages`} don't face each other or meet at a page turn the way they were linked. Tap to pick ${nb === 1 ? 'one of them' : 'the first pair'}, then fix the link or unlink it in the Marks tab.`)}">${ICON.chainbroke}<span>${nb} broken ${plural(nb, 'link')}</span></button>`);
+  const ws = wrongSides(L).length;
+  if (ws) bits.push(`<button class="statbtn warn" data-a="sides-wrong" title="${esc(`${ws === 1 ? 'A page is' : `${ws} pages are`} on the other side from the one ${ws === 1 ? 'it wants' : 'they want'}, like a big moment on a right-hand page. Tap to pick ${ws === 1 ? 'it' : 'the first one'} and see its side in the Marks tab.`)}"><b class="bang">!</b><span>${ws} on the wrong side</span></button>`);
   bits.push(`<button class="statbtn${tray ? '' : ' none'}" data-a="tray-open" title="${tray ? 'See the pages you took off this layout of the board, and put any of them back' : 'Pages you take off the board wait here, so you can put them back. Nothing is here right now.'}">${ICON.tray}<span>${tray} off the board</span></button>`);
   return `<div class="status">${bits.join('')}</div>`;
 }
 // The key explains everything on the board. It shows under the status line until you turn it off.
 function keyHTML() {
-  const marks = Object.keys(MARKS).map(m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])}</span></li>`).join('');
+  const marks = Object.keys(MARKS).map(m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])} Its maybe: ${esc(MARKS[m].maybe)}.</span></li>`).join('');
   return `<section class="card keycard" aria-label="Key">
     <div class="keyhead"><h3>Key</h3><span class="fine">Turn this off with Key at the top. It also hides the explanations under each mark.</span><button class="x" data-a="key-toggle" aria-label="Hide the key" title="Hide the key, and the explanations under each mark">${ICON.close}</button></div>
     <div class="keycols">
-      <div><h4>Marks</h4><p class="fine">A colored ring and a sign on a page. Pick a page, then open the Marks tab in the bar at the bottom. A page has one mark at a time.</p><ul class="keylist">${marks}</ul></div>
+      <div><h4>Marks</h4><p class="fine">A colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom. A page has one mark at a time.</p><ul class="keylist">${marks}
+        <li><i class="kring maybe" style="--mk:#ff8a1f">${MARK_SIGN.fix}</i><span><b>A maybe</b>Every mark comes sure or as a maybe. A maybe has a fainter ring and sign, so you can tell a hunch from a decision. Pick Sure or Maybe at the top of the Marks tab. A maybe Perfect doesn't lock the page.</span></li>
+        <li><i class="kic"><span class="perfdemo"></span></i><span><b>Faint green lines</b>A page marked Perfect, don't move for sure. It can't move until you take the mark off.</span></li></ul></div>
       <div><h4>Between pages</h4><ul class="keylist">
         <li><i class="kic">${ICON.star}</i><span><b>Good page turn</b>The gap between two spreads is where a reader turns the page. Tap the faint star at the bottom of a gap to mark a turn that works well.</span></li>
         <li><i class="kic">${ICON.heart}</i><span><b>Reads well across</b>Tap the faint heart at the bottom of a spread when its two facing pages work well together.</span></li>
-        <li><i class="kic">${ICON.chain}</i><span><b>Linked pages</b>Two pages held together as a page turn, or as pages that face each other. Linked pages move together, and ThumbThumb tells you if they stop being a turn or stop facing. Set a link in a page's Layout tab.</span></li>
+        <li><i class="kic">${ICON.chain}</i><span><b>Linked pages</b>Two pages held together as a page turn, or as pages that face each other. Linked pages move together, and ThumbThumb tells you if they stop being a turn or stop facing. Set a link in a page's Marks tab.</span></li>
         <li><i class="kic">${ICON.chainbroke}</i><span><b>Broken link</b>Linked pages that aren't a turn anymore, or don't face each other anymore. This usually happens when a page goes in or comes out somewhere before them.</span></li>
       </ul>
       <h4>On a page</h4><ul class="keylist">
-        <li><i class="kic">${ICON.burst}</i><span><b>Big moment</b>The page is marked as a big moment in the tracker.</span></li>
-        <li><i class="kic"><b class="kbang">!</b></i><span><b>Big moment on a right-hand page</b>Readers can see a right-hand page before they turn to it, so a surprise there can get spoiled.</span></li>
+        <li><i class="kic">${ICON.burst}</i><span><b>Big moment</b>A reveal or turn the reader shouldn't see coming. Set it in the tracker or in a page's Marks tab. Big moments want a left-hand page, where readers see them right after turning.</span></li>
+        <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side, like a big moment on a right-hand page, where readers can see it before they turn. Pick the side a page wants in its Marks tab, or Either side to stop the !.</span></li>
+        <li><i class="kic"><b class="sidedemo">${ICON.right}</b></i><span><b>Wants a side</b>You picked a side for this page, and it's there now. The arrow points to the side it wants. If the page lands on the other side, the arrow turns into a !.</span></li>
         <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved away from its neighbors in the tracker's order. It still carries tracker page 4's stages, notes and touch-ups. Pages that only shifted because pages came in or went out in front of them don't get this tag.</span></li>
-        <li><i class="kic"><b class="verdemo">v2</b></i><span><b>Version</b>Which version of the page is showing. Switch versions in the Art tab.</span></li>
-        <li><i class="kic"><span class="bardemo"><i></i></span></i><span><b>Stage bar</b>How far along the page is in the tracker. Point at the bar to see the number, and click it to open the page in the tracker.</span></li>
+        <li><i class="kic"><b class="verdemo">v2</b></i><span><b>Version</b>Which version of the page is showing, in the bottom left corner. Switch versions in the Art tab.</span></li>
+        <li><i class="kic"><b class="pctdemo">62%</b></i><span><b>Percent done</b>How far along the page is in the tracker, at the bottom of the page. It stays gray until you pick the page, then turns pink. Tap it on a picked page to open the page in the tracker.</span></li>
         <li><i class="kic"><span class="dotdemo"><i class="on"></i><i class="part"></i><i></i></span></i><span><b>Stage dots</b>One dot for each stage in the tracker: filled when it's done, half filled when it's started.</span></li>
+        <li><i class="kic"><span class="opendemo">Open</span></i><span><b>Opening page</b>A page ThumbThumb puts in front of page 1 when you have the story open on the other side, in Settings. It isn't in the tracker until you add an extras page before the story there.</span></li>
       </ul></div>
     </div>
     <p class="fine">Tap a page to pick it, then drag it somewhere else or use the bar that comes up. With a finger or the pencil, hold a page for a moment before you drag. Pinch with two fingers, or use the size control on the right, to make the pages bigger or smaller.</p>
@@ -2124,7 +2360,9 @@ function renderSet() {
   el.innerHTML = `<div class="overhead"><b>Settings</b><button class="x" data-a="set-close" aria-label="Close" title="Close Settings and go back to the board">${ICON.close}</button></div>
     <div class="overbody setbody">
       <section class="card"><h3>On the board</h3>
-        ${tg('wrap-toggle', B.showWrap, 'Show the cover and insert', 'They come from the tracker. Page 1 stays on the right either way.')}
+        ${tg('cover-toggle', B.showCover, 'Show the covers', 'The front and back covers and their insides. Hiding them keeps every page on the same side.')}
+        ${L.slots.some(e => e.part === 'insert') ? tg('inserts-toggle', B.showInserts, 'Show the inserts', 'The title page, the letter and the other insert pages. Hiding them keeps every page on the same side.') : ''}
+        <div class="setrow"><span><b>The story opens on</b><small>${esc(B.opens && L.slots.some(e => e.part === 'open') ? `An opening page in front of page 1 makes the story open on ${sideWord(B.opens)}. It isn't in the tracker yet, so add an extras page before the story there to make it real.` : 'Page 1 sits where the tracker puts it. Picking the other side adds an opening page in front of page 1 and moves every page over by one.')}</small></span><div class="seg" role="radiogroup" aria-label="The side the story opens on">${[['r', 'A right-hand page'], ['l', 'A left-hand page']].map(([v, n]) => { const f = L.slots.find(x => x.t === 'story' || x.t === 'ghost'), on = !!f && f.side === v; return `<button role="radio" data-a="opens" data-v="${v}" class="${on ? 'on' : ''}" aria-checked="${on}" title="${esc(`Page 1 lands on ${sideWord(v)}${on ? '. That is how it is now.' : ', and every page after it switches sides.'}`)}">${n}</button>`; }).join('')}</div></div>
         ${L.slots.some(e => e.t === 'extra') ? tg('extras-toggle', B.showExtras, 'Show the extras pages', 'Like compendium pages. Hiding them keeps every page on the same side.') : ''}
         <h4 class="seth">Show on the pages</h4>
         ${SHOWS.map(([k, name, sub]) => tg('show-' + k, show[k], name, sub)).join('')}
@@ -2161,11 +2399,50 @@ function tg(action, on, label, sub) {
 }
 // The bar for a picked page has three tabs: moving pages around, the page's art, and its outline. It remembers the
 // last one.
+let markMay = lsGet('thumbthumb-markmay') === '1';
+// How big the two layouts are in Compare, from 0 (smallest) to 1 (two spreads in a row on each side). Both sides share it.
+let cmpSize = (() => { const v = parseFloat(lsGet('thumbthumb-cmpsize')); return isFinite(v) ? clamp(v, 0, 1) : 0.3; })();
+function setCmpSize(v, keep) {
+  cmpSize = clamp(Math.round(v * 100) / 100, 0, 1);
+  lsSet('thumbthumb-cmpsize', String(cmpSize));
+  const g = $('#pick .cmpgrid.lay'), r = $('#pick input[data-f="cmp-size"]');
+  if (g) g.style.setProperty('--cz', cmpSize);
+  if (r && !keep) r.value = Math.round(cmpSize * 100);
+  // Bigger pages switch to the full pictures, so they stay sharp.
+  if (!keep && ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick();
+}
 let barFold = lsGet('thumbthumb-barfold') === '1';
 const BAR_TABS = [['layout', 'Layout', 'spread', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with a colored ring that says where it stands']];
 let barTab = (() => { const t = lsGet('thumbthumb-bartab'); return BAR_TABS.some(x => x[0] === t) ? t : 'layout'; })();
+// The links a page can make, and any broken ones, for the Marks tab.
+function linkRowsHTML(L, e) {
+  const it = e.it;
+  const ch = linkChoices(L, e);
+  const linkRow = ch.length ? `<div class="linkrow" role="group" aria-label="Links"><span class="lrlab" title="Linked pages move together, and ThumbThumb tells you if they stop meeting the way you linked them">${ICON.chain}Links</span>${ch.map(c => {
+    const cur = B.links.find(l => l.k === c.k), on = !!cur && cur.t === c.t, mine = c.a.it.id === it.id, other = mine ? c.b : c.a, ol = itemLabel(other).toLowerCase();
+    const what = c.t === 'face' ? `facing ${ol}` : mine ? `the page turn to ${ol}` : `the page turn from ${ol}`;
+    const tip = on ? `This page and ${ol} are linked as ${LINK_AS[c.t]}. They move together, and ThumbThumb tells you if they stop ${c.t === 'face' ? 'facing each other' : 'meeting at a page turn'}. Tap to unlink them. They stay where they are.`
+      : c.t === 'face' ? `Link this page and ${ol}, the page across from it. Linked pages move together, and ThumbThumb tells you if they ever stop facing each other, like when a page goes in or comes out before them.`
+      : `Link this page and ${ol}, ${mine ? 'the page a reader turns to right after it' : 'the page a reader sees right before turning to this one'}. Linked pages move together, and ThumbThumb tells you if they ever stop meeting at a page turn, like when a page goes in or comes out before them.`;
+    return `<button class="lchip${on ? ' on' : ''}" data-a="link" data-v="${esc(c.k)}" data-t="${c.t}" aria-pressed="${on}" title="${esc(tip)}">${ICON.chain}<span>${on ? 'Linked: ' : 'Link '}${esc(what)}</span></button>`;
+  }).join('')}</div>` : '';
+  const brokeRows = linksNow.broken.filter(l => l.k.split('>').includes(it.id)).map(l => {
+    const fx = linkFix(l.k);
+    return `<div class="bartip broke">${ICON.chainbroke}<span>The link between ${esc(linkWords(l, linksNow.m))} is broken. They should ${linkGoal(l.t)}, but ${esc(linkNow(l, linksNow.m))}.${fx ? '' : " ThumbThumb can't fix it without moving a page marked Perfect, don't move, or breaking another link, so move a page yourself or unlink them."}</span>${fx ? `<button class="act small" data-a="link-fix" data-v="${esc(l.k)}" title="${esc(fx.say)}">${ICON.chain}Fix it</button>` : ''}<button class="act small" data-a="link-off" data-v="${esc(l.k)}" title="Remove this link. The pages stay where they are, and the broken chain goes away.">Unlink</button></div>`;
+  }).join('');
+  return linkRow + brokeRows;
+}
 function barHTML(L) {
   if (!sel) return '';
+  if (sel.kind === 'fixed') {
+    const e = L.slots.find(x => (x.t === 'wrap' || x.t === 'extra') && fixKey(x) === sel.key && shown(x));
+    if (!e) { sel = null; return ''; }
+    const f = fixedArt(sel.key), has = !!(f && ((f.ed && f.ed.length) || f.pic)), lab = e.lab.toLowerCase();
+    const info = [e.side === 'l' ? 'Left-hand page' : 'Right-hand page', e.part === 'open' ? 'not in the tracker yet' : e.t === 'extra' ? 'extras page' : e.part === 'insert' ? 'insert page' : 'cover', has ? 'has a drawing' : ''].filter(Boolean);
+    return `<div class="in"><div class="barhead"><div><b>${esc(e.lab)}</b><small>${esc(info.join(' · '))}</small></div><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div>
+      <div class="acts"><button class="act draw" data-a="draw" title="${esc(`Open the ${lab} in Sketch & Edit to draw on it, add panels and words, or paste a piece copied from another page. This layout keeps its own drawing here.`)}">${ICON.pen}Sketch &amp; Edit</button>${has ? `<button class="act" data-a="fixed-clear" title="${esc(`Take the drawing off the ${lab}. Undo puts it back.`)}">${ICON.trash}Take the drawing off</button>` : ''}</div>
+      <p class="fine bartip">Covers, inserts and extras stay where they are, so they can't move or become spreads. ${B.lays.length ? 'Each layout keeps its own drawing on them.' : 'If you make more layouts, each one keeps its own drawing on them.'}</p></div>`;
+  }
   if (sel.kind === 'ghost') {
     const g = L.slots.find(e => e.t === 'ghost' && e.at === sel.at);
     if (!g) { sel = null; return ''; }
@@ -2181,35 +2458,33 @@ function barHTML(L) {
   if (linked.length) info.push(`tracker page ${linked.map(x => x.i + 1).join(' & ')}`, `${fmtPct(linked.reduce((s, x) => s + pageFrac(x.p), 0) / (it.span === 2 ? 2 : linked.length))} done`);
   else if (isNew) info.push('new page');
   else info.push('not in the tracker anymore');
-  const tabs = BAR_TABS.map(([id, name, ic, tip]) => `<button role="tab" class="bartab${barTab === id ? ' on' : ''}" data-a="bartab" data-v="${id}" aria-selected="${barTab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span>${name}</span>${id === 'outlines' && MARKS[it.st] ? `<i class="tabdot" style="--mk:${MARKS[it.st].color}" title="${esc('Marked ' + MARKS[it.st].name)}"></i>` : ''}</button>`).join('');
+  const tabs = BAR_TABS.map(([id, name, ic, tip]) => `<button role="tab" class="bartab${barTab === id ? ' on' : ''}" data-a="bartab" data-v="${id}" aria-selected="${barTab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span>${name}</span>${id === 'outlines' && MARKS[it.st] ? `<i class="tabdot${it.may ? ' maybe' : ''}" style="--mk:${MARKS[it.st].color}" title="${esc('Marked ' + markName(it.st, it.may))}"></i>` : ''}</button>`).join('');
   const lab = itemLabel(e).toLowerCase();
   const go = linked.length ? `<a class="tbtn golink" href="${esc(trackerPageHref(linked[0]))}" title="${esc(`Opens tracker page ${linked[0].i + 1} in the progress tracker, where its stages, notes and touch-ups live`)}">${ICON.go}<span>Open in the tracker</span></a>` : '';
   const head = `<div class="barhead"><div><b>${itemLabel(e)}</b><small>${esc(info.join(' · '))}</small></div>${go}<button class="x fold" data-a="bar-fold" aria-expanded="${!barFold}" aria-label="${barFold ? 'Unfold the bar' : 'Fold the bar'}" title="${barFold ? 'Unfold the bar to see its buttons again' : 'Fold the bar down to its tabs, so you can see more of the board. The page stays picked.'}">${barFold ? ICON.unfold : ICON.fold}</button><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div><div class="bartabs" role="tablist" aria-label="What to change">${tabs}</div>`;
   if (barFold) return `<div class="in folded">${head}</div>`;
   if (barTab === 'art') return `<div class="in">${head}
-    <div class="acts">${verPick(it, 'bar')}<button class="act draw" data-a="draw" title="Open this page in the editor to draw on it with a pencil, a finger or a mouse">${ICON.pen}Draw</button>${it.pic ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>`;
-  if (barTab === 'outlines') return `<div class="in">${head}
-    <div class="outkey${keyOn ? ' desc' : ''}" role="group" aria-label="Marks">${Object.keys(MARKS).map(m => `<button data-a="mark" data-v="${m}" class="${it.st === m ? 'on' : ''}" aria-pressed="${it.st === m}" style="--mk:${MARKS[m].color}" title="${esc(`${it.st === m ? 'Tap to take this mark off. ' : ''}${MARKS[m].name}: ${MARK_DESC[m]}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${MARKS[m].name}</b>${keyOn ? `<small>${esc(MARK_DESC[m])}</small>` : ''}</span></button>`).join('')}</div>
-    <p class="fine bartip">Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Key at the top hides these explanations.' : ''}</p></div>`;
+    <div class="acts">${verPick(it, 'bar')}<button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button>${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>`;
+  if (barTab === 'outlines') {
+    const may = MARKS[it.st] ? !!it.may : markMay;
+    const marks = Object.keys(MARKS).map(m => { const on = it.st === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b>${keyOn ? `<small>${esc(ds)}</small>` : ''}</span></button>`; }).join('');
+    const sure = `<div class="mrow"><span class="mlab" title="A maybe mark is drawn fainter, so you can tell a hunch from a decision at a glance">How sure</span><div class="seg" role="radiogroup" aria-label="How sure you are about this mark"><button role="radio" data-a="mark-may" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="Sure: the mark is a decision. Its ring and sign are drawn in full color.">Sure</button><button role="radio" data-a="mark-may" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="Maybe: you're not sure yet. The ring and sign are drawn fainter, and a maybe Perfect doesn't lock the page.">Maybe</button></div></div>`;
+    const bigT = bigFromTracker(it), bigOn = bigT || !!it.big, want = it.want === 'l' || it.want === 'r' || it.want === 'x' ? it.want : (bigOn ? 'l' : 'x');
+    const bigBtn = `<button class="tg mini${bigOn ? ' on' : ''}" data-a="big-toggle" role="switch" aria-checked="${bigOn}" ${bigT ? 'disabled' : ''} title="${esc(bigT ? 'This page is a big moment in the tracker. Turn it off there, on the page\'s card.' : bigOn ? 'Big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst on the page. Tap to turn it off.' : 'Make this page a big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst, and it wants a left-hand page, where readers see it right after they turn.')}"><span class="track" aria-hidden="true"></span><span class="tgt"><b>Big moment</b>${bigT ? '<small>Set in the tracker</small>' : ''}</span></button>`;
+    const sideSeg = it.span === 2 ? '<span class="fine">A spread always starts on a left-hand page.</span>' : `<div class="seg" role="radiogroup" aria-label="Which side this page wants">${[['x', 'Either side', 'This page can land on either side. No ! ever shows for it.'], ['l', 'Left-hand page', 'This page wants a left-hand page, the first thing a reader sees after turning. Good for a reveal. A ! shows if it lands on a right-hand page.'], ['r', 'Right-hand page', 'This page wants a right-hand page, the last thing a reader sees before turning. Good for a cliffhanger. A ! shows if it lands on a left-hand page.']].map(([v, n, t]) => `<button role="radio" data-a="want" data-v="${v}" class="${want === v ? 'on' : ''}" aria-checked="${want === v}" title="${esc(t)}">${n}</button>`).join('')}</div>`;
+    const sideNow = it.span === 2 ? '' : `<p class="fine sidenow">${esc(`${itemLabel(e)} is on ${sideWord(e.side)} now.${!it.want && bigOn ? ' Big moments want a left-hand page unless you pick a side.' : ''}${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''}`)}</p>`;
+    const turn = `<div class="mrow turnrow"><span class="mlab" title="Where this page falls around a page turn">Page turn</span>${bigBtn}${sideSeg}</div>${sideNow}`;
+    return `<div class="in">${head}<div class="barbody">${sure}
+    <div class="outkey${keyOn ? ' desc' : ''}" role="group" aria-label="Marks">${marks}</div>
+    ${turn}${linkRowsHTML(L, e)}
+    <p class="fine bartip">Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Key at the top hides these explanations.' : ''}</p></div></div>`;
+  }
   const moved = movedNow.has(it.id) && linked.length;
   // Linked pages move together, so the buttons say what happens to the whole group.
   const gid = linkGroups(linksNow), run = runOf(it.id, gid), grp = B.items.slice(run.from, run.from + run.n), many = grp.length > 1;
   const gw = many ? runWords(grp, linksNow.m) : '', lockedIn = grp.find(locked);
   const tops = lockedIn ? (lockedIn === it ? ` It's marked Perfect, don't move, so it can't move until you take that mark off.` : ` It's linked to ${itemLabel(linksNow.m.get(lockedIn.id)).toLowerCase()}, which is marked Perfect, don't move, so they can't move until that mark comes off.`) : '';
   const grpNote = many ? ` It's linked, so ${gw} move together and keep their sides, even if that takes more than one step.` : '';
-  const ch = linkChoices(L, e);
-  const linkRow = ch.length ? `<div class="linkrow" role="group" aria-label="Links"><span class="lrlab" title="Linked pages move together, and ThumbThumb tells you if they stop meeting the way you linked them">${ICON.chain}Links</span>${ch.map(c => {
-    const cur = B.links.find(l => l.k === c.k), on = !!cur && cur.t === c.t, mine = c.a.it.id === it.id, other = mine ? c.b : c.a, ol = itemLabel(other).toLowerCase();
-    const what = c.t === 'face' ? `facing ${ol}` : mine ? `the page turn to ${ol}` : `the page turn from ${ol}`;
-    const tip = on ? `This page and ${ol} are linked as ${LINK_AS[c.t]}. They move together, and ThumbThumb tells you if they stop ${c.t === 'face' ? 'facing each other' : 'meeting at a page turn'}. Tap to unlink them. They stay where they are.`
-      : c.t === 'face' ? `Link this page and ${ol}, the page across from it. Linked pages move together, and ThumbThumb tells you if they ever stop facing each other, like when a page goes in or comes out before them.`
-      : `Link this page and ${ol}, ${mine ? 'the page a reader turns to right after it' : 'the page a reader sees right before turning to this one'}. Linked pages move together, and ThumbThumb tells you if they ever stop meeting at a page turn, like when a page goes in or comes out before them.`;
-    return `<button class="lchip${on ? ' on' : ''}" data-a="link" data-v="${esc(c.k)}" data-t="${c.t}" aria-pressed="${on}" title="${esc(tip)}">${ICON.chain}<span>${on ? 'Linked: ' : 'Link '}${esc(what)}</span></button>`;
-  }).join('')}</div>` : '';
-  const brokeRows = linksNow.broken.filter(l => l.k.split('>').includes(it.id)).map(l => {
-    const fx = linkFix(l.k);
-    return `<div class="bartip broke">${ICON.chainbroke}<span>The link between ${esc(linkWords(l, linksNow.m))} is broken. They should ${linkGoal(l.t)}, but ${esc(linkNow(l, linksNow.m))}.${fx ? '' : " ThumbThumb can't fix it without moving a page marked Perfect, don't move, or breaking another link, so move a page yourself or unlink them."}</span>${fx ? `<button class="act small" data-a="link-fix" data-v="${esc(l.k)}" title="${esc(fx.say)}">${ICON.chain}Fix it</button>` : ''}<button class="act small" data-a="link-off" data-v="${esc(l.k)}" title="Remove this link. The pages stay where they are, and the broken chain goes away.">Unlink</button></div>`;
-  }).join('');
   const nearTip = d => `Add a blank new page right ${d ? 'after' : 'before'} this one.${many ? ` It's linked, so the new page goes ${d ? 'after' : 'before'} ${gw}, to keep them together.` : ''}`;
   return `<div class="in">${head}
     <div class="acts">
@@ -2224,7 +2499,6 @@ function barHTML(L) {
       ${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Make a spread with the next page' : 'Make it a spread'}</button>`}
       <button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>
     </div>
-    ${linkRow}${brokeRows}
     ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved away from its neighbors in the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back between its neighbors from the tracker">${ICON.undo}Put it back</button></div>` : ''}
     ${isNew ? `<div class="kinds"><span title="A note for yourself about what this new page is for">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${esc(`Label this new page as ${PLANS[p].toLowerCase()}. Tap again to clear it.`)}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div>`;
 }
@@ -2263,9 +2537,9 @@ const ui = { flip: null, over: null, crop: null, ed: null, addMenu: false, pick:
 // Settings. Both are kept on this device.
 let keyOn = lsGet('thumbthumb-key') !== '0';
 const SHOWS = [
-  ['bar', 'Stage bar', 'How far along each page is in the tracker. Point at a bar to see the number, and click it to open the page in the tracker.'],
-  ['dots', 'Stage dots', 'One dot for each stage in the tracker. When the pages are small, the dots show only on the picked page and the page you point at.'],
-  ['big', 'Big moments', 'The orange burst on pages marked as a big moment in the tracker, and the ! on a big moment that lands on a right-hand page.'],
+  ['bar', 'Percent done', 'How far along each page is in the tracker, at the bottom of the page. It stays gray until you pick the page. Then tap it to open the page in the tracker.'],
+  ['dots', 'Stage dots', 'One dot for each stage in the tracker, on every page, with a picture or without. When the pages are small, the dots show only on the picked page and the page you point at.'],
+  ['big', 'Big moments', "The orange burst on big moments, from the tracker or set here, and the ! on a big moment that lands on a right-hand page. A ! for a side you picked yourself always shows."],
   ['vers', 'Version tags', 'The small v2 tag on a page that has more than one version.'],
   ['was', 'Moved tags', 'The was 4 tag on a page that moved away from its neighbors in the tracker\'s order.']
 ];
@@ -2281,7 +2555,8 @@ function openOver(name) {
   ui.over = name;
   const el = $('#' + name);
   if (el) el.hidden = false;
-  document.body.style.overflow = 'hidden';
+  // Settings is a side panel, so the board keeps scrolling behind it.
+  document.body.style.overflow = name === 'set' ? '' : 'hidden';
 }
 function closeOver() {
   setTimeout(openOverClass, 0);
@@ -2312,7 +2587,7 @@ function addAt(k, msg) {
   render();
   scrollToSel();
 }
-const locked = it => !!(it && it.st === 'keep');
+const locked = it => !!(it && it.st === 'keep' && !it.may);
 function lockedNote(it) { const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id); toast(`${e ? itemLabel(e) : 'This page'} is marked Perfect, don't move. Change its mark to move it.`); }
 function delSel() {
   const k = selIndex(), it = B.items[k];
@@ -2432,7 +2707,7 @@ function renderTray() {
   const rows = list.map(x => {
     const a = x.it ? [x.it.ref, x.it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean) : [byId.get(x.ref)];
     const name = a.length ? `Tracker page ${a.map(y => y.i + 1).join(' & ')}` : x.it && x.it.span === 2 ? 'A new spread' : 'A new page';
-    const sub = x.it ? [when(x.t), x.it.pic || (x.it.ed && x.it.ed.length) ? 'with its picture and drawing' : '', MARKS[x.it.st] ? `marked ${MARKS[x.it.st].name}` : ''].filter(Boolean).join(', ') : 'Taken off the board earlier. It has no picture or drawing saved here.';
+    const sub = x.it ? [when(x.t), x.it.pic || (x.it.ed && x.it.ed.length) ? 'with its picture and drawing' : '', MARKS[x.it.st] ? `marked ${markName(x.it.st, x.it.may)}` : ''].filter(Boolean).join(', ') : 'Taken off the board earlier. It has no picture or drawing saved here.';
     return `<li>${x.it ? miniTile(x.it, a.length ? String(a[0].i + 1) : 'New') : miniTile(newItem(x.ref), String(a[0].i + 1))}<div class="traytext"><b>${esc(name)}</b><small>${esc(sub)}</small>${a.length ? '<small>It stays in the tracker the whole time it is off the board.</small>' : ''}</div>
       <div class="trayacts"><button class="btn blue small" data-a="tray-back" data-k="${esc(x.key)}" title="Puts this page back on the board${x.it ? ' where it was when you took it off' : ' between its neighbors in the tracker'}, with everything it had">Put back</button>${x.it ? `<button class="btn ghost small" data-a="tray-forget" data-k="${esc(x.key)}" title="Removes this page's saved copy from the tray. ${a.length ? 'Its tracker page stays off the board, and stays in the tracker.' : 'A new page is gone for good after this, except through Undo.'}">Forget it</button>` : ''}</div></li>`;
   }).join('');
@@ -2534,6 +2809,17 @@ function artOf(it) {
   if (it.ed && it.ed.length) o.ed = JSON.parse(JSON.stringify(it.ed)).map(e => Object.assign(e, { id: 'e' + uid() }));
   return o;
 }
+// A page you pick stays in sight. If the bar would cover it, the board scrolls it up above the bar, without pushing it
+// under the header.
+function keepSelInView() {
+  const t = !sel ? null : sel.kind === 'item' ? document.querySelector(`#board .tile[data-id="${sel.id}"]`) : sel.kind === 'fixed' ? [...document.querySelectorAll('#board .tile.fixed')].find(x => x.dataset.k === sel.key) : null;
+  const bar = $('#bar .in'), hdr = $('#hdr');
+  if (!t || !bar) return;
+  const r = t.getBoundingClientRect(), top = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 8, bottom = bar.getBoundingClientRect().top - 10;
+  if (r.bottom <= bottom) return;
+  const d = Math.min(r.bottom - bottom, r.top - top);
+  if (d > 0) window.scrollBy({ top: d, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
 function scrollToSel() {
   if (!sel || sel.kind !== 'item') return;
   const el = document.querySelector(`.tile[data-id="${sel.id}"]`);
@@ -2590,7 +2876,7 @@ async function fileSave() {
   const data = { thumby: 1, saved: d.toISOString(), project: P.id, issue: I.id, n: I.n, board: B };
   // With the switch on, each picture on the board goes in the file at full size. The small copies get made again.
   const all = new Set();
-  [B].concat(B.lays).forEach(l => { l.items.forEach(it => itemPics(it, all)); (l.bin || []).forEach(x => itemPics(x.it, all)); });
+  [B].concat(B.lays).forEach(l => { l.items.forEach(it => itemPics(it, all)); (l.bin || []).forEach(x => itemPics(x.it, all)); Object.values(l.fixed || {}).forEach(f => itemPics(f, all)); });
   const ids = [...all].filter(id => filePics || /^pc/.test(id));
   if (ids.length) {
     toast('Packing the pictures…');
@@ -2646,8 +2932,8 @@ async function fileOpen(file) {
     try { await storePicBlob(id, await (await fetch(x.full)).blob(), x.name, x.page); if (!/^pc/.test(id)) got++; } catch (e) { bad++; }
   }
   const before = snapFull();
-  B.items = b.items; B.cut = b.cut; B.crops = b.crops; B.turns = b.turns; B.links = b.links; B.bin = b.bin; B.lays = b.lays; B.ln = b.ln; B.lid = b.lid;
-  B.showWrap = b.showWrap; B.showExtras = b.showExtras; B.zoom = b.zoom;
+  B.items = b.items; B.cut = b.cut; B.crops = b.crops; B.turns = b.turns; B.links = b.links; B.bin = b.bin; B.fixed = b.fixed || {}; B.lays = b.lays; B.ln = b.ln; B.lid = b.lid;
+  B.showCover = b.showCover; B.showInserts = b.showInserts; B.opens = b.opens; B.showExtras = b.showExtras; B.zoom = b.zoom;
   histBy.clear();
   hist.undo.push(before);
   if (hist.undo.length > 100) hist.undo.shift();
@@ -2736,23 +3022,58 @@ const TOOL_TIPS = {
 };
 const edShut = new Set((() => { try { return JSON.parse(localStorage.getItem('thumbthumb-edgroups') || '[]'); } catch (e) { return []; } })());
 const SIZES = { pen: [4, 9, 18], eraser: [12, 26, 52], wb: [16, 36, 80], box: [4, 7, 12], line: [4, 7, 12] };
-const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'];
+const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink'];
+// How see-through the pen is. Faint lines are good for rough sketching under the final lines.
+const OPACS = [[1, 'Solid', 'Solid: the pen draws in full color.'], [0.6, 'Soft', 'Soft: the pen is a little see-through, so the picture shows under it.'], [0.3, 'Faint', 'Faint: the pen is very light, for rough sketch lines you can draw over.']];
+// Layers are kinds of marks. Locking a kind keeps it from being picked, moved or rubbed out, and stops new marks of
+// that kind. Hiding takes it out of view in Sketch & Edit only, so the board still shows everything.
+const LAYERS = [
+  ['pen', 'Drawing', 'pen strokes'],
+  ['white', 'Whiteout', 'whiteout strokes, white boxes and white shapes'],
+  ['panel', 'Panels', 'panel boxes and panel lines'],
+  ['words', 'Words', 'text boxes and balloons'],
+  ['img', 'Pasted pieces', 'pieces you pasted or moved'],
+  ['pic', 'Picture', 'the picture from Clip Studio, under everything else']
+];
+const layerOf = e => (e.t === 'wb' || e.t === 'wr' || e.t === 'wpoly' ? 'white' : e.t === 'box' || e.t === 'line' ? 'panel' : e.t === 'text' ? 'words' : e.t === 'img' ? 'img' : 'pen');
+const layerName = k => (LAYERS.find(l => l[0] === k) || [k, k])[1];
+const edLay = (() => {
+  const ok = k => LAYERS.some(l => l[0] === k);
+  try { const o = JSON.parse(lsGet('thumbthumb-layers') || '{}') || {}; return { lock: new Set((o.lock || []).filter(ok)), hide: new Set((o.hide || []).filter(ok)) }; } catch (e) { return { lock: new Set(), hide: new Set() }; }
+})();
+const edLaySave = () => lsSet('thumbthumb-layers', JSON.stringify({ lock: [...edLay.lock], hide: [...edLay.hide] }));
+const markHidden = e => edLay.hide.has(layerOf(e));
+// A mark that can be picked, moved and rubbed out: its kind isn't locked or hidden.
+const markFree = e => !edLay.lock.has(layerOf(e)) && !edLay.hide.has(layerOf(e));
 const EDK = 'thumbthumb-editor';
 const ed = (() => {
   let o = {};
   try { o = JSON.parse(localStorage.getItem(EDK) || '{}') || {}; } catch (e) {}
   const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
   if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes,
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes })); } catch (e) {} };
-const edItem = () => (B && ed.id ? B.items.find(i => i.id === ed.id) || null : null);
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac })); } catch (e) {} };
+// A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
+// dropped again on the way out if nothing got drawn.
+const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
+const edItem = () => {
+  if (!B || !ed.id) return null;
+  if (!ed.id.startsWith('f:')) return B.items.find(i => i.id === ed.id) || null;
+  const k = ed.id.slice(2);
+  if (!B.fixed) B.fixed = {};
+  return B.fixed[k] || (B.fixed[k] = { id: ed.id, span: 1 });
+};
+const edFixed = () => !!(ed.id && ed.id.startsWith('f:'));
+function dropEmptyFixed() { if (B && B.fixed) Object.keys(B.fixed).forEach(k => { const f = B.fixed[k]; if (!f || (!(f.ed && f.ed.length) && !f.pic)) delete B.fixed[k]; }); }
 const edW = it => (it && it.span === 2 ? PAGE_W * 2 : PAGE_W);
 const edSize = tool => SIZES[tool][ed.sizes[tool]];
-function edStory() { return layout().slots.filter(e => e.t === 'story'); }
+// The pages Sketch & Edit steps through: every page showing on the board, covers and extras included.
+function edStory() { return layout().slots.filter(e => e.t === 'story' || ((e.t === 'wrap' || e.t === 'extra') && shown(e))).map(e => (e.t === 'story' ? e : Object.assign({}, e, { it: { id: 'f:' + fixKey(e) } }))); }
+const edLabel = e => (!e ? 'Page' : e.t === 'story' ? itemLabel(e) : e.lab);
 function openEditor(id) {
-  if (!B.items.some(i => i.id === id)) return;
+  if (id.startsWith('f:') ? !edStory().some(e => e.it.id === id) : !B.items.some(i => i.id === id)) return;
   ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = []; ed.area = null;
   ed.session = snapItems();
   ui.ed = true;
@@ -2766,6 +3087,7 @@ function closeEditor() {
   if (!ui.ed) return;
   edEndAct(true);
   ed.words = null;
+  dropEmptyFixed();
   const now = snapItems();
   // The whole drawing session is one step for the board's own undo.
   if (ed.session && now !== ed.session) { hist.undo.push(ed.session); if (hist.undo.length > 100) hist.undo.shift(); hist.redo = []; save(); }
@@ -2781,7 +3103,7 @@ function edGo(d) {
   if (!nx) return;
   edEndAct(true);
   ed.id = nx.it.id; ed.sel = null; ed.words = null; ed.area = null;
-  sel = { kind: 'item', id: ed.id };
+  sel = ed.id.startsWith('f:') ? { kind: 'fixed', key: ed.id.slice(2) } : { kind: 'item', id: ed.id };
   ed.view.fit = true;
   edBuild();
 }
@@ -2809,35 +3131,45 @@ const edIcon = {
   cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><path d="M18 30 34 9M30 30 14 9" ${sw(2.6)}/>`),
   paste: svg(`<rect x="10" y="10" width="28" height="32" rx="3" fill="#fff" ${SW}/><rect x="17" y="6" width="14" height="8" rx="2" fill="#ffe55c" ${sw(2.2)}/><path d="M16 24h16M16 31h10" ${sw(2.4)}/>`),
   zin: line('M24 14v20M14 24h20'),
-  zout: line('M14 24h20')
+  zout: line('M14 24h20'),
+  eye: svg(`<path d="M5 24c5-8 11-12 19-12s14 4 19 12c-5 8-11 12-19 12S10 32 5 24Z" fill="#fff" ${SW}/><circle cx="24" cy="24" r="6" fill="#3d2b56"/>`),
+  eyeoff: svg(`<path d="M5 24c5-8 11-12 19-12s14 4 19 12c-5 8-11 12-19 12S10 32 5 24Z" fill="#eee9f3" ${SW}/><path d="M9 39 39 9" ${sw(3)}/>`),
+  lock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#ffe55c" ${sw(2.8)}/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" ${sw(2.8)}/>`),
+  unlock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#fff" ${sw(2.8)}/><path d="M17 21v-5a7 7 0 0 1 13.5-2.5" fill="none" ${sw(2.8)}/>`),
+  front: svg(`<rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/><rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/>`),
+  back: svg(`<rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/><rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/>`)
 };
 function edBuild() {
   const it = edItem();
   if (!it) { closeEditor(); return; }
-  const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I);
+  const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I), fixed = edFixed();
+  const paper = !fixed || !e || e.t === 'extra' || e.part === 'open' ? col.story : e.part === 'insert' ? col.insert : col.cover;
   const tools = TOOL_GROUPS.map(([g, name, color, ids, tip]) => `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
       <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(`${tip}. Tap to fold these tools up or open them again.`)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
       <div class="edgtools">${ids.map(id => { const [, label, key] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label} (${key}): ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`).join('');
   const mk = MARKS[it.st];
+  const pageTools = `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
+      <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="The page itself: lock or hide kinds of marks, and make the page a spread. Tap to fold these up or open them again."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
+      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button><button class="edtool pagetool" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button></div></div>`;
   $('#ed').innerHTML = `<div class="edtop">
-      <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close the editor and go back to the board. Your drawing is saved as you go.">${ICON.back}<span>Done</span></button>
-      <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Go to the page before this one, still in the editor (Page Up)">${ICON.left}</button>
-      <b class="edtitle">${!e ? 'Page' : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b>
-      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Go to the page after this one, still in the editor (Page Down)">${ICON.right}</button>
-      <span class="edgap"></span>${mk ? `<span class="edmark" style="--mk:${mk.color}" title="${esc(`This page is marked ${mk.name}: ${MARK_DESC[it.st]} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(mk.name)}</span></span>` : ''}${verPick(it, 'ed')}
+      <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
+      <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Go to the page before this one, still in Sketch &amp; Edit (Page Up)">${ICON.left}</button>
+      <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Go to the page after this one, still in Sketch &amp; Edit (Page Down)">${ICON.right}</button>
+      <span class="edgap"></span>${mk ? `<span class="edmark${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}
       <button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="Undo: takes back the last thing you drew, moved or deleted on this page (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="Redo: puts back what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
     </div>
-    <div class="edmain"><div class="edbar edside"><div class="edtools">${tools}</div><div class="edopts"></div></div>
-    <div class="edstage${mk ? ' marked' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage" style="--mk:${mk.color}" title="${esc(`This page is marked ${mk.name}: ${MARK_DESC[it.st]} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(mk.name)}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${col.story}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas>
+    <div class="edmain"><div class="edbar edside"><div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
+    <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
     </div>
-    <div class="edwords" hidden></div>`;
+    <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
-  ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct') };
+  ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
   edSizeCanvas();
   if (ed.view.fit) edFit(); else edView();
-  edInk(); edTools(); edHist();
+  edInk(); edTools(); edHist(); edLayers(); edSheet();
 }
 // Brings the picture in when it finishes loading.
 function edArt() {
@@ -2883,18 +3215,21 @@ const edToPage = (sx, sy) => ({ x: (sx - ed.view.tx) / ed.view.z, y: (sy - ed.vi
 function edLocal(e) { const r = ed.els.stage.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
 function edTools() {
   if (!ed.els) return;
-  document.querySelectorAll('#ed .edtool').forEach(b => { const on = b.dataset.v === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#ed .edtool[data-a="ed-tool"]').forEach(b => { const on = b.dataset.v === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const it = edItem(), s = ed.sel && it && it.ed ? it.ed.find(x => x.id === ed.sel) : null;
   let html = '';
   if (ed.tool === 'pen') html += `<div class="swatches" role="group" aria-label="Pen color">${PENS.map((c, i) => `<button class="swatch${ed.color === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-color" data-v="${c}" aria-label="${COLOR_NAMES[i]}" aria-pressed="${ed.color === c}" title="Draw in ${COLOR_NAMES[i].toLowerCase()}"></button>`).join('')}</div>`;
-  if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]}. The [ and ] keys change the size too."><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color}` : ''}"></i></button>`).join('')}</div>`;
-  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
+  if (ed.tool === 'pen') html += `<div class="opacs" role="group" aria-label="How see-through the pen is">${OPACS.map(([v, n, t], i) => `<button class="opbtn${ed.opac === i ? ' on' : ''}" data-a="ed-opac" data-v="${i}" aria-pressed="${ed.opac === i}" title="${esc(t)}"><i><b style="background:${ed.color};opacity:${v}"></b></i><span>${n}</span></button>`).join('')}</div>`;
+  if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]}. The [ and ] keys change the size too."><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color};opacity:${OPACS[ed.opac][0]}` : ''}"></i></button>`).join('')}</div>`;
+  const areaIn = ed.area && ed.area.closed;
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
+    : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span><button class="tbtn ghost" data-a="ed-unselect" title="Let go of the shape. Anything you moved stays where it is.">${ICON.close}Let go of the shape</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
   if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
   if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
   if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
-    if (a && a.closed) html += `<button class="tbtn" data-a="ed-copy" title="Copy what's inside the shape, picture and drawing both, so you can paste it on this page or any other (Ctrl or Cmd + C)">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button><button class="tbtn ghost" data-a="ed-unselect" title="Let go of the shape without changing anything">${ICON.close}Clear</button>`;
+    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span><button class="tbtn" data-a="ed-copy" title="Copy what's inside the shape, picture and drawing both, so you can paste it on this page or any other (Ctrl or Cmd + C)">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button><button class="tbtn ghost" data-a="ed-unselect" title="Let go of the shape without changing anything">${ICON.close}Clear</button>`;
     else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
@@ -2902,6 +3237,46 @@ function edTools() {
   ed.els.opts.innerHTML = html;
 }
 const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', wpoly: 'White shape', box: 'Panel box', line: 'Panel line', text: 'Text', img: 'Pasted piece' };
+// The layers panel: each kind of mark with its hide and lock buttons, and how many of them this page has.
+function edLayers() {
+  const el = ed.els && ed.els.layers, it = edItem();
+  document.querySelectorAll('#ed [data-a="ed-layers"]').forEach(b => { b.classList.toggle('on', !!ed.layersOpen); b.setAttribute('aria-pressed', !!ed.layersOpen); const d = b.querySelector('.ldot'); if (d) d.hidden = !(edLay.lock.size || edLay.hide.size); });
+  if (ed.els) ed.els.stage.classList.toggle('nopic', edLay.hide.has('pic'));
+  if (!el || !it) return;
+  el.hidden = !ed.layersOpen;
+  if (!ed.layersOpen) { el.innerHTML = ''; return; }
+  const n = {};
+  (it.ed || []).forEach(m => { const k = layerOf(m); n[k] = (n[k] || 0) + 1; });
+  const hasPic = !!(it.pic || it.pic2);
+  const rows = LAYERS.map(([k, name, what]) => {
+    const hid = edLay.hide.has(k), lk = edLay.lock.has(k), count = k === 'pic' ? (hasPic ? 'On this page' : 'No picture on this page') : n[k] ? `${n[k]} on this page` : 'None on this page';
+    return `<li class="${hid ? 'hid' : ''}${lk ? ' locked' : ''}"><span class="lname"><b>${name}</b><small>${count}</small></span>
+      <button class="lbtn${hid ? ' on' : ''}" data-a="ed-lay-hide" data-v="${k}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${esc(name.toLowerCase())}" title="${esc(hid ? `${name} is hidden here. Tap to show it again.` : `Hide ${what} while you work here. The board and the tracker still show them.`)}">${hid ? edIcon.eyeoff : edIcon.eye}</button>
+      <button class="lbtn${lk ? ' on' : ''}" data-a="ed-lay-lock" data-v="${k}" aria-pressed="${lk}" aria-label="${lk ? 'Unlock' : 'Lock'} ${esc(name.toLowerCase())}" title="${esc(lk ? `${name} is locked. Tap to unlock it.` : k === 'pic' ? 'Lock the picture, so moving a shape you picked leaves the picture where it is.' : `Lock ${what}, so they can't be picked, moved or rubbed out, and new ones can't be added until you unlock them.`)}">${lk ? edIcon.lock : edIcon.unlock}</button></li>`;
+  }).join('');
+  el.innerHTML = `<div class="edlhead"><b>Layers</b><button class="x" data-a="ed-layers" aria-label="Close the layers" title="Close the layers. What you locked or hid stays that way.">${ICON.close}</button></div>
+    <p class="fine">A lock keeps a kind of mark from being picked, moved or rubbed out. Hide takes it out of view here only. These are kinds of marks, not a stack: To the front and To the back change what sits on top.</p>
+    <ul>${rows}</ul>`;
+}
+// Adding a mark of a kind that's locked doesn't happen. Adding one that's hidden shows that kind again first.
+function edCanAdd(k) {
+  if (edLay.lock.has(k)) { toast(`${layerName(k)} is locked. Unlock it in Layers to add to it.`); return false; }
+  if (edLay.hide.has(k)) { edLay.hide.delete(k); edLaySave(); edLayers(); edInk(); toast(`${layerName(k)} was hidden, so it shows again.`); }
+  return true;
+}
+// The sheet over Sketch & Edit, for making the page a spread.
+function edSheet() {
+  const el = ed.els && ed.els.sheet, it = edItem();
+  if (!el) return;
+  if (ed.sheet !== 'spread' || !it || it.span === 2) { el.hidden = true; el.innerHTML = ''; ed.sheet = ''; return; }
+  const e = edStory().find(x => x.it.id === it.id), lab = edLabel(e);
+  const half = (on, side) => `<span class="sdemo" aria-hidden="true"><i class="${side === 'l' ? 'on' : ''}"></i><i class="${side === 'r' ? 'on' : ''}"></i></span>`;
+  el.hidden = false;
+  el.innerHTML = `<div class="edsheetin" role="dialog" aria-label="Make it a spread"><b>Make ${esc(lab.toLowerCase())} a spread</b>
+    <p class="fine">Which side should this page's picture and drawing go on? The other side starts blank, ready to draw on.${e && e.side === 'r' ? ' A spread starts on a left-hand page, so the board shows a spot to fill in front of it until you add a page there or move it.' : ''}</p>
+    <div class="sheetbtns"><button class="sheetbtn" data-a="ed-spread-go" data-v="l" title="Put this page on the left half of the spread. The right half starts blank.">${half(1, 'l')}<span>On the left</span></button><button class="sheetbtn" data-a="ed-spread-go" data-v="r" title="Put this page on the right half of the spread. The left half starts blank.">${half(1, 'r')}<span>On the right</span></button></div>
+    <div class="btnrow center"><button class="btn ghost small" data-a="ed-sheet-close" title="Leave the page as it is">Cancel</button></div></div>`;
+}
 function edHist() {
   const u = $('#ed [data-a="ed-undo"]'), r = $('#ed [data-a="ed-redo"]');
   if (u) u.disabled = !ed.hist.length;
@@ -2960,9 +3335,9 @@ function edInk(preview) {
     } else extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
     extra += hs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="${h.rot ? '#fff' : '#ff4fa3'}" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
   }
-  ed.els.ink.innerHTML = list.map(e => edSVG(e, true)).join('') + (preview || '') + extra + edAreaSVG();
+  ed.els.ink.innerHTML = list.filter(e => !markHidden(e)).map(e => edSVG(e, true)).join('') + (preview || '') + extra + edAreaSVG();
 }
-function edSave() { save(); }
+function edSave() { save(); if (ed.layersOpen) edLayers(); }
 // One step back in the editor: the page's whole list before the change.
 function edPush(it) {
   ed.hist.push({ id: it.id, ed: JSON.stringify(it.ed || []) });
@@ -2973,8 +3348,17 @@ function edPush(it) {
 function edUndoRedo(back) {
   const from = back ? ed.hist : ed.redo, to = back ? ed.redo : ed.hist, step = from.pop();
   if (!step) return;
-  const it = B.items.find(i => i.id === step.id);
+  const it = artById(step.id);
   if (!it) { edHist(); return; }
+  if (step.item) {
+    // Making a spread changes the whole page: its width, its pictures and every version.
+    to.push({ id: it.id, item: edPageState(it) });
+    edPageRestore(it, step.item);
+    pruneLinks(); edSave();
+    ed.id = it.id; ed.sel = null; ed.area = null; ed.view.fit = true; edBuild(); edHist();
+    toast(back ? 'Undid it. The page is back how it was.' : 'Made it a spread again.');
+    return;
+  }
   to.push({ id: it.id, ed: JSON.stringify(it.ed || []) });
   const list = JSON.parse(step.ed);
   if (list.length) it.ed = list; else delete it.ed;
@@ -2982,6 +3366,131 @@ function edUndoRedo(back) {
   edSave();
   if (it.id !== ed.id) { ed.id = it.id; edBuild(); } else { edInk(); edTools(); }
   edHist();
+}
+const PAGE_KEYS = ['span', 'pic', 'pic2', 'crop', 'crop2', 'ed', 'vers'];
+const edPageState = it => JSON.stringify(PAGE_KEYS.reduce((o, k) => { if (it[k] !== undefined) o[k] = it[k]; return o; }, {}));
+function edPageRestore(it, json) { const o = JSON.parse(json); PAGE_KEYS.forEach(k => { if (o[k] !== undefined) it[k] = o[k]; else delete it[k]; }); if (!it.span) it.span = 1; }
+// Make it a spread, from Sketch & Edit. The page's picture, crop and drawing go on the side you pick, in every
+// version, and the other side starts blank.
+function edMakeSpread(side) {
+  const it = edItem();
+  ed.sheet = ''; edSheet();
+  if (!it || it.span === 2 || edFixed() || (side !== 'l' && side !== 'r')) return;
+  edEndAct(true);
+  const lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
+  ed.hist.push({ id: it.id, item: edPageState(it) }); if (ed.hist.length > 300) ed.hist.shift(); ed.redo = [];
+  it.span = 2;
+  if (side === 'r') {
+    const mv = a => { if (a.pic) { a.pic2 = a.pic; delete a.pic; if (a.crop) { a.crop2 = a.crop; delete a.crop; } } if (a.ed) a.ed = a.ed.map(m => edShift(m, PAGE_W, 0)); };
+    mv(it); (it.vers || []).forEach(mv);
+  }
+  pruneLinks(); edSave();
+  ed.sel = null; ed.area = null; ed.view.fit = true;
+  edBuild();
+  toast(joinSay(joinSay(side === 'r' ? 'Made it a spread, with this page on the right. The left page starts blank.' : 'Made it a spread, with this page on the left. The right page starts blank.', lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb)));
+}
+// Bring to the front and send to the back: the drawing's order on the page is the order it's drawn in.
+function edOrder(front) {
+  const it = edItem();
+  if (!it || !ed.sel) return;
+  const list = it.ed || [], k = list.findIndex(x => x.id === ed.sel);
+  if (k < 0) return;
+  if (front ? k === list.length - 1 : k === 0) { toast(front ? "It's already in front of everything else." : "It's already behind everything else."); return; }
+  edPush(it);
+  const [m] = list.splice(k, 1);
+  if (front) list.push(m); else list.unshift(m);
+  edSave(); edInk();
+  toast(front ? 'Brought it to the front' : 'Sent it to the back. The picture is still underneath.');
+}
+// Moving a shape you picked. Every mark inside it moves, unless its kind is locked or hidden. The picture inside it
+// comes along as a pasted piece, with white left where it was. The piece is made as soon as the shape closes, so
+// it's usually ready by the time you drag.
+function edInside(m, poly) {
+  const pts = m.p ? m.p : m.t === 'img' ? imgCorners(m).flatMap(q => [q.x, q.y]) : [m.x, m.y, m.x + m.w, m.y, m.x + m.w, m.y + m.h, m.x, m.y + m.h];
+  for (let i = 0; i < pts.length; i += 2) if (!pointInPoly(pts[i], pts[i + 1], poly)) return false;
+  return true;
+}
+function edAreaBox(it, a) {
+  const W = edW(it), raw = polyBounds(a.p), bb = { x: clamp(raw.x, 0, W), y: clamp(raw.y, 0, PAGE_H) };
+  bb.w = clamp(raw.x + raw.w, 0, W) - bb.x; bb.h = clamp(raw.y + raw.h, 0, PAGE_H) - bb.y;
+  return bb;
+}
+function edAreaReady() {
+  const it = edItem(), a = ed.area;
+  if (!it || !a || !a.closed || a.prep) return;
+  if (!(it.pic || it.pic2)) { a.prep = { state: 'none' }; return; }
+  const bb = edAreaBox(it, a), poly = a.p.slice();
+  if (bb.w < 4 || bb.h < 4) { a.prep = { state: 'none' }; return; }
+  const prep = a.prep = { state: 'busy', bb, poly };
+  (async () => {
+    const S = 1.6, c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bb.w * S)); c.height = Math.max(1, Math.round(bb.h * S));
+    const g = c.getContext('2d');
+    g.scale(S, S); g.translate(-bb.x, -bb.y);
+    g.beginPath(); g.moveTo(poly[0], poly[1]); for (let i = 2; i < poly.length; i += 2) g.lineTo(poly[i], poly[i + 1]); g.closePath(); g.clip();
+    await drawPageInto(g, it, true);
+    const blob = await pngBlob(c), id = 'pc' + uid() + uid();
+    prep.rec = { id, w: c.width, h: c.height, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() };
+    c.width = c.height = 0;
+    prep.state = 'ready';
+    if (prep.want) prep.want();
+  })().catch(() => { prep.state = 'none'; });
+}
+function edLiftStart(it, a) {
+  const area = ed.area;
+  if (!area || !area.closed) return false;
+  const list = it.ed || [];
+  let ids;
+  if (area.lift) ids = area.lift.ids.filter(id => list.some(m => m.id === id && markFree(m)));
+  else {
+    ids = list.filter(m => markFree(m) && edInside(m, area.p)).map(m => m.id);
+    area.lift = { ids };
+  }
+  const takePic = !area.lift.pic && area.prep && area.prep.state !== 'none' && !edLay.lock.has('pic') && !edLay.hide.has('pic') && !edLay.lock.has('white') && !edLay.lock.has('img');
+  // The picture's piece and its white cover have to show, or the move would look like a copy.
+  if (takePic) { if (edLay.hide.has('white')) edCanAdd('white'); if (edLay.hide.has('img')) edCanAdd('img'); }
+  if (!ids.length && !takePic) {
+    toast(area.prep && area.prep.state !== 'none' && (edLay.lock.has('pic') || edLay.hide.has('pic')) ? 'The picture is locked or hidden, and nothing else in the shape can move.' : "There's nothing in the shape that can move.");
+    return false;
+  }
+  edPushRaw(it, JSON.stringify(list));
+  a.started = true;
+  a.orig = new Map(ids.map(id => [id, JSON.parse(JSON.stringify(list.find(m => m.id === id)))]));
+  a.areaP = area.p.slice();
+  if (takePic) {
+    area.lift.pic = true;
+    const put = () => edLiftPic(it, area, a);
+    if (area.prep.state === 'ready') put(); else area.prep.want = put;
+  }
+  if (!area.lift.told && (edLay.lock.has('pic') || edLay.lock.has('white') || edLay.lock.has('img')) && area.prep && area.prep.state !== 'none') { area.lift.told = true; toast(edLay.lock.has('pic') ? 'The picture is locked, so it stays where it is.' : `${edLay.lock.has('white') ? 'Whiteout' : 'Pasted pieces'} is locked, so the picture stays where it is.`); }
+  return true;
+}
+// The picture's piece goes in at the bottom of the drawing, right over a white cover, and joins what's moving.
+function edLiftPic(it, area, a) {
+  const prep = area.prep;
+  if (!prep || prep.state !== 'ready' || !prep.rec || artById(it.id) !== it) return;
+  prep.want = null;
+  picCache.set(prep.rec.id, picEntry(prep.rec));
+  picPut(prep.rec).catch(() => {});
+  const bb = prep.bb, rect = area.kind === 'rect';
+  const made = normEdits([rect ? { t: 'wr', x: bb.x, y: bb.y, w: bb.w, h: bb.h } : { t: 'wpoly', p: prep.poly.map(v => Math.round(v * 10) / 10) }, { t: 'img', pic: prep.rec.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, r: 0 }]);
+  if (made.length < 2) return;
+  const piece = made[1], list = it.ed || [];
+  it.ed = made.concat(list);
+  area.lift.ids.push(piece.id);
+  a.orig.set(piece.id, JSON.parse(JSON.stringify(piece)));
+  // The piece catches up with however far the shape has moved already.
+  const dx = area.p[0] - a.areaP[0], dy = area.p[1] - a.areaP[1];
+  if (dx || dy) { const k = it.ed.findIndex(m => m.id === piece.id); it.ed[k] = edShift(piece, dx, dy); }
+  edSave(); edInk();
+}
+function edLiftTo(it, a, dx, dy) {
+  const list = it.ed || [];
+  a.orig.forEach((o, id) => { const k = list.findIndex(m => m.id === id); if (k >= 0) list[k] = edShift(o, dx, dy); });
+  if (ed.area) ed.area.p = a.areaP.map((v, i) => Math.round((v + (i % 2 ? dy : dx)) * 10) / 10);
+  // A picture piece made before the shape moved would show the wrong part, so it's dropped once the shape moves.
+  if (ed.area && ed.area.lift && !ed.area.lift.pic && ed.area.prep) ed.area.prep = { state: 'none' };
+  edInk();
 }
 function edAdd(it, mark) {
   edPush(it);
@@ -3008,6 +3517,7 @@ function edHit(it, x, y) {
   const list = it.ed || [], slack = 10 / ed.view.z;
   for (let i = list.length - 1; i >= 0; i--) {
     const e = list[i];
+    if (!markFree(e)) continue;
     if ((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= e.s / 2 + slack) return e;
     if (e.t === 'line' && segDist(x, y, e.p[0], e.p[1], e.p[2], e.p[3]) <= e.s / 2 + slack) return e;
     if ((e.t === 'wr' || e.t === 'text') && x >= e.x - slack && x <= e.x + e.w + slack && y >= e.y - slack && y <= e.y + e.h + slack) return e;
@@ -3028,8 +3538,18 @@ function edStartAct(e, tool) {
   const it = edItem(), { sx, sy } = edLocal(e), p = edToPage(sx, sy);
   if (!it) return;
   if (tool === 'hand') { ed.act = { kind: 'pan', pid: e.pointerId, sx, sy, tx: ed.view.tx, ty: ed.view.ty }; return; }
+  // Inside a shape you picked, the shape's tools and the move tool move what's in it.
+  if ((tool === 'sel' || tool === 'lasso' || tool === 'move') && ed.area && ed.area.closed && pointInPoly(p.x, p.y, ed.area.p)) {
+    ed.act = { kind: 'lift', pid: e.pointerId, x: p.x, y: p.y, started: false };
+    return;
+  }
+  const kindOf = { pen: 'pen', wb: 'white', wr: 'white', box: 'panel', line: 'panel', text: 'words', balloon: 'words' };
+  if (kindOf[tool] && !edCanAdd(kindOf[tool])) return;
   if (tool === 'pen' || tool === 'wb') {
-    ed.act = { kind: 'stroke', pid: e.pointerId, tool, pts: [p.x, p.y], last: { sx, sy }, t0: Date.now(), color: tool === 'pen' ? ed.color : '#fff', size: edSize(tool) };
+    const o = tool === 'pen' ? OPACS[ed.opac][0] : 1;
+    ed.act = { kind: 'stroke', pid: e.pointerId, tool, pts: [p.x, p.y], last: { sx, sy }, t0: Date.now(), color: tool === 'pen' ? ed.color : '#fff', size: edSize(tool), o };
+    // A see-through stroke is drawn solid on the live layer, and the whole layer is see-through, so the joins don't darken.
+    ed.els.live.style.opacity = o < 1 ? o : '';
     const g = edLiveCtx();
     g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = ed.act.color; g.lineWidth = ed.act.size * ed.view.z;
     g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.01, sy); g.stroke();
@@ -3064,7 +3584,7 @@ function edStartAct(e, tool) {
 }
 function edErase(it, x, y, sx, sy) {
   const r = edSize('eraser') / 2, list = it.ed || [];
-  const keep = list.filter(e => !((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= r + e.s / 2));
+  const keep = list.filter(e => !((e.t === 'pen' || e.t === 'wb') && markFree(e) && strokeDist(e, x, y) <= r + e.s / 2));
   if (keep.length !== list.length) { ed.act.hit += list.length - keep.length; if (keep.length) it.ed = keep; else delete it.ed; edInk(); }
   edClearLive();
   const g = edLiveCtx();
@@ -3087,6 +3607,12 @@ function edMoveAct(e) {
       continue;
     }
     if (a.kind === 'erase') { edErase(it, p.x, p.y, sx, sy); continue; }
+    if (a.kind === 'lift') {
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (!a.started) { if (Math.hypot(dx, dy) * ed.view.z < 3) continue; if (!edLiftStart(it, a)) { ed.act = null; return; } }
+      edLiftTo(it, a, dx, dy);
+      continue;
+    }
     if (a.kind === 'rect') { a.x1 = p.x; a.y1 = p.y; edInk(edRectPreview(a)); continue; }
     if (a.kind === 'area' && ed.area) { ed.area.p[2] = p.x; ed.area.p[3] = p.y; edInk(); continue; }
     if (a.kind === 'lasso' && ed.area && !ed.area.closed) {
@@ -3157,14 +3683,20 @@ function edEndAct(cancel) {
   if (!a || !it) { edClearLive(); return; }
   if (a.kind === 'stroke') {
     edClearLive();
+    if (ed.els && ed.els.live) ed.els.live.style.opacity = '';
     if (cancel === 'pinch' || cancel === true && a.pts.length < 2) { edInk(); return; }
-    edAdd(it, a.tool === 'pen' ? { t: 'pen', c: a.color, s: a.size, p: a.pts.map(v => Math.round(v * 10) / 10) } : { t: 'wb', s: a.size, p: a.pts.map(v => Math.round(v * 10) / 10) });
+    edAdd(it, a.tool === 'pen' ? { t: 'pen', c: a.color, s: a.size, o: a.o < 1 ? a.o : undefined, p: a.pts.map(v => Math.round(v * 10) / 10) } : { t: 'wb', s: a.size, p: a.pts.map(v => Math.round(v * 10) / 10) });
     edInk();
     return;
   }
   if (a.kind === 'erase') {
     edClearLive();
     if (a.hit) { edPushRaw(it, a.before); edSave(); }
+    return;
+  }
+  if (a.kind === 'lift') {
+    if (a.started) { edSave(); edLayers(); }
+    edInk(); edTools();
     return;
   }
   if (a.kind === 'rect') {
@@ -3185,13 +3717,13 @@ function edEndAct(cancel) {
   if (a.kind === 'area') {
     const q = ed.area && ed.area.p;
     if (!q || cancel || Math.abs(q[2] - q[0]) < 8 || Math.abs(q[3] - q[1]) < 8) ed.area = null;
-    else { const x0 = Math.min(q[0], q[2]), x1 = Math.max(q[0], q[2]), y0 = Math.min(q[1], q[3]), y1 = Math.max(q[1], q[3]); ed.area = { kind: 'rect', p: [x0, y0, x1, y0, x1, y1, x0, y1], closed: true }; }
+    else { const x0 = Math.min(q[0], q[2]), x1 = Math.max(q[0], q[2]), y0 = Math.min(q[1], q[3]), y1 = Math.max(q[1], q[3]); ed.area = { kind: 'rect', p: [x0, y0, x1, y0, x1, y1, x0, y1], closed: true }; edAreaReady(); }
     edInk(); edTools();
     return;
   }
   if (a.kind === 'lasso') {
     const q = ed.area && !ed.area.closed ? ed.area.p : null;
-    if (q && a.free >= 3 && q.length >= 8 && Math.hypot(q[q.length - 2] - q[0], q[q.length - 1] - q[1]) * ed.view.z <= 28) ed.area.closed = true;
+    if (q && a.free >= 3 && q.length >= 8 && Math.hypot(q[q.length - 2] - q[0], q[q.length - 1] - q[1]) * ed.view.z <= 28) { ed.area.closed = true; edAreaReady(); }
     edInk(); edTools();
     return;
   }
@@ -3226,7 +3758,7 @@ function edAreaSVG() {
     `<circle cx="${a.p[0]}" cy="${a.p[1]}" r="${12 / z}" fill="#ff5ca8" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` +
     (a.p.length > 2 ? `<circle cx="${a.p[a.p.length - 2]}" cy="${a.p[a.p.length - 1]}" r="${6 / z}" fill="#fff" stroke="${INKC}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : '');
 }
-function edCloseLasso() { const a = ed.area; if (!a || a.kind !== 'poly' || a.p.length < 6) return; a.closed = true; ed.act = null; edInk(); edTools(); }
+function edCloseLasso() { const a = ed.area; if (!a || a.kind !== 'poly' || a.p.length < 6) return; a.closed = true; ed.act = null; edAreaReady(); edInk(); edTools(); }
 function edUnselect() { ed.area = null; edInk(); edTools(); }
 // The copy is the part of the page as it looks: the picture and the drawing, cut to the shape, with nothing behind
 // it. It's saved as a picture on this device, so pasting it anywhere keeps the page light.
@@ -3246,7 +3778,9 @@ async function picNow(id) {
   if (p === 'loading') { try { const r = await picRead(id); p = r ? picEntry(r) : 'missing'; } catch (e) { p = 'missing'; } picCache.set(id, p); }
   return p;
 }
-async function drawPageInto(g, it) {
+// The page as it looks in Sketch & Edit: the picture, then the drawing, leaving out hidden kinds. picOnly draws
+// just the picture, for moving a shape you picked.
+async function drawPageInto(g, it, picOnly) {
   const W = edW(it), L = picLayout(it);
   if (L) {
     const parts = L.two ? [[it.pic, 1, 0, W / 2], [it.pic2, 2, W / 2, W / 2]] : [[it.pic, 1, 0, W]];
@@ -3261,13 +3795,15 @@ async function drawPageInto(g, it) {
       g.restore();
     }
   }
-  for (const m of it.ed || []) await drawMark(g, m);
+  if (picOnly) return;
+  for (const m of it.ed || []) if (!markHidden(m)) await drawMark(g, m);
 }
 async function drawMark(g, e) {
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
   if (e.t === 'pen' || e.t === 'wb') {
     g.strokeStyle = e.t === 'wb' ? '#fff' : e.c; g.lineWidth = e.s;
+    if (e.t === 'pen' && e.o) g.globalAlpha = e.o;
     g.beginPath(); g.moveTo(e.p[0], e.p[1]);
     if (e.p.length === 2) g.lineTo(e.p[0] + 0.1, e.p[1]);
     for (let i = 2; i < e.p.length; i += 2) g.lineTo(e.p[i], e.p[i + 1]);
@@ -3316,8 +3852,8 @@ async function edCopy(cut) {
     picCache.set(id, picEntry(rec));
     edClip = { pic: id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, from: it.id, inPlace: !!cut };
     try { sessionStorage.setItem('thumbthumb-clip', JSON.stringify(edClip)); } catch (e) {}
-    if (cut) edWhiteout(true);
-    toast(cut ? 'Cut. Paste puts it on this page or any other.' : 'Copied. Paste puts it on this page or any other.');
+    if (cut && edLay.lock.has('white')) toast("Copied. Whiteout is locked, so the part you picked stays on the page. Paste puts the copy on this page or any other.");
+    else { if (cut) edWhiteout(true); toast(cut ? 'Cut. Paste puts it on this page or any other.' : 'Copied. Paste puts it on this page or any other.'); }
   } catch (e) {
     toast("That part couldn't be copied");
   } finally { ed.copying = false; }
@@ -3327,6 +3863,7 @@ async function edCopy(cut) {
 function edWhiteout(keepMsg) {
   const it = edItem(), a = ed.area;
   if (!it || !a || !a.closed) return;
+  if (!edCanAdd('white')) return;
   const q = a.p, rect = a.kind === 'rect';
   edAdd(it, rect ? { t: 'wr', x: q[0], y: q[1], w: q[2] - q[0], h: q[5] - q[1] } : { t: 'wpoly', p: q.map(v => Math.round(v * 10) / 10) });
   ed.area = null;
@@ -3336,6 +3873,7 @@ function edWhiteout(keepMsg) {
 function edPaste() {
   const it = edItem(), c = edClip;
   if (!it || !c) return;
+  if (!edCanAdd('img')) return;
   const W = edW(it);
   let x = c.x, y = c.y;
   if (c.from === it.id && !c.inPlace) { x += 40; y += 40; }
@@ -3375,7 +3913,8 @@ function edDelete() {
 function edSetTool(t) {
   if (!TOOLS.some(x => x[0] === t)) return;
   edEndAct(true);
-  if ((t === 'sel' || t === 'lasso') !== (ed.tool === 'sel' || ed.tool === 'lasso') || (ed.area && !ed.area.closed && t !== ed.tool)) ed.area = null;
+  const areaTool = x => x === 'sel' || x === 'lasso' || x === 'move';
+  if (ed.area && (ed.area.closed ? !areaTool(t) : t !== ed.tool)) ed.area = null;
   ed.tool = t;
   if (t !== 'move') ed.sel = null;
   edPrefs(); edInk(); edTools();
@@ -3389,7 +3928,7 @@ function edToolFor(e) {
   return ed.tool;
 }
 function edDown(e) {
-  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom')) return;
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers')) return;
   e.preventDefault();
   if (e.pointerType === 'pen') ed.penSeen = true;
   try { ed.els.stage.setPointerCapture(e.pointerId); } catch (er) {}
@@ -3433,7 +3972,7 @@ document.addEventListener('pointermove', edMove, { passive: false });
 document.addEventListener('pointerup', edUp);
 document.addEventListener('pointercancel', edUp);
 document.addEventListener('wheel', e => {
-  if (!ui.ed || !ed.els || !e.target.closest('#edstage')) return;
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edlayers')) return;
   e.preventDefault();
   const { sx, sy } = edLocal(e);
   if (e.ctrlKey || e.metaKey) edZoom(Math.exp(-e.deltaY * 0.01), sx, sy);
@@ -3458,7 +3997,7 @@ function edKey(e) {
   if (k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
   if ((k === 'Delete' || k === 'Backspace') && ed.area && ed.area.closed) { e.preventDefault(); edWhiteout(); return; }
   if (k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
-  if (k === 'Escape') { e.preventDefault(); if (ed.words) edWordsDone(); else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
+  if (k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
   if ((k === 'Delete' || k === 'Backspace') && ed.sel) { e.preventDefault(); edDelete(); return; }
   if (k === 'PageDown' || (e.altKey && k === 'ArrowRight')) { e.preventDefault(); edGo(1); return; }
   if (k === 'PageUp' || (e.altKey && k === 'ArrowLeft')) { e.preventDefault(); edGo(-1); return; }
@@ -3478,12 +4017,12 @@ document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space
 
 /* ================= taps ================= */
 const A = {
-  'sel': el => { const id = el.dataset.id; sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); },
+  'sel': el => { const id = el.dataset.id; sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
   'sel-ghost': el => { const at = +el.dataset.k; sel = sel && sel.kind === 'ghost' && sel.at === at ? null : { kind: 'ghost', at }; render(); },
   'desel': () => { sel = null; render(); },
   'key-toggle': () => { keyOn = !keyOn; lsSet('thumbthumb-key', keyOn ? '1' : '0'); render(); toast(keyOn ? 'The key is on, with explanations under each mark' : 'The key and the explanations are off. Key at the top turns them back on.'); },
   'add-menu': () => { ui.addMenu = !ui.addMenu; render(); },
-  'bar-fold': () => { barFold = !barFold; lsSet('thumbthumb-barfold', barFold ? '1' : '0'); render(); },
+  'bar-fold': () => { barFold = !barFold; lsSet('thumbthumb-barfold', barFold ? '1' : '0'); render(); if (!barFold) keepSelInView(); },
   'zoom-in': () => setZoom(B.zoom + 0.08),
   'zoom-out': () => setZoom(B.zoom - 0.08),
   'show-bar': () => toggleShow('bar'),
@@ -3491,7 +4030,7 @@ const A = {
   'show-big': () => toggleShow('big'),
   'show-vers': () => toggleShow('vers'),
   'show-was': () => toggleShow('was'),
-  'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); },
+  'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
   'set-close': () => closeOver(),
   'undo': () => undoStep(),
@@ -3551,7 +4090,8 @@ const A = {
     change(() => { B.items.splice(at, 1); B.items.splice(at - 1, 0, it); }, 'Moved the spread a page earlier');
     sel = { kind: 'item', id: it.id }; render();
   },
-  'wrap-toggle': () => { B.showWrap = !B.showWrap; save(); render(); },
+  'cover-toggle': () => { B.showCover = !B.showCover; save(); render(); },
+  'inserts-toggle': () => { B.showInserts = !B.showInserts; save(); render(); },
   'flip-open': () => openFlip(),
   'flip-close': () => closeFlip(),
   'flip-prev': () => flipBy(-1),
@@ -3568,7 +4108,40 @@ const A = {
   'tray-back': el => trayPutBack(el.dataset.k),
   'tray-forget': el => trayForget(el.dataset.k),
   // ---- marks, turns, looks ----
-  'mark': el => { const it = selItem(), v = el.dataset.v; if (!it || !MARKS[v]) return; const off = it.st === v; change(() => { if (off) delete it.st; else it.st = v; }, off ? 'Took the mark off' : `Marked ${MARKS[v].name}`); },
+  'mark': el => {
+    const it = selItem(), v = el.dataset.v, may = el.dataset.m === '1';
+    if (!it || !MARKS[v]) return;
+    const off = it.st === v;
+    change(() => { if (off) { delete it.st; delete it.may; } else { it.st = v; if (may) it.may = true; else delete it.may; } }, off ? 'Took the mark off' : `Marked ${markName(v, may)}${v === 'keep' && !may ? ". It can't move until you take the mark off." : ''}`);
+  },
+  'mark-may': el => {
+    const it = selItem(), may = el.dataset.v === '1';
+    markMay = may; lsSet('thumbthumb-markmay', may ? '1' : '0');
+    if (it && MARKS[it.st] && !!it.may !== may) change(() => { if (may) it.may = true; else delete it.may; }, `Marked ${markName(it.st, may)}${may ? ', as a maybe' : ''}`);
+    else render();
+  },
+  'big-toggle': () => {
+    const it = selItem();
+    if (!it || bigFromTracker(it)) return;
+    const on = !it.big;
+    change(() => { if (on) it.big = true; else delete it.big; }, on ? 'Made it a big moment. It wants a left-hand page unless you pick a side.' : 'It is not a big moment anymore');
+  },
+  'want': el => {
+    const it = selItem(), v = el.dataset.v;
+    if (!it || !['l', 'r', 'x'].includes(v) || it.span === 2) return;
+    const was = it.want || '';
+    if (was === v) return;
+    change(() => { it.want = v; }, v === 'x' ? 'This page can land on either side now' : `This page wants ${sideWord(v)} now`);
+  },
+  'sides-wrong': () => {
+    const e = wrongSides()[0];
+    if (!e) return;
+    sel = { kind: 'item', id: e.it.id };
+    barTab = 'outlines'; lsSet('thumbthumb-bartab', 'outlines');
+    if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); }
+    render(); scrollToSel();
+  },
+  'opens': el => setOpens(el.dataset.v),
   'pick-open': el => openPick(el.dataset.v, !!el.dataset.ed),
   'pick-close': () => closePick(),
   'pick-show': el => pickShow(el.dataset.v),
@@ -3577,6 +4150,15 @@ const A = {
   'pick-del': el => pickDel(el.dataset.v),
   'pick-cmp': () => { const p = ui.pick; if (!p) return; const es = pickEntries(); p.cmp = p.cmp || es.length < 2 ? null : [es[0].id, es[1].id]; renderPick(); },
   'pick-side': el => { const p = ui.pick; if (!p || !p.cmp) return; p.cmp[+el.dataset.s] = el.dataset.v; renderPick(); },
+  // A layout or version card: the first tap picks it, the second tap shows it (or goes back, for the one showing now).
+  'pick-tap': el => {
+    const p = ui.pick, id = el.dataset.v;
+    if (!p) return;
+    if (p.tap === id) { if (id === 'cur') closePick(); else pickShow(id); return; }
+    p.tap = id; renderPick();
+    const c = $(`#pick .pcard.picked`); if (c && c.focus) c.focus({ preventScroll: true });
+  },
+  'cmp-size': el => setCmpSize(cmpSize + (+el.dataset.d) * 0.1),
   'link': el => toggleLink(el.dataset.v, el.dataset.t),
   'link-off': el => unlink(el.dataset.v),
   'link-fix': el => fixLink(el.dataset.v),
@@ -3590,7 +4172,9 @@ const A = {
   'look': el => { look.look = el.dataset.v; saveLook(); },
   'pat': el => { look.pat = el.dataset.v; saveLook(); },
   // ---- the page editor ----
-  'draw': () => { const it = selItem(); if (it) openEditor(it.id); },
+  'draw': () => { const it = selItem(); if (it) openEditor(it.id); else if (sel && sel.kind === 'fixed') openEditor('f:' + sel.key); },
+  'sel-fixed': el => { const key = el.dataset.k; sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
+  'fixed-clear': () => { if (!sel || sel.kind !== 'fixed' || !fixedArt(sel.key)) return; const key = sel.key; change(() => { delete B.fixed[key]; }, 'Took the drawing off. Undo puts it back.'); },
   'ed-done': () => closeEditor(),
   'ed-prev': () => edGo(-1),
   'ed-next': () => edGo(1),
@@ -3610,6 +4194,35 @@ const A = {
   },
   'ed-color': el => { if (PENS.includes(el.dataset.v)) { ed.color = el.dataset.v; if (ed.tool !== 'pen') ed.tool = 'pen'; edPrefs(); edTools(); } },
   'ed-size': el => { if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(+el.dataset.v, 0, 2); edPrefs(); edTools(); } },
+  'ed-opac': el => { const v = +el.dataset.v; if ([0, 1, 2].includes(v)) { ed.opac = v; if (ed.tool !== 'pen') ed.tool = 'pen'; edPrefs(); edTools(); } },
+  'ed-layers': () => { ed.layersOpen = !ed.layersOpen; edLayers(); },
+  'ed-lay-hide': el => {
+    const k = el.dataset.v;
+    if (!LAYERS.some(l => l[0] === k)) return;
+    const on = !edLay.hide.has(k);
+    if (on) edLay.hide.add(k); else edLay.hide.delete(k);
+    edLaySave();
+    const it = edItem(), s = ed.sel && it && (it.ed || []).find(x => x.id === ed.sel);
+    if (s && !markFree(s)) ed.sel = null;
+    edLayers(); edInk(); edTools();
+    toast(on ? `${layerName(k)} is hidden here. The board still shows it.` : `${layerName(k)} shows again.`);
+  },
+  'ed-lay-lock': el => {
+    const k = el.dataset.v;
+    if (!LAYERS.some(l => l[0] === k)) return;
+    const on = !edLay.lock.has(k);
+    if (on) edLay.lock.add(k); else edLay.lock.delete(k);
+    edLaySave();
+    const it = edItem(), s = ed.sel && it && (it.ed || []).find(x => x.id === ed.sel);
+    if (s && !markFree(s)) ed.sel = null;
+    edLayers(); edInk(); edTools();
+    toast(on ? (k === 'pic' ? 'The picture is locked, so moving a shape leaves it in place.' : `${layerName(k)} is locked. It can't be picked, moved or rubbed out.`) : `${layerName(k)} is unlocked.`);
+  },
+  'ed-spread': () => { const it = edItem(); if (!it || it.span === 2 || edFixed()) return; edEndAct(true); ed.sheet = 'spread'; edSheet(); },
+  'ed-spread-go': el => edMakeSpread(el.dataset.v),
+  'ed-sheet-close': () => { ed.sheet = ''; edSheet(); },
+  'ed-front': () => edOrder(true),
+  'ed-back': () => edOrder(false),
   'ed-words': () => { if (ed.sel) edWords(ed.sel); },
   'ed-words-done': () => edWordsDone(),
   'ed-del': () => edDelete(),
@@ -3622,7 +4235,7 @@ const A = {
   // ---- pictures ----
   'pics-add': () => { ui.addMenu = false; const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
   'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
-  'pic-off': () => { const it = selItem(); if (!it || !it.pic) return; change(() => { delete it.pic; delete it.pic2; delete it.crop; delete it.crop2; }, 'Took the picture off. Undo puts it back.'); },
+  'pic-off': () => { const it = selItem(); if (!it || !(it.pic || it.pic2)) return; change(() => { delete it.pic; delete it.pic2; delete it.crop; delete it.crop2; }, 'Took the picture off. Undo puts it back.'); },
   'imp-pick': () => { const f = $('#picfile'); f.value = ''; f.click(); },
   'imp-close': () => { if (imp.busy) { imp.stop = true; return; } closeImp(); },
   'imp-stop': () => { imp.stop = true; },
@@ -3654,7 +4267,10 @@ let swallow = false;
 document.addEventListener('click', e => {
   if (swallow) { e.preventDefault(); e.stopPropagation(); return; }
   if (ui.addMenu && !(e.target.closest && e.target.closest('.addwrap'))) { ui.addMenu = false; render(); }
-  // A stage bar opens its page in the tracker: right away with a mouse, or once the page is picked on a touch screen.
+  // The percent on a picked page opens it in the tracker. On a page that isn't picked yet, the tap picks the page.
+  const pg = e.target.closest && e.target.closest('.tile .pctg[data-go]');
+  if (pg) { const t = pg.closest('.tile'); if (t && t.classList.contains('sel')) { e.preventDefault(); e.stopPropagation(); location.href = pg.dataset.go; return; } }
+  // In Flip through, the stage bar opens the page in the tracker.
   const go = e.target.closest && e.target.closest('.tile .pbar[data-go]');
   if (go) {
     const t = go.closest('.tile'), hover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
@@ -3670,6 +4286,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
+  if (el.dataset && el.dataset.f === 'cmp-size') { setCmpSize(+el.value / 100, true); return; }
   if (el.dataset && el.dataset.f === 'ed-words' && ed.words) {
     const it = edItem(), m = it && (it.ed || []).find(x => x.id === ed.words.id);
     if (m) { m.v = el.value.slice(0, 400); edSave(); edInk(); }
@@ -3687,6 +4304,7 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'openfile') { const f = el.files && el.files[0]; if (f) fileOpen(f); return; }
   if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
+  if (el.dataset && el.dataset.f === 'cmp-size') { if (ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick(); return; }
   if (el.name === 'impmode') { imp.mode = el.value; const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
   if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
@@ -3708,7 +4326,11 @@ document.addEventListener('change', e => {
 // copy, cut and paste for pages. Arrows pick the page next to this one, and Shift + arrow moves it.
 document.addEventListener('keydown', e => {
   // The picker can open over the editor, so it gets Escape first.
-  if (ui.over === 'pick') { if (e.key === 'Escape') { e.preventDefault(); closePick(); } return; }
+  if (ui.over === 'pick') {
+    if (e.key === 'Escape') { e.preventDefault(); closePick(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.pcard[data-a="pick-tap"]')) { e.preventDefault(); A['pick-tap'](e.target); }
+    return;
+  }
   if (ui.ed) { edKey(e); return; }
   const tgt = e.target && e.target.closest ? e.target : null;
   if (tgt && tgt.closest('input:not([type=range]), textarea, select')) return;
@@ -3864,7 +4486,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Asks the browser to keep this site's storage, since boards and pictures live only here until syncing comes.
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-window.__thumbthumb = { get board() { return B; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
+window.__thumbthumb = { get board() { return B; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
