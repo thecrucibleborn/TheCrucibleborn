@@ -4064,7 +4064,8 @@ function render() {
   const r = route();
   if (r.pid) useProject(r.pid);
   if (r.view === 'issue') gdocCheck(120000);
-  if (r.page) {
+  // A visitor's copy of the progress loads from GitHub after the first draw, so the page waits for it.
+  if (r.page && !(sync.viewOnly && !sync.loaded)) {
     // The page's card opens once, and the address goes back to the issue so Back and reloads behave.
     try { history.replaceState(null, '', H.issue(r.n)); } catch (e) {}
     try { lastHash = location.hash; } catch (e) {}
