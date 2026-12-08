@@ -99,7 +99,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   ok('facing pages share a box, so the gaps are page turns', JSON.stringify(await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|')))).startsWith('["|Cover","Inside cover|Title","Insert|1","2|3","4|5","6|Comp"'), await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|'))));
   ok("each page shows its tracker progress", (await tileOf(1).getAttribute('aria-label')).includes('33% done') && (await tileOf(4).getAttribute('aria-label')).includes('100% done') && (await tileOf(3).getAttribute('aria-label')).includes('8% done'));
   ok('the dots are its stages', await tileOf(4).locator('.dots i.on').count() === 6 && await tileOf(3).locator('.dots i.part').count() === 1);
-  ok('the big moment has a star, and page 2 is a left-hand page', await tileOf(2).locator('.star').count() === 1 && await tileOf(2).locator('.early-dot').count() === 0);
+  ok('the big moment has a star, and page 2 is a left-hand page', await tileOf(2).locator('.star').count() === 1 && await tileOf(2).locator('.side.wrong').count() === 0);
   ok('tiles wear the story paper color', (await tileOf(1).getAttribute('style')).includes('#bfe4fa'));
 
   // pick a page and use the buttons
@@ -108,7 +108,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await page.locator('#bar [data-a="move"][data-d="1"]').click(); await W(page);
   b = await TB();
   ok('Later moves it one page on', b.items[2].ref === 'giss1-2' && (await page.locator('#bar .barhead b').textContent()) === 'Page 3');
-  ok('on a right-hand page the big moment gets a warning', await tileOf(3).locator('.early-dot').count() === 1);
+  ok('on a right-hand page the big moment gets a warning', await tileOf(3).locator('.side.wrong').count() === 1);
   await page.locator('#bar [data-a="move"][data-d="-1"]').click(); await W(page);
   await page.locator('#bar [data-a="add-near"][data-d="1"]').click(); await W(page);
   b = await TB();
@@ -174,10 +174,12 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
 
   // cover and insert, size
   await openSet(page);
-  await page.locator('#set [data-a="wrap-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="cover-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="inserts-toggle"]').click(); await W(page);
   const op1 = page.locator('#board .open').filter({ has: tileOf(2) });
   ok('hiding the cover and insert keeps page 1 on the right', await page.locator('#board .tile.fixed').count() === 1 && (await page.locator('#board .open').first().locator('.tile').nth(0).getAttribute('class')).includes('none'));
-  await page.locator('#set [data-a="wrap-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="cover-toggle"]').click(); await W(page);
+  await page.locator('#set [data-a="inserts-toggle"]').click(); await W(page);
   await closeSet(page);
   const w0 = (await tileOf(2).boundingBox()).width;
   await page.locator('#zoomctl input[data-f="zoom"]').fill('80'); await W(page);

@@ -290,7 +290,7 @@ as:
   layout. Notes sit above the bar, at the top in the crop box, import and
   Flip through, and at the bottom in the other panels.
 - ThumbThumb links (`B.links`, per layout, each `{k: 'a>b', t: 'turn' or
-  'face'}`). The Layout tab offers a link to the page across (facing) and to
+  'face'}`). The Marks tab (since round two) offers a link to the page across (facing) and to
   the pages on either side of a page turn. `linkHolds` checks a link against
   the layout: facing pages sit left and right in one spread, and a page turn
   ends one spread on a right-hand page with the other starting the next.
@@ -324,6 +324,62 @@ as:
   mark in the top bar (on the page itself on a phone), and the space around
   the page takes on the mark's color. Every control in ThumbThumb has a
   hover explanation. `test36.mjs` covers this round.
+- ThumbThumb, round two of the audit (her 25 items of December 8, numbered
+  in the reply; 21 to 23 and 25 wait for phase 5):
+  - Marks: every mark has a maybe (`it.may`), drawn fainter with
+    `color-mix`. Might move and Might cut became Move it and Cut it, with
+    Might move and Might cut as their maybes. Only a sure Perfect locks
+    (`locked`), and it gets faint green diagonal lines (`.tile.perfect`).
+    How sure is remembered per device (`thumbthumb-markmay`). Links moved
+    from the Layout tab to the Marks tab (`linkRowsHTML`).
+  - Page turns: a big moment can be set here (`it.big`; the tracker's own
+    stays read-only), and a page can want a side (`it.want`: `l`, `r` or `x`
+    for either). Big moments want a left-hand page unless a side is picked
+    (`wantOf`). A page on the other side shows a yellow !, one on its side
+    shows an arrow, and the status line counts them (`wrongSides`).
+    `change` and `setOpens` say which pages landed on the wrong side
+    (`sideNews`).
+  - Which side the story opens on (`B.opens`, Settings). When the story
+    would start on the other side, an Opening page (`part: 'open'`) goes in
+    front of page 1. It isn't in the tracker until phase 5.
+  - Tiles: mark icons top right, the percent at the bottom center (`.pctg`,
+    gray until the page is picked, then a link to the tracker page), stage
+    dots on every page with their own switch, and no stage bar on board
+    pages (Flip through keeps it). The board is a centered grid.
+  - Settings is a side panel (a sheet from the bottom on a phone) so looks
+    change live behind it. The covers and the inserts have their own
+    switches (`showCover`, `showInserts`; the old `showWrap` maps to both).
+  - On a phone the bar stops at about half the screen and the Marks tab
+    scrolls inside it (`.barbody`). A picked page scrolls into sight above
+    the bar (`keepSelInView`). The top bar leaves room for the iOS status
+    bar on a home screen app (`--safe-t`), in both apps.
+  - Picker: the first tap picks a card, the second shows it (`pick-tap`).
+    Compare has one Size for both layouts (`thumbthumb-cmpsize`, container
+    units), up to two spreads in a row on each side.
+  - Draw is Sketch & Edit now. Pink is the eighth pen color, and the pen
+    has Solid, Soft and Faint (`o` on a pen stroke, drawn see-through on
+    the live layer so the joins don't darken). The Page group has Layers
+    (`thumbthumb-layers`: lock and hide per kind of mark, `layerOf`;
+    locked kinds can't be picked, moved, rubbed out or added to, and hidden
+    ones are out of view here only) and Make it a spread, which asks left
+    or right and moves the picture, crop and drawing of every version to
+    that half (`edMakeSpread`, an undo step of its own in the editor). A
+    spread can now have its picture on the right page only (`pic2` without
+    `pic`). Dragging inside a picked shape moves it: unlocked marks inside
+    move together, and the picture inside comes along as a pasted piece
+    over a white cover (`edAreaReady` makes the piece when the shape
+    closes, `edLiftStart`, `edLiftTo`). The move tool keeps the shape too.
+    To the front and To the back reorder the picked mark (`edOrder`).
+  - Covers, inserts, extras and the opening page can be drawn on, per
+    layout (`B.fixed`, keyed `w:<slot>` or `x:<extra id>`, in `layCur`,
+    `snapItems` and project files). Sketch & Edit steps through every page
+    on the board, covers included, and drops a fixed page's record if
+    nothing got drawn.
+  - ThumbThumb answers `#/p/<project>/i/<issue>/pg/<page>` by picking that
+    tracker page (`goToPg`), and the tracker's page card has Open in
+    ThumbThumb by the screenshot (`ttPageBtn`, not for visitors).
+  - `test37.mjs` covers this round. Tests 22, 23 and 25 read the private
+    Issue 3 script and fail the same way on the build before this round.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -352,8 +408,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
 - ThumbThumb (renamed from Thumby): phase 1, the board, came out with version
   18. Phases 2 (pictures), 3 (drawing) and 4 (looks, outlines, stars,
   page versions, layouts, Settings at the top, tabs in the bar, the left
-  tool column, selection with copy and paste) are out too, and so is the
-  audit round (links, the picker, the status line and Key, Off the board).
+  tool column, selection with copy and paste) are out too, and so are the
+  audit round (links, the picker, the status line and Key, Off the board)
+  and round two (maybe marks, sides, Sketch & Edit, layers, covers).
   Phase 5 (sync,
   Send this order to the tracker with a preview, and printable pacing
   cards) comes next. "Send this order" is the remedy for her question about

@@ -147,7 +147,7 @@ let fileJSON = null;
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   const side = await page.locator('#ed .edside').boundingBox(), st = await page.locator('#edstage').boundingBox();
   ok('the tools stand on the left on an iPad', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2, { side, st });
-  ok('in color-coded groups of two columns', await page.locator('#ed .edside .edgroup').count() === 4 && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
+  ok('in color-coded groups of two columns, with the Page group last', await page.locator('#ed .edside .edgroup').count() === 5 && await page.locator('#ed .edside .edgroup').last().getAttribute('aria-label') === 'Page' && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
   ok('with Box select and Point lasso among them', await page.locator('#ed .edtool[data-v="sel"]').count() === 1 && await page.locator('#ed .edtool[data-v="lasso"]').count() === 1);
   ok('the versions button sits in the top bar', await page.locator('#ed .edtop .verpick').isVisible());
   for (const [key, tool] of [['m', 'sel'], ['Shift+M', 'lasso'], ['o', 'move'], ['v', 'move'], ['p', 'pen']]) {

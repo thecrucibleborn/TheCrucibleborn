@@ -42,6 +42,7 @@ const pickRef = async (page, ref) => {
   const b = await Bd(page), id = b.items.find(i => i.ref === ref).id;
   await page.keyboard.press('Escape'); await W(page, 60);
   await page.locator(`#board .tile.story[data-id="${id}"]`).click(); await W(page, 150);
+  await tab(page, 'layout');
   return id;
 };
 const toastText = async page => (await page.locator('#toast').textContent()).trim();
@@ -49,6 +50,7 @@ const pickNum = async (page, n) => {
   await page.keyboard.press('Escape'); await W(page, 60);
   const id = await page.evaluate(n => { const e = window.__thumbthumb.layout().slots.find(s => s.t === 'story' && s.num === n); return e && e.it.id; }, n);
   await page.locator(`#board .tile.story[data-id="${id}"]`).click(); await W(page, 150);
+  await tab(page, 'layout');
   return page.evaluate(id => window.__thumbthumb.board.items.find(i => i.id === id).ref, id);
 };
 const numOf = (page, ref) => page.evaluate(r => { const b = window.__thumbthumb.board, it = b.items.find(i => i.ref === r); const t = document.querySelector(`#board .tile.story[data-id="${it.id}"] .num`); return t ? t.textContent.trim() : ''; }, ref);
@@ -81,6 +83,8 @@ await page.locator('#zoomctl [data-a="zoom-out"]').click(); await W(page);
 
 // ---- links: facing pages ----
 let p2 = await pickRef(page, 'g2');
+await tab(page, 'outlines');
+ok('links live in the Marks tab, not the Layout tab', await page.locator('#bar .linkrow').count() > 0);
 let row = await page.locator('#bar .linkrow').textContent();
 ok('a left-hand page offers a link to the page across from it and the page turn before it', /Link facing page 3/.test(row) && /Link the page turn from page 1/.test(row), row);
 await page.locator('#bar .lchip[data-t="face"]').click(); await W(page, 250);
@@ -161,6 +165,7 @@ await page.keyboard.press('Control+z'); await W(page, 250);
 
 // ---- links: a page turn ----
 const r9 = await pickNum(page, 9);
+await tab(page, 'outlines');
 row = await page.locator('#bar .linkrow').textContent();
 ok('a right-hand page offers facing and the page turn to the next page', /Link facing page 8/.test(row) && /Link the page turn to page 10/.test(row), row);
 await page.locator('#bar .lchip[data-t="turn"]').click(); await W(page, 250);
@@ -234,8 +239,8 @@ await page.keyboard.press('Control+z'); await W(page, 300);
 ok('Undo brings the board back after starting over', (await Bd(page)).links.length === 2);
 
 // ---- the stage bar opens the page in the tracker ----
-const go = await page.locator('#board .tile.story .pbar').first().getAttribute('data-go');
-ok('the stage bar links to its page in the tracker', /\.\.\/progress\/#\/p\/crucibleborn\/i\/1\/pg\/\d+$/.test(go), go);
+const go = await page.locator('#board .tile.story .pctg').first().getAttribute('data-go');
+ok('the percent links to its page in the tracker', /\.\.\/progress\/#\/p\/crucibleborn\/i\/1\/pg\/\d+$/.test(go), go);
 await ctx.close();
 
 // ---- the picker for layouts and versions, the crop box, the editor's groups and the page's mark ----
@@ -302,7 +307,7 @@ await ctx.close();
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page, 150);
   await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 600);
-  ok('the editor tools come in four named groups', JSON.stringify(await page.locator('#ed .edghead span').allTextContents()) === JSON.stringify(['Draw', 'Panels', 'Words', 'Pick and move']));
+  ok('the editor tools come in four named groups, then the Page group', JSON.stringify(await page.locator('#ed .edghead span').allTextContents()) === JSON.stringify(['Draw', 'Panels', 'Words', 'Pick and move', 'Page']));
   ok('every tool explains what it does', await page.evaluate(() => [...document.querySelectorAll('#ed .edtool')].every(b => b.title.length > 30)));
   await page.locator('#ed [data-a="ed-group"][data-v="words"]').click(); await W(page, 150);
   ok('a group folds up', await page.locator('#ed .edgroup.shut').count() === 1 && await page.locator('#ed .edtool[data-v="text"]').isHidden());

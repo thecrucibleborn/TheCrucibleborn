@@ -1,4 +1,4 @@
-// ThumbThumb phase 3: the page editor. Pen strokes in seven colors and three sizes, an eraser that only takes
+// ThumbThumb phase 3: the page editor. Pen strokes in eight colors and three sizes, an eraser that only takes
 // strokes, whiteout, panel boxes and lines, text boxes and balloons, moving and resizing marks, zoom and pan, undo,
 // and the pencil-or-finger rules. Runs on made-up data, so it needs no private files.
 import { createRequire } from 'node:module';
@@ -55,7 +55,7 @@ async function drag(page, a, b, steps = 8) {
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   ok('Draw opens the page editor on that page', await page.locator('#ed:not([hidden]) .edtitle').textContent() === 'Page 1');
   ok('the pen is picked to start, in black', await page.locator('#ed .edtool.on[data-v="pen"]').count() === 1 && await page.locator('#ed .swatch.on').getAttribute('data-v') === '#3d2b56');
-  ok('seven colors and three sizes', await page.locator('#ed .swatch').count() === 7 && await page.locator('#ed .sizebtn').count() === 3);
+  ok('eight colors with pink, and three sizes', await page.locator('#ed .swatch').count() === 8 && await page.locator('#ed .swatch[data-v="#ff5ca8"]').count() === 1 && await page.locator('#ed .sizebtn').count() === 3);
   await drag(page, [0.2, 0.2], [0.5, 0.25], 14);
   let m = await marks(page);
   ok('a drag draws a pen stroke in the page\'s units', m.length === 1 && m[0].t === 'pen' && m[0].s === 9 && m[0].p.length >= 10 && m[0].p[0] > 150 && m[0].p[0] < 250, m[0] && m[0].p.slice(0, 4));
