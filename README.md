@@ -285,7 +285,8 @@ as:
   Stage bars are gray until you point at them or pick the page; clicking one
   opens that page in the tracker. The tracker answers
   `#/p/<project>/i/<issue>/pg/<page>` by opening the page's card, then puts
-  the address back to the issue. The tab title names the issue and the
+  the address back to the issue. A visitor without a key waits for the
+  published progress to load first. The tab title names the issue and the
   layout. Notes sit above the bar, at the top in the crop box, import and
   Flip through, and at the bottom in the other panels.
 - ThumbThumb links (`B.links`, per layout, each `{k: 'a>b', t: 'turn' or
