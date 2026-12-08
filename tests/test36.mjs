@@ -337,6 +337,18 @@ await ctx.close();
   ok('phone: nothing scrolls sideways', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
   await ctx.close();
 }
+// ---- a visitor with no GitHub key opens a page link: the card opens once the progress loads ----
+{
+  const vb = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--host-resolver-rules=MAP www.thecrucibleborn.com 127.0.0.1'] });
+  const ctx = await vb.newContext({ viewport: { width: 1100, height: 800 } });
+  await ctx.route('https://api.github.com/**', async r => { await new Promise(res => setTimeout(res, 600)); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sha: 'abc', size: 100, content: Buffer.from(JSON.stringify(data)).toString('base64') }) }); });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await page.goto('http://www.thecrucibleborn.com:8765/#/p/crucibleborn/i/1/pg/5'); await W(page, 2000);
+  const v = await page.evaluate(() => ({ viewOnly: window.__cbp.sync.viewOnly, hash: location.hash, open: document.querySelector('#sheet').classList.contains('open'), text: document.querySelector('#sheet').textContent }));
+  ok('a visitor\'s page link waits for the progress, then opens the page', v.viewOnly && v.open && /Page 5/.test(v.text) && v.hash === '#/p/crucibleborn/i/1', { viewOnly: v.viewOnly, open: v.open, hash: v.hash });
+  await vb.close();
+}
 console.log('errors', JSON.stringify(errs));
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
 await browser.close();
