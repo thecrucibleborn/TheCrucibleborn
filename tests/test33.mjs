@@ -145,9 +145,9 @@ let fileJSON = null;
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
   await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
-  const side = await page.locator('#ed .edside').boundingBox(), st = await page.locator('#edstage').boundingBox();
-  ok('the tools stand on the left on an iPad', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2, { side, st });
-  ok('in color-coded groups of two columns, with the Page group last', await page.locator('#ed .edside .edgroup').count() === 5 && await page.locator('#ed .edside .edgroup').last().getAttribute('aria-label') === 'Page' && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
+  const side = await page.locator('#ed .edside').first().boundingBox(), st = await page.locator('#edstage').boundingBox(), right = await page.locator('#ed .edright').boundingBox();
+  ok('the tools stand on the left on an iPad, with Pick and move, Layers and Page on the right', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2 && right && right.x >= st.x + st.width - 2 && right.x + right.width <= 835, { side, st, right });
+  ok('in color-coded groups of two columns, with Page on the right', await page.locator('#ed .edside .edgroup').count() === 4 && await page.locator('#ed .edright .edbox').last().getAttribute('aria-label') === 'Page' && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
   ok('with Box select and Point lasso among them', await page.locator('#ed .edtool[data-v="sel"]').count() === 1 && await page.locator('#ed .edtool[data-v="lasso"]').count() === 1);
   ok('the versions button sits in the top bar', await page.locator('#ed .edtop .verpick').isVisible());
   for (const [key, tool] of [['m', 'sel'], ['Shift+M', 'lasso'], ['o', 'move'], ['v', 'move'], ['p', 'pen']]) {
@@ -179,7 +179,7 @@ let fileJSON = null;
   await page.keyboard.press('Control+v'); await W(page, 300);
   let m = await marks(page, 1);
   ok('Ctrl + V pastes it in the same spot on this page', m.length === 1 && m[0].t === 'img' && m[0].pic === clip.pic && Math.abs(m[0].x - clip.x) < 1 && Math.abs(m[0].y - clip.y) < 1 && m[0].r === 0, m[0]);
-  ok('and switches to Move with the piece picked', await page.locator('#ed .edtool.on[data-v="move"]').count() === 1 && (await page.locator('#ed .edopts').textContent()).includes('Pasted piece picked.'));
+  ok('and switches to Move with the piece picked', await page.locator('#ed .edtool.on[data-v="move"]').count() === 1 && (await page.locator('#ed .edopts:not(:empty)').textContent()).includes('Pasted piece picked.'));
   ok('the piece shows on the page', await page.locator('#ed .edink image').count() === 1);
   // move it
   let p0 = m[0];

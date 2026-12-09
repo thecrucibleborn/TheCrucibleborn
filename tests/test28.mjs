@@ -248,7 +248,8 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await tileOf(3).tap(); await W(page);
   ok('a quick tap still just picks the page', (await page.locator('#bar .barhead b').textContent()) === 'Page 3' && JSON.stringify((await TB()).items.map(i => i.ref)) === JSON.stringify(b.items.map(i => i.ref)));
   const sy = await page.evaluate(() => window.scrollY);
-  const q0 = at(195, 600);
+  // The swipe starts on the board, above the bar (the bar's own body scrolls on its own).
+  const barTop = (await page.locator('#bar .in').boundingBox()).y, q0 = at(195, Math.min(600, barTop - 20));
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q0] });
   for (let k = 1; k <= 6; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(q0.x, q0.y - 40 * k)] }); await W(page, 16); }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await W(page, 500);

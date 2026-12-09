@@ -430,6 +430,45 @@ as:
     deleting never saved space.
   - `test38.mjs` covers this, with the tracker served at `/progress/`
     through a Playwright route like on the live site.
+- ThumbThumb, round three of the audit (her notes of December 8, evening):
+  - The bar keeps one size on Layout, Art and Marks: its buttons sit in a
+    body of fixed height (`#bar .barbody`, 172 px; `min(24vh, 180px)` on a
+    phone) that scrolls if a page has extra rows. It sits 20 px higher off
+    the bottom edge. Buttons are white and grouped (`.bbtns` rows of
+    `.bset` groups): Layout has move, add and spread in one row, copy and
+    delete in the next. Art says what the page has (`artNote`).
+  - The Marks tab is two columns on an iPad (`.mgrid`): the marks on the
+    left, How sure, Page turn (Big moment), Side (Either, Left, Right) and
+    Links on the right. Labels got shorter ("Facing page 2", "Turn to
+    page 4"); the hover text keeps the full explanation. On a phone the two
+    columns stack. The bar is up to 840 px wide on big screens.
+  - Sketch & Edit on an iPad or computer (`edWide`, 700 px and up) has a
+    second column on the right (`.edright`): Pick and move, its options
+    (`.edopts2`), Layers always open (`.edlaylist`) and Make it a spread.
+    The left column keeps Draw, Panels and Words with the pen's options,
+    and it fits an iPad held sideways (`.edopts` no longer wraps into a
+    second, cut-off column). Crossing 700 px rebuilds the editor. A phone
+    keeps one row of tools, the Page group and the Layers button.
+  - Undo covers the side the story opens on (`opens` is in `snapItems`, and
+    `setOpens` goes through `change`), and Flip through has Undo and Redo
+    buttons and Ctrl or Cmd + Z, Shift + Z and Y.
+  - `test39.mjs` covers this round.
+- Phase 5, board sync between devices: with Sync this device on in
+  ThumbThumb's Settings (`thumbthumb-sync`, per device), each issue's board
+  goes to the private repo `thecrucibleborn/thumbthumb` as
+  `boards/<project>/issue-<n>.json` (`{thumbthumb:1, at, device, board,
+  pics}`), and every picture it uses as `pictures/<id>.<ext>`, with the same
+  GitHub key the tracker keeps in localStorage. `syncCanon` drops the zoom
+  and a waiting send so two copies compare equal by fingerprint. A board
+  pulls when it opens, when the tab comes back and when the device is back
+  online, and pushes 5 seconds after a change (`syncSoon` in `save`), never
+  while Sketch & Edit is open. `thumbthumb-sync-state` keeps each board's
+  last sha and fingerprint, and `thumbthumb-sync-pics` the pictures already
+  up. A fresh board takes the synced one without asking; when both sides
+  changed, a card at the top asks: Keep both (the other device's layouts
+  come in as extra layouts, `syncMerge`), Keep this device's, or Use the
+  other one. Check access saves `sync-check.txt` to prove the key can write.
+  `test40.mjs` covers it with two devices and a pretend GitHub.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -461,11 +500,10 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   tool column, selection with copy and paste) are out too, and so are the
   audit round (links, the picker, the status line and Key, Off the board)
   and round two (maybe marks, sides, Sketch & Edit, layers, covers).
-  Phase 5 started with Send to the tracker (version 20). Still to come in
-  phase 5: board sync between her devices through a new private repo
-  (`thecrucibleborn/thumbthumb`, waiting on her key having access to it),
-  and printing pacing cards like her 3x5 cut sheets plus a contact sheet
-  PDF with a yes or no for each thing on it and a paper size. "Send this order" is the remedy for her question about
+  Phase 5 started with Send to the tracker (version 20), then round three
+  and board sync. Still to come in phase 5: printing pacing cards like her
+  3x5 cut sheets plus a contact sheet PDF with a yes or no for each thing
+  on it and a paper size. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
   page by id, and sending the order rewrites the tracker's page order so the
   notes, stages and touch-ups move for real. All the phases are planned in her

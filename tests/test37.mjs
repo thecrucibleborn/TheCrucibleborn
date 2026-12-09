@@ -169,9 +169,8 @@ async function addPictures(page, files) {
   await drag([[200, 700], [600, 720]]);
   ok('a solid stroke saves no see-through value', (await marks())[1].o === undefined);
   // layers
-  await click(page, '#ed [data-a="ed-layers"]'); await W(page);
-  ok('Layers lists six kinds with hide and lock', await page.locator('#ed .edlayers li').count() === 6 && await page.locator('#ed .edlayers [data-a="ed-lay-hide"]').count() === 6 && await page.locator('#ed .edlayers [data-a="ed-lay-lock"]').count() === 6);
-  await click(page, '#ed .edlayers [data-a="ed-lay-lock"][data-v="pen"]'); await W(page);
+  ok('Layers stay open on the right, six kinds with hide and lock', await page.locator('#ed .edright .edlaylist li').count() === 6 && await page.locator('#ed .edlaylist [data-a="ed-lay-hide"]').count() === 6 && await page.locator('#ed .edlaylist [data-a="ed-lay-lock"]').count() === 6 && await page.locator('#ed [data-a="ed-layers"]').count() === 0);
+  await click(page, '#ed .edlaylist [data-a="ed-lay-lock"][data-v="pen"]'); await W(page);
   await click(page, '#ed [data-a="ed-tool"][data-v="eraser"]'); await W(page);
   await drag([[180, 300], [720, 420]]);
   ok('a locked drawing stays when rubbed', (await marks()).length === 2);
@@ -181,12 +180,11 @@ async function addPictures(page, files) {
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
   await drag([[300, 900], [500, 950]]);
   ok('the pen waits while the drawing is locked, and says so', (await marks()).length === 2 && /Drawing is locked/.test(await toastText(page)));
-  await click(page, '#ed .edlayers [data-a="ed-lay-lock"][data-v="pen"]'); await W(page);
-  await click(page, '#ed .edlayers [data-a="ed-lay-hide"][data-v="pen"]'); await W(page);
+  await click(page, '#ed .edlaylist [data-a="ed-lay-lock"][data-v="pen"]'); await W(page);
+  await click(page, '#ed .edlaylist [data-a="ed-lay-hide"][data-v="pen"]'); await W(page);
   ok('hidden strokes leave the editor but stay on the page', await page.locator('#ed .edink path').count() === 0 && (await marks()).length === 2);
   await drag([[300, 900], [500, 950]]);
   ok('drawing on a hidden kind shows it again', (await marks()).length === 3 && await page.locator('#ed .edink path').count() === 3);
-  await click(page, '#ed .edlayers .edlhead [data-a="ed-layers"]'); await W(page);
   // front and back
   await click(page, '#ed [data-a="ed-tool"][data-v="move"]'); await W(page);
   const firstId = (await marks())[0].id;

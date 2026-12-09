@@ -103,7 +103,7 @@ async function drag(page, a, b, steps = 8) {
   const box0 = (await marks(page)).find(x => x.t === 'box');
   const edge = await at(page, 0.1, 0.7);
   await page.mouse.click(edge.x, edge.y); await W(page);
-  ok('Move picks a panel box by its edge', (await page.locator('#ed .edopts').textContent()).includes('Panel box picked.'));
+  ok('Move picks a panel box by its edge', (await page.locator('#ed .edopts:not(:empty)').textContent()).includes('Panel box picked.'));
   await drag(page, [0.1, 0.7], [0.15, 0.72]);
   const box1 = (await marks(page)).find(x => x.t === 'box');
   ok('and drags it', box1.x > box0.x + 30 && box1.w === box0.w);

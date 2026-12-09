@@ -166,7 +166,7 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .legend svg{width:18px;height:18px}
 .empty{padding:18px;text-align:center}
 .empty p{margin:0 0 12px;font-size:16px;line-height:1.45}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 10px calc(10px + var(--safe-b));pointer-events:none}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:0 10px calc(20px + var(--safe-b));pointer-events:none}
 #bar .in{max-width:760px;margin:0 auto;padding:10px 12px 12px;background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh);pointer-events:auto}
 .barhead{display:flex;align-items:center;gap:10px}
 .barhead b{font-size:17px;font-weight:650}
@@ -432,6 +432,9 @@ body[data-over="send"] #toast{right:auto}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .tg[disabled]{opacity:.55;cursor:default}
 .sendbtn.waiting{background:var(--bluepale)}
+.synccard{display:flex;gap:12px;align-items:flex-start;background:var(--bluepale)}
+.synccard p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
+.synccard .btnrow{margin-top:10px}
 /* While a send gets ready, the board can't change under it. */
 body.sending>:not(#send):not(#toast){pointer-events:none}
 @media (max-width:560px){
@@ -487,7 +490,29 @@ button.tile.fixed{cursor:pointer}
 .tg.mini.on .track::after{left:18px}
 .tg.mini .tgt small{font-size:12px}
 .tg.mini:disabled{opacity:.75;cursor:default}
-.sidenow{margin:5px 0 0}
+/* The bar keeps one size on every tab. Its buttons sit in a body of fixed height, grouped by what they do, and the
+   body scrolls if a page has extra rows (a broken link, a page that moved, what a new page is for). */
+#bar .barbody{height:172px;margin:10px -12px -12px;padding:0 12px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.bbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.bbtns+.bbtns{margin-top:8px}
+.bset{display:flex;flex-wrap:wrap;gap:6px}
+#bar .barbody .act{padding:7px 11px 7px 9px;background:#fff}
+#bar .barbody .act.draw{background:var(--yellow)}
+#bar .barbody .act.warn{background:#ffe0e0}
+#bar .barbody .bartip,#bar .barbody .kinds{margin-top:10px}
+.barnote{margin:12px 2px 0}
+/* The Marks tab: the marks in two columns on the left, how sure, the page turn, the side and links on the right. */
+.mgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 16px;align-items:start}
+.mgrid .outkey{grid-template-columns:1fr 1fr;gap:5px;margin-top:0}
+.mgrid .outkey button{padding:4px 8px 4px 5px;font-size:13.5px}
+.mgrid .outkey button i{width:22px;height:22px}
+.mside .mrow{flex-wrap:nowrap;margin:0 0 7px}
+.mside .mlab{width:66px;flex:none}
+.mside .seg button{padding:5px 10px}
+.mside .linkrow{margin-top:0}
+.mside .linkrow .lrlab{width:66px;flex:none}
+.mside .lchip{padding:4px 10px 4px 6px;font-size:13.5px}
+@media (min-width:900px){#bar .in{max-width:840px}}
 .setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 0}
 .setrow>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:220px}
 .setrow>span b{font-weight:600}
@@ -689,7 +714,23 @@ span.linkchain{cursor:default}
   .edside .edghead span{flex:1}
   .edside .edgtools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .edside .edtool{min-width:0;padding:6px 4px 5px}
-  .edside .edopts{flex-direction:column;align-items:stretch;gap:10px;min-height:0;margin-top:0}
+  .edside .edopts{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;min-height:0;margin-top:0}
+  .edside .edopts:empty{display:none}
+  .edright{width:204px;border-right:0;border-left:var(--b)}
+  .edbox{padding:5px 6px 6px;background:color-mix(in srgb,var(--gc) 30%,#fff);border:2px solid var(--ink);border-radius:14px}
+  .edboxhead{display:flex;align-items:center;gap:6px;padding:2px 3px 5px;font-size:13.5px}
+  .edboxhead b{font-weight:750}
+  .edboxhead .gdot{display:block;width:13px;height:13px;flex:none;background:var(--gc);border:2px solid var(--ink);border-radius:50%}
+  .edlaylist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .edlaylist li{display:flex;align-items:center;gap:3px;padding:3px 3px 3px 8px;background:#fff;border:2px solid var(--ink);border-radius:10px}
+  .edlaylist li.hid{opacity:.7}
+  .edlaylist li.locked{background:var(--yellowpale)}
+  .edlaylist .lname{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .edlaylist .lname b{font-size:13px;font-weight:650}
+  .edlaylist .lname small{font-size:11px;color:var(--ink2)}
+  .edlaylist .lbtn{width:30px;height:30px}
+  .edlaylist .lbtn svg{width:20px;height:20px}
+  .edbox .edtool{width:100%;min-width:0}
   .edside .edopts .swatches{display:grid;grid-template-columns:repeat(4,32px);gap:9px}
   .edside .edopts .tbtn{justify-content:flex-start}
   .edside .edhint{font-size:13.5px;line-height:1.35}
@@ -733,8 +774,9 @@ span.linkchain{cursor:default}
 /* On a phone the Marks tab is tall, so the bar stops at about half the screen and its buttons scroll inside it. */
 @media (max-width:560px){
   #bar .in{display:flex;flex-direction:column;max-height:52vh;max-height:min(52vh,calc(100dvh - 230px))}
-  #bar .barbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -12px -12px;padding:0 12px 12px}
-  #bar .sidenow,#bar .barbody>.bartip{display:none}
+  #bar .barbody{flex:0 1 auto;height:min(24vh,180px);min-height:0;-webkit-overflow-scrolling:touch}
+  .mgrid{grid-template-columns:1fr}
+  .mside .mrow,.mside .linkrow{flex-wrap:wrap}
 }
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
@@ -1060,7 +1102,7 @@ function reconcile() {
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
   return add.length > 0;
 }
-const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} });
+const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, opens: B.opens || '' });
 function change(fn, msg) {
   const before = snapItems(), lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
   fn();
@@ -1077,11 +1119,12 @@ function change(fn, msg) {
   return true;
 }
 // Opening a project file replaces every layout, so that undo step keeps the whole board.
-const snapFull = () => JSON.stringify({ full: 1, items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, lays: B.lays, ln: B.ln, lid: B.lid });
+const snapFull = () => JSON.stringify({ full: 1, items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, opens: B.opens || '', lays: B.lays, ln: B.ln, lid: B.lid });
 const isFull = s => s.startsWith('{"full":1');
 function restoreSnap(s) {
   const o = JSON.parse(s);
   B.items = o.items; B.cut = o.cut; B.crops = o.crops || { single: null, spread: null }; B.turns = o.turns || []; B.links = o.links || []; B.bin = o.bin || []; B.fixed = o.fixed || {};
+  if (typeof o.opens === 'string') B.opens = o.opens;
   if (o.full) { B.lays = o.lays || []; B.ln = o.ln || ''; B.lid = o.lid || B.lid; }
   if (sel && sel.kind === 'item' && !B.items.some(i => i.id === sel.id)) sel = null;
   if (ui.ed && ed.id && ed.id.startsWith('f:') && ed.els) edBuild();
@@ -1353,7 +1396,7 @@ async function dbPut(key, val) {
   } catch (e) { lsSet('thumby:' + key, JSON.stringify(val)); }
 }
 let saveT = 0;
-function save() { if (!B) return; B.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 250); }
+function save() { if (!B) return; B.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 250); syncSoon(); }
 function saveNow() { clearTimeout(saveT); if (B && boardKey) return dbPut(boardKey, JSON.parse(JSON.stringify(B))); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else refreshLocal(); });
 window.addEventListener('pagehide', () => { saveNow(); });
@@ -1932,6 +1975,7 @@ async function openBoard() {
   }
   if (reconcile()) save();
   render();
+  syncSoon(400);
 }
 async function load() {
   useData(readLocal());
@@ -2376,6 +2420,191 @@ async function doSend() {
   }
 }
 
+/* ================= board sync between devices =================
+   With sync on, each issue's board goes to the private repo thecrucibleborn/thumbthumb as boards/<project>/issue-<n>.json,
+   and every picture it uses as pictures/<id>.<ext>, with the GitHub key the tracker uses. A board pulls when it opens,
+   when you come back to the tab and when the device gets back online, and pushes a few seconds after a change. When a
+   board changed here and on another device since they last met, you pick what to keep, and Keep both loses nothing.
+   This device's zoom and a send still waiting for the tracker stay on this device. */
+const SYNC_REPO = { owner: 'thecrucibleborn', repo: 'thumbthumb' };
+const SYNC_ON = 'thumbthumb-sync', SYNC_ST = 'thumbthumb-sync-state', SYNC_PICS = 'thumbthumb-sync-pics';
+let syncT = 0, syncBusy = false, syncErr = '', syncAsk = null, syncCheck = '';
+const syncOn = () => lsGet(SYNC_ON) === '1' && !!lsGet(TOKEN_KEY);
+const syncStAll = () => { try { return JSON.parse(lsGet(SYNC_ST) || '{}') || {}; } catch (e) { return {}; } };
+const syncSt = key => syncStAll()[key] || {};
+function syncStPut(key, o) { const all = syncStAll(); all[key] = Object.assign({}, all[key] || {}, o); lsSet(SYNC_ST, JSON.stringify(all)); }
+const syncPicsDone = () => new Set((lsGet(SYNC_PICS) || '').split(',').filter(Boolean));
+function syncPicsAdd(ids) { const s = syncPicsDone(); ids.forEach(i => s.add(i)); lsSet(SYNC_PICS, [...s].join(',')); }
+const syncPath = () => `boards/${P.id}/issue-${I.n}.json`;
+const picExt = t => (/png/.test(t || '') ? 'png' : /webp/.test(t || '') ? 'webp' : 'jpg');
+const extType = e => (e === 'png' ? 'image/png' : e === 'webp' ? 'image/webp' : 'image/jpeg');
+const b64text = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0)));
+const textB64 = t => { const u = new TextEncoder().encode(t); let out = ''; for (let i = 0; i < u.length; i += 0x8000) out += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(out); };
+function deviceName() {
+  const ua = navigator.userAgent || '';
+  return /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android device' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows computer' : 'computer';
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} ${plural(m, 'minute')} ago` : new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+async function syncFetch(path, opts) {
+  const o = opts || {}, h = Object.assign({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + (lsGet(TOKEN_KEY) || '') }, o.headers || {});
+  if (o.body) h['Content-Type'] = 'application/json';
+  try { return await fetch(`https://api.github.com/repos/${SYNC_REPO.owner}/${SYNC_REPO.repo}${path ? '/' + path : ''}`, Object.assign({}, o, { headers: h, cache: 'no-store' })); } catch (e) { throw ghFail(0, 'offline'); }
+}
+// What syncs of a board, in one fixed shape so two copies of the same board compare equal.
+const syncCanon = b => { const o = normBoard(JSON.parse(JSON.stringify(b))); delete o.zoom; delete o.pend; delete o.at; return o; };
+function boardPicIds(b) {
+  const all = new Set();
+  [b].concat(b.lays || []).forEach(l => { (l.items || []).forEach(it => itemPics(it, all)); (l.bin || []).forEach(x => x && itemPics(x.it, all)); Object.values(l.fixed || {}).forEach(f => itemPics(f, all)); });
+  return [...all];
+}
+// A board nobody has worked on yet: the tracker's pages in order, with nothing drawn, marked, cut or linked.
+const boardFresh = b => !b.lays.length && !b.cut.length && !b.turns.length && !b.links.length && !b.bin.length && !Object.keys(b.fixed || {}).length && !b.opens && b.items.every(it => it.ref && it.span !== 2 && !it.pic && !it.pic2 && !(it.ed && it.ed.length) && !it.st && !it.big && !it.want && !it.vers);
+async function syncRead() {
+  const r = await syncFetch(`contents/${syncPath()}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw ghFail(r.status);
+  const j = await r.json();
+  let text = '';
+  if (j.encoding === 'base64' && j.content) text = b64text(j.content);
+  else { const b = await syncFetch(`git/blobs/${j.sha}`); if (!b.ok) throw ghFail(b.status); text = b64text((await b.json()).content); }
+  const data = JSON.parse(text);
+  return { sha: j.sha, data, board: data && data.thumbthumb === 1 ? normBoard(data.board) : null };
+}
+async function syncPicsUp(ids) {
+  const done = syncPicsDone();
+  for (const id of ids.filter(x => !done.has(x))) {
+    const r = await picRead(id).catch(() => null);
+    if (!r || !r.full) continue;
+    const d = await blobUrlData(r.full);
+    const res = await syncFetch(`contents/pictures/${id}.${picExt(r.full.type)}`, { method: 'PUT', body: JSON.stringify({ message: `Picture for ThumbThumb (${id})`, content: d.slice(d.indexOf(',') + 1) }) });
+    // 422 means the picture is there already, from another device.
+    if (res.ok || res.status === 422) syncPicsAdd([id]); else throw ghFail(res.status);
+  }
+}
+async function syncPicsDown(manifest) {
+  if (!manifest || typeof manifest !== 'object') return 0;
+  const have = new Set(await picKeys()), need = Object.keys(manifest).filter(id => /^[\w.-]{1,90}$/.test(id) && !have.has(id));
+  let got = 0;
+  for (const id of need) {
+    const m = manifest[id] || {}, ext = ['png', 'webp', 'jpg'].includes(m.ext) ? m.ext : 'jpg';
+    const res = await syncFetch(`contents/pictures/${id}.${ext}`, { headers: { Accept: 'application/vnd.github.raw' } }).catch(() => null);
+    if (!res || !res.ok) continue;
+    await storePicBlob(id, new Blob([await res.blob()], { type: extType(ext) }), m.name || '', m.page || 1);
+    syncPicsAdd([id]);
+    got++;
+  }
+  if (got) render();
+  return got;
+}
+async function syncPush(sha, canon, myFp) {
+  const ids = boardPicIds(canon);
+  await syncPicsUp(ids);
+  const pics = {};
+  for (const id of ids) { const r = await picRead(id).catch(() => null); if (r && r.full) pics[id] = { ext: picExt(r.full.type), name: String(r.name || '').slice(0, 120), page: +r.page || 1 }; }
+  const body = { thumbthumb: 1, at: Date.now(), device: deviceName(), project: P.id, issue: I.id, n: I.n, board: canon, pics };
+  const r = await syncFetch(`contents/${syncPath()}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb board for Issue ${I.n}, from the ${deviceName()}`, content: textB64(JSON.stringify(body)) }, sha ? { sha } : {})) });
+  if (!r.ok) throw ghFail(r.status === 422 ? 409 : r.status);
+  syncStPut(boardKey, { sha: (await r.json()).content.sha, fp: myFp, at: Date.now() });
+}
+// Puts the other device's board here, keeping this device's zoom and any send still waiting for the tracker.
+async function syncTake(remote) {
+  const b = remote.board;
+  b.zoom = B.zoom; b.pend = B.pend; b.pid = P.id; b.iid = I.id;
+  B = b; hist.undo = []; hist.redo = []; histBy.clear(); sel = null;
+  reconcile();
+  await saveNow();
+  syncStPut(boardKey, { sha: remote.sha, fp: fp(JSON.stringify(syncCanon(B))), at: Date.now() });
+  render();
+  await syncPicsDown(remote.data.pics);
+}
+// Keep both: the other device's layouts come in as extra layouts here, unless one matches a layout already here.
+function syncMerge(theirs) {
+  const mine = [layCur()].concat(B.lays), key = l => JSON.stringify([l.items, l.cut, l.turns, l.links, l.fixed || {}]);
+  const have = new Set(mine.map(key));
+  let added = 0;
+  [{ id: theirs.lid, name: theirs.ln || 'Layout 1', items: theirs.items, cut: theirs.cut, turns: theirs.turns, links: theirs.links, bin: theirs.bin, fixed: theirs.fixed, sid: theirs.sid }].concat(theirs.lays || []).forEach(l => {
+    if (have.has(key(l)) || B.lays.length + 1 >= 12) return;
+    if (!B.ln) B.ln = 'Layout 1';
+    B.lays.push(Object.assign({}, l, { id: 'l' + uid(), name: verName(`${l.name} (other device)`) || 'Layout' }));
+    added++;
+  });
+  return added;
+}
+const syncSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. It tries again when you're back online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key into the thumbthumb repo. Check access below." : e && e.status === 404 ? "Your key can't see the thumbthumb repo yet. Check access below." : e && e.status === 409 ? 'Another device saved at the same moment. Syncing again.' : "Sync didn't work this time. It tries again after your next change.");
+function syncSoon(ms) { clearTimeout(syncT); if (syncOn()) syncT = setTimeout(syncNow, ms == null ? 5000 : ms); }
+async function syncNow() {
+  if (!syncOn() || !B || !boardKey || !P || !I || syncAsk) return;
+  if (syncBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
+  const key = boardKey;
+  syncBusy = true; syncErr = '';
+  if (ui.over === 'set') renderSet();
+  try {
+    const st = syncSt(key), canon = syncCanon(B), myFp = fp(JSON.stringify(canon));
+    const remote = await syncRead();
+    if (key !== boardKey) return;
+    if (remote && remote.sha !== st.sha) {
+      if (!remote.board) throw ghFail(-2);
+      const theirFp = fp(JSON.stringify(syncCanon(remote.board))), changedHere = st.fp ? st.fp !== myFp : !boardFresh(B);
+      if (theirFp === myFp) syncStPut(key, { sha: remote.sha, fp: myFp, at: Date.now() });
+      else if (!changedHere) await syncTake(remote);
+      else { syncAsk = { key, remote }; render(); }
+    } else if (!remote || myFp !== st.fp) await syncPush(remote ? remote.sha : null, canon, myFp);
+    else syncStPut(key, { at: Date.now() });
+  } catch (e) {
+    syncErr = syncSay(e);
+    if (e && e.status === 409) syncSoon(1500);
+  } finally {
+    syncBusy = false;
+    if (ui.over === 'set') renderSet();
+  }
+}
+async function syncResolve(how) {
+  const a = syncAsk;
+  if (!a || a.key !== boardKey) { syncAsk = null; render(); return; }
+  syncAsk = null;
+  render();
+  if (how === 'theirs') { await syncTake(a.remote); toast(`This board is the one from the ${a.remote.data.device || 'other device'} now`); return; }
+  let n = 0;
+  if (how === 'both') { layStash(); n = syncMerge(a.remote.board); save(); await saveNow(); render(); syncPicsDown(a.remote.data.pics); }
+  syncStPut(a.key, { sha: a.remote.sha, fp: '' });
+  toast(how === 'both' ? (n ? `Kept both. The other device's ${plural(n, 'layout')} ${n === 1 ? 'is' : 'are'} in the layout picker now.` : 'Kept both. The other device had no layout that isn\'t here already.') : "Kept this device's board. It goes to your other devices now.");
+  syncNow();
+}
+function syncCardHTML() {
+  const a = syncAsk;
+  if (!a || a.key !== boardKey) return '';
+  const who = a.remote.data.device ? `the ${a.remote.data.device}` : 'another device', when = a.remote.data.at ? ` (${ago(a.remote.data.at)})` : '';
+  return `<div class="card synccard" role="alert"><span class="helloic">${ICON.board}</span><div><b>This board changed here and on ${esc(who)}${esc(when)}</b>
+    <p>Both changed since they last synced. Keep both adds the other device's layouts here as extra layouts, so nothing gets lost.</p>
+    <div class="btnrow"><button class="btn blue" data-a="sync-both" title="Keep this board, and add the other device's layouts to it as extra layouts. Then both devices get the result.">Keep both</button><button class="btn ghost" data-a="sync-mine" title="Keep this device's board as it is. The other device's changes get replaced on GitHub, and that device gets this board next time it syncs.">Keep this device's</button><button class="btn ghost" data-a="sync-theirs" title="Use the other device's board here instead. This device's changes to this board go away.">Use the other one</button></div></div></div>`;
+}
+function syncSetHTML() {
+  const key = !!lsGet(TOKEN_KEY), on = key && lsGet(SYNC_ON) === '1', st = boardKey ? syncSt(boardKey) : {};
+  const status = !key ? "This device has no GitHub key yet. Add it in the tracker's Settings, then come back here." : !on ? 'Off on this device.' : syncBusy ? 'Syncing…' : syncErr || (syncAsk ? 'Waiting for you to pick what to keep, at the top of the board.' : st.at ? `This board synced ${ago(st.at)}.` : 'On. This board syncs in a moment.');
+  return `<section class="card"><h3>Sync with your other devices</h3>
+    ${tg('sync-toggle', on, 'Sync this device', "Boards and their pictures go to your private thumbthumb repo on GitHub, with the key the tracker uses, so your other devices get them. Each device has its own switch.").replace('data-a="sync-toggle"', `data-a="sync-toggle"${key ? '' : ' disabled'}`)}
+    <p class="fine syncstat" role="status">${esc(status)}</p>
+    <div class="btnrow"><button class="btn small" data-a="sync-now" ${on && !syncBusy ? '' : 'disabled'} title="Sync this board now instead of waiting a few seconds">Sync now</button><button class="btn small ghost" data-a="sync-check" ${key ? '' : 'disabled'} title="Check that your GitHub key can read and save to the private thumbthumb repo. It saves a tiny file there called sync-check.txt.">Check access</button></div>
+    ${syncCheck ? `<p class="fine synccheck">${esc(syncCheck)}</p>` : ''}</section>`;
+}
+async function syncCheckAccess() {
+  syncCheck = 'Checking…'; renderSet();
+  try {
+    const repo = await syncFetch('');
+    if (repo.status === 404) syncCheck = "Your key can't see the thumbthumb repo yet. In GitHub, give the key access to it, with Contents set to Read and write.";
+    else if (repo.status === 401 || repo.status === 403) syncCheck = "GitHub turned the key down. It may have run out. Make a new one and put it in the tracker's Settings.";
+    else if (!repo.ok) syncCheck = "Couldn't check just now. Try again in a minute.";
+    else {
+      const was = await syncFetch('contents/sync-check.txt'), sha = was.ok ? (await was.json()).sha : null;
+      const put = await syncFetch('contents/sync-check.txt', { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'ThumbThumb checks it can save here', content: textB64(`Last checked from the ${deviceName()} on ${new Date().toISOString()}\n`) }, sha ? { sha } : {})) });
+      syncCheck = put.ok ? 'Your key can read and save to the thumbthumb repo. Sync is ready.' : put.status === 403 || put.status === 404 ? "Your key can see the thumbthumb repo but can't save to it. In GitHub, set the key's Contents to Read and write for that repo." : "Couldn't check just now. Try again in a minute.";
+    }
+  } catch (e) { syncCheck = "Couldn't reach GitHub. Try again once you're online."; }
+  renderSet();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(300); });
+window.addEventListener('online', () => syncSoon(300));
+
 /* ================= links ================= */
 // Two pages can be linked as a page turn (the first one ends a spread and the second one starts the next spread) or
 // as facing pages (the left and right pages of one spread). Linked pages move together. A link breaks when its pages
@@ -2563,13 +2792,10 @@ function fixLink(k) {
 // Which side the story opens on. ThumbThumb adds an opening page in front of page 1 when the tracker's pages would
 // open on the other side. It isn't in the tracker until you add an extras page before the story there.
 function setOpens(v) {
-  if (v !== 'l' && v !== 'r') return;
-  const first = layout().slots.find(e => e.t === 'story' || e.t === 'ghost');
-  if (first && first.side === v) { B.opens = v; save(); return; }
-  const lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
-  B.opens = v;
-  save(); render();
-  toast(joinSay(joinSay(`The story opens on ${sideWord(v)} now, so every page switched sides.`, lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb)));
+  if ((v !== 'l' && v !== 'r') || B.opens === v) return;
+  const first = layout().slots.find(e => e.t === 'story' || e.t === 'ghost'), flips = !(first && first.side === v);
+  // change() adds what happened to links and to pages that want a side.
+  change(() => { B.opens = v; }, flips ? `The story opens on ${sideWord(v)} now, so every page switched sides. Undo switches them back.` : '');
 }
 function pickLink(l) {
   if (!l) return;
@@ -2672,7 +2898,7 @@ function body() {
   linksScan();
   return `${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
     ${statusHTML(L, { fresh: fresh.length, gone, ghosts, inTracker })}${keyOn ? keyHTML() : ''}
-    ${empty}${hello}${boardHTML(L)}`;
+    ${syncCardHTML()}${empty}${hello}${boardHTML(L)}`;
 }
 // One line under the top that counts the pages, and opens the tray of pages taken off the board.
 function statusHTML(L, c) {
@@ -2739,6 +2965,7 @@ function renderSet() {
         <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${id === 'plain' ? 'No pattern behind the board or around the page in the editor, on this device' : `Put ${name.toLowerCase()} behind the board and around the page in the editor, on this device`}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${id === 'dots' ? '8px 8px' : id === 'grid' ? '7px 7px' : 'auto'}"></i>${name}</button>`).join('')}</div>
         <p class="fine">The editor uses the same background around the page.</p>
       </section>
+      ${syncSetHTML()}
       <section class="card"><h3>Backup and storage</h3>
         <h4 class="seth">Project file</h4>
         <p class="fine" style="margin-top:0">The board saves on this device as you go. The project file backs it up or moves it to another device, with every layout.</p>
@@ -2787,11 +3014,11 @@ function linkRowsHTML(L, e) {
   const ch = linkChoices(L, e);
   const linkRow = ch.length ? `<div class="linkrow" role="group" aria-label="Links"><span class="lrlab" title="Linked pages move together, and ThumbThumb tells you if they stop meeting the way you linked them">${ICON.chain}Links</span>${ch.map(c => {
     const cur = B.links.find(l => l.k === c.k), on = !!cur && cur.t === c.t, mine = c.a.it.id === it.id, other = mine ? c.b : c.a, ol = itemLabel(other).toLowerCase();
-    const what = c.t === 'face' ? `facing ${ol}` : mine ? `the page turn to ${ol}` : `the page turn from ${ol}`;
+    const what = c.t === 'face' ? `facing ${ol}` : mine ? `the page turn to ${ol}` : `the page turn from ${ol}`, short = c.t === 'face' ? `Facing ${ol}` : mine ? `Turn to ${ol}` : `Turn from ${ol}`;
     const tip = on ? `This page and ${ol} are linked as ${LINK_AS[c.t]}. They move together, and ThumbThumb tells you if they stop ${c.t === 'face' ? 'facing each other' : 'meeting at a page turn'}. Tap to unlink them. They stay where they are.`
       : c.t === 'face' ? `Link this page and ${ol}, the page across from it. Linked pages move together, and ThumbThumb tells you if they ever stop facing each other, like when a page goes in or comes out before them.`
       : `Link this page and ${ol}, ${mine ? 'the page a reader turns to right after it' : 'the page a reader sees right before turning to this one'}. Linked pages move together, and ThumbThumb tells you if they ever stop meeting at a page turn, like when a page goes in or comes out before them.`;
-    return `<button class="lchip${on ? ' on' : ''}" data-a="link" data-v="${esc(c.k)}" data-t="${c.t}" aria-pressed="${on}" title="${esc(tip)}">${ICON.chain}<span>${on ? 'Linked: ' : 'Link '}${esc(what)}</span></button>`;
+    return `<button class="lchip${on ? ' on' : ''}" data-a="link" data-v="${esc(c.k)}" data-t="${c.t}" aria-pressed="${on}" title="${esc(tip)}">${ICON.chain}<span>${esc(short)}</span></button>`;
   }).join('')}</div>` : '';
   const brokeRows = linksNow.broken.filter(l => l.k.split('>').includes(it.id)).map(l => {
     const fx = linkFix(l.k);
@@ -2830,21 +3057,25 @@ function barHTML(L) {
   const go = linked.length ? `<a class="tbtn golink" href="${esc(trackerPageHref(linked[0]))}" title="${esc(`Opens tracker page ${linked[0].i + 1} in the progress tracker, where its stages, notes and touch-ups live`)}">${ICON.go}<span>Open in the tracker</span></a>` : '';
   const head = `<div class="barhead"><div><b>${itemLabel(e)}</b><small>${esc(info.join(' · '))}</small></div>${go}<button class="x fold" data-a="bar-fold" aria-expanded="${!barFold}" aria-label="${barFold ? 'Unfold the bar' : 'Fold the bar'}" title="${barFold ? 'Unfold the bar to see its buttons again' : 'Fold the bar down to its tabs, so you can see more of the board. The page stays picked.'}">${barFold ? ICON.unfold : ICON.fold}</button><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div><div class="bartabs" role="tablist" aria-label="What to change">${tabs}</div>`;
   if (barFold) return `<div class="in folded">${head}</div>`;
-  if (barTab === 'art') return `<div class="in">${head}
-    <div class="acts">${verPick(it, 'bar')}<button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button>${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>`;
+  if (barTab === 'art') return `<div class="in">${head}<div class="barbody">
+    <div class="bbtns"><div class="bset">${verPick(it, 'bar')}</div><div class="bset"><button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button></div><div class="bset">${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>
+    <p class="fine barnote">${esc(artNote(it))}</p></div></div>`;
   if (barTab === 'outlines') {
     const may = MARKS[it.st] ? !!it.may : markMay;
     const marks = Object.keys(MARKS).map(m => { const on = it.st === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b>${keyOn ? `<small>${esc(ds)}</small>` : ''}</span></button>`; }).join('');
     const sure = `<div class="mrow"><span class="mlab" title="A maybe mark is drawn fainter, so you can tell a hunch from a decision at a glance">How sure</span><div class="seg" role="radiogroup" aria-label="How sure you are about this mark"><button role="radio" data-a="mark-may" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="Sure: the mark is a decision. Its ring and sign are drawn in full color.">Sure</button><button role="radio" data-a="mark-may" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="Maybe: you're not sure yet. The ring and sign are drawn fainter, and a maybe Perfect doesn't lock the page.">Maybe</button></div></div>`;
     const bigT = bigFromTracker(it), bigOn = bigT || !!it.big, want = it.want === 'l' || it.want === 'r' || it.want === 'x' ? it.want : (bigOn ? 'l' : 'x');
     const bigBtn = `<button class="tg mini${bigOn ? ' on' : ''}" data-a="big-toggle" role="switch" aria-checked="${bigOn}" ${bigT ? 'disabled' : ''} title="${esc(bigT ? 'This page is a big moment in the tracker. Turn it off there, on the page\'s card.' : bigOn ? 'Big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst on the page. Tap to turn it off.' : 'Make this page a big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst, and it wants a left-hand page, where readers see it right after they turn.')}"><span class="track" aria-hidden="true"></span><span class="tgt"><b>Big moment</b>${bigT ? '<small>Set in the tracker</small>' : ''}</span></button>`;
-    const sideSeg = it.span === 2 ? '<span class="fine">A spread always starts on a left-hand page.</span>' : `<div class="seg" role="radiogroup" aria-label="Which side this page wants">${[['x', 'Either side', 'This page can land on either side. No ! ever shows for it.'], ['l', 'Left-hand page', 'This page wants a left-hand page, the first thing a reader sees after turning. Good for a reveal. A ! shows if it lands on a right-hand page.'], ['r', 'Right-hand page', 'This page wants a right-hand page, the last thing a reader sees before turning. Good for a cliffhanger. A ! shows if it lands on a left-hand page.']].map(([v, n, t]) => `<button role="radio" data-a="want" data-v="${v}" class="${want === v ? 'on' : ''}" aria-checked="${want === v}" title="${esc(t)}">${n}</button>`).join('')}</div>`;
-    const sideNow = it.span === 2 ? '' : `<p class="fine sidenow">${esc(`${itemLabel(e)} is on ${sideWord(e.side)} now.${!it.want && bigOn ? ' Big moments want a left-hand page unless you pick a side.' : ''}${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''}`)}</p>`;
-    const turn = `<div class="mrow turnrow"><span class="mlab" title="Where this page falls around a page turn">Page turn</span>${bigBtn}${sideSeg}</div>${sideNow}`;
-    return `<div class="in">${head}<div class="barbody">${sure}
-    <div class="outkey${keyOn ? ' desc' : ''}" role="group" aria-label="Marks">${marks}</div>
-    ${turn}${linkRowsHTML(L, e)}
-    <p class="fine bartip">Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Key at the top hides these explanations.' : ''}</p></div></div>`;
+    const sideSeg = it.span === 2 ? '<span class="fine">Spreads start on a left-hand page.</span>' : `<div class="seg" role="radiogroup" aria-label="Which side this page wants">${[['x', 'Either', 'Either side: this page can land on either side. No ! ever shows for it.'], ['l', 'Left', 'Left-hand page: this page wants a left-hand page, the first thing a reader sees after turning. Good for a reveal. A ! shows if it lands on a right-hand page.'], ['r', 'Right', 'Right-hand page: this page wants a right-hand page, the last thing a reader sees before turning. Good for a cliffhanger. A ! shows if it lands on a left-hand page.']].map(([v, n, t]) => `<button role="radio" data-a="want" data-v="${v}" class="${want === v ? 'on' : ''}" aria-checked="${want === v}" title="${esc(t)}">${n}</button>`).join('')}</div>`;
+    const sideNow = `${itemLabel(e)} is on ${sideWord(e.side)} now.${!it.want && bigOn ? ' Big moments want a left-hand page unless you pick a side.' : ''}${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''}`;
+    const tip = `Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Key at the top hides the explanations under each mark.' : ' Key at the top shows an explanation under each mark.'}`;
+    return `<div class="in">${head}<div class="barbody"><div class="mgrid">
+      <div class="outkey${keyOn ? ' desc' : ''}" role="group" aria-label="Marks" title="${esc(tip)}">${marks}</div>
+      <div class="mside">${sure}
+        <div class="mrow"><span class="mlab" title="A big moment is a reveal or a turn the reader shouldn't see coming">Page turn</span>${bigBtn}</div>
+        <div class="mrow"><span class="mlab" title="${esc(sideNow)}">Side</span>${sideSeg}</div>
+        ${linkRowsHTML(L, e)}
+      </div></div></div></div>`;
   }
   const moved = movedNow.has(it.id) && linked.length;
   // Linked pages move together, so the buttons say what happens to the whole group.
@@ -2853,21 +3084,30 @@ function barHTML(L) {
   const tops = lockedIn ? (lockedIn === it ? ` It's marked Perfect, don't move, so it can't move until you take that mark off.` : ` It's linked to ${itemLabel(linksNow.m.get(lockedIn.id)).toLowerCase()}, which is marked Perfect, don't move, so they can't move until that mark comes off.`) : '';
   const grpNote = many ? ` It's linked, so ${gw} move together and keep their sides, even if that takes more than one step.` : '';
   const nearTip = d => `Add a blank new page right ${d ? 'after' : 'before'} this one.${many ? ` It's linked, so the new page goes ${d ? 'after' : 'before'} ${gw}, to keep them together.` : ''}`;
-  return `<div class="in">${head}
-    <div class="acts">
+  return `<div class="in">${head}<div class="barbody">
+    <div class="bbtns"><div class="bset">
       <button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place earlier.' + grpNote + tops)}">${ICON.left}Earlier</button>
-      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place later.' + grpNote + tops)}">${ICON.right}Later</button>
+      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place later.' + grpNote + tops)}">${ICON.right}Later</button></div><div class="bset">
       <button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}Page before</button>
-      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}Page after</button>
+      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}Page after</button></div><div class="bset">${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`}
+</div></div>
+    <div class="bbtns"><div class="bset">
       <button class="act" data-a="dup" title="Add a copy of this page, with its picture and drawing, right after it. The copy is a new page that isn't in the tracker.">${ICON.copy}Duplicate page</button>
       <button class="act" data-a="copy-page" title="Copy this page so you can paste a new copy after another page (Ctrl or Cmd + C)">${ICON.copy}Copy page</button>
       <button class="act" data-a="cut-page" ${locked(it) ? 'disabled' : ''} title="${esc('Take this page off so you can paste it after another page. It keeps its tracker page (Ctrl or Cmd + X).' + tops)}">${edIcon.cut}Cut page</button>
       ${clip ? `<button class="act" data-a="paste-page" title="${esc(clip.cut ? `Put the page you cut right after ${lab}` : `Put a new copy of the page you copied right after ${lab}`)} (Ctrl or Cmd + V)">${edIcon.paste}Paste after</button>` : ''}
-      ${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Make a spread with the next page' : 'Make it a spread'}</button>`}
-      <button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>
-    </div>
+      </div><div class="bset"><button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>
+    </div></div>
     ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved away from its neighbors in the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back between its neighbors from the tracker">${ICON.undo}Put it back</button></div>` : ''}
-    ${isNew ? `<div class="kinds"><span title="A note for yourself about what this new page is for">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${esc(`Label this new page as ${PLANS[p].toLowerCase()}. Tap again to clear it.`)}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div>`;
+    ${isNew ? `<div class="kinds"><span title="A note for yourself about what this new page is for">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${esc(`Label this new page as ${PLANS[p].toLowerCase()}. Tap again to clear it.`)}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div></div>`;
+}
+// One line under the Art tab's buttons: what this page has now.
+function artNote(it) {
+  const pics = [it.pic, it.pic2].filter(Boolean).length, marks = (it.ed || []).length, vers = (it.vers || []).length;
+  const a = pics ? (it.span === 2 && pics === 2 ? 'A picture on each page' : 'A picture') : 'No picture yet';
+  const b = marks ? `${marks} drawn ${plural(marks, 'mark')}` : 'nothing drawn';
+  const c = vers ? `${vers} other ${plural(vers, 'version')}` : '';
+  return `${a}, ${b}${c ? `, and ${c}` : ''}.`;
 }
 function tileWidth(z) { return Math.round(44 + clamp(z, 0, 1) * 236); }
 function applyZoom() {
@@ -3345,7 +3585,8 @@ function renderFlip(dir) {
   const prev = ops[k - 1], inKey = prev ? pairKey(prev.wide || prev.r, op.wide || op.l) : null, inOn = inKey && B.turns.includes(inKey), gk = gutKey(op);
   const inLinked = inKey && linksNow.ok.some(l => l.k === inKey && l.t === 'turn'), gutLinked = gk && linksNow.ok.some(l => l.k === gk && l.t === 'face');
   const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Good page turn into these pages. Tap to take the star off.' : 'Mark the page turn into these pages as a good one'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
-  $('#flip').innerHTML = `<div class="fliphead"><b>${esc(title)}</b><small title="Which spread this is, counting the covers">${k + 1} of ${ops.length}</small><button class="x" data-a="flip-close" aria-label="Close" title="Stop flipping through and go back to the board (Escape)">${ICON.close}</button></div>
+  const fu = `<button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo the last change, like a page turn star you just put on or took off (Ctrl or Cmd + Z)">${ICON.undo}</button><button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>`;
+  $('#flip').innerHTML = `<div class="fliphead"><b>${esc(title)}</b><small title="Which spread this is, counting the covers">${k + 1} of ${ops.length}</small>${fu}<button class="x" data-a="flip-close" aria-label="Close" title="Stop flipping through and go back to the board (Escape)">${ICON.close}</button></div>
     <div class="flipstage"><div class="flipturnrow">${turn}${inLinked ? `<span class="fliplink" title="${esc(`${capFirst(linkWords(B.links.find(l => l.k === inKey), linksNow.m))} are linked as a page turn, so they stay a page turn when pages move.`)}">${ICON.chain}Linked page turn</span>` : ''}</div><div class="flipbook${dir ? ' turn-' + dir : ''}" style="--tw:${tw}px">${op.wide ? tile(op.wide, true) : tile(op.l, true) + tile(op.r, true)}${gk ? starBtn(gk, true) : ''}${gutLinked ? chainBtn(gk, true, 'span') : ''}</div></div>
     <div class="flipnav"><button class="btn ghost" data-a="flip-prev" ${k > 0 ? '' : 'disabled'} title="Turn back to the spread before this one (left arrow). Swiping right works too.">${ICON.back}Back</button><button class="btn" data-a="flip-next" ${k < ops.length - 1 ? '' : 'disabled'} title="Turn the page to the next spread (right arrow or Space). Swiping left works too.">Next${ICON.next}</button></div>`;
 }
@@ -3508,18 +3749,28 @@ const edIcon = {
   front: svg(`<rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/><rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/>`),
   back: svg(`<rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/><rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/>`)
 };
+const edWide = () => matchMedia('(min-width: 700px)').matches;
+const edGroupHTML = ([g, name, color, ids, tip]) => `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
+      <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(`${tip}. Tap to fold these tools up or open them again.`)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
+      <div class="edgtools">${ids.map(id => { const [, label, key] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label} (${key}): ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`;
 function edBuild() {
   const it = edItem();
   if (!it) { closeEditor(); return; }
   const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I), fixed = edFixed();
   const paper = !fixed || !e || e.t === 'extra' || e.part === 'open' ? col.story : e.part === 'insert' ? col.insert : col.cover;
-  const tools = TOOL_GROUPS.map(([g, name, color, ids, tip]) => `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
-      <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(`${tip}. Tap to fold these tools up or open them again.`)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
-      <div class="edgtools">${ids.map(id => { const [, label, key] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label} (${key}): ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`).join('');
+  // On an iPad or a computer, Pick and move, Layers and Make it a spread stand in a column on the right.
+  const wide = ed.wide = edWide();
+  const tools = TOOL_GROUPS.filter(t => !(wide && t[0] === 'pick')).map(edGroupHTML).join('');
   const mk = MARKS[it.st];
-  const pageTools = `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
+  const spreadBtn = `<button class="edtool pagetool" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
+  const pageTools = wide ? '' : `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
       <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="The page itself: lock or hide kinds of marks, and make the page a spread. Tap to fold these up or open them again."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
-      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button><button class="edtool pagetool" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button></div></div>`;
+      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn}</div></div>`;
+  const right = !wide ? '' : `<div class="edbar edside edright">
+      <div class="edtools">${edGroupHTML(TOOL_GROUPS.find(t => t[0] === 'pick'))}</div><div class="edopts edopts2"></div>
+      <section class="edbox" style="--gc:#c9b8ff" aria-label="Layers"><div class="edboxhead" title="Lock a kind of mark so it can't be picked, moved or rubbed out by accident, or hide it here while you work on the rest. The board still shows everything. These are kinds of marks, not a stack: To the front and To the back change what sits on top."><i class="gdot"></i><b>Layers</b></div><ul class="edlaylist"></ul></section>
+      <section class="edbox" style="--gc:#c9b8ff" aria-label="Page"><div class="edboxhead" title="The page itself"><i class="gdot"></i><b>Page</b></div>${spreadBtn}</section>
+    </div>`;
   $('#ed').innerHTML = `<div class="edtop">
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Go to the page before this one, still in Sketch &amp; Edit (Page Up)">${ICON.left}</button>
@@ -3532,10 +3783,10 @@ function edBuild() {
     <div class="edmain"><div class="edbar edside"><div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
-    </div>
+    ${right}</div>
     <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
-  ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
+  ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
   edSizeCanvas();
   if (ed.view.fit) edFit(); else edView();
   edInk(); edTools(); edHist(); edLayers(); edSheet();
@@ -3603,7 +3854,9 @@ function edTools() {
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
   if (edClip && ['sel', 'lasso', 'move'].includes(ed.tool)) html += `<button class="tbtn blue" data-a="ed-paste" title="Paste the piece you copied or cut onto this page. You can move it, size it and turn it after (Ctrl or Cmd + V).">${edIcon.paste}Paste</button>`;
-  ed.els.opts.innerHTML = html;
+  const onRight = !!ed.els.opts2 && ['sel', 'lasso', 'move', 'hand'].includes(ed.tool);
+  ed.els.opts.innerHTML = onRight ? '' : html;
+  if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
 }
 const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', wpoly: 'White shape', box: 'Panel box', line: 'Panel line', text: 'Text', img: 'Pasted piece' };
 // The layers panel: each kind of mark with its hide and lock buttons, and how many of them this page has.
@@ -3611,18 +3864,20 @@ function edLayers() {
   const el = ed.els && ed.els.layers, it = edItem();
   document.querySelectorAll('#ed [data-a="ed-layers"]').forEach(b => { b.classList.toggle('on', !!ed.layersOpen); b.setAttribute('aria-pressed', !!ed.layersOpen); const d = b.querySelector('.ldot'); if (d) d.hidden = !(edLay.lock.size || edLay.hide.size); });
   if (ed.els) ed.els.stage.classList.toggle('nopic', edLay.hide.has('pic'));
-  if (!el || !it) return;
-  el.hidden = !ed.layersOpen;
-  if (!ed.layersOpen) { el.innerHTML = ''; return; }
+  const list = ed.els && ed.els.laylist;
+  if (!it || (!el && !list)) return;
+  if (!list) { el.hidden = !ed.layersOpen; if (!ed.layersOpen) { el.innerHTML = ''; return; } }
+  else if (el) { el.hidden = true; el.innerHTML = ''; }
   const n = {};
   (it.ed || []).forEach(m => { const k = layerOf(m); n[k] = (n[k] || 0) + 1; });
   const hasPic = !!(it.pic || it.pic2);
   const rows = LAYERS.map(([k, name, what]) => {
-    const hid = edLay.hide.has(k), lk = edLay.lock.has(k), count = k === 'pic' ? (hasPic ? 'On this page' : 'No picture on this page') : n[k] ? `${n[k]} on this page` : 'None on this page';
+    const hid = edLay.hide.has(k), lk = edLay.lock.has(k), count = list ? (k === 'pic' ? (hasPic ? 'On this page' : 'No picture') : n[k] ? `${n[k]} on the page` : 'None yet') : k === 'pic' ? (hasPic ? 'On this page' : 'No picture on this page') : n[k] ? `${n[k]} on this page` : 'None on this page';
     return `<li class="${hid ? 'hid' : ''}${lk ? ' locked' : ''}"><span class="lname"><b>${name}</b><small>${count}</small></span>
       <button class="lbtn${hid ? ' on' : ''}" data-a="ed-lay-hide" data-v="${k}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${esc(name.toLowerCase())}" title="${esc(hid ? `${name} is hidden here. Tap to show it again.` : `Hide ${what} while you work here. The board and the tracker still show them.`)}">${hid ? edIcon.eyeoff : edIcon.eye}</button>
       <button class="lbtn${lk ? ' on' : ''}" data-a="ed-lay-lock" data-v="${k}" aria-pressed="${lk}" aria-label="${lk ? 'Unlock' : 'Lock'} ${esc(name.toLowerCase())}" title="${esc(lk ? `${name} is locked. Tap to unlock it.` : k === 'pic' ? 'Lock the picture, so moving a shape you picked leaves the picture where it is.' : `Lock ${what}, so they can't be picked, moved or rubbed out, and new ones can't be added until you unlock them.`)}">${lk ? edIcon.lock : edIcon.unlock}</button></li>`;
   }).join('');
+  if (list) { list.innerHTML = rows; return; }
   el.innerHTML = `<div class="edlhead"><b>Layers</b><button class="x" data-a="ed-layers" aria-label="Close the layers" title="Close the layers. What you locked or hid stays that way.">${ICON.close}</button></div>
     <p class="fine">A lock keeps a kind of mark from being picked, moved or rubbed out. Hide takes it out of view here only. These are kinds of marks, not a stack: To the front and To the back change what sits on top.</p>
     <ul>${rows}</ul>`;
@@ -3706,7 +3961,7 @@ function edInk(preview) {
   }
   ed.els.ink.innerHTML = list.filter(e => !markHidden(e)).map(e => edSVG(e, true)).join('') + (preview || '') + extra + edAreaSVG();
 }
-function edSave() { save(); if (ed.layersOpen) edLayers(); }
+function edSave() { save(); if (ed.layersOpen || (ed.els && ed.els.laylist)) edLayers(); }
 // One step back in the editor: the page's whole list before the change.
 function edPush(it) {
   ed.hist.push({ id: it.id, ed: JSON.stringify(it.ed || []) });
@@ -4351,7 +4606,7 @@ document.addEventListener('wheel', e => {
 }, { passive: false });
 // Safari's own pinch gestures stay off the editor.
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (ui.ed) e.preventDefault(); }, { passive: false }));
-window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
+window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; if (edWide() !== ed.wide) { edBuild(); return; } edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
 function edKey(e) {
   const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input, select');
   if (typing) { if (k === 'Escape' || (k === 'Enter' && !e.shiftKey && e.target.dataset.f === 'ed-words')) { e.preventDefault(); edWordsDone(); } return; }
@@ -4405,6 +4660,12 @@ const A = {
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
   'set-close': () => closeOver(),
   'send-open': () => openSend(),
+  'sync-toggle': () => { if (!lsGet(TOKEN_KEY)) return; const on = lsGet(SYNC_ON) !== '1'; lsSet(SYNC_ON, on ? '1' : '0'); syncErr = ''; renderSet(); if (on) syncNow(); toast(on ? 'Sync is on for this device' : 'Sync is off for this device. Your boards stay here.'); },
+  'sync-now': () => syncNow(),
+  'sync-check': () => syncCheckAccess(),
+  'sync-both': () => syncResolve('both'),
+  'sync-mine': () => syncResolve('mine'),
+  'sync-theirs': () => { if (confirm("Use the other device's board here? This device's changes to this board go away.")) syncResolve('theirs'); },
   'send-close': () => { if (!(ui.send && ui.send.busy)) closeOver(); },
   'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; renderSend(); },
   'send-cut': b => { const S = ui.send; if (!S || S.busy) return; S.cut.set(b.dataset.id, b.dataset.v === '1'); renderSend(); },
@@ -4715,6 +4976,8 @@ document.addEventListener('keydown', e => {
   const mod = e.metaKey || e.ctrlKey, k = e.key, onSlider = !!(tgt && tgt.matches('input[type=range]'));
   if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else if (ui.over === 'send') A['send-close'](); else closeOver(); } return; }
   if (ui.flip) {
+    if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redoStep(); else undoStep(); return; }
+    if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); redoStep(); return; }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); flipBy(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); flipBy(-1); }
     else if (k === 'Escape') { e.preventDefault(); closeFlip(); }
@@ -4863,7 +5126,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Asks the browser to keep this site's storage, since boards and pictures live only here until syncing comes.
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
-window.__thumbthumb = { get board() { return B; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
+window.__thumbthumb = { get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
