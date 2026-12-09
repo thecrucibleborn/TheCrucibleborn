@@ -407,9 +407,13 @@ body[data-over="set"] #toast{right:auto}
 }
 /* Send to the tracker slides in like Settings. Each part of the send is a card with its own switch, and the Send
    button stays at the bottom. */
-#send.over{left:auto;width:min(460px,94vw);padding-left:16px;padding-right:16px;border-left:var(--b);box-shadow:-5px 0 0 rgba(61,43,86,.16)}
-#send .overhead{position:sticky;top:calc(-12px - var(--safe-t));z-index:2;margin:calc(-12px - var(--safe-t)) -16px 12px;padding:calc(var(--safe-t) + 12px) 16px 10px;background:var(--cream);border-bottom:2px solid rgba(61,43,86,.12)}
-body[data-over="send"] #toast{right:auto}
+#send.over,#print.over{left:auto;width:min(460px,94vw);padding-left:16px;padding-right:16px;border-left:var(--b);box-shadow:-5px 0 0 rgba(61,43,86,.16)}
+#send .overhead,#print .overhead{position:sticky;top:calc(-12px - var(--safe-t));z-index:2;margin:calc(-12px - var(--safe-t)) -16px 12px;padding:calc(var(--safe-t) + 12px) 16px 10px;background:var(--cream);border-bottom:2px solid rgba(61,43,86,.12)}
+body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
+.printkind{display:flex;width:100%;margin-bottom:4px}
+.printkind button{flex:1}
+#print .sendsec h4{margin:4px 0 6px}
+#print .sendsec .seg{flex-wrap:wrap;margin-bottom:4px}
 .sendsec{margin:0 0 12px;padding:6px 13px 8px;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .sendsec.off{background:transparent;border-style:dashed}
 .sendsec h4{margin:4px 0 0;font-size:15.5px;font-weight:650}
@@ -438,8 +442,8 @@ body[data-over="send"] #toast{right:auto}
 /* While a send gets ready, the board can't change under it. */
 body.sending>:not(#send):not(#toast){pointer-events:none}
 @media (max-width:560px){
-  #send.over{top:auto;left:0;width:auto;height:min(74vh,660px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
-  #send .overhead{top:0;margin-top:0;padding-top:12px}
+  #send.over,#print.over{top:auto;left:0;width:auto;height:min(74vh,660px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
+  #send .overhead,#print .overhead{top:0;margin-top:0;padding-top:12px}
 }
 /* A page's corners. Top left: the number. Top right: its mark, big moment and the side it wants. Bottom left: the
    version. Bottom center: the stage dots and how far along it is, gray until the page is picked. */
@@ -664,8 +668,8 @@ span.linkchain{cursor:default}
 .fliplink{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 7px;font-size:15px;font-weight:650;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px}
 .fliplink svg{width:20px;height:20px}
 @media (max-width:560px){
-  .tools .flipbtn span,.tools .keybtn span,.tools .sendbtn span{display:none}
-  .tools .flipbtn,.tools .keybtn,.tools .sendbtn{padding:7px 9px}
+  .tools .flipbtn span,.tools .keybtn span,.tools .sendbtn span,.tools .printbtn span{display:none}
+  .tools .flipbtn,.tools .keybtn,.tools .sendbtn,.tools .printbtn{padding:7px 9px}
   .zoomctl{right:3px;padding:5px 3px}
   .zbtn{width:28px;height:28px}
   .zrange{width:28px;height:100px}
@@ -795,6 +799,7 @@ span.linkchain{cursor:default}
 <div id="tray" class="over" hidden></div>
 <div id="pick" class="over" hidden></div>
 <div id="send" class="over" hidden></div>
+<div id="print" class="over" hidden></div>
 <div id="ed" hidden></div>
 <div id="dropmark"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -844,6 +849,7 @@ const ICON = {
   star: svg(`<polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${SW}/>`),
   book: svg(`<path d="M10 10a4 4 0 0 1 4-4h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H14a4 4 0 0 1-4-4Z" fill="#ff8fc1" ${SW}/><path d="M16 6v36" ${SW}/><polygon points="${starPts(28, 21, 7.5, 3.6)}" fill="#ffe55c" ${sw(2)}/><path d="M22 32h12" ${sw(2.2)}/>`),
   back: line('M29 11 16 24l13 13'),
+  print: svg(`<path d="M14 18V7h20v11" fill="#fff" ${SW}/><rect x="6" y="18" width="36" height="16" rx="4" fill="#ffe55c" ${SW}/><path d="M14 28h20v13H14Z" fill="#fff" ${SW}/><path d="M18 33h12M18 37h8" ${sw(2.2)}/>`),
   send: svg(`<path d="M5 21.5 43 6 32 41 21.5 27.5Z" fill="#8fd6ff" ${SW}/><path d="M21.5 27.5 43 6" fill="none" ${sw(2.4)}/><path d="M21.5 27.5V38l5.5-5.8" fill="#fff" ${sw(2.4)}/>`),
   next: line('M19 11l13 13-13 13'),
   plus: line('M24 12v24M12 24h24'),
@@ -2137,6 +2143,7 @@ function header() {
       <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
       <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="Flip through the issue one spread at a time, the way a reader turns the pages">${ICON.book}<span>Flip through</span></button>
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, big moments and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span></button>
+      <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print pacing cards (3 by 5 inches, four to a sheet, with cut lines) or a contact sheet of the whole layout. You pick what shows on them, and it makes a PDF.">${ICON.print}<span>Print</span></button>
       <button class="tbtn keybtn${keyOn ? ' on' : ''}" data-a="key-toggle" aria-pressed="${keyOn}" title="${keyOn ? 'Hide the key, and the explanations under each mark' : 'Show a key that explains every ring, star, heart, link and tag on the board, plus an explanation under each mark'}">${ICON.key}<span>Key</span></button>
     </div>` : '';
   return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, backing up the board, and starting over">${ICON.gear}<span>Settings</span></button>` : ''}<a class="hlink" href="${trackerHref()}" title="Go back to this issue in the progress tracker">${ICON.back}Tracker</a></div>${tools}`;
@@ -2604,6 +2611,212 @@ async function syncCheckAccess() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(300); });
 window.addEventListener('online', () => syncSoon(300));
+
+/* ================= printing: pacing cards and the contact sheet =================
+   Both come out as a PDF made right here, so it works offline. Each sheet is drawn on a canvas at print resolution and
+   goes in the PDF as one picture. Pacing cards are 3 by 5 inches, four to a sheet with cut lines, one card per page.
+   The contact sheet lays the layout out in spreads like the board, on the paper size picked. Every label is a yes or
+   no in the panel, remembered on this device. */
+const PAPERS = { letter: ['Letter', 612, 792], tabloid: ['Tabloid, 11 × 17', 792, 1224], a4: ['A4', 595.28, 841.89], a3: ['A3', 841.89, 1190.55] };
+const PRINT_KEY = 'thumbthumb-print';
+const printOpts = (() => {
+  const d = { kind: 'sheet', paper: 'letter', side: true, nums: true, marks: true, pct: true, title: true, covers: true, drawn: true, cpaper: 'letter', cnums: true, cmarks: true, cdrawn: true, lines: true, ccovers: false };
+  try { return Object.assign(d, JSON.parse(lsGet(PRINT_KEY) || '{}')); } catch (e) { return d; }
+})();
+const printSave = () => lsSet(PRINT_KEY, JSON.stringify(printOpts));
+// A small PDF maker: each sheet is one JPEG filling its page.
+function pdfFromJpegs(sheets, wPt, hPt) {
+  const enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push('\nendobj\n'); };
+  push(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));
+  const n = sheets.length, W = +wPt.toFixed(2), H = +hPt.toFixed(2);
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push(`<< /Type /Pages /Kids [${sheets.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>`));
+  sheets.forEach((sh, i) => {
+    const pg = 3 + i * 3, im = pg + 1, ct = pg + 2, draw = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${sh.w} /Height ${sh.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${sh.bytes.length} >>\nstream\n`); push(sh.bytes); push('\nendstream'); });
+    obj(ct, () => push(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`));
+  });
+  const xref = len, total = 3 + n * 3;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n${offs.slice(1, total).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`);
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+const canvasJpeg = c => new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res({ bytes: new Uint8Array(a), w: c.width, h: c.height })), 'image/jpeg', 0.9));
+const printFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+// One page's art in a box: the picture, and the drawing unless it's left out. half picks one page of a spread.
+async function artInto(g, art, x, y, w, h, drawn, half) {
+  g.save();
+  g.fillStyle = '#fff'; g.fillRect(x, y, w, h);
+  g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (art && (art.pic || art.pic2 || (art.ed && art.ed.length))) {
+    const k = h / PAGE_H;
+    g.translate(x - (half === 1 ? PAGE_W * k : 0), y); g.scale(k, k);
+    await drawPageInto(g, art, drawn ? 'all' : true);
+  }
+  g.restore();
+}
+function markBadge(g, m, may, x, y, size) {
+  const mk = MARKS[m];
+  if (!mk) return;
+  g.save();
+  g.globalAlpha = may ? 0.5 : 1;
+  g.lineWidth = Math.max(3, size * 0.12); g.strokeStyle = mk.color;
+  g.font = `700 ${Math.round(size * 0.55)}px ${printFont()}`; g.textBaseline = 'middle';
+  const label = markName(m, may), tw = g.measureText(label).width;
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y, tw + size * 1.4, size, size / 2); g.fill(); g.stroke();
+  g.fillStyle = mk.color; g.beginPath(); g.arc(x + size * 0.5, y + size / 2, size * 0.22, 0, Math.PI * 2); g.fill();
+  g.fillStyle = INK; g.fillText(label, x + size * 0.9, y + size / 2 + 1);
+  g.restore();
+}
+// The pages to print, in reading order: story pages one by one (a spread gives two), and covers or inserts if asked.
+function printPages(withFixed) {
+  const L = layout(), out = [];
+  L.slots.forEach(e => {
+    if (e.t === 'story') { for (let h = 0; h < (e.span === 2 ? 2 : 1); h++) out.push({ e, art: e.it, half: e.span === 2 ? h : null, num: e.num + h, lab: `Page ${e.num + h}`, it: e.it }); }
+    else if (e.t === 'ghost') out.push({ e, art: null, half: null, num: e.num, lab: `Page ${e.num}`, ghost: true });
+    else if (withFixed && (e.t === 'wrap' || e.t === 'extra') && shown(e)) out.push({ e, art: fixedArt(fixKey(e)), half: null, lab: e.lab, fixed: true });
+  });
+  return out;
+}
+async function cardSheets(o, onStep) {
+  const dpi = 240, [, pw, ph] = PAPERS[o.cpaper === 'a4' ? 'a4' : 'letter'], W = Math.round(pw / 72 * dpi), H = Math.round(ph / 72 * dpi);
+  const cw = 3 * dpi, chh = 5 * dpi, gx = Math.round((W - cw * 2) / 3), gy = Math.round((H - chh * 2) / 3), list = printPages(o.ccovers), sheets = [];
+  for (let s = 0; s < list.length; s += 4) {
+    onStep(`Drawing sheet ${s / 4 + 1} of ${Math.ceil(list.length / 4)}…`);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 4 && s + k < list.length; k++) {
+      const pgx = list[s + k], x = gx + (k % 2) * (cw + gx), y = gy + Math.floor(k / 2) * (chh + gy), pad = 0.16 * dpi;
+      // cut lines: a dashed edge, and corner marks just outside it
+      g.save(); g.strokeStyle = '#9a91a8'; g.lineWidth = 2; g.setLineDash([14, 10]); g.strokeRect(x, y, cw, chh); g.setLineDash([]);
+      g.lineWidth = 2; g.strokeStyle = '#3d2b56';
+      [[x, y], [x + cw, y], [x, y + chh], [x + cw, y + chh]].forEach(([cx, cy]) => { const sx = cx === x ? -1 : 1, sy = cy === y ? -1 : 1; g.beginPath(); g.moveTo(cx + sx * 8, cy); g.lineTo(cx + sx * 40, cy); g.moveTo(cx, cy + sy * 8); g.lineTo(cx, cy + sy * 40); g.stroke(); });
+      g.restore();
+      const headH = o.cnums || o.cmarks ? 0.42 * dpi : 0, linesH = o.lines ? 1.45 * dpi : 0;
+      const ah = chh - pad * 2 - headH - linesH, aw = Math.min(cw - pad * 2, ah * PAGE_W / PAGE_H), ah2 = aw * PAGE_H / PAGE_W, ax = x + (cw - aw) / 2, ay = y + pad + headH;
+      if (o.cnums) { g.fillStyle = INK; g.font = `700 ${Math.round(0.26 * dpi)}px ${printFont()}`; g.textBaseline = 'middle'; g.fillText(pgx.lab, x + pad, y + pad + headH / 2 - 4); }
+      if (o.cmarks && pgx.it && pgx.it.st) { const sz = 0.26 * dpi; g.font = `700 ${Math.round(sz * 0.55)}px ${printFont()}`; const tw = g.measureText(markName(pgx.it.st, pgx.it.may)).width; markBadge(g, pgx.it.st, pgx.it.may, x + cw - pad - tw - sz * 1.4, y + pad + (headH - sz) / 2 - 4, sz); }
+      await artInto(g, pgx.art, ax, ay, aw, ah2, o.cdrawn, pgx.half);
+      g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(ax, ay, aw, ah2);
+      if (pgx.ghost || !pgx.art || !(pgx.art.pic || pgx.art.pic2 || (pgx.art.ed && pgx.art.ed.length))) {
+        // A blank page shows its number, or its name, shrunk to fit inside the page.
+        const txt = pgx.num ? String(pgx.num) : pgx.lab;
+        let fs = Math.round(aw * 0.28);
+        g.font = `700 ${fs}px ${printFont()}`;
+        const tw = g.measureText(txt).width;
+        if (tw > aw * 0.84) { fs = Math.floor(fs * aw * 0.84 / tw); g.font = `700 ${fs}px ${printFont()}`; }
+        g.fillStyle = '#c9c2d3'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, ax + aw / 2, ay + ah2 / 2); g.textAlign = 'left';
+      }
+      if (o.lines) { g.strokeStyle = '#b9b0c6'; g.lineWidth = 2; const top = ay + ah2 + 0.3 * dpi; for (let l = 0; l < 5; l++) { const ly = top + l * 0.25 * dpi; if (ly > y + chh - pad) break; g.beginPath(); g.moveTo(x + pad, ly); g.lineTo(x + cw - pad, ly); g.stroke(); } }
+    }
+    sheets.push(await canvasJpeg(c));
+    c.width = c.height = 0;
+  }
+  return { sheets, pw, ph, count: list.length };
+}
+async function contactSheets(o, onStep) {
+  const [, w0, h0] = PAPERS[o.paper] || PAPERS.letter, pw = o.side ? h0 : w0, ph = o.side ? w0 : h0, dpi = 170, W = Math.round(pw / 72 * dpi), H = Math.round(ph / 72 * dpi);
+  const L = layout(), big = o.paper === 'tabloid' || o.paper === 'a3', cols = (big ? 3 : 2) + (o.side ? 1 : 0);
+  const ops = openings(L).map(op => ({ op, l: op.wide || op.l, r: op.wide ? null : op.r })).filter(x => [x.l, x.r].some(e => e && (o.covers || !(e.t === 'wrap' && (e.part === 'cover' || e.part === 'insert')))));
+  const m = 0.4 * dpi, headH = o.title ? 0.4 * dpi : 0, gap = 0.22 * dpi, labH = o.pct || o.marks ? 0.3 * dpi : 0.06 * dpi;
+  const cellW = (W - m * 2 - gap * (cols - 1)) / cols, pageW = cellW / 2, pageH = pageW * PAGE_H / PAGE_W, cellH = pageH + labH + gap, rows = Math.max(1, Math.floor((H - m * 2 - headH + gap) / cellH));
+  const per = rows * cols, sheets = [], font = printFont(), date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const label = e => (e.t === 'story' ? (e.span === 2 ? `${e.num} & ${e.num + 1}` : String(e.num)) : e.t === 'ghost' ? String(e.num) : e.lab);
+  for (let s = 0; s < ops.length; s += per) {
+    onStep(`Drawing sheet ${s / per + 1} of ${Math.ceil(ops.length / per)}…`);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    if (o.title) { g.fillStyle = INK; g.font = `700 ${Math.round(0.2 * dpi)}px ${font}`; g.textBaseline = 'middle'; g.fillText(`${P.name || 'Comic'}, Issue ${I.n}${B.lays.length ? ` · ${B.ln || 'Layout 1'}` : ''}`, m, m + headH / 2 - 6); g.textAlign = 'right'; g.font = `500 ${Math.round(0.15 * dpi)}px ${font}`; g.fillText(`${date} · sheet ${s / per + 1} of ${Math.ceil(ops.length / per)}`, W - m, m + headH / 2 - 6); g.textAlign = 'left'; }
+    for (let k = 0; k < per && s + k < ops.length; k++) {
+      const { l, r } = ops[s + k], cx = m + (k % cols) * (cellW + gap), cy = m + headH + Math.floor(k / cols) * cellH;
+      const one = async (e, x, wide) => {
+        if (!e || (!o.covers && e.t === 'wrap' && (e.part === 'cover' || e.part === 'insert'))) return;
+        const ww = wide ? pageW * 2 : pageW, art = e.t === 'story' ? e.it : e.t === 'ghost' ? null : fixedArt(fixKey(e));
+        await artInto(g, art, x, cy, ww, pageH, o.drawn, null);
+        const mk = o.marks && e.t === 'story' && MARKS[e.it.st];
+        g.strokeStyle = mk ? MARKS[e.it.st].color : INK; g.globalAlpha = mk && e.it.may ? 0.5 : 1; g.lineWidth = mk ? 7 : 2.5; g.strokeRect(x, cy, ww, pageH); g.globalAlpha = 1;
+        if (!art || !(art.pic || art.pic2 || (art.ed && art.ed.length))) { g.fillStyle = '#c9c2d3'; g.font = `700 ${Math.round(e.t === 'story' || e.t === 'ghost' ? pageW * 0.3 : pageW * 0.11)}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label(e), x + ww / 2, cy + pageH / 2); g.textAlign = 'left'; }
+        if (o.nums && (e.t === 'story' || e.t === 'ghost')) { const t = label(e), fs = Math.round(0.13 * dpi); g.font = `700 ${fs}px ${font}`; const tw = g.measureText(t).width; g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.roundRect(x + 6, cy + 6, tw + fs, fs * 1.5, fs * 0.75); g.fill(); g.stroke(); g.fillStyle = INK; g.textBaseline = 'middle'; g.fillText(t, x + 6 + fs / 2, cy + 6 + fs * 0.78); }
+        const bits = [];
+        if (o.marks && mk) bits.push(markName(e.it.st, e.it.may));
+        if (o.pct && e.t === 'story') { const ln = [e.it.ref, e.it.ref2].map(rf => rf && byId.get(rf)).filter(Boolean); if (ln.length) bits.push(fmtPct(ln.reduce((a, x2) => a + pageFrac(x2.p), 0) / ln.length)); }
+        if (bits.length) { g.fillStyle = INK; g.font = `600 ${Math.round(0.12 * dpi)}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(bits.join(' · '), x + ww / 2, cy + pageH + 6); g.textAlign = 'left'; }
+      };
+      if (l && l.span === 2) await one(l, cx, true);
+      else { await one(l, cx, false); await one(r, cx + pageW, false); }
+    }
+    sheets.push(await canvasJpeg(c));
+    c.width = c.height = 0;
+  }
+  return { sheets, pw, ph, count: ops.length };
+}
+function openPrint() {
+  if (!B || !I) return;
+  ui.print = { busy: '', err: '' };
+  openOver('print');
+  renderPrint();
+}
+function renderPrint() {
+  const el = $('#print'), S = ui.print, o = printOpts;
+  if (!el || ui.over !== 'print' || !S || !B || !I) return;
+  const head = `<div class="overhead"><b>Print</b><button class="x" data-a="print-close" aria-label="Close" ${S.busy ? 'disabled' : ''} title="Close this panel">${ICON.close}</button></div>`;
+  if (S.busy) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><span class="spin" aria-hidden="true"></span><b>${esc(S.busy)}</b></div></div>`; return; }
+  const sw = (k, label, sub) => tg('print-opt', !!o[k], label, sub).replace('data-a="print-opt"', `data-a="print-opt" data-v="${k}"`);
+  const seg = (k, choices, aria) => `<div class="seg" role="radiogroup" aria-label="${esc(aria)}">${choices.map(([v, n, t]) => `<button role="radio" data-a="print-set" data-k="${k}" data-v="${v}" class="${o[k] === v ? 'on' : ''}" aria-checked="${o[k] === v}" title="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
+  const nPages = printPages(o.ccovers).length, sheet = o.kind === 'sheet';
+  const body = sheet ? `
+      <section class="sendsec"><h4>Paper</h4>${seg('paper', Object.keys(PAPERS).map(k => [k, PAPERS[k][0], `Print on ${PAPERS[k][0]} paper`]), 'Paper size')}${sw('side', 'Sideways', 'Turns the paper sideways, so more spreads fit across.')}</section>
+      <section class="sendsec"><h4>On the sheet</h4>
+        ${sw('nums', 'Page numbers', 'A number in the corner of each page.')}
+        ${sw('marks', 'Marks', "Each marked page gets its mark's color around it and the mark's name under it.")}
+        ${sw('pct', 'How far along', "Each page's progress from the tracker, under it.")}
+        ${sw('title', 'Layout name and date', 'The comic, the issue and the layout at the top, with the date.')}
+        ${sw('covers', 'Covers and inserts', 'The covers and insert pages, in their spots.')}
+        ${sw('drawn', 'Drawings', 'What you drew in Sketch & Edit, on top of the pictures. Off prints just the pictures.')}
+      </section>` : `
+      <section class="sendsec"><h4>Paper</h4>${seg('cpaper', [['letter', 'Letter', 'Four 3 by 5 inch cards on each Letter sheet'], ['a4', 'A4', 'Four 3 by 5 inch cards on each A4 sheet']], 'Paper size')}<p class="fine">Four 3 × 5 inch cards to a sheet, with cut lines. ${nPages} ${plural(nPages, 'card')}, so ${Math.ceil(nPages / 4)} ${plural(Math.ceil(nPages / 4), 'sheet')}.</p></section>
+      <section class="sendsec"><h4>On each card</h4>
+        ${sw('cnums', 'Page numbers', 'The page number at the top of the card.')}
+        ${sw('cmarks', 'Marks', "The page's mark at the top right of the card.")}
+        ${sw('cdrawn', 'Drawings', 'What you drew in Sketch & Edit, on top of the picture. Off prints just the picture.')}
+        ${sw('lines', 'Lines for notes', 'Five lines under the page, for notes while you shuffle the cards. Off makes the page bigger.')}
+        ${sw('ccovers', 'Covers and inserts', 'A card for each cover and insert page too.')}
+      </section>`;
+  el.innerHTML = `${head}<div class="overbody sendbody">
+    <div class="seg printkind" role="radiogroup" aria-label="What to print">${[['sheet', 'Contact sheet', 'The whole layout in spreads on one or a few sheets, like the board'], ['cards', 'Pacing cards', 'One 3 by 5 inch card for each page, four to a sheet, to cut out and shuffle on a table']].map(([v, n, t]) => `<button role="radio" data-a="print-set" data-k="kind" data-v="${v}" class="${o.kind === v ? 'on' : ''}" aria-checked="${o.kind === v}" title="${esc(t)}">${n}</button>`).join('')}</div>
+    <p class="fine">${sheet ? `Prints ${esc(B.ln || 'this layout')} in spreads, the way the board shows it.` : `Prints a card for each page of ${esc(B.ln || 'this layout')}, in order.`}</p>
+    ${body}
+    ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
+    <div class="sendgo"><button class="btn ghost" data-a="print-close" title="Close this panel">Cancel</button><button class="btn blue" data-a="print-go" title="Make the PDF and download it. Open it to print, or keep it.">${ICON.down}Make the PDF</button></div>
+  </div>`;
+}
+async function doPrint() {
+  const S = ui.print, o = Object.assign({}, printOpts);
+  if (!S || S.busy) return;
+  S.err = ''; S.busy = 'Getting the pages ready…'; renderPrint();
+  try {
+    const step = t => { S.busy = t; renderPrint(); };
+    const r = o.kind === 'sheet' ? await contactSheets(o, step) : await cardSheets(o, step);
+    if (!r.sheets.length) throw new Error('empty');
+    step('Making the PDF…');
+    const blob = pdfFromJpegs(r.sheets, r.pw, r.ph), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `ThumbThumb Issue ${I.n} ${o.kind === 'sheet' ? 'contact sheet' : 'pacing cards'}.pdf`;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    window.__thumbthumbLastPdf = { size: blob.size, sheets: r.sheets.length, count: r.count, w: r.pw, h: r.ph, kind: o.kind, name: a.download };
+    S.busy = ''; closeOver();
+    toast(o.kind === 'sheet' ? `Made the contact sheet: ${r.sheets.length} ${plural(r.sheets.length, 'sheet')}` : `Made ${r.count} pacing ${plural(r.count, 'card')} on ${r.sheets.length} ${plural(r.sheets.length, 'sheet')}`);
+  } catch (e) {
+    S.busy = ''; S.err = e && e.message === 'empty' ? 'There are no pages to print in this layout yet.' : "The PDF didn't come out. Try again, or turn Drawings off if the pages are very full.";
+    renderPrint();
+  }
+}
 
 /* ================= links ================= */
 // Two pages can be linked as a page turn (the first one ends a spread and the second one starts the next spread) or
@@ -3137,6 +3350,7 @@ function render() {
   if (ui.over === 'tray') renderTray();
   if (ui.over === 'pick') renderPick();
   if (ui.over === 'send') renderSend();
+  if (ui.over === 'print') renderPrint();
 }
 
 /* ================= changes ================= */
@@ -3159,12 +3373,12 @@ function toggleShow(k) { show[k] = !show[k]; lsSet('thumbthumb-show', JSON.strin
 function openOverClass() { document.body.classList.toggle('overopen', !!ui.over); document.body.dataset.over = ui.over || ''; }
 function openOver(name) {
   setTimeout(openOverClass, 0);
-  ['imp', 'crop', 'set', 'tray', 'pick', 'send'].forEach(n => { const el = $('#' + n); if (el && n !== name) { el.hidden = true; el.innerHTML = ''; } });
+  ['imp', 'crop', 'set', 'tray', 'pick', 'send', 'print'].forEach(n => { const el = $('#' + n); if (el && n !== name) { el.hidden = true; el.innerHTML = ''; } });
   ui.over = name;
   const el = $('#' + name);
   if (el) el.hidden = false;
   // Settings is a side panel, so the board keeps scrolling behind it.
-  document.body.style.overflow = name === 'set' || name === 'send' ? '' : 'hidden';
+  document.body.style.overflow = name === 'set' || name === 'send' || name === 'print' ? '' : 'hidden';
 }
 function closeOver() {
   setTimeout(openOverClass, 0);
@@ -4671,6 +4885,11 @@ const A = {
   'send-cut': b => { const S = ui.send; if (!S || S.busy) return; S.cut.set(b.dataset.id, b.dataset.v === '1'); renderSend(); },
   'send-more': b => { const S = ui.send; if (!S) return; S.more[b.dataset.v] = !S.more[b.dataset.v]; renderSend(); },
   'send-go': () => doSend(),
+  'print-open': () => openPrint(),
+  'print-close': () => { if (!(ui.print && ui.print.busy)) closeOver(); },
+  'print-opt': b => { const k = b.dataset.v; if (!(k in printOpts) || typeof printOpts[k] !== 'boolean') return; printOpts[k] = !printOpts[k]; printSave(); renderPrint(); },
+  'print-set': b => { const k = b.dataset.k, v = b.dataset.v; if (!['kind', 'paper', 'cpaper'].includes(k)) return; printOpts[k] = v; printSave(); renderPrint(); },
+  'print-go': () => doPrint(),
   'undo': () => undoStep(),
   'redo': () => redoStep(),
   'add-end': () => { ui.addMenu = false; addAt(B.items.length, 'Added a new page at the end'); },
@@ -4974,7 +5193,7 @@ document.addEventListener('keydown', e => {
   if (tgt && tgt.closest('input:not([type=range]), textarea, select')) return;
   // On the size slider, plain keys move the slider. The Ctrl and Cmd keys still work.
   const mod = e.metaKey || e.ctrlKey, k = e.key, onSlider = !!(tgt && tgt.matches('input[type=range]'));
-  if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else if (ui.over === 'send') A['send-close'](); else closeOver(); } return; }
+  if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else if (ui.over === 'send') A['send-close'](); else if (ui.over === 'print') A['print-close'](); else closeOver(); } return; }
   if (ui.flip) {
     if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redoStep(); else undoStep(); return; }
     if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); redoStep(); return; }

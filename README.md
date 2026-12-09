@@ -469,6 +469,19 @@ as:
   come in as extra layouts, `syncMerge`), Keep this device's, or Use the
   other one. Check access saves `sync-check.txt` to prove the key can write.
   `test40.mjs` covers it with two devices and a pretend GitHub.
+- Phase 5, printing: Print sits next to Send in ThumbThumb's header and
+  opens a panel like Send's. Contact sheet lays the layout out in spreads
+  like the board (`openings`) on Letter, Tabloid, A4 or A3, upright or
+  sideways, with yes or no for page numbers, marks (the mark's color
+  around the page and its name under it), how far along, the layout name
+  and date, covers and inserts, and drawings. Pacing cards are 3 by 5
+  inches, four to a Letter or A4 sheet, with dashed cut lines and corner
+  marks, one card per page (a spread gives two), with yes or no for page
+  numbers, marks, drawings, lines for notes, and covers and inserts. Each
+  sheet is drawn on a canvas (`cardSheets`, `contactSheets`) and goes in a
+  PDF made in the browser (`pdfFromJpegs`, one JPEG per page, no library),
+  so it works offline. Choices are kept in `thumbthumb-print`.
+  `test41.mjs` covers it and checks the PDFs' page counts and sizes.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -500,10 +513,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   tool column, selection with copy and paste) are out too, and so are the
   audit round (links, the picker, the status line and Key, Off the board)
   and round two (maybe marks, sides, Sketch & Edit, layers, covers).
-  Phase 5 started with Send to the tracker (version 20), then round three
-  and board sync. Still to come in phase 5: printing pacing cards like her
-  3x5 cut sheets plus a contact sheet PDF with a yes or no for each thing
-  on it and a paper size. "Send this order" is the remedy for her question about
+  Phase 5 is out: Send to the tracker (version 20), round three, board
+  sync and printing. If she sends one of her old 3x5 card sheets, match the
+  pacing cards to it. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
   page by id, and sending the order rewrites the tracker's page order so the
   notes, stages and touch-ups move for real. All the phases are planned in her
