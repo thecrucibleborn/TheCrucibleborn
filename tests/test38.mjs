@@ -1,5 +1,5 @@
 // Phase 5: sending a layout from ThumbThumb to the tracker. The page order with a new page, a needed blank page in front
-// of a spread and a page off the board; update flags; a big moment; screenshots, with the tracker's old ones kept here
+// of a spread and a page off the board; update flags; screenshots, with the tracker's old ones kept here
 // as versions; the opening page; a send that fails and then works; a second send that removes the page kept at the
 // end; what the next send would do after one more drawing; a device with no GitHub key; and the panel on a phone.
 // Makes its own data, so it needs no private files. The tracker is served at /progress/ here, like on the live site.
@@ -69,7 +69,7 @@ const panelText = async page => (await page.locator('#send').textContent()).repl
 const until = async (page, fn, ms) => { for (let t = 0; t < (ms || 15000); t += 250) { if (await fn()) return true; await W(page, 250); } return false; };
 // A board to send: page 5 first, page 4 off the board, a new page after page 3, pages 6 and 7 made into a spread (it
 // lands on a right-hand spot, so a blank page has to go in front of it), drawings on pages 1, 2 and the spread's right
-// page, a big moment on page 3, a drawing on the front cover and on the opening page, and the story opening on the left.
+// page, a drawing on the front cover and on the opening page, and the story opening on the left.
 async function setUp(page) {
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 1000);
   await page.evaluate(async () => {
@@ -83,7 +83,7 @@ async function setUp(page) {
     by('g1').ed = [pen(100, 100, 600, 500)];
     by('g2').ed = [pen(200, 300, 700, 900)];
     i6.ed = [pen(1200, 200, 1700, 700)];
-    by('g3').big = true;
+    by('g3').want = 'r';
     B.opens = 'l';
     B.fixed = { 'w:fc': { ed: [pen(100, 100, 800, 800)] }, 'w:open': { ed: [pen(300, 300, 600, 900)] } };
     await T.saveNow();
@@ -114,15 +114,15 @@ async function setUp(page) {
   ok('a page that moved and was drawn on gets one line', /Page 2: moved from page 1, drawing changed\./.test(t) && /New page 6: new\./.test(t) && /Tracker page 4: off the board\./.test(t) && /Front cover: drawing changed\./.test(t) && /Opening page: drawing changed\./.test(t), t);
   ok('flags come in reading order', t.indexOf('Front cover: drawing') < t.indexOf('Opening page: drawing') && t.indexOf('Opening page: drawing') < t.indexOf('Page 1: moved') && t.indexOf('Page 9: moved') < t.indexOf('Tracker page 4: off'));
   ok('only the right page of the spread counts as drawn on', /Page 8: moved from page 7, drawing changed\./.test(t) && /Page 7: moved from page 6\./.test(t));
-  ok('the big moment set here is listed', /Page 4 becomes a big moment\./.test(t));
+  ok('Send has no Big moments part anymore', !/Big moments/.test(t) && await page.locator('#send [data-a="send-part"][data-v="big"]').count() === 0);
   ok('five screenshots, covers and the opening page included', /Puts 5 screenshots in the tracker/.test(t) && /public progress page/.test(t), t.match(/Puts \d+ screenshots?[^.]*\./));
   ok('the opening page is offered', /Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on a left-hand page there too\./.test(t));
   ok('Keep the old screenshots is on', await page.locator('#send [data-a="send-part"][data-v="keepOld"]').getAttribute('aria-checked') === 'true');
   if (SHOTS) await page.screenshot({ path: SHOTS + 'send-ipad-panel.png' });
   // A switch turns its part off and folds its list away.
-  await click(page, '#send [data-a="send-part"][data-v="big"]'); await W(page);
-  ok('a part switched off folds away', !/becomes a big moment/.test(await panelText(page)) && (await page.locator('#send .sendsec.off').count()) === 1);
-  await click(page, '#send [data-a="send-part"][data-v="big"]'); await W(page);
+  await click(page, '#send [data-a="send-part"][data-v="flags"]'); await W(page);
+  ok('a part switched off folds away', !/drawing changed\./.test(await panelText(page)) && (await page.locator('#send .sendsec.off').count()) === 1);
+  await click(page, '#send [data-a="send-part"][data-v="flags"]'); await W(page);
   // The board moves under the open panel, and the plan follows it.
   const before = (await panelText(page)).match(/(\d+) pages move/)[1];
   // GitHub turns the key down: nothing changes anywhere.
@@ -151,7 +151,6 @@ async function setUp(page) {
   ok('drawn pages are flagged', tt.g1.art === 1 && tt.g2.art === 1 && tt.g7.art === 1 && !tt.g6.art && !tt.g3.art);
   ok('new pages and the kept page are flagged', tt[nA].new === 1 && tt[nB].new === 1 && tt.g4.cut === 1, [tt[nA], tt[nB], tt.g4]);
   ok('notes and checks moved with their pages', iss.pg[2].id === 'g2' && iss.pg[2].note === 'watch the gutter' && iss.pg[0].d.thumbs === true);
-  ok('the big moment went over', iss.pg.find(p => p.id === 'g3').big === true);
   const byid = id => iss.pg.find(p => p.id === id);
   ok('screenshots replaced the old ones, named for the new page numbers', /page-02-thumbthumb-/.test(byid('g1').pic.path) && /page-03-thumbthumb-/.test(byid('g2').pic.path) && /page-08-thumbthumb-/.test(byid('g7').pic.path), [byid('g1').pic, byid('g2').pic, byid('g7').pic]);
   ok('a page with no drawing keeps its screenshot', byid('g6').pic.path.endsWith('page-06-thumbthumb-aa.jpg'));
@@ -160,7 +159,7 @@ async function setUp(page) {
   ok('the front cover has its screenshot and flag', iss.ex.fc && /\/fc-thumbthumb-/.test(iss.ex.fc.pic.path) && iss.ex.fc.tt.art === 1, iss.ex.fc);
   ok('the issue knows which send it took', /^s\w+$/.test(iss.ttSent || ''));
   const sum = (await page.locator('#sheet .ttsum').textContent()).replace(/\s+/g, ' ');
-  ok('the summary says what changed', /pages moved/.test(sum) && /Added 2 new pages/.test(sum) && /Cut flag/.test(sum) && /opening page/.test(sum) && /5 new screenshots/.test(sum) && /1 new big moment/.test(sum), sum);
+  ok('the summary says what changed', /pages moved/.test(sum) && /Added 2 new pages/.test(sum) && /Cut flag/.test(sum) && /opening page/.test(sum) && /5 new screenshots/.test(sum) && !/big moment/.test(sum), sum);
   await click(page, '#sheet .btnrow [data-a="sheet-close"]'); await W(page, 300);
   ok('the Pages tab lists all twelve pages to update', /12/.test(await page.locator('.ttcard .ttn').textContent()));
   ok('flagged pages carry the blue badge', await page.locator('.pg.flagged .ttflag').count() === 10, await page.locator('.pg.flagged .ttflag').count());

@@ -57,7 +57,7 @@ async function addPictures(page, files) {
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await pickNum(page, 2); await tab(page, 'outlines');
-  ok('the Marks tab has the links, the page turn and how sure', await page.locator('#bar .linkrow').count() > 0 && await page.locator('#bar [data-a="big-toggle"]').count() === 1 && await page.locator('#bar [data-a="mark-may"]').count() === 2);
+  ok('the Marks tab has the links, the side and how sure, and no Big moment', await page.locator('#bar .linkrow').count() > 0 && await page.locator('#bar [data-a="want"]').count() === 3 && await page.locator('#bar [data-a="big-toggle"]').count() === 0 && await page.locator('#bar [data-a="mark-may"]').count() === 2);
   ok('the Layout tab has no links now', await (async () => { await tab(page, 'layout'); const n = await page.locator('#bar .linkrow').count(); await tab(page, 'outlines'); return n === 0; })());
   ok('Move it and Cut it, with their maybes', /Move it/.test(await page.locator('#bar .outkey').textContent()) && /Cut it/.test(await page.locator('#bar .outkey').textContent()));
   await click(page, '#bar [data-a="mark"][data-v="keep"]'); await W(page, 200);
@@ -82,11 +82,7 @@ async function addPictures(page, files) {
   ok('a page that wants a right-hand page shows a ! on the left', await (await tileOf(page, 4)).locator('.side.wrong').count() === 1 && /right-hand page/.test(await toastText(page)));
   ok('the status line counts it', /on the wrong side/.test(await page.locator('#main .status').textContent()));
   await pickNum(page, 5);
-  ok('the tracker big moment shows here and its switch stays put', await page.locator('#bar [data-a="big-toggle"]').isDisabled() && await (await tileOf(page, 5)).locator('.side.wrong').count() === 1);
-  await pickNum(page, 7);
-  await click(page, '#bar [data-a="big-toggle"]'); await W(page, 200);
-  b = await Bd(page);
-  ok('a big moment can be set here', b.items[6].big === true && await (await tileOf(page, 7)).locator('.star').count() === 1);
+  ok("the tracker's old big moment came in as a page that wants a left-hand page", (await Bd(page)).items[4].want === 'l' && await page.locator('#bar [data-a="want"][data-v="l"]').getAttribute('aria-checked') === 'true' && await (await tileOf(page, 5)).locator('.side.wrong').count() === 1 && await (await tileOf(page, 5)).locator('.star').count() === 0);
   await pickNum(page, 8);
   await click(page, '#bar [data-a="want"][data-v="l"]'); await W(page, 200);
   ok('a page on the side it wants shows an arrow, not a !', await (await tileOf(page, 8)).locator('.side:not(.wrong)').count() === 1);

@@ -99,7 +99,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   ok('facing pages share a box, so the gaps are page turns', JSON.stringify(await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|')))).startsWith('["|Cover","Inside cover|Title","Insert|1","2|3","4|5","6|Comp"'), await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|'))));
   ok("each page shows its tracker progress", (await tileOf(1).getAttribute('aria-label')).includes('33% done') && (await tileOf(4).getAttribute('aria-label')).includes('100% done') && (await tileOf(3).getAttribute('aria-label')).includes('8% done'));
   ok('the dots are its stages', await tileOf(4).locator('.dots i.on').count() === 6 && await tileOf(3).locator('.dots i.part').count() === 1);
-  ok('the big moment has a star, and page 2 is a left-hand page', await tileOf(2).locator('.star').count() === 1 && await tileOf(2).locator('.side.wrong').count() === 0);
+  ok("the tracker's old big moment comes in as wanting a left-hand page, and page 2 is one", await tileOf(2).locator('.star').count() === 0 && await tileOf(2).locator('.side:not(.wrong)').count() === 1 && await tileOf(2).locator('.side.wrong').count() === 0);
   ok('tiles wear the story paper color', (await tileOf(1).getAttribute('style')).includes('#bfe4fa'));
 
   // pick a page and use the buttons

@@ -65,12 +65,13 @@ ok('Add opens a menu with a page at the end and pictures', await page.locator('.
 await page.keyboard.press('Escape'); await W(page);
 ok('Escape closes the Add menu', await page.locator('.addmenu').count() === 0);
 const status = await page.locator('.status').textContent();
-ok('status line counts story pages, tracker pages and pages off the board', /12 story pages/.test(status) && /12 in the tracker/.test(status) && /0 off the board/.test(status), status);
+ok('status line counts the pages once when the tracker has the same ones, and hides an empty Off the board', /^12 pages/.test(status.trim()) && !/in the tracker|the tracker has/.test(status) && !/off the board/.test(status), status);
 ok('the Key shows by default, with marks, links and tags explained', await page.locator('.keycard').count() === 1 && /Linked pages/.test(await page.locator('.keycard').textContent()) && /Broken link/.test(await page.locator('.keycard').textContent()));
 const wasDemo = await page.locator('.keycard .wasdemo').boundingBox();
 ok('the Key\'s "was 4" sample stays on one line', wasDemo && wasDemo.height < 24, wasDemo);
-await page.locator('.keybtn').click(); await W(page);
-ok('Key at the top turns the key off', await page.locator('.keycard').count() === 0);
+ok('the key button sits at the end of the status line now', await page.locator('#hdr [data-a="key-toggle"]').count() === 0 && /Hide what the signs mean/.test(await page.locator('.status .keychip').textContent()));
+await page.locator('.status .keychip').click(); await W(page);
+ok('What the signs mean turns the key off', await page.locator('.keycard').count() === 0 && /^What the signs mean$/.test((await page.locator('.status .keychip').textContent()).trim()));
 ok('every button and link at the top explains itself on hover', await page.evaluate(() => [...document.querySelectorAll('#hdr button, #hdr a, #hdr select')].every(b => (b.title || '').length > 12)));
 
 // ---- the size control on the right, and its own lane ----

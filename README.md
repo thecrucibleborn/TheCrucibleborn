@@ -482,6 +482,31 @@ as:
   PDF made in the browser (`pdfFromJpegs`, one JPEG per page, no library),
   so it works offline. Choices are kept in `thumbthumb-print`.
   `test41.mjs` covers it and checks the PDFs' page counts and sizes.
+- ThumbThumb, round four (her answers in the audit doc's Round four table):
+  - Big moment is gone from both apps and from Send. A board item with
+    `big` loads as `want: 'l'` (all a big moment did here), and the
+    tracker's old `p.big` flags turn into `want: 'l'` once per board
+    (`B.bigMoved`). The tracker keeps `big` in its data but has no switch;
+    its page card says sides are picked in ThumbThumb's Marks tab.
+  - The status line has one page count ("12 pages", or "7 pages · the
+    tracker has 8"), shows Off the board only when something is there, and
+    ends with What the signs mean (`.keychip`), which replaced Key in the
+    header.
+  - Send carries a count of pages with changes the tracker doesn't have
+    (`sendN`, worked out from `sendPlan` 700 ms after each render), and
+    Settings carries a sync dot (green synced, blue syncing, pink needs
+    you; `syncDotHTML`).
+  - Holding a button for half a second on a touch screen shows its
+    explanation in a bubble (`.holdtip`), in both apps, since a touch screen
+    never shows hover text. The click that follows is stopped on `window`,
+    before the app's own capture handler. Pages on the board, the drawing
+    area and sliders keep their own press-and-hold. The tracker has few
+    explanations to show yet.
+  - On an iPad, Sketch & Edit's notes sit at the bottom of the page area
+    instead of over the top of the page.
+  - Her No answers: Copy page stays, the two spread buttons stay as they
+    are, empty stars and hearts stay, and the "What's it for?" labels stay.
+  - `test42.mjs` covers this round.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
