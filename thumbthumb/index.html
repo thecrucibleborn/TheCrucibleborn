@@ -202,6 +202,9 @@ body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
 /* In the editor, notes show under the top bar, clear of the tools and the zoom buttons. */
 body.editing #toast{top:calc(var(--safe-t) + 66px);bottom:auto;transform:translate(-50%,-14px)}
 body.editing #toast.show{transform:translate(-50%,0)}
+/* With the tools on both sides, a note in Sketch & Edit sits at the bottom of the page area, clear of the page's top
+   and of the zoom buttons, instead of over the top of the page. */
+@media (min-width:700px){body.editing #toast{top:auto;bottom:calc(84px + var(--safe-b));transform:translate(-50%,14px)}}
 /* page marks, versions and good turns */
 .tile.marked{box-shadow:2px 2px 0 var(--ink),0 0 0 3px #fff,0 0 0 7.5px var(--mk)}
 .tile.marked.sel{outline-offset:10px}
@@ -386,7 +389,6 @@ body.dragmode .zoomctl{display:none}
 /* What shows on the pages: Settings can turn each kind off, and small pages keep only the basics */
 .no-bar .tile .pbar,.no-bar .tile .pct{display:none}
 .no-dots .tile .dots{display:none}
-.no-big .tile .star,.no-big .tile .early-dot{display:none}
 .no-vers .verpill{display:none}
 .no-was .tile .was{display:none}
 .small .board .tile:not(.sel):not(:hover) .dots,.small .board .tile:not(.sel):not(:hover) .verpill,.small .board .tile:not(.sel):not(:hover) .was{display:none}
@@ -436,6 +438,17 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .tg[disabled]{opacity:.55;cursor:default}
 .sendbtn.waiting{background:var(--bluepale)}
+.sendbtn,.setbtn{position:relative}
+.sdot{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-style:normal;font-weight:750;line-height:16px;text-align:center;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
+.syncdot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;background:#8fe3bb}
+.syncdot.busy{background:var(--blue);animation:spin 1.6s linear infinite;border-style:dashed}
+.syncdot.need{background:var(--hot)}
+@media (prefers-reduced-motion:reduce){.syncdot.busy{animation:none}}
+.statbtn.keychip{margin-left:auto}
+.statbtn.keychip.on{background:var(--yellow)}
+/* Holding a button on a touch screen shows its explanation in this bubble. */
+.holdtip{position:fixed;z-index:200;max-width:min(330px,calc(100vw - 16px));padding:9px 12px;font-size:14px;line-height:1.4;color:#fff;background:#3d2b56;border-radius:12px;box-shadow:0 4px 14px rgba(61,43,86,.3);pointer-events:none}
+button,a,[role="tab"],[role="radio"],[role="switch"]{-webkit-touch-callout:none}
 .synccard{display:flex;gap:12px;align-items:flex-start;background:var(--bluepale)}
 .synccard p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
 .synccard .btnrow{margin-top:10px}
@@ -445,7 +458,7 @@ body.sending>:not(#send):not(#toast){pointer-events:none}
   #send.over,#print.over{top:auto;left:0;width:auto;height:min(74vh,660px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
   #send .overhead,#print .overhead{top:0;margin-top:0;padding-top:12px}
 }
-/* A page's corners. Top left: the number. Top right: its mark, big moment and the side it wants. Bottom left: the
+/* A page's corners. Top left: the number. Top right: its mark and the side it wants. Bottom left: the
    version. Bottom center: the stage dots and how far along it is, gray until the page is picked. */
 .tile .rcol{position:absolute;z-index:3;top:4%;right:5%;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tile .rcol .mksign,.tile .rcol .star{position:static}
@@ -462,7 +475,6 @@ body.sending>:not(#send):not(#toast){pointer-events:none}
 .tile.sel .pctg svg{display:inline}
 @media (hover:hover){.tile:hover .pctg{color:var(--ink2);background:#e2dcec}.tile.sel .pctg:hover{color:#fff;background:#f53d95}}
 .no-bar .tile .pctg{display:none}
-.no-big .tile .side.bigonly{display:none}
 /* A maybe mark is fainter. A sure Perfect, don't move gets faint green lines across the page. */
 .tile.marked.maybe{box-shadow:2px 2px 0 var(--ink),0 0 0 3px #fff,0 0 0 7.5px color-mix(in srgb,var(--mk) 36%,transparent)}
 .tile.maybe .mksign{opacity:.5}
@@ -1017,8 +1029,9 @@ function normItems(list) {
     const span = +x.span === 2 ? 2 : 1;
     const it = Object.assign({ id, ref: ref(x.ref), ref2: span === 2 ? ref(x.ref2) : null, span, plan: PLANS[x.plan] ? x.plan : '' }, normArt(x, span));
     if (MARKS[x.st]) { it.st = x.st; if (x.may) it.may = true; }
-    if (x.big) it.big = true;
+    // Big moments are gone. A page that was one wants a left-hand page, which is all a big moment did here.
     if (['l', 'r', 'x'].includes(x.want)) it.want = x.want;
+    else if (x.big && span !== 2) it.want = 'l';
     const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
     if (vers.length) it.vers = vers;
     if (vers.length || verName(x.vn)) it.vn = verName(x.vn) || 'Version 1';
@@ -1068,7 +1081,7 @@ function normBoard(b) {
     lids.add(id);
     return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed), sid: okId(l.sid) || '' };
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), bigMoved: b.bigMoved ? 1 : 0, lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 // The tracker took in a send: new tracker pages get their board pages, and each page remembers what it sent. The
@@ -1102,7 +1115,12 @@ function reconcile() {
   B.items.forEach(it => { if (it.ref) used.add(it.ref); if (it.ref2) used.add(it.ref2); });
   const cut = new Set(B.cut), fresh = !B.items.length && !B.cut.length;
   const add = pages.filter(x => !used.has(x.id) && !cut.has(x.id));
-  add.forEach(x => B.items.push(newItem(x.id)));
+  add.forEach(x => B.items.push(newItem(x.id, x.p.big ? { want: 'l' } : {})));
+  // The tracker's old big moments become pages that want a left-hand page, once per board, in every layout.
+  if (!B.bigMoved) {
+    B.bigMoved = 1;
+    [B.items].concat(B.lays.map(l => l.items)).forEach(list => list.forEach(it => { if (!it.want && it.span !== 2 && bigFromTracker(it)) it.want = 'l'; }));
+  }
   B.cut = B.cut.filter(id => byId.has(id));
   B.kept = (B.kept || []).filter(id => byId.has(id));
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
@@ -1154,14 +1172,13 @@ function trackerOrder(items) {
   items.forEach(it => {
     const a = artOf(it);
     if (it.st) { a.st = it.st; if (it.may) a.may = true; }
-    if (it.big) a.big = true;
     if (it.want && it.span !== 2) a.want = it.want;
     if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; }
     // A single page also keeps what it last sent to the tracker, so a layout in the tracker's order doesn't flag it again.
     if (it.tts && it.span !== 2) a.tts = JSON.parse(JSON.stringify(it.tts));
     // A page made into a spread with itself on the right keeps its picture and drawing on the right half.
-    if (!it.ref && it.ref2 && it.span === 2) { const own = { pic: a.pic2, crop: a.crop2, st: a.st, may: a.may, big: a.big }; const mk = (a.ed || []).filter(m => { const b = edBounds(m); return b.x + b.w / 2 >= PAGE_W; }).map(m => edShift(m, -PAGE_W, 0)); if (mk.length) own.ed = mk; art.set(it.ref2, own); return; }
-    if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st, may: a.may, big: a.big } : a);
+    if (!it.ref && it.ref2 && it.span === 2) { const own = { pic: a.pic2, crop: a.crop2, st: a.st, may: a.may }; const mk = (a.ed || []).filter(m => { const b = edBounds(m); return b.x + b.w / 2 >= PAGE_W; }).map(m => edShift(m, -PAGE_W, 0)); if (mk.length) own.ed = mk; art.set(it.ref2, own); return; }
+    if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st, may: a.may } : a);
     if (it.ref2 && it.pic2) art.set(it.ref2, { pic: a.pic2, crop: a.crop2 });
   });
   return pages.map(x => { const it = newItem(x.id), a = art.get(x.id); if (a) Object.keys(a).forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); return it; });
@@ -2037,11 +2054,10 @@ function openings(L) {
   return out;
 }
 const shown = e => e && !(e.t === 'wrap' && e.part === 'cover' && !B.showCover) && !(e.t === 'wrap' && e.part === 'insert' && !B.showInserts) && !(e.t === 'extra' && !B.showExtras);
-// The side a page wants: the one picked in its Marks tab, or a left-hand page for a big moment, since readers see a
-// left-hand page right after they turn to it. 'x' means either side is fine. Spreads always start on the left.
+// The side a page wants: the one picked in its Marks tab. 'x' means either side is fine. Spreads always start on the left.
+// The tracker's old big moments count as wanting a left-hand page until a board takes them in (bigMoved).
 const bigFromTracker = it => [it.ref, it.ref2].some(r => { const x = r && byId.get(r); return !!(x && x.p.big); });
-const isBig = it => !!it.big || bigFromTracker(it);
-const wantOf = it => (it.span === 2 || it.want === 'x' ? '' : it.want || (isBig(it) ? 'l' : ''));
+const wantOf = it => (it.span === 2 || it.want === 'x' ? '' : it.want || '');
 const sideWord = s => (s === 'l' ? 'a left-hand page' : 'a right-hand page');
 function wrongSides(L) { return (L || layout()).slots.filter(e => e.t === 'story' && wantOf(e.it) && e.side !== wantOf(e.it)); }
 // After a change: say which pages it moved off the side they want, or back onto it.
@@ -2092,24 +2108,23 @@ function tile(e, big) {
   const it = e.it, a = it.ref ? byId.get(it.ref) : null, b = it.ref2 ? byId.get(it.ref2) : null;
   const linked = [a, b].filter(Boolean), gone = (it.ref && !a) || (it.ref2 && !b), isNew = !linked.length && !gone;
   const frac = linked.length ? linked.reduce((s, x) => s + pageFrac(x.p), 0) / (it.span === 2 ? 2 : linked.length) : 0;
-  const bigT = linked.some(x => x.p.big), bigMoment = bigT || !!it.big;
-  const want = wantOf(it), wrong = !!want && e.side !== want, wantSet = it.span !== 2 && (it.want === 'l' || it.want === 'r');
+  const want = wantOf(it), wrong = !!want && e.side !== want, wantSet = !!want;
   const st = stagesOn();
   const dots = linked.length === 1 && st.length ? `<span class="dots" title="${esc('Stages in the tracker: ' + st.map(s => { const f = sFrac(linked[0].p, s); return `${s.name} ${f >= 1 ? 'done' : f > 0 ? 'started' : 'not started'}`; }).join(', '))}">${st.map(s => { const f = sFrac(linked[0].p, s); return `<i class="${f >= 1 ? 'on' : f > 0 ? 'part' : ''}" style="--dc:${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#ffe55c'}"></i>`; }).join('')}</span>` : '';
   const kind = isNew ? (PLANS[it.plan] || 'New') : gone ? 'Not in the tracker' : '';
   const where = linked.length ? `Tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '';
-  const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, bigMoment ? 'big moment' : '', wrong ? `wants ${sideWord(want)}` : ''].filter(Boolean).join(', ');
+  const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, wrong ? `wants ${sideWord(want)}` : ''].filter(Boolean).join(', ');
   const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), mk = MARKS[it.st], may = !!(mk && it.may), perfect = it.st === 'keep' && !it.may;
   const mkName = mk ? markName(it.st, may) : '';
   const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(`Showing ${it.vn || 'Version 1'} of ${it.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(it))}</span>` : '';
   const wn = linked.map(x => x.i + 1).join(' & ');
   const was = linked.length && movedNow.has(it.id) ? `<span class="was" title="${esc(`Moved: this page left its neighbors in the tracker's order. It still carries tracker page ${wn}'s stages, notes and touch-ups.`)}">${ICON.link}<b>was ${wn}</b></span>` : '';
   const lb = linksNow.brokenBy.get(it.id), broke = lb ? `<span class="linkbroke" title="${esc(lb)}">${ICON.chainbroke}</span>` : '';
-  // The top right holds the mark, the big moment and the side the page wants. The bottom holds the stage dots and
+  // The top right holds the mark and the side the page wants. The bottom holds the stage dots and
   // how far along the page is, which stays gray until the page is picked.
   const sign = mk ? `<span class="mksign" title="${esc(`Marked ${mkName}: ${markDesc(it.st, may)}${perfect ? ' The faint green lines across the page mean the same thing.' : ''}`)}">${MARK_SIGN[mk.sign]}</span>` : '';
-  const burst = bigMoment ? `<span class="star" title="${esc(`Big moment${bigT ? ', marked in the tracker' : ', marked here in ThumbThumb'}. ${wrong && !wantSet ? 'It is on a right-hand page, where readers can see it before they turn to it.' : 'A reveal or turn the reader shouldn\'t see coming.'}`)}">${ICON.burst}</span>` : '';
-  const sideTag = wrong ? `<span class="side wrong${wantSet ? '' : ' bigonly'}" title="${esc(wantSet ? `This page wants ${sideWord(want)}, but it's on ${sideWord(e.side)} now. Move it, or change the side it wants in the Marks tab.` : 'Big moment on a right-hand page. Readers can see a right-hand page before they turn to it, so a surprise there can get spoiled. If you want it here anyway, pick Either side in its Marks tab.')}">!</span>`
+  const burst = '';
+  const sideTag = wrong ? `<span class="side wrong" title="${esc(`This page wants ${sideWord(want)}, but it's on ${sideWord(e.side)} now. Move it, or change the side it wants in the Marks tab.`)}">!</span>`
     : wantSet ? `<span class="side" title="${esc(`This page wants ${sideWord(want)}, and it's there. A ! shows if it ever lands on the other side.`)}">${want === 'l' ? ICON.left : ICON.right}</span>` : '';
   const pctg = linked.length && !big ? `<span class="pctg" data-go="${esc(trackerPageHref(linked[0]))}" title="${esc(`${fmtPct(frac)} done in the tracker. ${on ? `Tap this to open tracker page ${linked[0].i + 1} there.` : 'Pick the page first, then tap this to open it in the tracker.'}`)}">${fmtPct(frac)}${ICON.go}</span>` : '';
   const bottom = big ? `${linked.length ? dots : ''}${linked.length ? `<span class="pct">${fmtPct(frac)}</span><span class="pbar" data-go="${esc(trackerPageHref(linked[0]))}" data-pct="${fmtPct(frac)}" title="${esc(`${fmtPct(frac)} done in the tracker. Click the bar to open tracker page ${linked[0].i + 1} there.`)}"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}`
@@ -2142,15 +2157,14 @@ function header() {
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
       <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
       <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="Flip through the issue one spread at a time, the way a reader turns the pages">${ICON.book}<span>Flip through</span></button>
-      <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, big moments and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span></button>
+      <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print pacing cards (3 by 5 inches, four to a sheet, with cut lines) or a contact sheet of the whole layout. You pick what shows on them, and it makes a PDF.">${ICON.print}<span>Print</span></button>
-      <button class="tbtn keybtn${keyOn ? ' on' : ''}" data-a="key-toggle" aria-pressed="${keyOn}" title="${keyOn ? 'Hide the key, and the explanations under each mark' : 'Show a key that explains every ring, star, heart, link and tag on the board, plus an explanation under each mark'}">${ICON.key}<span>Key</span></button>
     </div>` : '';
-  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, backing up the board, and starting over">${ICON.gear}<span>Settings</span></button>` : ''}<a class="hlink" href="${trackerHref()}" title="Go back to this issue in the progress tracker">${ICON.back}Tracker</a></div>${tools}`;
+  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="Go back to this issue in the progress tracker">${ICON.back}Tracker</a></div>${tools}`;
 }
 /* ================= sending to the tracker =================
    Send puts this layout into the tracker: its page order (new pages, and pages off the board kept with a Cut flag or
-   removed, as she picks), update flags for what she has to redo in Clip Studio, big moments, new screenshots (the old
+   removed, as she picks), update flags for what she has to redo in Clip Studio, new screenshots (the old
    ones can stay here as versions) and the opening page. ThumbThumb uploads the screenshots, then leaves the rest as a
    package for the tracker, which saves a checkpoint and takes it in. Each page remembers what it sent, so the next
    send only flags and uploads what changed. */
@@ -2210,7 +2224,6 @@ function sendPlan() {
   // A screenshot counts as sent while the tracker still shows the very file ThumbThumb put there.
   const onTracker = (pg, sha) => !!(pg && pg.pic && sha && pg.pic.sha === sha);
   const shotOk = (a, entries) => artFp(a) === (a.tts && a.tts.shot) && entries.every(o => o.id && onTracker(byId.get(o.id).p, o.half === 1 ? a.tts.s2 : a.tts.s1));
-  const big = order.filter(o => o.it && o.half !== 1 && o.it.big && !bigFromTracker(o.it));
   const open = L.slots.some(e => e.t === 'wrap' && e.part === 'open');
   const shots = [], seenIt = new Set();
   order.forEach(o => {
@@ -2230,7 +2243,7 @@ function sendPlan() {
     const shot = key === 'w:open' || artFp(f) !== (f.tts && f.tts.shot) || !onTracker(cur, f.tts && f.tts.s1), drew = !!edFp(f) && edFp(f) !== (fresh && f.tts && f.tts.ed);
     if (shot || drew) fixed.push({ key, f, shot, drew, label: fixedLabel(key), pos: e.pos });
   });
-  return { L, order, moves, adds, off, offNew, art, big, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
+  return { L, order, moves, adds, off, offNew, art, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
 }
 const sendLabel = o => (o.ghost || !o.id ? `New page ${o.num}` : `Page ${o.num}`);
 // What the update flags would say, one line per page in reading order, given the switches and Keep or Remove.
@@ -2256,7 +2269,7 @@ function sendShots(pl, on) {
 // The panel: what each part does, with a yes or no for each, and Keep or Remove for pages off the board.
 function openSend() {
   if (!B || !I) return;
-  ui.send = { parts: { order: true, flags: true, big: true, pics: !!lsGet(TOKEN_KEY), keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
+  ui.send = { parts: { order: true, flags: true, pics: !!lsGet(TOKEN_KEY), keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
   openOver('send');
   renderSend();
 }
@@ -2277,16 +2290,14 @@ function renderSend() {
   const offSec = pl.off.length && on.order ? `<section class="sendsec"><h4>Pages off the board</h4><p class="fine">${pl.off.length === 1 ? 'This tracker page isn\'t' : 'These tracker pages aren\'t'} anywhere in ${esc(lay)}. Pick what happens to ${pl.off.length === 1 ? 'it' : 'each one'}.</p><ul class="sendoff">${offRows}</ul></section>` : '';
   const dropOld = on.order && pl.off.some(x => x.old && S.cut.get(x.id) === false);
   const flagRows = sendFlags(pl, S), flagN = flagRows.length;
-  const bigRows = pl.big.filter(o => o.id || on.order).map(o => `${sendLabel(o)} becomes a big moment.`);
   const shotRows = sendShots(pl, on);
-  const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.big && bigRows.length, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
+  const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
   const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Connect it in the tracker's Settings." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
   el.innerHTML = `${head}<div class="overbody sendbody">
     <p class="fine" style="margin-top:0">Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.</p>
     ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
     ${offSec}
     ${sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
-    ${sec('big', 'Big moments', bigRows.length ? `${bigRows.length} big ${plural(bigRows.length, 'moment')} from here ${bigRows.length === 1 ? 'goes' : 'go'} to the tracker.` : 'No new big moments to send.', bigRows.length ? list('big', bigRows) : '')}
     ${sec('pics', 'Screenshots', shotSub, shotRows.length ? list('pics', shotRows) + toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : '', token)}
     ${pl.open ? sec('open', 'Opening page', `Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on ${sideWord(B.opens)} there too.`, '') : ''}
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
@@ -2412,10 +2423,9 @@ async function doSend() {
       pl.art.forEach(o => { const t = tid(o); if (!t) return; art.push(t); pend.tts[o.it.id] = Object.assign(pend.tts[o.it.id] || {}, o.half === 1 ? { ed2: edFp(o.it, 1) } : { ed: edFp(o.it, o.half) }); });
       pl.fixed.forEach(f => { const key = f.drew && fixedTarget(f.key, openId); if (!key) return; art.push(key); pend.ftts[f.key] = Object.assign(pend.ftts[f.key] || {}, { ed: edFp(f.f) }); });
     }
-    const big = on.big ? pl.big.map(tid).filter(Boolean) : [];
     const pkg = { v: 1, id: sendId, at: Date.now(), pid: P.id, iid: I.id, n: I.n, lay,
-      parts: { order: !!on.order, flags: !!on.flags, big: !!on.big, pics: !!on.pics, open: !!openId },
-      order: pl.order.map(tid).filter(Boolean), cut: on.order ? pl.off.map(x => ({ id: x.id, keep: S.cut.get(x.id) !== false, old: x.old })) : [], art, big, pics, open: openId ? { id: openId } : null };
+      parts: { order: !!on.order, flags: !!on.flags, pics: !!on.pics, open: !!openId },
+      order: pl.order.map(tid).filter(Boolean), cut: on.order ? pl.off.map(x => ({ id: x.id, keep: S.cut.get(x.id) !== false, old: x.old })) : [], art, big: [], pics, open: openId ? { id: openId } : null };
     B.pend = pend;
     await saveNow();
     if (!lsSet(SEND_KEY, JSON.stringify(pkg))) throw Object.assign(new Error('store'), { status: 'store' });
@@ -2465,7 +2475,7 @@ function boardPicIds(b) {
   return [...all];
 }
 // A board nobody has worked on yet: the tracker's pages in order, with nothing drawn, marked, cut or linked.
-const boardFresh = b => !b.lays.length && !b.cut.length && !b.turns.length && !b.links.length && !b.bin.length && !Object.keys(b.fixed || {}).length && !b.opens && b.items.every(it => it.ref && it.span !== 2 && !it.pic && !it.pic2 && !(it.ed && it.ed.length) && !it.st && !it.big && !it.want && !it.vers);
+const boardFresh = b => !b.lays.length && !b.cut.length && !b.turns.length && !b.links.length && !b.bin.length && !Object.keys(b.fixed || {}).length && !b.opens && b.items.every(it => it.ref && it.span !== 2 && !it.pic && !it.pic2 && !(it.ed && it.ed.length) && !it.st && !it.want && !it.vers);
 async function syncRead() {
   const r = await syncFetch(`contents/${syncPath()}`);
   if (r.status === 404) return null;
@@ -2544,6 +2554,7 @@ async function syncNow() {
   if (syncBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
   const key = boardKey;
   syncBusy = true; syncErr = '';
+  syncDot();
   if (ui.over === 'set') renderSet();
   try {
     const st = syncSt(key), canon = syncCanon(B), myFp = fp(JSON.stringify(canon));
@@ -2562,6 +2573,7 @@ async function syncNow() {
     if (e && e.status === 409) syncSoon(1500);
   } finally {
     syncBusy = false;
+    syncDot();
     if (ui.over === 'set') renderSet();
   }
 }
@@ -2816,6 +2828,37 @@ async function doPrint() {
     S.busy = ''; S.err = e && e.message === 'empty' ? 'There are no pages to print in this layout yet.' : "The PDF didn't come out. Try again, or turn Drawings off if the pages are very full.";
     renderPrint();
   }
+}
+
+/* The header's dots. Settings shows how sync is doing (green when this board is synced, blue while it syncs, pink
+   when it needs you), and Send shows how many pages have changes the tracker doesn't have yet. */
+function syncDotHTML() {
+  if (!syncOn()) return '';
+  const st = boardKey ? syncSt(boardKey) : {}, need = !!(syncErr || syncAsk), cls = need ? 'need' : syncBusy ? 'busy' : st.at ? 'ok' : 'busy';
+  const say = need ? (syncAsk ? 'Sync needs you: pick what to keep, at the top of the board' : `Sync needs you: ${syncErr}`) : syncBusy ? 'Syncing this board' : st.at ? `This board synced ${ago(st.at)}` : 'Sync is on and about to run';
+  return `<i class="syncdot ${cls}" title="${esc(say)}"></i>`;
+}
+function syncDot() { const b = $('#hdr .setbtn'); if (!b) return; const old = b.querySelector('.syncdot'), html = syncDotHTML(); if (old) old.remove(); if (html) b.insertAdjacentHTML('beforeend', html); }
+let sendN = 0, sendDotT = 0;
+function sendDotSoon() { clearTimeout(sendDotT); sendDotT = setTimeout(sendDotCount, 700); }
+function sendDotCount() {
+  if (!B || !I || ui.ed) return;
+  let n = 0;
+  try {
+    const pl = sendPlan(), keys = new Set();
+    pl.moves.forEach(m => keys.add(m.o.num)); pl.adds.forEach(o => keys.add(o.num)); pl.offNew.forEach(x => keys.add('t' + x.num)); pl.art.forEach(o => keys.add(o.num));
+    pl.fixed.forEach(f => { if (f.drew || lsGet(TOKEN_KEY)) keys.add(f.key); });
+    if (pl.open) keys.add('open');
+    if (lsGet(TOKEN_KEY)) pl.shots.forEach(sh => sh.entries.forEach(o => keys.add(o.num)));
+    n = keys.size;
+  } catch (e) { n = 0; }
+  if (n === sendN) return;
+  sendN = n;
+  const b = $('#hdr .sendbtn');
+  if (!b) return;
+  const d = b.querySelector('.sdot');
+  if (d) d.remove();
+  if (n) b.insertAdjacentHTML('beforeend', `<i class="sdot" title="${esc(`${n} ${plural(n, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${n > 99 ? '99+' : n}</i>`);
 }
 
 /* ================= links ================= */
@@ -3116,23 +3159,24 @@ function body() {
 // One line under the top that counts the pages, and opens the tray of pages taken off the board.
 function statusHTML(L, c) {
   const tray = trayList().length, bits = [];
-  bits.push(`<span title="Story pages in ${esc(B.ln || 'this layout')} of the board">${L.total} story ${plural(L.total, 'page')}</span>`);
-  bits.push(`<span title="How many story pages Issue ${I.n} has in the progress tracker">${pages.length} in the tracker</span>`);
-  if (c.fresh) bits.push(`<span title="Pages you added on this board. They aren't in the tracker until you add pages there too.">${c.fresh} new</span>`);
-  if (c.gone) bits.push(`<span title="Pages on this board whose page was deleted in the tracker">${c.gone} gone from the tracker</span>`);
-  if (c.ghosts) bits.push(`<span title="A spread can't cross a page turn, so each of these spots needs a page in front of the spread. Tap the spot on the board to fill it.">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
+  const same = L.total === pages.length && !c.fresh && !c.gone;
+  bits.push(`<span title="${esc(same ? `${L.total} story ${plural(L.total, 'page')} on the board, the same pages the tracker has.` : `${L.total} story ${plural(L.total, 'page')} on the board. The tracker has ${pages.length}. The chips next to this say what's different.`)}">${same ? `${L.total} ${plural(L.total, 'page')}` : `${L.total} ${plural(L.total, 'page')} · the tracker has ${pages.length}`}</span>`);
+  if (c.fresh) bits.push(`<span title="New pages here that aren't in the tracker yet. Send puts them there.">${c.fresh} new</span>`);
+  if (c.gone) bits.push(`<span title="Pages on the board whose tracker page is gone, deleted in the tracker. Take them off the board, or keep them as new pages.">${c.gone} gone from the tracker</span>`);
+  if (c.ghosts) bits.push(`<span title="A spread can't start on a right-hand page, so the spot in front of it needs a page. Tap the dashed spot to add one or move the spread.">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
   const nb = linksNow.broken.length;
-  if (nb) bits.push(`<button class="statbtn warn" data-a="links-broken" title="${esc(`${nb === 1 ? 'Two linked pages' : `${nb} pairs of linked pages`} don't face each other or meet at a page turn the way they were linked. Tap to pick ${nb === 1 ? 'one of them' : 'the first pair'}, then fix the link or unlink it in the Marks tab.`)}">${ICON.chainbroke}<span>${nb} broken ${plural(nb, 'link')}</span></button>`);
+  if (nb) bits.push(`<button class="statbtn warn" data-a="links-broken" title="${esc(`${nb === 1 ? 'A link is' : `${nb} links are`} broken: linked pages stopped meeting the way you linked them. Tap to pick the first one.`)}">${ICON.chainbroke}<span>${nb} broken ${plural(nb, 'link')}</span></button>`);
   const ws = wrongSides(L).length;
-  if (ws) bits.push(`<button class="statbtn warn" data-a="sides-wrong" title="${esc(`${ws === 1 ? 'A page is' : `${ws} pages are`} on the other side from the one ${ws === 1 ? 'it wants' : 'they want'}, like a big moment on a right-hand page. Tap to pick ${ws === 1 ? 'it' : 'the first one'} and see its side in the Marks tab.`)}"><b class="bang">!</b><span>${ws} on the wrong side</span></button>`);
-  bits.push(`<button class="statbtn${tray ? '' : ' none'}" data-a="tray-open" title="${tray ? 'See the pages you took off this layout of the board, and put any of them back' : 'Pages you take off the board wait here, so you can put them back. Nothing is here right now.'}">${ICON.tray}<span>${tray} off the board</span></button>`);
+  if (ws) bits.push(`<button class="statbtn warn" data-a="sides-wrong" title="${esc(`${ws === 1 ? 'A page is' : `${ws} pages are`} on the other side from the one ${ws === 1 ? 'it wants' : 'they want'}. Tap to pick the first one.`)}"><b class="bang">!</b><span>${ws} on the wrong side</span></button>`);
+  if (tray) bits.push(`<button class="statbtn" data-a="tray-open" title="Pages you took off the board wait here, so you can put them back">${ICON.tray}<span>${tray} off the board</span></button>`);
+  bits.push(`<button class="statbtn keychip${keyOn ? ' on' : ''}" data-a="key-toggle" aria-pressed="${keyOn}" title="${keyOn ? 'Hide the key, and the explanations under each mark' : 'Show a key that explains every ring, star, heart, link and tag on the board, plus an explanation under each mark'}">${ICON.key}<span>${keyOn ? 'Hide what the signs mean' : 'What the signs mean'}</span></button>`);
   return `<div class="status">${bits.join('')}</div>`;
 }
 // The key explains everything on the board. It shows under the status line until you turn it off.
 function keyHTML() {
   const marks = Object.keys(MARKS).map(m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])} Its maybe: ${esc(MARKS[m].maybe)}.</span></li>`).join('');
   return `<section class="card keycard" aria-label="Key">
-    <div class="keyhead"><h3>Key</h3><span class="fine">Turn this off with Key at the top. It also hides the explanations under each mark.</span><button class="x" data-a="key-toggle" aria-label="Hide the key" title="Hide the key, and the explanations under each mark">${ICON.close}</button></div>
+    <div class="keyhead"><h3>Key</h3><span class="fine">Hide what the signs mean, at the end of the line above, closes this. It also hides the explanations under each mark.</span><button class="x" data-a="key-toggle" aria-label="Hide the key" title="Hide the key, and the explanations under each mark">${ICON.close}</button></div>
     <div class="keycols">
       <div><h4>Marks</h4><p class="fine">A colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom. A page has one mark at a time.</p><ul class="keylist">${marks}
         <li><i class="kring maybe" style="--mk:#ff8a1f">${MARK_SIGN.fix}</i><span><b>A maybe</b>Every mark comes sure or as a maybe. A maybe has a fainter ring and sign, so you can tell a hunch from a decision. Pick Sure or Maybe at the top of the Marks tab. A maybe Perfect doesn't lock the page.</span></li>
@@ -3144,8 +3188,7 @@ function keyHTML() {
         <li><i class="kic">${ICON.chainbroke}</i><span><b>Broken link</b>Linked pages that aren't a turn anymore, or don't face each other anymore. This usually happens when a page goes in or comes out somewhere before them.</span></li>
       </ul>
       <h4>On a page</h4><ul class="keylist">
-        <li><i class="kic">${ICON.burst}</i><span><b>Big moment</b>A reveal or turn the reader shouldn't see coming. Set it in the tracker or in a page's Marks tab. Big moments want a left-hand page, where readers see them right after turning.</span></li>
-        <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side, like a big moment on a right-hand page, where readers can see it before they turn. Pick the side a page wants in its Marks tab, or Either side to stop the !.</span></li>
+        <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side from the one it's on. Pick its side in the Marks tab: left for a reveal, right for a cliffhanger, or either.</span></li>
         <li><i class="kic"><b class="sidedemo">${ICON.right}</b></i><span><b>Wants a side</b>You picked a side for this page, and it's there now. The arrow points to the side it wants. If the page lands on the other side, the arrow turns into a !.</span></li>
         <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved away from its neighbors in the tracker's order. It still carries tracker page 4's stages, notes and touch-ups. Pages that only shifted because pages came in or went out in front of them don't get this tag.</span></li>
         <li><i class="kic"><b class="verdemo">v2</b></i><span><b>Version</b>Which version of the page is showing, in the bottom left corner. Switch versions in the Art tab.</span></li>
@@ -3277,15 +3320,13 @@ function barHTML(L) {
     const may = MARKS[it.st] ? !!it.may : markMay;
     const marks = Object.keys(MARKS).map(m => { const on = it.st === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b>${keyOn ? `<small>${esc(ds)}</small>` : ''}</span></button>`; }).join('');
     const sure = `<div class="mrow"><span class="mlab" title="A maybe mark is drawn fainter, so you can tell a hunch from a decision at a glance">How sure</span><div class="seg" role="radiogroup" aria-label="How sure you are about this mark"><button role="radio" data-a="mark-may" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="Sure: the mark is a decision. Its ring and sign are drawn in full color.">Sure</button><button role="radio" data-a="mark-may" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="Maybe: you're not sure yet. The ring and sign are drawn fainter, and a maybe Perfect doesn't lock the page.">Maybe</button></div></div>`;
-    const bigT = bigFromTracker(it), bigOn = bigT || !!it.big, want = it.want === 'l' || it.want === 'r' || it.want === 'x' ? it.want : (bigOn ? 'l' : 'x');
-    const bigBtn = `<button class="tg mini${bigOn ? ' on' : ''}" data-a="big-toggle" role="switch" aria-checked="${bigOn}" ${bigT ? 'disabled' : ''} title="${esc(bigT ? 'This page is a big moment in the tracker. Turn it off there, on the page\'s card.' : bigOn ? 'Big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst on the page. Tap to turn it off.' : 'Make this page a big moment: a reveal or a turn the reader shouldn\'t see coming. It gets a burst, and it wants a left-hand page, where readers see it right after they turn.')}"><span class="track" aria-hidden="true"></span><span class="tgt"><b>Big moment</b>${bigT ? '<small>Set in the tracker</small>' : ''}</span></button>`;
+    const want = it.want === 'l' || it.want === 'r' ? it.want : 'x';
     const sideSeg = it.span === 2 ? '<span class="fine">Spreads start on a left-hand page.</span>' : `<div class="seg" role="radiogroup" aria-label="Which side this page wants">${[['x', 'Either', 'Either side: this page can land on either side. No ! ever shows for it.'], ['l', 'Left', 'Left-hand page: this page wants a left-hand page, the first thing a reader sees after turning. Good for a reveal. A ! shows if it lands on a right-hand page.'], ['r', 'Right', 'Right-hand page: this page wants a right-hand page, the last thing a reader sees before turning. Good for a cliffhanger. A ! shows if it lands on a left-hand page.']].map(([v, n, t]) => `<button role="radio" data-a="want" data-v="${v}" class="${want === v ? 'on' : ''}" aria-checked="${want === v}" title="${esc(t)}">${n}</button>`).join('')}</div>`;
-    const sideNow = `${itemLabel(e)} is on ${sideWord(e.side)} now.${!it.want && bigOn ? ' Big moments want a left-hand page unless you pick a side.' : ''}${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''}`;
-    const tip = `Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Key at the top hides the explanations under each mark.' : ' Key at the top shows an explanation under each mark.'}`;
+    const sideNow = `Which side this page wants. ${itemLabel(e)} is on ${sideWord(e.side)} now.${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''} Left suits a reveal, since readers see it right after they turn. Right suits a cliffhanger, the last thing before the turn.`;
+    const tip = `Tap a mark to put it on this page, and tap it again to take it off. A page has one mark at a time.${keyOn ? ' Hide what the signs mean, above the board, hides the explanations under each mark.' : ' What the signs mean, above the board, shows an explanation under each mark.'}`;
     return `<div class="in">${head}<div class="barbody"><div class="mgrid">
       <div class="outkey${keyOn ? ' desc' : ''}" role="group" aria-label="Marks" title="${esc(tip)}">${marks}</div>
       <div class="mside">${sure}
-        <div class="mrow"><span class="mlab" title="A big moment is a reveal or a turn the reader shouldn't see coming">Page turn</span>${bigBtn}</div>
         <div class="mrow"><span class="mlab" title="${esc(sideNow)}">Side</span>${sideSeg}</div>
         ${linkRowsHTML(L, e)}
       </div></div></div></div>`;
@@ -3333,6 +3374,7 @@ function applyZoom() {
 }
 function render() {
   $('#hdr').innerHTML = header();
+  sendDotSoon();
   $('#main').innerHTML = body();
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
   bar.innerHTML = html; bar.hidden = !html;
@@ -3361,7 +3403,6 @@ let keyOn = lsGet('thumbthumb-key') !== '0';
 const SHOWS = [
   ['bar', 'Percent done', 'How far along each page is in the tracker, at the bottom of the page. It stays gray until you pick the page. Then tap it to open the page in the tracker.'],
   ['dots', 'Stage dots', 'One dot for each stage in the tracker, on every page, with a picture or without. When the pages are small, the dots show only on the picked page and the page you point at.'],
-  ['big', 'Big moments', "The orange burst on big moments, from the tracker or set here, and the ! on a big moment that lands on a right-hand page. A ! for a side you picked yourself always shows."],
   ['vers', 'Version tags', 'The small v2 tag on a page that has more than one version.'],
   ['was', 'Moved tags', 'The was 4 tag on a page that moved away from its neighbors in the tracker\'s order.']
 ];
@@ -4860,21 +4901,20 @@ const A = {
   'sel': el => { const id = el.dataset.id; sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
   'sel-ghost': el => { const at = +el.dataset.k; sel = sel && sel.kind === 'ghost' && sel.at === at ? null : { kind: 'ghost', at }; render(); },
   'desel': () => { sel = null; render(); },
-  'key-toggle': () => { keyOn = !keyOn; lsSet('thumbthumb-key', keyOn ? '1' : '0'); render(); toast(keyOn ? 'The key is on, with explanations under each mark' : 'The key and the explanations are off. Key at the top turns them back on.'); },
+  'key-toggle': () => { keyOn = !keyOn; lsSet('thumbthumb-key', keyOn ? '1' : '0'); render(); toast(keyOn ? 'The key is on, with explanations under each mark' : 'The key and the explanations are off. What the signs mean, above the board, brings them back.'); },
   'add-menu': () => { ui.addMenu = !ui.addMenu; render(); },
   'bar-fold': () => { barFold = !barFold; lsSet('thumbthumb-barfold', barFold ? '1' : '0'); render(); if (!barFold) keepSelInView(); },
   'zoom-in': () => setZoom(B.zoom + 0.08),
   'zoom-out': () => setZoom(B.zoom - 0.08),
   'show-bar': () => toggleShow('bar'),
   'show-dots': () => toggleShow('dots'),
-  'show-big': () => toggleShow('big'),
   'show-vers': () => toggleShow('vers'),
   'show-was': () => toggleShow('was'),
   'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
   'set-close': () => closeOver(),
   'send-open': () => openSend(),
-  'sync-toggle': () => { if (!lsGet(TOKEN_KEY)) return; const on = lsGet(SYNC_ON) !== '1'; lsSet(SYNC_ON, on ? '1' : '0'); syncErr = ''; renderSet(); if (on) syncNow(); toast(on ? 'Sync is on for this device' : 'Sync is off for this device. Your boards stay here.'); },
+  'sync-toggle': () => { if (!lsGet(TOKEN_KEY)) return; const on = lsGet(SYNC_ON) !== '1'; lsSet(SYNC_ON, on ? '1' : '0'); syncErr = ''; renderSet(); syncDot(); if (on) syncNow(); toast(on ? 'Sync is on for this device' : 'Sync is off for this device. Your boards stay here.'); },
   'sync-now': () => syncNow(),
   'sync-check': () => syncCheckAccess(),
   'sync-both': () => syncResolve('both'),
@@ -4976,12 +5016,6 @@ const A = {
     markMay = may; lsSet('thumbthumb-markmay', may ? '1' : '0');
     if (it && MARKS[it.st] && !!it.may !== may) change(() => { if (may) it.may = true; else delete it.may; }, `Marked ${markName(it.st, may)}${may ? ', as a maybe' : ''}`);
     else render();
-  },
-  'big-toggle': () => {
-    const it = selItem();
-    if (!it || bigFromTracker(it)) return;
-    const on = !it.big;
-    change(() => { if (on) it.big = true; else delete it.big; }, on ? 'Made it a big moment. It wants a left-hand page unless you pick a side.' : 'It is not a big moment anymore');
   },
   'want': el => {
     const it = selItem(), v = el.dataset.v;
@@ -5345,6 +5379,37 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 // Asks the browser to keep this site's storage, since boards and pictures live only here until syncing comes.
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Holding a button for half a second on a touch screen shows what it does, in a bubble. A touch screen never shows
+// the explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. Pages on the
+// board, the drawing area and sliders keep their own press-and-hold.
+(() => {
+  let timer = 0, bubble = null, held = null, sx = 0, sy = 0;
+  const hide = () => { clearTimeout(timer); if (bubble) { bubble.remove(); bubble = null; } };
+  document.addEventListener('pointerdown', e => {
+    hide(); held = null;
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const el = e.target.closest && e.target.closest('[title]');
+    if (!el || !el.title || el.closest('.tile, #edstage, input, textarea, select, .pg, .fliphero')) return;
+    sx = e.clientX; sy = e.clientY;
+    timer = setTimeout(() => {
+      held = el;
+      bubble = document.createElement('div');
+      bubble.className = 'holdtip'; bubble.setAttribute('role', 'tooltip'); bubble.textContent = el.title;
+      document.body.appendChild(bubble);
+      const r = el.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
+      const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+      bubble.style.left = x + 'px';
+      bubble.style.top = (r.top - h - 10 >= 8 ? r.top - h - 10 : Math.min(r.bottom + 10, innerHeight - h - 8)) + 'px';
+    }, 500);
+  }, true);
+  document.addEventListener('pointermove', e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(timer); }, true);
+  document.addEventListener('pointerup', () => { clearTimeout(timer); if (held) setTimeout(hide, 2600); }, true);
+  document.addEventListener('pointercancel', () => clearTimeout(timer), true);
+  // On window, so it runs before the app's own click handling on the document.
+  window.addEventListener('click', e => { if (held && e.target.closest && e.target.closest('[title]') === held) { e.preventDefault(); e.stopImmediatePropagation(); held = null; } }, true);
+  document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
+  window.addEventListener('scroll', hide, true);
+})();
 window.__thumbthumb = { get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>

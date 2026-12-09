@@ -627,6 +627,9 @@ a.btn{text-decoration:none;color:var(--ink)}
 /* undo, bottom corner */
 #undo{position:fixed;right:14px;bottom:calc(88px + var(--safe-b));z-index:55;display:none;align-items:center;gap:6px;padding:8px 16px 8px 11px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);cursor:pointer}
 #undo.show{display:flex;animation:fade .2s ease}
+/* Holding a button on a touch screen shows its explanation in this bubble. */
+.holdtip{position:fixed;z-index:200;max-width:min(330px,calc(100vw - 16px));padding:9px 12px;font-size:14px;line-height:1.4;color:#fff;background:#3d2b56;border-radius:12px;box-shadow:0 4px 14px rgba(61,43,86,.3);pointer-events:none}
+button,a,[role="tab"],[role="radio"],[role="switch"]{-webkit-touch-callout:none}
 #undo svg{width:21px;height:21px}
 #undo:active{transform:translate(2px,2px);box-shadow:none}
 .sheet-open #undo{bottom:calc(14px + var(--safe-b))}
@@ -2337,11 +2340,10 @@ const ttLink = iss => (iss.pages && !sync.viewOnly ? `<a class="card ttlink" hre
 // A short label for an extras page, like Comp 2, the way the book map and the sheets show it.
 function xpLab(iss, x) { const t = ptype(x.type), nm = xpName(iss, x), k = nm === x.name ? '' : nm.slice(x.name.length).trim(); return (t && t.short ? t.short : mapLabel(x.name)) + (k ? ' ' + k : ''); }
 const shortSlot = id => ({ fc: 'Cover', ifc: 'Inside cover', title: 'Title', blank: 'Insert', letter: 'Letter', ins4: 'Insert', ibc: 'Inside cover', bc: 'Back' }[id] || 'Cover');
-// On a page's own sheet: which side it lands on, and the big moment switch.
+// On a page's own sheet: which side it lands on. Which side a page wants is set in ThumbThumb's Marks tab.
 function turnSec(iss, i) {
-  const p = iss.pg[i], side = pageSide(iss, i);
-  return psec('turn', 'Page turn', `<p class="fine" style="margin-top:2px">${side === 'l' ? `Page ${i + 1} is a left-hand page. Readers see it right after turning, so it's a good spot for a big moment.` : `Page ${i + 1} is a right-hand page. Readers see it at the same time as the page on its left, so a big moment here can get spotted early.`}</p>
-    <div class="toggles">${tg('big-toggle', !!p.big, 'Big moment on this page', '', 'Like a reveal. ThumbThumb puts a star on it, and a warning when it lands on a right-hand page.')}</div>`, p.big ? 'Big moment' : side === 'l' ? 'Left page' : 'Right page');
+  const side = pageSide(iss, i);
+  return psec('turn', 'Page turn', `<p class="fine" style="margin-top:2px">${side === 'l' ? `Page ${i + 1} is a left-hand page. Readers see it right after turning, so it suits a reveal.` : `Page ${i + 1} is a right-hand page. Readers see it at the same time as the page on its left, so it suits a cliffhanger more than a reveal.`} You can pick which side a page wants in ThumbThumb's Marks tab.</p>`, side === 'l' ? 'Left page' : 'Right page');
 }
 function fxCard(iss) {
   if (!iss.pages) return '';
@@ -4577,7 +4579,6 @@ const A = {
     if (skipped(p, s)) { toast(`${s.name} is marked as not needed on this page. You can change that just below.`, 1); return; }
     setStage(iss, ui.sheet.p, s.id, !sDone(p, s));
   },
-  'big-toggle': () => { const iss = curIss(), p = ui.sheet && iss && iss.pg[ui.sheet.p]; if (!p) return; if (p.big) delete p.big; else p.big = true; commit(); },
   'nowc-toggle': () => { const iss = curIss(), p = ui.sheet && iss && iss.pg[ui.sheet.p]; if (!p) return; if (p.nowc) delete p.nowc; else p.nowc = true; commit(); },
   'skip-toggle': el => {
     const iss = curIss(), i = ui.sheet.p, p = iss.pg[i], s = stageById(el.dataset.s), st = enabled();
@@ -5621,6 +5622,37 @@ else {
   if (sync.token) syncPull(true).then(ttStart, ttStart); else ttStart();
 }
 takeJump();
+// Holding a button for half a second on a touch screen shows what it does, in a bubble. A touch screen never shows
+// the explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. Pages on the
+// board, the drawing area and sliders keep their own press-and-hold.
+(() => {
+  let timer = 0, bubble = null, held = null, sx = 0, sy = 0;
+  const hide = () => { clearTimeout(timer); if (bubble) { bubble.remove(); bubble = null; } };
+  document.addEventListener('pointerdown', e => {
+    hide(); held = null;
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const el = e.target.closest && e.target.closest('[title]');
+    if (!el || !el.title || el.closest('.tile, #edstage, input, textarea, select, .pg, .fliphero')) return;
+    sx = e.clientX; sy = e.clientY;
+    timer = setTimeout(() => {
+      held = el;
+      bubble = document.createElement('div');
+      bubble.className = 'holdtip'; bubble.setAttribute('role', 'tooltip'); bubble.textContent = el.title;
+      document.body.appendChild(bubble);
+      const r = el.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
+      const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+      bubble.style.left = x + 'px';
+      bubble.style.top = (r.top - h - 10 >= 8 ? r.top - h - 10 : Math.min(r.bottom + 10, innerHeight - h - 8)) + 'px';
+    }, 500);
+  }, true);
+  document.addEventListener('pointermove', e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(timer); }, true);
+  document.addEventListener('pointerup', () => { clearTimeout(timer); if (held) setTimeout(hide, 2600); }, true);
+  document.addEventListener('pointercancel', () => clearTimeout(timer), true);
+  // On window, so it runs before the app's own click handling on the document.
+  window.addEventListener('click', e => { if (held && e.target.closest && e.target.closest('[title]') === held) { e.preventDefault(); e.stopImmediatePropagation(); held = null; } }, true);
+  document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
+  window.addEventListener('scroll', hide, true);
+})();
 window.__cbp = { get state() { return state; }, sync, gdoc, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };
 })();
 </script>
