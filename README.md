@@ -504,6 +504,17 @@ as:
     explanations to show yet.
   - On an iPad, Sketch & Edit's notes sit at the bottom of the page area
     instead of over the top of the page.
+  - Her Sketch & Edit notes the next morning: picking a mark or drawing a
+    shape around marks brings them to the front (`edPickFront`, one undo
+    step), and a lifted piece of the picture goes in front too, with its
+    white cover left at the back (`area.lift.cover`). To the front and To
+    the back work on a whole shape, in Box select, Point lasso and Move
+    (`edPickedIds`, `edRestack`). Deselect floats at the bottom middle
+    whenever something is picked (`.eddesel`), replacing "Let go of the
+    shape". Layers fold up (`thumbthumb-layfold`). Make it a spread sits in
+    the top bar next to the version on an iPad or computer, and stays in
+    the Page group on a phone. The mark chip reads "Marked as: ...". The
+    bar's Sketch & Edit button is the biggest one there.
   - Her No answers: Copy page stays, the two spread buttons stay as they
     are, empty stars and hearts stay, and the "What's it for?" labels stay.
   - `test42.mjs` covers this round.

@@ -437,6 +437,15 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .tg[disabled]{opacity:.55;cursor:default}
+/* Deselect floats at the bottom middle of the page area whenever something is picked. */
+.eddesel{position:absolute;left:50%;bottom:calc(16px + var(--safe-b));z-index:6;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:9px 18px 9px 13px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:0 4px 0 rgba(61,43,86,.18);cursor:pointer}
+.eddesel svg{width:18px;height:18px}
+.eddesel[hidden]{display:none}
+.edspread{white-space:nowrap}
+@media (max-width:699px){.eddesel{bottom:calc(var(--edbarh,150px) + 12px)}.edspread span,.edmark .mkas{display:none}}
+/* The bar's Sketch & Edit button is the biggest one there. */
+#bar .barbody .act.draw{padding:11px 20px 11px 15px;font-size:17px;font-weight:750;border-width:3px}
+#bar .barbody .act.draw svg{width:26px;height:26px}
 .sendbtn.waiting{background:var(--bluepale)}
 .sendbtn,.setbtn{position:relative}
 .sdot{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-style:normal;font-weight:750;line-height:16px;text-align:center;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
@@ -747,6 +756,12 @@ span.linkchain{cursor:default}
   .edlaylist .lbtn{width:30px;height:30px}
   .edlaylist .lbtn svg{width:20px;height:20px}
   .edbox .edtool{width:100%;min-width:0}
+  button.edboxhead{width:100%;background:none;border:0;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+  .edboxhead svg{width:16px;height:16px;margin-left:auto;transition:transform .15s}
+  .edbox.shut .edboxhead svg{transform:rotate(-90deg)}
+  .edbox.shut{padding-bottom:3px}
+  .edbox.shut .edlaylist,.edlaylist[hidden]{display:none}
+  .edboxhead .ldot{width:9px;height:9px;background:var(--hot);border:2px solid var(--ink);border-radius:50%}
   .edside .edopts .swatches{display:grid;grid-template-columns:repeat(4,32px);gap:9px}
   .edside .edopts .tbtn{justify-content:flex-start}
   .edside .edhint{font-size:13.5px;line-height:1.35}
@@ -4017,21 +4032,21 @@ function edBuild() {
   const wide = ed.wide = edWide();
   const tools = TOOL_GROUPS.filter(t => !(wide && t[0] === 'pick')).map(edGroupHTML).join('');
   const mk = MARKS[it.st];
-  const spreadBtn = `<button class="edtool pagetool" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
+  const layFold = lsGet('thumbthumb-layfold') === '1';
+  const spreadBtn = `<button class="tbtn edspread" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
   const pageTools = wide ? '' : `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
       <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="The page itself: lock or hide kinds of marks, and make the page a spread. Tap to fold these up or open them again."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
-      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn}</div></div>`;
+      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}</div></div>`;
   const right = !wide ? '' : `<div class="edbar edside edright">
       <div class="edtools">${edGroupHTML(TOOL_GROUPS.find(t => t[0] === 'pick'))}</div><div class="edopts edopts2"></div>
-      <section class="edbox" style="--gc:#c9b8ff" aria-label="Layers"><div class="edboxhead" title="Lock a kind of mark so it can't be picked, moved or rubbed out by accident, or hide it here while you work on the rest. The board still shows everything. These are kinds of marks, not a stack: To the front and To the back change what sits on top."><i class="gdot"></i><b>Layers</b></div><ul class="edlaylist"></ul></section>
-      <section class="edbox" style="--gc:#c9b8ff" aria-label="Page"><div class="edboxhead" title="The page itself"><i class="gdot"></i><b>Page</b></div>${spreadBtn}</section>
+      <section class="edbox${layFold ? ' shut' : ''}" style="--gc:#c9b8ff" aria-label="Layers"><button class="edboxhead" data-a="ed-layfold" aria-expanded="${!layFold}" title="Layers: lock a kind of mark so it can't be picked, moved or rubbed out by accident, or hide it here while you work on the rest. The board still shows everything. These are kinds of marks, not a stack: To the front and To the back change what sits on top. Tap to fold Layers up or open them again."><i class="gdot"></i><b>Layers</b><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i>${ICON.caret}</button><ul class="edlaylist"${layFold ? ' hidden' : ''}></ul></section>
     </div>`;
   $('#ed').innerHTML = `<div class="edtop">
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Go to the page before this one, still in Sketch &amp; Edit (Page Up)">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Go to the page after this one, still in Sketch &amp; Edit (Page Down)">${ICON.right}</button>
-      <span class="edgap"></span>${mk ? `<span class="edmark${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}
+      <span class="edgap"></span>${mk ? `<span class="edmark${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span><small class="mkas">Marked as: </small>${esc(markName(it.st, it.may))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}${wide ? spreadBtn : ''}
       <button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="Undo: takes back the last thing you drew, moved or deleted on this page (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="Redo: puts back what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
     </div>
@@ -4039,6 +4054,7 @@ function edBuild() {
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
     ${right}</div>
+    <button class="eddesel" data-a="ed-unselect" hidden title="Deselect: let go of what's picked. Anything you moved stays where it is (Escape).">${ICON.close}Deselect</button>
     <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
@@ -4098,21 +4114,24 @@ function edTools() {
   if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]}. The [ and ] keys change the size too."><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color};opacity:${OPACS[ed.opac][0]}` : ''}"></i></button>`).join('')}</div>`;
   const areaIn = ed.area && ed.area.closed;
   if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
-    : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span><button class="tbtn ghost" data-a="ed-unselect" title="Let go of the shape. Anything you moved stays where it is.">${ICON.close}Let go of the shape</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
+    : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${edOrderBtns()}<button class="tbtn ghost" hidden data-a="ed-unselect" title="Let go of the shape. Anything you moved stays where it is.">${ICON.close}Let go of the shape</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
   if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
   if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
   if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
-    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span><button class="tbtn" data-a="ed-copy" title="Copy what's inside the shape, picture and drawing both, so you can paste it on this page or any other (Ctrl or Cmd + C)">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button><button class="tbtn ghost" data-a="ed-unselect" title="Let go of the shape without changing anything">${ICON.close}Clear</button>`;
+    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span><button class="tbtn" data-a="ed-copy" title="Copy what's inside the shape, picture and drawing both, so you can paste it on this page or any other (Ctrl or Cmd + C)">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button>${edOrderBtns()}<button class="tbtn ghost" hidden data-a="ed-unselect" title="Let go of the shape without changing anything">${ICON.close}Clear</button>`;
     else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
   if (edClip && ['sel', 'lasso', 'move'].includes(ed.tool)) html += `<button class="tbtn blue" data-a="ed-paste" title="Paste the piece you copied or cut onto this page. You can move it, size it and turn it after (Ctrl or Cmd + V).">${edIcon.paste}Paste</button>`;
+  const desel = $('#ed .eddesel');
+  if (desel) desel.hidden = !(ed.sel || (ed.area && (ed.area.closed || ed.area.p.length > 2)));
   const onRight = !!ed.els.opts2 && ['sel', 'lasso', 'move', 'hand'].includes(ed.tool);
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
 }
+const edOrderBtns = () => `<button class="tbtn" data-a="ed-front" title="Bring what's picked in front of everything else on the page. Picking something brings it to the front already, so this is for after To the back.">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send what's picked behind everything else on the page. The picture always stays underneath.">${edIcon.back}To the back</button>`;
 const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', wpoly: 'White shape', box: 'Panel box', line: 'Panel line', text: 'Text', img: 'Pasted piece' };
 // The layers panel: each kind of mark with its hide and lock buttons, and how many of them this page has.
 function edLayers() {
@@ -4271,15 +4290,39 @@ function edMakeSpread(side) {
   toast(joinSay(joinSay(side === 'r' ? 'Made it a spread, with this page on the right. The left page starts blank.' : 'Made it a spread, with this page on the left. The right page starts blank.', lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb)));
 }
 // Bring to the front and send to the back: the drawing's order on the page is the order it's drawn in.
+// What's picked: one mark, or every mark that moves with a shape you drew around part of the page.
+function edPickedIds(it) {
+  const list = it.ed || [], a = ed.area;
+  if (a && a.closed) return (a.lift ? a.lift.ids : list.filter(m => markFree(m) && edInside(m, a.p)).map(m => m.id)).filter(id => list.some(m => m.id === id));
+  return ed.sel && list.some(m => m.id === ed.sel) ? [ed.sel] : [];
+}
+// Moves the given marks to the front, or to the back (just over a lifted piece's white cover), keeping their own order.
+// Returns false when they're there already.
+function edRestack(it, ids, front) {
+  const list = it.ed || [], set = new Set(ids), mine = list.filter(m => set.has(m.id)), rest = list.filter(m => !set.has(m.id));
+  if (!mine.length) return false;
+  let next;
+  if (front) next = rest.concat(mine);
+  else { const cover = ed.area && ed.area.lift && ed.area.lift.cover, ci = cover ? rest.findIndex(m => m.id === cover) : -1; next = rest.slice(0, ci + 1).concat(mine, rest.slice(ci + 1)); }
+  if (next.every((m, i) => m === list[i])) return false;
+  it.ed = next;
+  return true;
+}
+// Picking something brings it to the front, so you can see all of it while you move it. To the back sends it behind.
+function edPickFront(it, ids) {
+  const was = JSON.stringify(it.ed || []);
+  if (!edRestack(it, ids, true)) return;
+  edPushRaw(it, was);
+  edSave();
+}
 function edOrder(front) {
   const it = edItem();
-  if (!it || !ed.sel) return;
-  const list = it.ed || [], k = list.findIndex(x => x.id === ed.sel);
-  if (k < 0) return;
-  if (front ? k === list.length - 1 : k === 0) { toast(front ? "It's already in front of everything else." : "It's already behind everything else."); return; }
-  edPush(it);
-  const [m] = list.splice(k, 1);
-  if (front) list.push(m); else list.unshift(m);
+  if (!it) return;
+  const ids = edPickedIds(it);
+  if (!ids.length) return;
+  const was = JSON.stringify(it.ed || []);
+  if (!edRestack(it, ids, front)) { toast(front ? "It's already in front of everything else." : "It's already behind everything else."); return; }
+  edPushRaw(it, was);
   edSave(); edInk();
   toast(front ? 'Brought it to the front' : 'Sent it to the back. The picture is still underneath.');
 }
@@ -4297,6 +4340,7 @@ function edAreaBox(it, a) {
   return bb;
 }
 function edAreaReady() {
+  { const it = edItem(), a = ed.area; if (it && a && a.closed && !a.fronted) { a.fronted = true; edPickFront(it, edPickedIds(it)); } }
   const it = edItem(), a = ed.area;
   if (!it || !a || !a.closed || a.prep) return;
   if (!(it.pic || it.pic2)) { a.prep = { state: 'none' }; return; }
@@ -4356,8 +4400,11 @@ function edLiftPic(it, area, a) {
   const bb = prep.bb, rect = area.kind === 'rect';
   const made = normEdits([rect ? { t: 'wr', x: bb.x, y: bb.y, w: bb.w, h: bb.h } : { t: 'wpoly', p: prep.poly.map(v => Math.round(v * 10) / 10) }, { t: 'img', pic: prep.rec.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, r: 0 }]);
   if (made.length < 2) return;
-  const piece = made[1], list = it.ed || [];
-  it.ed = made.concat(list);
+  const cover = made[0], piece = made[1], list = [cover].concat(it.ed || []);
+  const firstMoving = Math.min(...area.lift.ids.map(id => list.findIndex(m => m.id === id)).filter(i => i >= 0), list.length);
+  list.splice(firstMoving, 0, piece);
+  it.ed = list;
+  area.lift.cover = cover.id;
   area.lift.ids.push(piece.id);
   a.orig.set(piece.id, JSON.parse(JSON.stringify(piece)));
   // The piece catches up with however far the shape has moved already.
@@ -4459,6 +4506,7 @@ function edStartAct(e, tool) {
     }
     const hit = edHit(it, p.x, p.y);
     ed.sel = hit ? hit.id : null;
+    if (hit && ed.sel) edPickFront(it, [hit.id]);
     edInk(); edTools();
     if (hit) ed.act = { kind: 'drag', pid: e.pointerId, id: hit.id, orig: JSON.parse(JSON.stringify(hit)), x: p.x, y: p.y, pushed: false, t0: Date.now() };
   }
@@ -4640,7 +4688,7 @@ function edAreaSVG() {
     (a.p.length > 2 ? `<circle cx="${a.p[a.p.length - 2]}" cy="${a.p[a.p.length - 1]}" r="${6 / z}" fill="#fff" stroke="${INKC}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : '');
 }
 function edCloseLasso() { const a = ed.area; if (!a || a.kind !== 'poly' || a.p.length < 6) return; a.closed = true; ed.act = null; edAreaReady(); edInk(); edTools(); }
-function edUnselect() { ed.area = null; edInk(); edTools(); }
+function edUnselect() { ed.area = null; ed.sel = null; edInk(); edTools(); }
 // The copy is the part of the page as it looks: the picture and the drawing, cut to the shape, with nothing behind
 // it. It's saved as a picture on this device, so pasting it anywhere keeps the page light.
 let edClip = (() => {
@@ -5121,6 +5169,7 @@ const A = {
   'ed-cut': () => edCopy(true),
   'ed-whiteout': () => edWhiteout(),
   'ed-unselect': () => edUnselect(),
+  'ed-layfold': () => { const shut = lsGet('thumbthumb-layfold') !== '1'; lsSet('thumbthumb-layfold', shut ? '1' : '0'); const box = $('#ed .edright .edbox'), list = $('#ed .edlaylist'), h = $('#ed .edright [data-a="ed-layfold"]'); if (box) box.classList.toggle('shut', shut); if (list) list.hidden = shut; if (h) h.setAttribute('aria-expanded', String(!shut)); },
   'ed-close-lasso': () => edCloseLasso(),
   'ed-paste': () => edPaste(),
   // ---- pictures ----

@@ -185,9 +185,11 @@ async function addPictures(page, files) {
   await click(page, '#ed [data-a="ed-tool"][data-v="move"]'); await W(page);
   const firstId = (await marks())[0].id;
   await tap(500, 318);
+  m = await marks();
+  ok('picking a mark brings it to the front', m[m.length - 1].id === firstId);
   await click(page, '#ed [data-a="ed-front"]'); await W(page);
   m = await marks();
-  ok('To the front puts it on top', m[m.length - 1].id === firstId);
+  ok('To the front keeps it on top', m[m.length - 1].id === firstId);
   await click(page, '#ed [data-a="ed-back"]'); await W(page);
   ok('To the back puts it underneath', (await marks())[0].id === firstId);
   await page.keyboard.press('Escape'); await W(page);
@@ -200,7 +202,8 @@ async function addPictures(page, files) {
   await drag([[400, 800], [480, 880], [500, 900]], 8);
   const after = await marks();
   ok('dragging inside a picked box moves the marks in it together', inBox.length === 2 && inBox.every(id => { const a = before.find(x => x.id === id), z = after.find(x => x.id === id); return Math.abs(z.p[0] - a.p[0] - 100) < 2 && Math.abs(z.p[1] - a.p[1] - 100) < 2; }));
-  ok('the picture in the box comes along as a piece, with white left behind', after[0].t === 'wr' && after[1].t === 'img' && Math.abs(after[1].x - 250) < 2, after.slice(0, 2));
+  const piece = after.find(m => m.t === 'img');
+  ok('the picture in the box comes along as a piece in front, with white left behind at the back', after[0].t === 'wr' && piece && after.indexOf(piece) > 0 && Math.abs(piece.x - 250) < 2, after.map(m => m.t));
   await page.keyboard.press('Control+z'); await W(page, 300);
   ok('one undo puts it all back', JSON.stringify((await marks()).map(x => x.id)) === JSON.stringify(before.map(x => x.id)));
   await page.keyboard.press('Escape'); await W(page);

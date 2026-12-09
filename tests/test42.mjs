@@ -76,6 +76,52 @@ async function hold(page, sel, ms) {
   await page.keyboard.press('Escape'); await W(page, 300);
   await ctx.close();
 }
+// Sketch & Edit: picked things come to the front, front and back with a shape, Deselect at the bottom middle, Layers fold,
+// Make it a spread by the version, and the mark says Marked as. Plus a bigger Sketch & Edit button in the bar.
+{
+  const { ctx, page } = await context({ ...devices['iPad Pro 11 landscape'], deviceScaleFactor: 1 });
+  await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
+  await page.evaluate(async () => { const B = window.__thumbthumb.board, it = B.items[2]; it.st = 'fix'; it.ed = [0, 1, 2].map(i => ({ id: 'm' + i, t: 'pen', c: '#000', s: 14, p: [150 + i * 250, 300, 250 + i * 250, 500, 300 + i * 250, 320] })); await window.__thumbthumb.saveNow(); });
+  await page.reload(); await W(page, 900);
+  await page.locator(`#board .tile.story[data-id="${(await Bd(page)).items[2].id}"]`).click(); await W(page, 300);
+  await page.locator('#bar [data-a="bartab"][data-v="art"]').click(); await W(page, 200);
+  const big = await page.locator('#bar [data-a="draw"]').boundingBox(), small = await page.locator('#bar [data-a="new-pic"], #bar [data-a="pic-add"], #bar .act:not(.draw)').first().boundingBox();
+  ok("the bar's Sketch & Edit button is the biggest one", big.height > small.height + 6 && big.width > small.width, { big, small });
+  await page.locator('#bar [data-a="draw"]').click(); await W(page, 900);
+  ok('the mark says Marked as', /^Marked as: Needs work$/.test((await page.locator('#ed .edtop .edmark > span').first().textContent()).trim()));
+  ok('Make it a spread sits up top, next to the version', await page.locator('#ed .edtop .verpick + [data-a="ed-spread"]').count() === 1);
+  const at = (x, y) => page.evaluate(([x, y]) => { const e = window.__thumbthumb.ed, r = e.els.stage.getBoundingClientRect(); return { x: r.left + e.view.tx + x * e.view.z, y: r.top + e.view.ty + y * e.view.z }; }, [x, y]);
+  const marks = () => page.evaluate(() => (window.__thumbthumb.board.items.find(i => i.id === window.__thumbthumb.ed.id).ed || []).map(m => m.id).join(','));
+  await page.locator('#ed [data-a="ed-tool"][data-v="move"]').click(); await W(page);
+  const a = await at(150, 300); await page.mouse.click(a.x, a.y); await W(page, 200);
+  ok('picking a mark brings it to the front', await marks() === 'm1,m2,m0');
+  ok('Deselect shows at the bottom middle while something is picked', await page.locator('#ed .eddesel').isVisible() && await (async () => { const b = await page.locator('#ed .eddesel').boundingBox(), v = page.viewportSize(); return Math.abs(b.x + b.width / 2 - v.width / 2) < 4 && b.y > v.height - 90; })());
+  await page.locator('#ed [data-a="ed-undo"]').click(); await W(page, 200);
+  ok('Undo puts the order back', await marks() === 'm0,m1,m2');
+  await page.locator('#ed .eddesel').click(); await W(page, 200);
+  ok('Deselect lets go, and hides itself', await page.evaluate(() => !window.__thumbthumb.ed.sel) && await page.locator('#ed .eddesel').isHidden());
+  // a box around the first two strokes
+  await page.locator('#ed [data-a="ed-tool"][data-v="sel"]').click(); await W(page);
+  const b0 = await at(100, 250), b1 = await at(580, 560);
+  await page.mouse.move(b0.x, b0.y); await page.mouse.down(); await page.mouse.move(b1.x, b1.y, { steps: 6 }); await page.mouse.up(); await W(page, 400);
+  ok('a shape around marks brings them to the front, in their own order', await marks() === 'm2,m0,m1');
+  ok('the shape has To the front and To the back, and no Let go button in the list', await page.locator('#ed .edright [data-a="ed-front"]').isVisible() && await page.locator('#ed .edright [data-a="ed-back"]').isVisible() && !/Let go of the shape/.test(await page.locator('#ed .edright').textContent()));
+  await page.locator('#ed .edright [data-a="ed-back"]').click(); await W(page, 200);
+  ok('To the back sends everything in the shape behind', await marks() === 'm0,m1,m2');
+  await page.locator('#ed [data-a="ed-tool"][data-v="move"]').click(); await W(page);
+  ok('the Move tool keeps the shape, with front and back still there', await page.locator('#ed .edright [data-a="ed-front"]').isVisible() && await page.locator('#ed .eddesel').isVisible());
+  await page.locator('#ed .edright [data-a="ed-front"]').click(); await W(page, 200);
+  ok('To the front works while moving', await marks() === 'm2,m0,m1');
+  // Layers fold up, and stay folded
+  await page.locator('#ed [data-a="ed-layfold"]').click(); await W(page, 200);
+  ok('Layers fold up', await page.locator('#ed .edlaylist').isHidden() && await page.locator('#ed [data-a="ed-layfold"]').getAttribute('aria-expanded') === 'false');
+  await page.locator('#ed [data-a="ed-done"]').click(); await W(page, 400);
+  await page.locator('#bar [data-a="draw"]').click(); await W(page, 800);
+  ok('and stay folded next time', await page.locator('#ed .edlaylist').isHidden());
+  await page.locator('#ed [data-a="ed-layfold"]').click(); await W(page, 200);
+  ok('and open again', await page.locator('#ed .edlaylist li').count() === 6);
+  await ctx.close();
+}
 // sync dot
 {
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 }, { [KEY + '-github-key']: 'github_pat_' + 'C'.repeat(70), 'thumbthumb-sync': '1' });
