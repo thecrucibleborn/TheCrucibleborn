@@ -632,7 +632,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 .sheet-open #undo{bottom:calc(14px + var(--safe-b))}
 .panel{padding-bottom:calc(84px + var(--safe-b))}
 @media(min-width:700px){.sheet-open #undo{bottom:20px}.panel{padding-bottom:26px}}
-body.viewonly #undo{display:none!important}
+body.viewonly #undo,body.ttsheet #undo{display:none!important}
 #main{padding-bottom:calc(156px + var(--safe-b))}
 
 /* pop-up bits: notes, panel checks, skipped stages */
@@ -765,6 +765,26 @@ button.mb:active{transform:translate(1px,1px)}
 .notebar .end{margin-left:auto}
 .ttpage{gap:6px;padding-left:9px;background:var(--bluepale)}
 .ttpage svg{width:24px;height:24px;flex:none}
+/* Update flags from ThumbThumb: a blue circle on the page, a box on its card, and a list at the top of the Pages tab */
+.tti{width:16px;height:16px;flex:none}
+.pg .ttflag{position:absolute;right:-9px;bottom:-9px;z-index:2;display:grid;place-items:center;width:24px;height:24px;color:#fff;background:var(--bluedeep);border:2px solid var(--ink);border-radius:50%}
+.pg .ttflag .tti{width:15px;height:15px}
+.pg.flagged{box-shadow:0 0 0 3px var(--bluedeep),var(--sh)}
+.ttbox{margin:0 0 12px;padding:10px 12px;background:var(--bluepale);border:2px solid var(--ink);border-radius:14px}
+.ttboxhead{display:flex;align-items:center;gap:7px;font-size:16px}
+.ttboxhead .tti{width:20px;height:20px;padding:2px;color:#fff;background:var(--bluedeep);border:2px solid var(--ink);border-radius:50%;box-sizing:content-box}
+.ttbox ul{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.4}
+.ttcard{background:var(--bluepale)}
+.ttcard h3{display:flex;align-items:center;gap:8px}
+.ttcard h3 .tti{width:22px;height:22px;padding:2px;color:#fff;background:var(--bluedeep);border:2px solid var(--ink);border-radius:50%;box-sizing:content-box}
+.ttcard .ttn{min-width:24px;padding:0 7px;font-size:14px;line-height:22px;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:99px}
+.ttlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.ttlist li{display:flex;align-items:center;gap:8px}
+.ttopen{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 11px;font:inherit;text-align:left;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
+.ttopen b{font-weight:700}
+.ttopen span{font-size:14px;color:var(--ink2)}
+.ttsum{margin:4px 0 12px;padding-left:20px;line-height:1.45}
+.ttsum li+li{margin-top:5px}
 
 /* edit page */
 .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -1094,8 +1114,8 @@ function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; w
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about. Version 19 changes no data
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
-// reloads into the new layout.
-const SCHEMA = 19;
+// reloads into the new layout. Version 20 adds update flags from ThumbThumb (tt) on pages, covers, inserts and extras.
+const SCHEMA = 20;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1150,6 +1170,22 @@ function normCrop(c) {
   return o.w >= 0.05 && o.h >= 0.05 && o.x + o.w <= 1.0001 && o.y + o.h <= 1.0001 ? o : null;
 }
 const withPic = (o, src) => { const pic = normPic(src && src.pic); if (pic) { const c = normCrop(src.pic.crop); if (c) pic.crop = c; o.pic = pic; } return o; };
+// Version 20: an update flag from ThumbThumb. moved is the page's number in Clip Studio before it moved, new marks a page
+// ThumbThumb added, art a drawing changed there, cut a page taken off the board. It stays until she marks it done.
+function normTT(x) {
+  if (!x || typeof x !== 'object') return null;
+  const o = {};
+  const m = parseInt(x.moved, 10);
+  if (m >= 1 && m <= 400) o.moved = m;
+  if (x.new) o.new = 1;
+  if (x.art) o.art = 1;
+  if (x.cut) o.cut = 1;
+  if (!Object.keys(o).length) return null;
+  o.at = +x.at || 0;
+  o.lay = String(x.lay || '').slice(0, 60);
+  return o;
+}
+const withTT = (o, src) => { const t = normTT(src && src.tt); if (t) o.tt = t; return o; };
 function normPage(p) {
   p = p || {};
   const d = {};
@@ -1169,7 +1205,7 @@ function normPage(p) {
   // big: a big moment, like a reveal, for the page-turn planner. nowc: don't flag this page as wordy.
   if (p.big) out.big = true;
   if (p.nowc) out.nowc = true;
-  return out;
+  return withTT(out, p);
 }
 function normIssue(src, n) {
   const o = Object.assign(newIssue(n), src || {});
@@ -1188,7 +1224,7 @@ function normIssue(src, n) {
     const e = o.ex[k] || {};
     const c = {};
     if (e.c && typeof e.c === 'object') for (const j in e.c) if (e.c[j]) c[j] = true;
-    ex[k] = withPic({ s: clamp(parseInt(e.s, 10) || 0, 0, 2), h: Math.max(0, +e.h || 0), note: String(e.note || ''), c }, e);
+    ex[k] = withTT(withPic({ s: clamp(parseInt(e.s, 10) || 0, 0, 2), h: Math.max(0, +e.h || 0), note: String(e.note || ''), c }, e), e);
     // ov: this issue uses a different page in this spot (a Feedback page instead of the letter, say).
     if (e.ov && typeof e.ov === 'object') ex[k].ov = { type: e.ov.type ? String(e.ov.type) : null, name: String(e.ov.name || 'Page').slice(0, 60),
       items: (Array.isArray(e.ov.items) ? e.ov.items : []).filter(i => i && i.text).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done })) };
@@ -1196,11 +1232,11 @@ function normIssue(src, n) {
   o.ex = ex;
   const crop = normCrop(o.crop);
   if (crop) o.crop = crop; else delete o.crop;
-  o.xp = (Array.isArray(o.xp) ? o.xp : []).filter(x => x && x.id).slice(0, 200).map(x => withPic({
+  o.xp = (Array.isArray(o.xp) ? o.xp : []).filter(x => x && x.id).slice(0, 200).map(x => withTT(withPic({
     id: String(x.id), type: String(x.type || 'other'), name: String(x.name || 'Extra page').slice(0, 60),
     place: x.place === 'before' ? 'before' : 'after',
     items: (Array.isArray(x.items) ? x.items : []).filter(i => i && i.text).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done })),
-    s: clamp(parseInt(x.s, 10) || 0, 0, 2), h: Math.max(0, +x.h || 0), note: String(x.note || '') }, x));
+    s: clamp(parseInt(x.s, 10) || 0, 0, 2), h: Math.max(0, +x.h || 0), note: String(x.note || '') }, x), x));
   const ck = {};
   if (o.ck && typeof o.ck === 'object') for (const k in o.ck) if (o.ck[k]) ck[k] = true;
   o.ck = ck;
@@ -1214,6 +1250,8 @@ function normIssue(src, n) {
   o.target = /^\d{4}-\d{2}-\d{2}$/.test(o.target || '') ? o.target : '';
   o.notes = String(o.notes || '');
   o.inserts = o.inserts !== false;
+  // The last send from ThumbThumb this issue took in, so ThumbThumb knows it landed.
+  if (typeof o.ttSent !== 'string' || !/^[\w-]{1,40}$/.test(o.ttSent)) delete o.ttSent;
   // Version 15: the whole pasted script, a fingerprint of the text the pages were last updated from, and the notes
   // the script put in (so updating the pages swaps them instead of adding them twice).
   if (typeof o.script === 'string' && o.script.trim()) o.script = o.script.slice(0, 300000); else delete o.script;
@@ -2205,7 +2243,7 @@ function viewIssue(iss) {
   if (tab === 'print') body = countCard(iss, pm) + sheetsCard(iss, c) + paperCard(iss, c, pm) + copierCard(iss) + trimCard(iss) + guideLink();
   else if (tab === 'list') body = checklistCard(iss) + fxCard(iss) + notesCard(iss, S);
   else if (tab === 'script') body = gdocCard(iss) + scriptCard(iss);
-  else body = ttLink(iss) + storyCard(iss, S, pm) + bookCard(iss, c, pm, S) + issueTools(iss);
+  else body = ttCard(iss) + ttLink(iss) + storyCard(iss, S, pm) + bookCard(iss, c, pm, S) + issueTools(iss);
   return `${banner()}<section class="card hero">
       ${P.titles ? `<input class="title-in" data-f="title" data-i="${iss.n}" value="${esc(iss.title)}" placeholder="Add a title for Issue ${iss.n}" maxlength="80" enterkeyhint="done" aria-label="Issue title">` : ''}
       <div class="hero-top"><span class="status">${esc(statusText(iss, S))}</span><span class="pct-big">${fmtPct1(S.pct)}</span></div>
@@ -2347,11 +2385,12 @@ function pageTile(iss, p, i, st, f) {
   const fxOpen = p.fx.filter(x => !x.done).length, now = p.pn.length ? panelNow(p, st) : null, hit = f && !sDone(p, f);
   const pnGlyph = '<svg viewBox="0 0 10 13"><rect x=".8" y=".8" width="8.4" height="11.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.8 6.5h8.4M5 .8v5.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
   const ph = hexOf(colorsOf(iss).story);
-  return `<button class="pg${all ? ' done' : ''}${hit ? ' hit' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done">
+  const tt = p.tt && !sync.viewOnly;
+  return `<button class="pg${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
     <span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>
     <span class="num">${i + 1}</span>${last ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
     <span class="dots">${st.map(s => { if (skipped(p, s)) return '<i class="na"></i>'; const fs = sFrac(p, s); return `<i class="${fs >= 1 ? 'on' : fs > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length && !all ? `<span class="pncount" aria-hidden="true">${now ? `<i>${ICON[now.s.icon]}</i>${now.n}/${p.pn.length}` : `${p.pn.length}${pnGlyph}`}</span>` : ''}
-    ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}</button>`;
+    ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}${tt ? `<span class="ttflag" title="${esc('To update in Clip Studio: ' + ttShort(p.tt))}">${TT_ICON}</span>` : ''}</button>`;
 }
 function bookRow(iss, kind, id) {
   const c = colorsOf(iss);
@@ -2744,7 +2783,8 @@ async function addPic(d, file) {
     undo.hint = 'pic';
     if (ui.picBusy === key) ui.picBusy = null;
     commit();
-    if (old && old.path !== path) picDel(old);
+    // The old file stays on GitHub, so Undo and Go back in time can still show it. GitHub keeps every file in the
+    // branch's history anyway, so deleting it wouldn't save any space.
     toast(old ? 'Screenshot replaced' : 'Screenshot saved', 1);
   } catch (e) {
     const st = e && e.status;
@@ -3378,6 +3418,202 @@ function panelChunks(script) {
   return chunks;
 }
 
+/* ================= sent from ThumbThumb =================
+   ThumbThumb leaves a package in this browser (thumbthumb-send) and opens the tracker at #/p/<project>/i/<issue>/send.
+   After the first pull from GitHub, the tracker saves a checkpoint, puts the issue's pages in the board's order (new
+   pages get the ids ThumbThumb picked, and pages off the board stay at the end or go, as she chose), sets big moments,
+   update flags and the new screenshots (ThumbThumb already uploaded them), and adds an opening page if asked. Then it
+   leaves a note for ThumbThumb (thumbthumb-sent) and deletes the old screenshot files. */
+const TT_SEND = 'thumbthumb-send', TT_SENT = 'thumbthumb-sent';
+let ttWanted = /^#\/p\/[^/]+\/i\/\d+\/send\/?$/.test(location.hash);
+function ttPending() {
+  try { const p = JSON.parse(lsGet(TT_SEND) || 'null'); return p && p.v === 1 && typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p : null; } catch (e) { return null; }
+}
+const TT_ICON = '<svg class="tti" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// What a flag asks for, in full on the page's card and short in the list.
+function ttWhy(t, i) {
+  const out = [];
+  if (t.new) out.push('This page is new from ThumbThumb.');
+  if (t.moved) out.push(`It moved from page ${t.moved}${i != null ? ` to page ${i + 1}` : ''}.`);
+  if (t.art) out.push('Its drawing changed in ThumbThumb.');
+  if (t.cut) out.push(`It's off the board in ThumbThumb${t.lay ? `, in ${t.lay}` : ''}, so it waits at the end of the issue. Delete it here once you're sure.`);
+  return out;
+}
+const ttShort = t => [t.new ? 'new page' : '', t.moved ? `was page ${t.moved}` : '', t.art ? 'drawing changed' : '', t.cut ? 'off the board' : ''].filter(Boolean).join(', ');
+// The pages of an issue in the board's order. Returns what changed, for the summary.
+function ttChange(iss, pkg) {
+  const on = pkg.parts || {}, lay = String(pkg.lay || '').slice(0, 60), now = Date.now();
+  const sum = { order: false, moved: 0, added: 0, kept: 0, removed: 0, left: 0, flags: 0, big: 0, pics: 0, open: false, fill: 0 };
+  const before = storyPaper(iss), old = iss.pg.slice(), oldAt = new Map(old.map((p, i) => [p, i]));
+  const cuts = (Array.isArray(pkg.cut) ? pkg.cut : []).filter(c => c && typeof c.id === 'string');
+  const choice = new Map(cuts.map(c => [c.id, c.keep !== false])), keptBefore = new Set(cuts.filter(c => c.old && c.keep !== false).map(c => c.id));
+  const touched = new Set();
+  const setTT = (o, add, drop) => {
+    const t = Object.assign({}, o.tt || {});
+    (drop || []).forEach(k => delete t[k]);
+    Object.assign(t, add);
+    t.at = now; t.lay = lay;
+    const n = normTT(t);
+    if (n) { o.tt = n; touched.add(o); } else delete o.tt;
+  };
+  let pg = old;
+  const seen = new Set();
+  if (on.order && Array.isArray(pkg.order)) {
+    const byId = new Map(old.map(p => [p.id, p])), next = [];
+    for (const raw of pkg.order.slice(0, 400)) {
+      const id = okPageId(raw);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const hit = byId.get(id);
+      if (hit) next.push(hit);
+      else { next.push(Object.assign(newPage(), { id })); sum.added++; }
+    }
+    const tail = [];
+    for (const p of old) {
+      if (seen.has(p.id)) continue;
+      if (choice.has(p.id) && !choice.get(p.id)) { sum.removed++; continue; }
+      tail.push(p);
+      if (keptBefore.has(p.id)) continue;
+      if (choice.has(p.id)) sum.kept++; else sum.left++;
+    }
+    pg = next.concat(tail);
+    sum.order = true;
+    next.forEach((p, i) => { const was = oldAt.has(p) ? oldAt.get(p) : -1; if (was >= 0 && was !== i) sum.moved++; });
+  }
+  if (pg !== old) {
+    // Things kept by place follow their pages: the pace log, and the notes a pasted script put on each page.
+    const at = new Map(pg.map((p, i) => [p, i])), to = old.map(p => (at.has(p) ? at.get(p) : -1));
+    state.log.forEach(e => {
+      if (e.p !== P.id || e.i !== iss.n) return;
+      const m = /^p:(\d+):(.*)$/.exec(e.k);
+      if (!m || +m[1] >= to.length) return;
+      e.k = to[+m[1]] < 0 ? 'p:gone:' + m[2] : `p:${to[+m[1]]}:${m[2]}`;
+    });
+    if (iss.scriptIns && iss.scriptIns.pages) {
+      const np = {};
+      Object.keys(iss.scriptIns.pages).forEach(k => { const j = +k - 1; if (j >= 0 && j < to.length && to[j] >= 0) np[to[j] + 1] = iss.scriptIns.pages[k]; });
+      iss.scriptIns.pages = np;
+    }
+    iss.pg = pg;
+    iss.pages = pg.length;
+  }
+  if (on.open && pkg.open && okPageId(pkg.open.id) && !iss.xp.some(x => x.id === pkg.open.id)) {
+    // The opening page goes last among the extras before the story, right in front of page 1. It comes before the
+    // flags, so a drawing on it gets flagged too.
+    const x = { id: pkg.open.id, type: 'other', name: 'Opening page', place: 'before', items: [], s: 0, h: 0, note: '' };
+    iss.xp.splice(iss.xp.map(y => y.place).lastIndexOf('before') + 1, 0, x);
+    sum.open = true;
+  }
+  if (on.flags) {
+    // A move keeps the number the page had before its first unfinished move, so the flag matches Clip Studio's file.
+    if (sum.order) pg.forEach((p, i) => {
+      const was = oldAt.has(p) ? oldAt.get(p) : -1;
+      if (was < 0) { setTT(p, { new: 1 }); return; }
+      // A page an earlier send already kept at the end keeps whatever flag it has, so a Done stays done.
+      if (!seen.has(p.id) && choice.has(p.id)) { if (!keptBefore.has(p.id)) setTT(p, { cut: 1 }, ['moved']); return; }
+      if (!seen.has(p.id)) return;
+      const from = (p.tt && p.tt.moved) || was + 1;
+      if (from !== i + 1) setTT(p, { moved: from }, ['cut']);
+      else if (p.tt && (p.tt.moved || p.tt.cut)) setTT(p, {}, ['moved', 'cut']);
+    });
+    (Array.isArray(pkg.art) ? pkg.art : []).forEach(k => {
+      const o = typeof k !== 'string' ? null : k.startsWith('ex:') ? (P.extras.some(t => t.id === k.slice(3)) ? exOf(iss, k.slice(3)) : null) : k.startsWith('xp:') ? xpOf(iss, k.slice(3)) : iss.pg.find(p => p.id === k);
+      if (o) setTT(o, { art: 1 });
+    });
+  }
+  if (on.big) (Array.isArray(pkg.big) ? pkg.big : []).forEach(id => { const p = iss.pg.find(x => x.id === id); if (p && !p.big) { p.big = true; sum.big++; } });
+  if (on.pics && pkg.pics && typeof pkg.pics === 'object') Object.keys(pkg.pics).slice(0, 500).forEach(k => {
+    const np = normPic(pkg.pics[k]);
+    const o = !np ? null : k.startsWith('ex:') ? (P.extras.some(t => t.id === k.slice(3)) ? exOf(iss, k.slice(3)) : null) : k.startsWith('xp:') ? xpOf(iss, k.slice(3)) : iss.pg.find(p => p.id === k);
+    if (!o) return;
+    o.pic = np;
+    sum.pics++;
+  });
+  if (sum.order || sum.open) sum.fill = fillXp(iss, before);
+  sum.flags = touched.size;
+  iss.ttSent = pkg.id;
+  return sum;
+}
+// Waits for the checkpoint to reach GitHub, so it holds the issue as it was before the send.
+async function ttWaitCheckpoint(ms) {
+  const t0 = Date.now();
+  while ((sync.busy || sync.cpMsg) && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 200));
+}
+async function ttApply(pkg) {
+  const proj = state.projects.find(p => p.id === pkg.pid), iss = proj && proj.issues.find(x => x.id === pkg.iid);
+  if (!proj || !iss) {
+    lsSet(TT_SENT, JSON.stringify({ id: pkg.id, ok: false, at: Date.now() }));
+    lsDel(TT_SEND);
+    toast("ThumbThumb sent pages for an issue that isn't in the tracker anymore, so nothing changed", 2);
+    return;
+  }
+  if (sync.status === 'conflict') { toast('Pick which version of your progress to keep first. Then send again from ThumbThumb.', 2); return; }
+  if (P !== proj) useProject(proj.id);
+  ui.tt = { pkg, step: 'cp' };
+  openSheet({ type: 'ttsend', i: iss.n });
+  const cp = saveCheckpoint(`Before ThumbThumb's ${String(pkg.lay || 'layout').slice(0, 40)}`);
+  if (sync.token) await ttWaitCheckpoint(12000);
+  const sum = inProject(proj, () => ttChange(iss, pkg));
+  undo.hint = 'tt';
+  commit();
+  lsSet(TT_SENT, JSON.stringify({ id: pkg.id, ok: true, at: Date.now() }));
+  lsDel(TT_SEND);
+  ui.tt = { pkg, step: 'done', sum, cp, n: iss.n };
+  if (ui.sheet && ui.sheet.type === 'ttsend') renderSheet(false);
+}
+// Runs once the first pull is done, when ThumbThumb opened the tracker to send.
+function ttStart() {
+  if (!ttWanted || sync.viewOnly) return;
+  ttWanted = false;
+  const pkg = ttPending();
+  if (pkg) ttApply(pkg);
+}
+function sheetTTSend(iss) {
+  const t = ui.tt;
+  if (!t || !iss) return '';
+  const head = `<div class="sh-head"><span class="hspace"></span><h3>Sent from ThumbThumb<small>${esc(t.pkg.lay || 'A layout')} to Issue ${iss.n}</small></h3>${t.step === 'done' ? closeBtn : '<span class="hspace"></span>'}</div>`;
+  if (t.step !== 'done') return `${head}<div class="loading">${ICON.bottle}<span>Saving a checkpoint first, so you can go back…</span></div>`;
+  const s = t.sum, lines = [];
+  if (s.order) {
+    lines.push(s.moved ? `${s.moved} ${plural(s.moved, 'page')} moved to match ${t.pkg.lay || 'the layout'}.` : 'The page order already matched.');
+    if (s.added) lines.push(`Added ${s.added} new ${plural(s.added, 'page')}.`);
+    if (s.kept) lines.push(`${s.kept} ${plural(s.kept, 'page')} off the board ${s.kept === 1 ? 'waits' : 'wait'} at the end of the issue with a Cut flag.`);
+    if (s.removed) lines.push(`Removed ${s.removed} ${plural(s.removed, 'page')} that ${s.removed === 1 ? 'was' : 'were'} off the board.`);
+    if (s.left) lines.push(`${s.left} ${plural(s.left, 'page')} ThumbThumb didn't know about stayed at the end.`);
+  }
+  if (s.open) lines.push('Added an opening page in front of page 1, as an extras page.');
+  if (s.flags) lines.push(`${s.flags} ${plural(s.flags, 'page is', 'pages are')} flagged to update in Clip Studio. They're listed at the top of the Pages tab.`);
+  if (s.big) lines.push(`${s.big} new big ${plural(s.big, 'moment')}.`);
+  if (s.pics) lines.push(`${s.pics} new ${plural(s.pics, 'screenshot')} from ThumbThumb.`);
+  const fill = fillMsg(s.fill).trim();
+  if (fill) lines.push(fill);
+  if (s.order && s.moved && iss.script) lines.push('Page scripts moved with their pages. Your script still numbers them the old way, so fix the page numbers there before you pull the script in again.');
+  if (!lines.length) lines.push('Nothing needed to change.');
+  return `${head}<ul class="ttsum">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    <p class="fine">Undo puts it back right now. Later, the checkpoint "${esc(t.cp)}" in Go back in time can bring back how the issue was.</p>
+    <div class="btnrow col"><button class="btn blue" data-a="sheet-close">See the pages</button><a class="btn ghost ttpage" href="${esc(ttHref(iss))}">${ICON.thumbs}Back to ThumbThumb</a><button class="btn ghost" data-a="tt-undo">Undo the send</button></div>`;
+}
+// A flagged page, cover, insert or extras page shows what to update, with Done.
+function ttBox(iss, kind, id, o, i) {
+  if (!o || !o.tt || sync.viewOnly) return '';
+  return `<div class="ttbox"><div class="ttboxhead">${TT_ICON}<b>Update this page in Clip Studio</b></div><ul>${ttWhy(o.tt, i).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    <div class="notebar"><button class="btn small" data-a="tt-done" data-i="${iss.n}" data-k="${kind}" data-x="${esc(String(id))}">Done, it's updated</button>${kind === 'page' ? `<a class="btn ghost small ttpage" href="${esc(ttPageHref({ pid: P.id, n: iss.n, kind: 'page', id: i }))}">${ICON.thumbs}Open in ThumbThumb</a>` : ''}</div></div>`;
+}
+// The Pages tab lists every flagged page at the top, so nothing waiting on an update gets lost.
+function ttCard(iss) {
+  if (sync.viewOnly) return '';
+  const rows = [];
+  iss.pg.forEach((p, i) => { if (p.tt) rows.push({ k: 'page', id: p.id, lab: `Page ${i + 1}`, why: ttShort(p.tt), open: `data-a="page" data-i="${iss.n}" data-p="${i}"` }); });
+  tpls(iss).forEach(t => { const e = iss.ex[t.id]; if (e && e.tt) rows.push({ k: 'ex', id: t.id, lab: tplPage(iss, t).name, why: ttShort(e.tt), open: `data-a="extra" data-i="${iss.n}" data-x="${t.id}"` }); });
+  iss.xp.forEach(x => { if (x.tt) rows.push({ k: 'xp', id: x.id, lab: xpName(iss, x), why: ttShort(x.tt), open: `data-a="xp-open" data-i="${iss.n}" data-x="${x.id}"` }); });
+  if (!rows.length) return '';
+  return `<section class="card ttcard"><h3>${TT_ICON}<span>Pages to update</span><span class="ttn">${rows.length}</span></h3>
+    <p class="fine">ThumbThumb changed ${rows.length === 1 ? 'this page' : 'these pages'}. Update ${rows.length === 1 ? 'it' : 'them'} in Clip Studio, then mark ${rows.length === 1 ? 'it' : 'each one'} done.</p>
+    <ul class="ttlist">${rows.map(r => `<li><button class="ttopen" ${r.open}><b>${esc(r.lab)}</b><span>${esc(r.why)}</span></button><button class="btn small ghost" data-a="tt-done" data-i="${iss.n}" data-k="${r.k}" data-x="${esc(r.id)}" aria-label="${esc(r.lab)} is updated">Done</button></li>`).join('')}</ul>
+    ${rows.length > 1 ? `<div class="btnrow"><button class="btn small ghost" data-a="tt-clear" data-i="${iss.n}">Mark them all done</button></div>` : ''}</section>`;
+}
+function ttTarget(iss, kind, id) { return kind === 'page' ? iss.pg.find(p => p.id === id) : kind === 'ex' ? iss.ex[id] : kind === 'xp' ? xpOf(iss, id) : null; }
+
 /* ================= checkpoints =================
    A checkpoint is a save with a name, like "Before the Issue 3 paste". It goes to GitHub right away with the name in
    its message, and it's listed first in Go back in time. Automatic saves are kept too. */
@@ -3714,6 +3950,7 @@ function sheetPage(iss, i) {
       <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
       <button class="round white" data-a="sheet-next" ${i >= iss.pages - 1 ? 'disabled' : ''} aria-label="Next page">${ICON.chevR}</button>
       ${closeBtn}</div>
+    ${ttBox(iss, 'page', p.id, p, i)}
     ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), cardTabs(picDesc(), p, true))}
     ${psec('stages', 'Stages', `${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)} done!</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}<ul class="stagelist">${st.map(s => {
@@ -3816,6 +4053,7 @@ function sheetExtra(iss, xid) {
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
+    ${ttBox(iss, 'ex', t.id, iss.ex[t.id])}
     ${pageBar(spFrac(p), hexOf(c.cover), cardTabs(picDesc(), p, false))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
     ${hoursSec(p.h, 'xhours')}
@@ -3825,6 +4063,7 @@ function sheetExtra(iss, xid) {
 function sheetXPage(iss, id) {
   const x = xpOf(iss, id);
   return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
+    ${ttBox(iss, 'xp', x.id, x)}
     ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), cardTabs(picDesc(), x, false))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
       <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
@@ -3953,7 +4192,7 @@ function closeSheet() {
   const el = $('#sheet');
   el.classList.remove('open');
   el.innerHTML = '';
-  document.body.classList.remove('sheet-open');
+  document.body.classList.remove('sheet-open', 'ttsheet');
 }
 function renderSheet(first) {
   const el = $('#sheet');
@@ -3975,6 +4214,7 @@ function renderSheet(first) {
   else if (s.type === 'delete') { if (!iss || (s.kind === 'page' ? !iss.pg[s.p] : !xpOf(iss, s.x))) { closeSheet(); return; } body = sheetDelete(iss); }
   else if (s.type === 'clear') { if (!iss || (s.scope === 'page' && !iss.pg[s.p]) || (s.scope === 'xpage' && !xclrPage(iss, s))) { closeSheet(); return; } body = sheetClear(iss); }
   else if (s.type === 'crop') { const t = picTarget(s.d); if (!t || !t.get()) { ui.sheet = s.from; renderSheet(false); return; } body = sheetCrop(iss); }
+  else if (s.type === 'ttsend') { if (!iss || !ui.tt) { closeSheet(); return; } body = sheetTTSend(iss); }
   else if (s.type === 'pedit') { if (!iss || (s.kind === 'xp' ? !xpOf(iss, s.x) : !P.extras.find(z => z.id === s.x))) { closeSheet(); return; } body = sheetPEdit(iss); }
   const old = $('.panel', el);
   let top = null;
@@ -3982,6 +4222,8 @@ function renderSheet(first) {
   else { top = old.scrollTop; old.innerHTML = body; }
   el.classList.add('open');
   document.body.classList.add('sheet-open');
+  // The send summary has its own Undo the send, so the floating Undo stays out of its way.
+  document.body.classList.toggle('ttsheet', s.type === 'ttsend');
   growAll(el);
   if (top != null) $('.panel', el).scrollTop = top;
 }
@@ -4048,6 +4290,7 @@ function route() {
           // ThumbThumb links straight to one page: #/p/<project>/i/<issue>/pg/<page> opens that page's card.
           const k = parts[4] === 'pg' ? parseInt(parts[5], 10) : 0;
           if (parts[4] === 'pg') return { view: 'issue', pid: proj.id, n, page: k >= 1 && k <= proj.issues[n - 1].pages ? k : -1 };
+          if (parts[4] === 'send') return { view: 'issue', pid: proj.id, n, send: true };
           return { view: 'issue', pid: proj.id, n };
         }
       }
@@ -4076,6 +4319,8 @@ function render() {
     try { lastHash = location.hash; } catch (e) {}
     if (r.page > 0) ui.sheet = { type: 'page', i: r.n, p: r.page - 1 };
   }
+  // ThumbThumb's send: the address goes back to the issue, and the send itself runs once the first pull is done.
+  if (r.send) { try { history.replaceState(null, '', H.issue(r.n)); } catch (e) {} try { lastHash = location.hash; } catch (e) {} }
   if (r.jump) {
     secState[r.jump] = true; lsSet(KEY + '-sections', JSON.stringify(secState));
     try { history.replaceState(null, '', H.proj()); } catch (e) {}
@@ -4471,6 +4716,27 @@ const A = {
   'xp-trim': el => { const iss = P.issues[el.dataset.i - 1], n = xpDropBlank(iss, +el.dataset.c); commit(); toast(`Took away ${n} blank extras ${plural(n, 'page')}.`, 1); },
   'fill-toggle': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; if (iss.fill === false) delete iss.fill; else iss.fill = false; commit(); toast(iss.fill !== false ? 'Extras fill out the last sheet again' : 'Extras stay put when the story page count changes', 1); },
   'xp-open': el => openSheet({ type: 'xpage', i: +el.dataset.i, x: el.dataset.x }),
+  // Update flags from ThumbThumb: Done clears one, and the list can clear them all.
+  'tt-done': el => {
+    const iss = P.issues[+el.dataset.i - 1], o = iss && ttTarget(iss, el.dataset.k, el.dataset.x);
+    if (!o || !o.tt) return;
+    delete o.tt;
+    undo.hint = 'tt';
+    commit();
+    if (ui.sheet) renderSheet(false);
+    toast('Marked done', 1);
+  },
+  'tt-clear': el => {
+    const iss = P.issues[+el.dataset.i - 1];
+    if (!iss) return;
+    let n = 0;
+    iss.pg.concat(iss.xp, Object.values(iss.ex)).forEach(o => { if (o && o.tt) { delete o.tt; n++; } });
+    if (!n) return;
+    undo.hint = 'tt';
+    commit();
+    toast(`Marked ${n} ${plural(n, 'page')} done. Undo brings the flags back.`, 1);
+  },
+  'tt-undo': () => { closeSheet(); undoStep(); },
   'xp-type': el => {
     const iss = curIss(), x = xpOf(iss, ui.sheet.x), t = ptype(el.dataset.t), old = ptype(x.type);
     if (!t || t.id === x.type) return;
@@ -4746,7 +5012,6 @@ const A = {
     if (!old || !confirm('Remove this screenshot? It goes away on your other devices too.')) return;
     t.set(null);
     commit();
-    picDel(old);
     toast('Screenshot removed', 1);
   },
   'fx-quick': el => { const p = curIss().pg[ui.sheet.p], k = el.dataset.k, pl = k != null && p.pn[+k] ? p.pn[+k].id : null; if (addFx(p, el.dataset.t, pl)) commit(); },
@@ -5353,7 +5618,7 @@ else {
   saveNow();
   undo.base = snap();
   render();
-  if (sync.token) syncPull(true);
+  if (sync.token) syncPull(true).then(ttStart, ttStart); else ttStart();
 }
 takeJump();
 window.__cbp = { get state() { return state; }, sync, gdoc, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };

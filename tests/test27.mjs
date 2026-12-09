@@ -72,7 +72,7 @@ await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(1000);
 
 // ---- Step-back check comes back out ----
 let st = await S();
-ok('the save moves up to the newest version', st.v === 19, st.v);
+ok('the save moves up to the newest version', st.v === 20, st.v);
 ok('six stages: Spot blacks stays and Step-back check is gone', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'tones']), st.projects[0].stages.map(s => s.id));
 const [q1, q2] = st.projects[0].issues[0].pg;
 ok('its checks and Not needed marks go with it, and the other checks stay', !q1.d.stepback && q1.d.thumbs && !q2.sk.stepback && q2.d.thumbs && !q1.pn[0].d.stepback && q1.pn[0].d.pencils, [q1.d, q2.sk, q1.pn[0].d]);

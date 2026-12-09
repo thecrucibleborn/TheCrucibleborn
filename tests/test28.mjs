@@ -56,7 +56,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 900);
   let st = await S();
-  ok('the tracker moves up to version 19', st.v === 19, st.v);
+  ok('the tracker moves up to version 20', st.v === 20, st.v);
   ok('pages saved before ids get ones made from the issue and their place', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.id)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && JSON.stringify(st.projects[0].issues[1].pg.map(p => p.id)) === '["giss2-1","giss2-2"]', st.projects[0].issues[0].pg.map(p => p.id));
   ok('an issue with pages has an Open in ThumbThumb link', (await page.locator('#main a.ttlink').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
   ok('it sits at the top of the Pages tab', await page.evaluate(() => document.querySelector('.tabbody').firstElementChild.classList.contains('ttlink')));

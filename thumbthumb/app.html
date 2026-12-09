@@ -405,6 +405,39 @@ body[data-over="set"] #toast{right:auto}
   #set.over{top:auto;left:0;width:auto;height:min(64vh,600px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
   #set .overhead{top:0;margin-top:0;padding-top:12px}
 }
+/* Send to the tracker slides in like Settings. Each part of the send is a card with its own switch, and the Send
+   button stays at the bottom. */
+#send.over{left:auto;width:min(460px,94vw);padding-left:16px;padding-right:16px;border-left:var(--b);box-shadow:-5px 0 0 rgba(61,43,86,.16)}
+#send .overhead{position:sticky;top:calc(-12px - var(--safe-t));z-index:2;margin:calc(-12px - var(--safe-t)) -16px 12px;padding:calc(var(--safe-t) + 12px) 16px 10px;background:var(--cream);border-bottom:2px solid rgba(61,43,86,.12)}
+body[data-over="send"] #toast{right:auto}
+.sendsec{margin:0 0 12px;padding:6px 13px 8px;background:#fff;border:2px solid var(--ink);border-radius:14px}
+.sendsec.off{background:transparent;border-style:dashed}
+.sendsec h4{margin:4px 0 0;font-size:15.5px;font-weight:650}
+.sendin{margin-top:4px;padding-top:8px;border-top:2px dotted rgba(61,43,86,.2)}
+.sendlist{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.45}
+.sendin .linkbtn{font-size:14px;margin-bottom:4px}
+.sendoff{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.sendoff li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sendoff li>span{display:flex;flex-direction:column;gap:2px;font-size:14.5px}
+.sendoff b{font-weight:650}
+.sendoff small{font-size:13px;color:var(--ink2);line-height:1.3}
+.sendoff .seg{flex:none}
+.senderr{margin:10px 0;padding:9px 12px;font-size:14.5px;line-height:1.4;background:var(--pinkpale);border:2px solid var(--ink);border-radius:12px}
+.sendgo{position:sticky;bottom:calc(-18px - var(--safe-b));z-index:2;display:flex;justify-content:flex-end;gap:10px;margin:14px -16px calc(-18px - var(--safe-b));padding:12px 16px calc(var(--safe-b) + 14px);background:var(--cream);border-top:2px solid rgba(61,43,86,.12)}
+.sendgo .btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.sendbusy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:44px 10px;text-align:center}
+.sendbusy b{font-size:17px;font-weight:650}
+.spin{width:34px;height:34px;border:4px solid var(--bluepale);border-top-color:var(--bluedeep);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.tg[disabled]{opacity:.55;cursor:default}
+.sendbtn.waiting{background:var(--bluepale)}
+/* While a send gets ready, the board can't change under it. */
+body.sending>:not(#send):not(#toast){pointer-events:none}
+@media (max-width:560px){
+  #send.over{top:auto;left:0;width:auto;height:min(74vh,660px);padding-top:0;border-left:0;border-top:var(--b);border-radius:22px 22px 0 0;box-shadow:0 -5px 0 rgba(61,43,86,.16)}
+  #send .overhead{top:0;margin-top:0;padding-top:12px}
+}
 /* A page's corners. Top left: the number. Top right: its mark, big moment and the side it wants. Bottom left: the
    version. Bottom center: the stage dots and how far along it is, gray until the page is picked. */
 .tile .rcol{position:absolute;z-index:3;top:4%;right:5%;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -606,8 +639,8 @@ span.linkchain{cursor:default}
 .fliplink{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 7px;font-size:15px;font-weight:650;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px}
 .fliplink svg{width:20px;height:20px}
 @media (max-width:560px){
-  .tools .flipbtn span,.tools .keybtn span{display:none}
-  .tools .flipbtn,.tools .keybtn{padding:7px 9px}
+  .tools .flipbtn span,.tools .keybtn span,.tools .sendbtn span{display:none}
+  .tools .flipbtn,.tools .keybtn,.tools .sendbtn{padding:7px 9px}
   .zoomctl{right:3px;padding:5px 3px}
   .zbtn{width:28px;height:28px}
   .zrange{width:28px;height:100px}
@@ -719,6 +752,7 @@ span.linkchain{cursor:default}
 <div id="set" class="over" hidden></div>
 <div id="tray" class="over" hidden></div>
 <div id="pick" class="over" hidden></div>
+<div id="send" class="over" hidden></div>
 <div id="ed" hidden></div>
 <div id="dropmark"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -768,6 +802,7 @@ const ICON = {
   star: svg(`<polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${SW}/>`),
   book: svg(`<path d="M10 10a4 4 0 0 1 4-4h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H14a4 4 0 0 1-4-4Z" fill="#ff8fc1" ${SW}/><path d="M16 6v36" ${SW}/><polygon points="${starPts(28, 21, 7.5, 3.6)}" fill="#ffe55c" ${sw(2)}/><path d="M22 32h12" ${sw(2.2)}/>`),
   back: line('M29 11 16 24l13 13'),
+  send: svg(`<path d="M5 21.5 43 6 32 41 21.5 27.5Z" fill="#8fd6ff" ${SW}/><path d="M21.5 27.5 43 6" fill="none" ${sw(2.4)}/><path d="M21.5 27.5V38l5.5-5.8" fill="#fff" ${sw(2.4)}/>`),
   next: line('M19 11l13 13-13 13'),
   plus: line('M24 12v24M12 24h24'),
   close: line('M15 15l18 18M33 15 15 33'),
@@ -875,8 +910,8 @@ function normFixed(f) {
   if (!f || typeof f !== 'object' || Array.isArray(f)) return out;
   Object.keys(f).slice(0, 80).forEach(k => {
     if (!/^(w|x):[\w-]{1,40}$/.test(k)) return;
-    const a = normArt(f[k] || {}, 1);
-    if (a.ed || a.pic) out[k] = Object.assign({ id: 'f:' + k, span: 1 }, a);
+    const a = normArt(f[k] || {}, 1), tts = normTTS((f[k] || {}).tts);
+    if (a.ed || a.pic) { out[k] = Object.assign({ id: 'f:' + k, span: 1 }, a); if (tts) out[k].tts = tts; }
   });
   return out;
 }
@@ -939,8 +974,31 @@ function normItems(list) {
     const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
     if (vers.length) it.vers = vers;
     if (vers.length || verName(x.vn)) it.vn = verName(x.vn) || 'Version 1';
+    const tts = normTTS(x.tts);
+    if (tts) it.tts = tts;
+    // A page made into a spread with itself on the right keeps its tracker page on the right page, as ref2.
+    if (span === 2 && it.ref && !it.ref2 && !it.pic && it.pic2) { it.ref2 = it.ref; it.ref = null; }
     return it;
   });
+}
+// What a page last sent to the tracker: the fingerprint of its art for the screenshot (shot), the GitHub file each of
+// its pages got (s1, and s2 for a spread's right page), and the fingerprint of its drawing on each page (ed and ed2),
+// so only changes get sent and flagged again.
+function normTTS(t) {
+  if (!t || typeof t !== 'object') return null;
+  const o = {};
+  ['shot', 'ed', 'ed2', 's1', 's2'].forEach(k => { if (typeof t[k] === 'string' && /^[\w-]{1,40}$/.test(t[k])) o[k] = t[k]; });
+  return Object.keys(o).length ? o : null;
+}
+// A send that the tracker hasn't taken in yet. refs gives each new tracker page the board page and side it belongs to,
+// and tts what each page sent, both applied once the tracker has them.
+function normPend(p) {
+  if (!p || typeof p !== 'object' || !okId(p.id) || !okId(p.lid)) return null;
+  const refs = {}, tts = {}, ftts = {};
+  if (p.refs && typeof p.refs === 'object') Object.keys(p.refs).slice(0, 400).forEach(k => { const v = p.refs[k]; if (okId(k) && Array.isArray(v) && okId(v[0]) && (v[1] === 1 || v[1] === 2)) refs[k] = [v[0], v[1]]; });
+  if (p.tts && typeof p.tts === 'object') Object.keys(p.tts).slice(0, 400).forEach(k => { const t = normTTS(p.tts[k]); if (okId(k) && t) tts[k] = t; });
+  if (p.ftts && typeof p.ftts === 'object') Object.keys(p.ftts).slice(0, 80).forEach(k => { const t = normTTS(p.ftts[k]); if (/^(w|x):[\w-]{1,40}$/.test(k) && t) ftts[k] = t; });
+  return { id: p.id, lid: p.lid, at: +p.at || 0, refs, tts, ftts, open: okId(p.open) || '', kept: normCut(p.kept).slice(0, 400) };
 }
 // Stars are kept for the two pages they sit between: a page turn, or the two pages of a spread.
 const normTurns = t => (Array.isArray(t) ? t : []).filter(k => typeof k === 'string' && /^[\w-]{1,40}>[\w-]{1,40}$/.test(k)).slice(0, 800);
@@ -960,18 +1018,45 @@ function normBoard(b) {
     let id = okId(l.id);
     if (!id || lids.has(id)) id = 'l' + uid();
     lids.add(id);
-    return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed) };
+    return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed), sid: okId(l.sid) || '' };
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
+// The tracker took in a send: new tracker pages get their board pages, and each page remembers what it sent. The
+// opening page's drawing moves to the extras page the tracker made for it, in every layout.
+function applyPend() {
+  const pd = B.pend;
+  if (!pd || pd.lid !== B.lid || !I) return;
+  Object.keys(pd.refs).forEach(tid => {
+    if (!byId.has(tid)) return;
+    const [iid, slot] = pd.refs[tid], it = B.items.find(x => x.id === iid);
+    if (it) { if (slot === 2) it.ref2 = tid; else it.ref = tid; }
+    delete pd.refs[tid];
+  });
+  if (I.ttSent === pd.id) {
+    Object.keys(pd.tts).forEach(iid => { const it = B.items.find(x => x.id === iid); if (it) it.tts = Object.assign({}, it.tts || {}, pd.tts[iid]); });
+    Object.keys(pd.ftts).forEach(k => { const f = B.fixed && B.fixed[k]; if (f) f.tts = Object.assign({}, f.tts || {}, pd.ftts[k]); });
+    if (pd.open && (I.xp || []).some(x => x && x.id === pd.open)) {
+      const to = 'x:' + pd.open;
+      [B].concat(B.lays).forEach(l => { const f = l.fixed && l.fixed['w:open']; if (f && !l.fixed[to]) { l.fixed[to] = Object.assign(f, { id: 'f:' + to }); delete l.fixed['w:open']; } });
+    }
+    B.kept = pd.kept.slice();
+    B.sid = pd.id;
+    pd.tts = {}; pd.ftts = {}; pd.open = '';
+    pd.done = true;
+  }
+  if (pd.done && !Object.keys(pd.refs).length) delete B.pend;
+}
 function reconcile() {
+  applyPend();
   const used = new Set();
   B.items.forEach(it => { if (it.ref) used.add(it.ref); if (it.ref2) used.add(it.ref2); });
   const cut = new Set(B.cut), fresh = !B.items.length && !B.cut.length;
   const add = pages.filter(x => !used.has(x.id) && !cut.has(x.id));
   add.forEach(x => B.items.push(newItem(x.id)));
   B.cut = B.cut.filter(id => byId.has(id));
+  B.kept = (B.kept || []).filter(id => byId.has(id));
   if (add.length && !fresh) note = `${add.length} ${plural(add.length, 'page')} new in the tracker went on the end.`;
   return add.length > 0;
 }
@@ -1009,8 +1094,8 @@ function redoStep() { if (!hist.redo.length) return; const s = hist.redo.pop(); 
 // undo steps themselves: the layouts stay saved, and Delete asks first.
 const histBy = new Map();
 const layNames = () => [B.ln || 'Layout 1'].concat(B.lays.map(l => l.name));
-const layCur = () => ({ id: B.lid, name: B.ln || 'Layout 1', items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} });
-function layPut(l) { B.lid = l.id; B.ln = l.name; B.items = l.items; B.cut = l.cut; B.turns = l.turns; B.links = l.links || []; B.bin = l.bin || []; B.fixed = l.fixed || {}; }
+const layCur = () => ({ id: B.lid, name: B.ln || 'Layout 1', items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, sid: B.sid || '' });
+function layPut(l) { B.lid = l.id; B.ln = l.name; B.items = l.items; B.cut = l.cut; B.turns = l.turns; B.links = l.links || []; B.bin = l.bin || []; B.fixed = l.fixed || {}; B.sid = l.sid || ''; }
 function layStash() { histBy.set(B.lid, { undo: hist.undo, redo: hist.redo }); }
 function layLoad(id) { const h = histBy.get(id); hist.undo = h ? h.undo : []; hist.redo = h ? h.redo : []; }
 // The tracker's page order, with each tracker page keeping its picture, drawing, mark and versions. A spread's two
@@ -1023,8 +1108,10 @@ function trackerOrder(items) {
     if (it.big) a.big = true;
     if (it.want && it.span !== 2) a.want = it.want;
     if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; }
+    // A single page also keeps what it last sent to the tracker, so a layout in the tracker's order doesn't flag it again.
+    if (it.tts && it.span !== 2) a.tts = JSON.parse(JSON.stringify(it.tts));
     // A page made into a spread with itself on the right keeps its picture and drawing on the right half.
-    if (it.ref && !it.ref2 && it.span === 2 && !it.pic && it.pic2) { const own = { pic: a.pic2, crop: a.crop2, st: a.st, may: a.may, big: a.big }; const mk = (a.ed || []).filter(m => { const b = edBounds(m); return b.x + b.w / 2 >= PAGE_W; }).map(m => edShift(m, -PAGE_W, 0)); if (mk.length) own.ed = mk; art.set(it.ref, own); return; }
+    if (!it.ref && it.ref2 && it.span === 2) { const own = { pic: a.pic2, crop: a.crop2, st: a.st, may: a.may, big: a.big }; const mk = (a.ed || []).filter(m => { const b = edBounds(m); return b.x + b.w / 2 >= PAGE_W; }).map(m => edShift(m, -PAGE_W, 0)); if (mk.length) own.ed = mk; art.set(it.ref2, own); return; }
     if (it.ref) art.set(it.ref, it.pic2 ? { pic: a.pic, crop: a.crop, st: a.st, may: a.may, big: a.big } : a);
     if (it.ref2 && it.pic2) art.set(it.ref2, { pic: a.pic2, crop: a.crop2 });
   });
@@ -1041,7 +1128,7 @@ function layAction(v) {
     const next = v === 'new' ? JSON.parse(JSON.stringify({ items: B.items, cut: B.cut, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {} })) : { items: trackerOrder(B.items), cut: [], turns: [], links: [], bin: [], fixed: JSON.parse(JSON.stringify(B.fixed || {})) };
     layStash();
     B.lays.push(layCur());
-    layPut(Object.assign({ id: 'l' + uid(), name }, next));
+    layPut(Object.assign({ id: 'l' + uid(), name, sid: B.sid || '' }, next));
     layLoad(B.lid);
     done(v === 'new' ? `Made ${name} as a copy. ${was} is still there.` : `Made ${name} in the tracker's order. ${was} is still there.`);
     return true;
@@ -2005,10 +2092,290 @@ function header() {
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
       <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
       <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="Flip through the issue one spread at a time, the way a reader turns the pages">${ICON.book}<span>Flip through</span></button>
+      <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, big moments and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span></button>
       <button class="tbtn keybtn${keyOn ? ' on' : ''}" data-a="key-toggle" aria-pressed="${keyOn}" title="${keyOn ? 'Hide the key, and the explanations under each mark' : 'Show a key that explains every ring, star, heart, link and tag on the board, plus an explanation under each mark'}">${ICON.key}<span>Key</span></button>
     </div>` : '';
   return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, backing up the board, and starting over">${ICON.gear}<span>Settings</span></button>` : ''}<a class="hlink" href="${trackerHref()}" title="Go back to this issue in the progress tracker">${ICON.back}Tracker</a></div>${tools}`;
 }
+/* ================= sending to the tracker =================
+   Send puts this layout into the tracker: its page order (new pages, and pages off the board kept with a Cut flag or
+   removed, as she picks), update flags for what she has to redo in Clip Studio, big moments, new screenshots (the old
+   ones can stay here as versions) and the opening page. ThumbThumb uploads the screenshots, then leaves the rest as a
+   package for the tracker, which saves a checkpoint and takes it in. Each page remembers what it sent, so the next
+   send only flags and uploads what changed. */
+const PIC_BRANCH = 'tracker-pictures', SEND_KEY = 'thumbthumb-send';
+const fp = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + str.length.toString(36); };
+const artFp = a => fp(JSON.stringify([a.span || 1, a.pic || '', a.pic2 || '', a.crop || null, a.crop2 || null, a.ed || []]));
+// The drawing on one page of a spread: the marks that reach onto its left page (0) or right page (1).
+function edOn(a, half) {
+  const list = a.ed || [];
+  if (a.span !== 2 || half == null) return list;
+  return list.filter(m => { const b = edBounds(m); return half ? b.x + b.w > PAGE_W : b.x < PAGE_W; });
+}
+const edFp = (a, half) => { const l = edOn(a, half); return l.length ? fp(JSON.stringify(l)) : ''; };
+const hasArt = a => !!(a && (a.pic || a.pic2 || (a.ed && a.ed.length)));
+// Whether one page of an item shows anything: its picture or a drawing on it.
+function halfHasArt(a, half) {
+  if (edOn(a, half).length) return true;
+  const L = picLayout(a);
+  if (!L) return false;
+  if (a.span !== 2 || half == null) return true;
+  return L.two ? !!(half ? a.pic2 : a.pic) : true;
+}
+const pad2 = n => String(n).padStart(2, '0');
+const FIX_NAME = { fc: 'Front cover', ifc: 'Inside front cover', title: 'Insert page 1', blank: 'Insert page 2', letter: 'Insert page 3', ins4: 'Insert page 4', ibc: 'Inside back cover', bc: 'Back cover' };
+function fixedLabel(key) {
+  if (key === 'w:open') return 'Opening page';
+  if (key.startsWith('w:')) return FIX_NAME[key.slice(2)] || 'Cover page';
+  const x = (I.xp || []).find(y => y && 'x:' + y.id === key);
+  return x ? xpLab(x) : 'Extras page';
+}
+// Where a fixed page's screenshot and flags go in the tracker: a cover or insert page, an extras page, or the new
+// opening page.
+function fixedTarget(key, openId) {
+  if (key === 'w:open') return openId ? 'xp:' + openId : '';
+  if (key.startsWith('w:')) return (P.extras || []).some(t => t && t.id === key.slice(2)) ? 'ex:' + key.slice(2) : '';
+  return (I.xp || []).some(x => x && 'x:' + x.id === key) ? 'xp:' + key.slice(2) : '';
+}
+// Everything a send would change, worked out from the layout on the board and the tracker's copy in this browser. Each
+// page in the order knows its place in the book (pos), so lists come out in reading order.
+function sendPlan() {
+  const L = layout(), at = new Map(pages.map((x, i) => [x.id, i])), used = new Set(), order = [];
+  for (const e of L.slots) {
+    if (e.t === 'ghost') { order.push({ id: null, ghost: true, at: e.at, pos: e.pos }); continue; }
+    if (e.t !== 'story') continue;
+    const it = e.it, refs = it.span === 2 ? [it.ref, it.ref2] : [it.ref];
+    refs.forEach((r, h) => { const ok = !!r && at.has(r) && !used.has(r); if (ok) used.add(r); order.push({ id: ok ? r : null, it, half: it.span === 2 ? h : null, pos: e.pos + h }); });
+  }
+  order.forEach((o, i) => { o.num = i + 1; });
+  const moves = order.filter(o => o.id && at.get(o.id) !== o.num - 1).map(o => ({ o, from: at.get(o.id) + 1 }));
+  const adds = order.filter(o => !o.id);
+  const kept = new Set(B.kept || []), off = pages.filter(x => !used.has(x.id)).map(x => ({ id: x.id, num: x.i + 1, old: kept.has(x.id) }));
+  const offNew = off.filter(x => !x.old);
+  // What a page last sent counts only while the tracker's last send is this layout's. After Undo there, or a send
+  // from another layout, every drawing gets flagged again.
+  const fresh = !!B.sid && I.ttSent === B.sid;
+  const art = order.filter(o => { if (!o.it) return false; const k = edFp(o.it, o.half), was = fresh && o.it.tts && (o.half === 1 ? o.it.tts.ed2 : o.it.tts.ed); return !!k && k !== was; });
+  // A screenshot counts as sent while the tracker still shows the very file ThumbThumb put there.
+  const onTracker = (pg, sha) => !!(pg && pg.pic && sha && pg.pic.sha === sha);
+  const shotOk = (a, entries) => artFp(a) === (a.tts && a.tts.shot) && entries.every(o => o.id && onTracker(byId.get(o.id).p, o.half === 1 ? a.tts.s2 : a.tts.s1));
+  const big = order.filter(o => o.it && o.half !== 1 && o.it.big && !bigFromTracker(o.it));
+  const open = L.slots.some(e => e.t === 'wrap' && e.part === 'open');
+  const shots = [], seenIt = new Set();
+  order.forEach(o => {
+    if (!o.it || seenIt.has(o.it)) return;
+    seenIt.add(o.it);
+    if (!hasArt(o.it)) return;
+    const mine = order.filter(x => x.it === o.it && halfHasArt(o.it, x.half));
+    if (mine.length && !shotOk(o.it, mine)) shots.push({ it: o.it, entries: mine });
+  });
+  // Covers, inserts, extras pages and the opening page with something drawn on them, where the tracker has that page.
+  const fixed = [];
+  L.slots.forEach(e => {
+    if (e.t !== 'wrap' && e.t !== 'extra') return;
+    const key = (e.t === 'wrap' ? 'w:' : 'x:') + e.id, f = (B.fixed || {})[key];
+    if (!hasArt(f) || (key !== 'w:open' && !fixedTarget(key, 'x'))) return;
+    const at = fixedTarget(key, 'x'), cur = at.startsWith('ex:') ? (I.ex || {})[at.slice(3)] : (I.xp || []).find(x => x && 'xp:' + x.id === at);
+    const shot = key === 'w:open' || artFp(f) !== (f.tts && f.tts.shot) || !onTracker(cur, f.tts && f.tts.s1), drew = !!edFp(f) && edFp(f) !== (fresh && f.tts && f.tts.ed);
+    if (shot || drew) fixed.push({ key, f, shot, drew, label: fixedLabel(key), pos: e.pos });
+  });
+  return { L, order, moves, adds, off, offNew, art, big, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
+}
+const sendLabel = o => (o.ghost || !o.id ? `New page ${o.num}` : `Page ${o.num}`);
+// What the update flags would say, one line per page in reading order, given the switches and Keep or Remove.
+function sendFlags(pl, S) {
+  const on = S.parts, rows = new Map();
+  const add = (key, pos, lab, why) => { const r = rows.get(key) || rows.set(key, { pos, lab, why: [] }).get(key); r.why.push(why); };
+  if (on.order) {
+    pl.moves.forEach(m => add(m.o.id, m.o.pos, `Page ${m.o.num}`, `moved from page ${m.from}`));
+    pl.adds.forEach(o => add('n' + o.num, o.pos, sendLabel(o), 'new'));
+    pl.offNew.filter(x => S.cut.get(x.id) !== false).forEach(x => add(x.id, 1e5 + x.num, `Tracker page ${x.num}`, 'off the board'));
+  }
+  pl.art.filter(o => o.id || on.order).forEach(o => add(o.id || 'n' + o.num, o.pos, sendLabel(o), 'drawing changed'));
+  pl.fixed.filter(f => f.drew && fixedTarget(f.key, on.open ? 'x' : '')).forEach(f => add(f.key, f.pos, f.label, 'drawing changed'));
+  return [...rows.values()].sort((a, b) => a.pos - b.pos).map(r => `${r.lab}: ${r.why.join(', ')}.`);
+}
+// The screenshots a send would put in the tracker, in reading order.
+function sendShots(pl, on) {
+  const rows = [];
+  pl.shots.forEach(sh => sh.entries.filter(o => o.id || on.order).forEach(o => rows.push({ pos: o.pos, lab: sendLabel(o) })));
+  pl.fixed.filter(f => f.shot && fixedTarget(f.key, on.open ? 'x' : '')).forEach(f => rows.push({ pos: f.pos, lab: f.label }));
+  return rows.sort((a, b) => a.pos - b.pos).map(r => r.lab);
+}
+// The panel: what each part does, with a yes or no for each, and Keep or Remove for pages off the board.
+function openSend() {
+  if (!B || !I) return;
+  ui.send = { parts: { order: true, flags: true, big: true, pics: !!lsGet(TOKEN_KEY), keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
+  openOver('send');
+  renderSend();
+}
+function renderSend() {
+  const el = $('#send'), S = ui.send;
+  if (!el || ui.over !== 'send' || !S || !B || !I) return;
+  document.body.classList.toggle('sending', !!S.busy);
+  const top = el.scrollTop, lay = B.ln || 'Layout 1';
+  const head = `<div class="overhead"><b>Send to the tracker</b><button class="x" data-a="send-close" aria-label="Close" ${S.busy ? 'disabled' : ''} title="Close this panel without sending anything">${ICON.close}</button></div>`;
+  if (S.busy) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><span class="spin" aria-hidden="true"></span><b>${esc(S.busy)}</b><p class="fine">Keep this page open. The tracker opens by itself when everything is ready.</p></div></div>`; return; }
+  const pl = sendPlan(), on = S.parts, token = !!lsGet(TOKEN_KEY);
+  const list = (key, rows) => { const all = S.more[key], shown = all ? rows : rows.slice(0, 6); return `<ul class="sendlist">${shown.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${rows.length > 6 ? `<button class="linkbtn" data-a="send-more" data-v="${key}" title="${all ? 'Show only the first six' : 'Show every line of this list'}">${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`; };
+  const toggle = (key, title, sub, can) => tg('send-part', on[key] && can !== false, title, sub).replace('data-a="send-part"', `data-a="send-part" data-v="${key}"${can === false ? ' disabled' : ''}`);
+  const sec = (key, title, sub, body, can) => `<section class="sendsec${on[key] && can !== false ? '' : ' off'}">${toggle(key, title, sub, can)}${on[key] && can !== false && body ? `<div class="sendin">${body}</div>` : ''}</section>`;
+  const orderRows = pl.moves.map(m => `Tracker page ${m.from} becomes page ${m.o.num}.`).concat(pl.adds.map(o => o.ghost ? `New page ${o.num}, a blank page in front of a spread so the spread starts on a left-hand page.` : `New page ${o.num}${o.it && o.it.span === 2 ? `, part of the spread on pages ${o.half ? o.num - 1 : o.num} & ${o.half ? o.num : o.num + 1}` : ''}.`));
+  const orderSub = pl.same ? 'The tracker already has these pages in this order.' : [pl.moves.length ? `${pl.moves.length} ${plural(pl.moves.length, 'page moves', 'pages move')}` : '', pl.adds.length ? `${pl.adds.length} new ${plural(pl.adds.length, 'page')}` : '', pl.offNew.length ? `${pl.offNew.length} off the board` : ''].filter(Boolean).join(', ') + '.';
+  const offRows = pl.off.map(x => { const keep = S.cut.get(x.id) !== false; return `<li><span><b>Tracker page ${x.num}</b><small>${!keep ? 'Gets deleted from the tracker, checks and notes included.' : x.old ? 'Stays at the end of the issue, where an earlier send put it.' : 'Moves to the end of the issue with a Cut flag. Nothing is lost.'}</small></span><div class="seg" role="radiogroup" aria-label="Tracker page ${x.num}"><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="1" class="${keep ? 'on' : ''}" aria-checked="${keep}" title="Keep tracker page ${x.num}: it ${x.old ? 'stays' : 'moves'} at the end of the issue${x.old ? '' : ' with a Cut flag'}, and you can delete it in the tracker once you're sure">Keep</button><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="0" class="${keep ? '' : 'on'}" aria-checked="${!keep}" title="Remove tracker page ${x.num}: the tracker deletes it, with its stage checks, notes and screenshot. The checkpoint the tracker saves before the send can bring it back.">Remove</button></div></li>`; }).join('');
+  const offSec = pl.off.length && on.order ? `<section class="sendsec"><h4>Pages off the board</h4><p class="fine">${pl.off.length === 1 ? 'This tracker page isn\'t' : 'These tracker pages aren\'t'} anywhere in ${esc(lay)}. Pick what happens to ${pl.off.length === 1 ? 'it' : 'each one'}.</p><ul class="sendoff">${offRows}</ul></section>` : '';
+  const dropOld = on.order && pl.off.some(x => x.old && S.cut.get(x.id) === false);
+  const flagRows = sendFlags(pl, S), flagN = flagRows.length;
+  const bigRows = pl.big.filter(o => o.id || on.order).map(o => `${sendLabel(o)} becomes a big moment.`);
+  const shotRows = sendShots(pl, on);
+  const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.big && bigRows.length, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
+  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Connect it in the tracker's Settings." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
+  el.innerHTML = `${head}<div class="overbody sendbody">
+    <p class="fine" style="margin-top:0">Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.</p>
+    ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
+    ${offSec}
+    ${sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
+    ${sec('big', 'Big moments', bigRows.length ? `${bigRows.length} big ${plural(bigRows.length, 'moment')} from here ${bigRows.length === 1 ? 'goes' : 'go'} to the tracker.` : 'No new big moments to send.', bigRows.length ? list('big', bigRows) : '')}
+    ${sec('pics', 'Screenshots', shotSub, shotRows.length ? list('pics', shotRows) + toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : '', token)}
+    ${pl.open ? sec('open', 'Opening page', `Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on ${sideWord(B.opens)} there too.`, '') : ''}
+    ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
+    <div class="sendgo"><button class="btn ghost" data-a="send-close" title="Close this panel without sending anything">Cancel</button><button class="btn blue" data-a="send-go" ${sum ? '' : 'disabled'} title="${sum ? `Send ${esc(lay)} to the tracker now. ThumbThumb uploads the screenshots, then opens the tracker, which saves a checkpoint and takes the rest in.` : 'Nothing to send: the tracker already matches this layout.'}">${ICON.send}Send to the tracker</button></div>
+  </div>`;
+  el.scrollTop = top;
+}
+const ghApiUrl = path => `https://api.github.com/repos/${GH.owner}/${GH.repo}/${path}`;
+function ghHead(json) {
+  const h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, t = lsGet(TOKEN_KEY);
+  if (t) h.Authorization = 'Bearer ' + t;
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
+}
+const ghFail = (status, msg) => Object.assign(new Error(msg || 'GitHub ' + status), { status });
+async function ghGo(url, opts) { try { return await fetch(url, opts); } catch (e) { throw ghFail(0, 'offline'); } }
+async function ghBranch(name) {
+  const m = await ghGo(ghApiUrl('git/ref/heads/main'), { headers: ghHead(), cache: 'no-store' });
+  if (!m.ok) throw ghFail(m.status);
+  const sha = (await m.json()).object.sha;
+  const c = await ghGo(ghApiUrl('git/refs'), { method: 'POST', headers: ghHead(true), body: JSON.stringify({ ref: 'refs/heads/' + name, sha }) });
+  if (!c.ok && c.status !== 422) throw ghFail(c.status);
+}
+// A screenshot goes up the same way the tracker's own do, onto the tracker-pictures branch.
+async function ghPicPut(path, b64, message) {
+  const go = () => ghGo(ghApiUrl(`contents/${path}`), { method: 'PUT', headers: ghHead(true), body: JSON.stringify({ message, content: b64, branch: PIC_BRANCH }) });
+  let r = await go();
+  if (r.status === 404 || r.status === 422) {
+    let msg = '';
+    try { msg = (await r.clone().json()).message || ''; } catch (e) {}
+    if (r.status === 404 || /branch/i.test(msg)) { await ghBranch(PIC_BRANCH); r = await go(); }
+  }
+  if (!r.ok) throw ghFail(r.status);
+  return (await r.json()).content.sha;
+}
+const trackerPicUrl = path => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${PIC_BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`;
+// A page as a tracker screenshot: the trimmed page with its drawing, 1,400 px tall, as a JPEG of a few hundred KB. A
+// spread gives one for each of its pages.
+async function pageShots(a) {
+  const W = a.span === 2 ? PAGE_W * 2 : PAGE_W, k = 1400 / PAGE_H;
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * k); c.height = 1400;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.scale(k, k);
+  await drawPageInto(g, a, 'all');
+  const half = x0 => { const h = document.createElement('canvas'); h.width = Math.round(PAGE_W * k); h.height = 1400; h.getContext('2d').drawImage(c, Math.round(x0 * k), 0, h.width, 1400, 0, 0, h.width, 1400); return h; };
+  const out = (a.span === 2 ? [half(0), half(PAGE_W)] : [c]).map(cv => { let d = cv.toDataURL('image/jpeg', 0.8); if (d.length > 600000) d = cv.toDataURL('image/jpeg', 0.66); const o = { data: d, w: cv.width, h: cv.height }; if (cv !== c) cv.width = cv.height = 0; return o; });
+  c.width = c.height = 0;
+  return out;
+}
+// A replaced screenshot becomes a version of its page here, unless ThumbThumb made it.
+async function keepOldShots(it, olds, day) {
+  if ((it.vers || []).length >= 11) return 0;
+  const v = { id: 'v' + uid(), name: `Tracker screenshot, ${day}` };
+  for (const { half, pic: old } of olds) {
+    if (/-thumbthumb-/.test(old.path)) continue;
+    let blob = null;
+    try { const r = await fetch(trackerPicUrl(old.path), { cache: 'no-store' }); if (r.ok) blob = await r.blob(); } catch (e) {}
+    if (!blob) continue;
+    const id = 'ts' + uid() + uid();
+    await storePicBlob(id, blob, 'Tracker screenshot', 1);
+    const c = okCrop(old.crop);
+    if (half === 1) { v.pic2 = id; if (c && c !== 'all') v.crop2 = c; } else { v.pic = id; if (c && c !== 'all') v.crop = c; }
+  }
+  if (!v.pic && !v.pic2) return 0;
+  const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
+  for (let n = 2; names.includes(v.name); n++) v.name = `Tracker screenshot ${n}, ${day}`;
+  it.vers = (it.vers || []).concat(v);
+  if (!it.vn) it.vn = 'Version 1';
+  return 1;
+}
+const sendSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+async function doSend() {
+  const S = ui.send;
+  if (!S || S.busy || !B || !I) return;
+  const on = Object.assign({}, S.parts), token = lsGet(TOKEN_KEY) || '';
+  if (!token) on.pics = false;
+  const lay = B.ln || 'Layout 1', sendId = 's' + uid() + uid(), day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  S.err = ''; S.busy = 'Getting the pages ready…'; renderSend();
+  try {
+    const pl = sendPlan();
+    pl.order.forEach(o => { if (!o.id) o.newId = 'g' + uid() + uid(); });
+    const tid = o => o.id || (on.order ? o.newId : '');
+    const openId = on.open && pl.open ? 'x' + uid() + uid() : '';
+    const pics = {}, pend = { id: sendId, lid: B.lid, at: Date.now(), refs: {}, tts: {}, ftts: {}, open: openId };
+    if (on.pics) {
+      const jobs = [];
+      pl.shots.forEach(sh => { const ts = sh.entries.filter(o => tid(o)).map(o => ({ key: tid(o), half: o.half, num: o.num, label: sendLabel(o), slug: `page-${pad2(o.num)}`, old: o.id ? (byId.get(o.id).p.pic || null) : null })); if (ts.length) jobs.push({ src: sh.it, it: sh.it, targets: ts }); });
+      pl.fixed.forEach(f => { const key = f.shot && fixedTarget(f.key, openId); if (!key) return; const old = key.startsWith('ex:') ? ((I.ex || {})[key.slice(3)] || {}).pic : ((I.xp || []).find(x => x && 'xp:' + x.id === key) || {}).pic; jobs.push({ src: f.f, fkey: f.key, targets: [{ key, half: null, label: f.label, slug: f.key.slice(2).replace(/[^\w-]/g, '') || 'extra', old: old || null }] }); });
+      const total = jobs.reduce((n, j) => n + j.targets.length, 0);
+      let k = 0;
+      for (const j of jobs) {
+        const imgs = await pageShots(j.src);
+        for (const t of j.targets) {
+          S.busy = `Uploading screenshot ${++k} of ${total}…`; renderSend();
+          const img = imgs[t.half === 1 ? 1 : 0], path = `pictures/${P.id}/issue-${I.n}/${t.slug}-thumbthumb-${uid()}.jpg`;
+          const sha = await ghPicPut(path, img.data.slice(img.data.indexOf(',') + 1), `ThumbThumb screenshot for Issue ${I.n}, ${t.label.toLowerCase()}`);
+          pics[t.key] = { path, sha, w: img.w, h: img.h, at: Date.now() };
+          if (j.it) pend.tts[j.it.id] = Object.assign(pend.tts[j.it.id] || {}, { [t.half === 1 ? 's2' : 's1']: String(sha).slice(0, 40) });
+          if (j.fkey) pend.ftts[j.fkey] = Object.assign(pend.ftts[j.fkey] || {}, { s1: String(sha).slice(0, 40) });
+        }
+        if (j.it) pend.tts[j.it.id] = Object.assign(pend.tts[j.it.id] || {}, { shot: artFp(j.it) });
+        if (j.fkey) pend.ftts[j.fkey] = Object.assign(pend.ftts[j.fkey] || {}, { shot: artFp(j.src) });
+      }
+      // Once every upload worked, the tracker's old screenshots of story pages become versions here. Doing it last
+      // means a send that fails, and then gets tried again, doesn't keep them twice.
+      if (on.keepOld) {
+        const keep = jobs.filter(j => j.it && j.targets.some(t => t.old && t.old.path));
+        for (let n = 0; n < keep.length; n++) {
+          S.busy = `Keeping the old screenshots as versions… ${n + 1} of ${keep.length}`; renderSend();
+          await keepOldShots(keep[n].it, keep[n].targets.filter(t => t.old && t.old.path).map(t => ({ half: t.half, pic: t.old })), day);
+        }
+      }
+    }
+    // A needed spot in front of a spread becomes a new blank page here too, so the board matches the tracker. It
+    // happens after the uploads, so a send that fails leaves the board as it was.
+    if (on.order && pl.order.some(o => o.ghost)) change(() => { pl.order.filter(o => o.ghost).sort((a, b) => b.at - a.at).forEach(o => { o.it = newItem(null, {}); B.items.splice(o.at, 0, o.it); }); }, '');
+    if (on.order) pl.order.forEach(o => { if (!o.id && o.it) pend.refs[o.newId] = [o.it.id, o.half === 1 ? 2 : 1]; });
+    pend.kept = on.order ? pl.off.filter(x => S.cut.get(x.id) !== false).map(x => x.id) : (B.kept || []).slice();
+    const art = [];
+    if (on.flags) {
+      pl.art.forEach(o => { const t = tid(o); if (!t) return; art.push(t); pend.tts[o.it.id] = Object.assign(pend.tts[o.it.id] || {}, o.half === 1 ? { ed2: edFp(o.it, 1) } : { ed: edFp(o.it, o.half) }); });
+      pl.fixed.forEach(f => { const key = f.drew && fixedTarget(f.key, openId); if (!key) return; art.push(key); pend.ftts[f.key] = Object.assign(pend.ftts[f.key] || {}, { ed: edFp(f.f) }); });
+    }
+    const big = on.big ? pl.big.map(tid).filter(Boolean) : [];
+    const pkg = { v: 1, id: sendId, at: Date.now(), pid: P.id, iid: I.id, n: I.n, lay,
+      parts: { order: !!on.order, flags: !!on.flags, big: !!on.big, pics: !!on.pics, open: !!openId },
+      order: pl.order.map(tid).filter(Boolean), cut: on.order ? pl.off.map(x => ({ id: x.id, keep: S.cut.get(x.id) !== false, old: x.old })) : [], art, big, pics, open: openId ? { id: openId } : null };
+    B.pend = pend;
+    await saveNow();
+    if (!lsSet(SEND_KEY, JSON.stringify(pkg))) throw Object.assign(new Error('store'), { status: 'store' });
+    S.busy = 'Opening the tracker…'; renderSend();
+    location.href = `../progress/#/p/${encodeURIComponent(P.id)}/i/${I.n}/send`;
+  } catch (e) {
+    S.busy = ''; S.err = sendSay(e);
+    renderSend();
+  }
+}
+
 /* ================= links ================= */
 // Two pages can be linked as a page turn (the first one ends a spread and the second one starts the next spread) or
 // as facing pages (the left and right pages of one spread). Linked pages move together. A link breaks when its pages
@@ -2529,6 +2896,7 @@ function render() {
   if (ui.over === 'set') renderSet();
   if (ui.over === 'tray') renderTray();
   if (ui.over === 'pick') renderPick();
+  if (ui.over === 'send') renderSend();
 }
 
 /* ================= changes ================= */
@@ -2551,17 +2919,18 @@ function toggleShow(k) { show[k] = !show[k]; lsSet('thumbthumb-show', JSON.strin
 function openOverClass() { document.body.classList.toggle('overopen', !!ui.over); document.body.dataset.over = ui.over || ''; }
 function openOver(name) {
   setTimeout(openOverClass, 0);
-  ['imp', 'crop', 'set', 'tray', 'pick'].forEach(n => { const el = $('#' + n); if (el && n !== name) { el.hidden = true; el.innerHTML = ''; } });
+  ['imp', 'crop', 'set', 'tray', 'pick', 'send'].forEach(n => { const el = $('#' + n); if (el && n !== name) { el.hidden = true; el.innerHTML = ''; } });
   ui.over = name;
   const el = $('#' + name);
   if (el) el.hidden = false;
   // Settings is a side panel, so the board keeps scrolling behind it.
-  document.body.style.overflow = name === 'set' ? '' : 'hidden';
+  document.body.style.overflow = name === 'set' || name === 'send' ? '' : 'hidden';
 }
 function closeOver() {
   setTimeout(openOverClass, 0);
   const n = ui.over;
   ui.over = null; ui.crop = null;
+  document.body.classList.remove('sending');
   if (n) { const el = $('#' + n); if (el) { el.hidden = true; el.innerHTML = ''; } }
   if (!ui.flip && !ui.ed) document.body.style.overflow = '';
 }
@@ -3367,7 +3736,7 @@ function edUndoRedo(back) {
   if (it.id !== ed.id) { ed.id = it.id; edBuild(); } else { edInk(); edTools(); }
   edHist();
 }
-const PAGE_KEYS = ['span', 'pic', 'pic2', 'crop', 'crop2', 'ed', 'vers'];
+const PAGE_KEYS = ['span', 'ref', 'ref2', 'pic', 'pic2', 'crop', 'crop2', 'ed', 'vers'];
 const edPageState = it => JSON.stringify(PAGE_KEYS.reduce((o, k) => { if (it[k] !== undefined) o[k] = it[k]; return o; }, {}));
 function edPageRestore(it, json) { const o = JSON.parse(json); PAGE_KEYS.forEach(k => { if (o[k] !== undefined) it[k] = o[k]; else delete it[k]; }); if (!it.span) it.span = 1; }
 // Make it a spread, from Sketch & Edit. The page's picture, crop and drawing go on the side you pick, in every
@@ -3383,6 +3752,8 @@ function edMakeSpread(side) {
   if (side === 'r') {
     const mv = a => { if (a.pic) { a.pic2 = a.pic; delete a.pic; if (a.crop) { a.crop2 = a.crop; delete a.crop; } } if (a.ed) a.ed = a.ed.map(m => edShift(m, PAGE_W, 0)); };
     mv(it); (it.vers || []).forEach(mv);
+    // Its tracker page goes with it to the right page. The left page is new.
+    it.ref2 = it.ref; it.ref = null;
   }
   pruneLinks(); edSave();
   ed.sel = null; ed.area = null; ed.view.fit = true;
@@ -3778,8 +4149,8 @@ async function picNow(id) {
   if (p === 'loading') { try { const r = await picRead(id); p = r ? picEntry(r) : 'missing'; } catch (e) { p = 'missing'; } picCache.set(id, p); }
   return p;
 }
-// The page as it looks in Sketch & Edit: the picture, then the drawing, leaving out hidden kinds. picOnly draws
-// just the picture, for moving a shape you picked.
+// The page as it looks in Sketch & Edit: the picture, then the drawing, leaving out hidden kinds. picOnly true draws
+// just the picture, for moving a shape you picked, and 'all' draws every mark, hidden or not, for screenshots.
 async function drawPageInto(g, it, picOnly) {
   const W = edW(it), L = picLayout(it);
   if (L) {
@@ -3795,8 +4166,8 @@ async function drawPageInto(g, it, picOnly) {
       g.restore();
     }
   }
-  if (picOnly) return;
-  for (const m of it.ed || []) if (!markHidden(m)) await drawMark(g, m);
+  if (picOnly === true) return;
+  for (const m of it.ed || []) if (picOnly === 'all' || !markHidden(m)) await drawMark(g, m);
 }
 async function drawMark(g, e) {
   g.save();
@@ -4033,6 +4404,12 @@ const A = {
   'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
   'set-close': () => closeOver(),
+  'send-open': () => openSend(),
+  'send-close': () => { if (!(ui.send && ui.send.busy)) closeOver(); },
+  'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; renderSend(); },
+  'send-cut': b => { const S = ui.send; if (!S || S.busy) return; S.cut.set(b.dataset.id, b.dataset.v === '1'); renderSend(); },
+  'send-more': b => { const S = ui.send; if (!S) return; S.more[b.dataset.v] = !S.more[b.dataset.v]; renderSend(); },
+  'send-go': () => doSend(),
   'undo': () => undoStep(),
   'redo': () => redoStep(),
   'add-end': () => { ui.addMenu = false; addAt(B.items.length, 'Added a new page at the end'); },
@@ -4336,7 +4713,7 @@ document.addEventListener('keydown', e => {
   if (tgt && tgt.closest('input:not([type=range]), textarea, select')) return;
   // On the size slider, plain keys move the slider. The Ctrl and Cmd keys still work.
   const mod = e.metaKey || e.ctrlKey, k = e.key, onSlider = !!(tgt && tgt.matches('input[type=range]'));
-  if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else closeOver(); } return; }
+  if (ui.over) { if (k === 'Escape') { e.preventDefault(); if (ui.over === 'imp') A['imp-close'](); else if (ui.over === 'send') A['send-close'](); else closeOver(); } return; }
   if (ui.flip) {
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); flipBy(1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); flipBy(-1); }

@@ -380,6 +380,56 @@ as:
     ThumbThumb by the screenshot (`ttPageBtn`, not for visitors).
   - `test37.mjs` covers this round. Tests 22, 23 and 25 read the private
     Issue 3 script and fail the same way on the build before this round.
+- Phase 5, sending a layout to the tracker (version 20, her round-two items
+  21 to 23 plus the plan's "Send this order"):
+  - ThumbThumb's header has Send (`send-open`), a side panel like Settings
+    (a sheet from the bottom on a phone). `sendPlan` works out the send
+    from the layout's slots and the tracker's copy in localStorage: the page
+    order (a spread gives two tracker pages, a ghost spot becomes a new
+    blank page, a board page with no tracker page becomes a new one), the
+    tracker pages off the board, update flags, big moments set here,
+    screenshots and the opening page. Each part has a switch, and each page
+    off the board gets Keep (the default: it goes to the end of the issue
+    with a Cut flag) or Remove. The lists come in reading order (`pos`).
+  - `doSend` renders each changed page at 1,400 px tall with every mark
+    (`drawPageInto(g, it, 'all')`), uploads it to `tracker-pictures` as
+    `<slug>-thumbthumb-<id>.jpg` with the key the tracker uses, and only
+    then keeps the tracker's old screenshots of story pages as versions
+    (`keepOldShots`, skipping files ThumbThumb made) and turns ghost spots
+    into blank pages. A failed upload changes nothing. The package goes to
+    localStorage `thumbthumb-send` (`v:1`; order of tracker ids with new
+    `g...` ids, `cut` with `keep` and `old`, `art`, `big`, `pics`, `open`),
+    the board saves `B.pend`, and the browser opens
+    `../progress/#/p/<project>/i/<n>/send`.
+  - The tracker takes the package after its first pull (`ttStart`,
+    `ttApply`): it saves the checkpoint "Before ThumbThumb's <layout>",
+    then `ttChange` reorders pages (the pace log and script notes follow by
+    place), adds new pages and the opening page (an extras page before the
+    story, made before the flags so a drawing on it gets one), sets flags
+    (`p.tt`, `ex.tt`, `xp.tt`: `moved` keeps the number from before the
+    first unfinished move, `new`, `art`, `cut`), big moments and pictures,
+    refills extras, and writes `iss.ttSent`. Undo the send is one undo
+    step. Flagged pages get a blue badge, a box on their card with Done, and
+    a Pages to update card at the top of the Pages tab with Mark them all
+    done. Visitors see none of it. `SCHEMA` is 20 for `tt` and `ttSent`.
+  - Back in ThumbThumb, `applyPend` (first thing in `reconcile`) links new
+    tracker pages to their board pages (`pend.refs`) and, once
+    `I.ttSent` is this send, records what each page sent (`it.tts`: `shot`
+    is the art's fingerprint, `s1`/`s2` the GitHub sha of each page's
+    screenshot, `ed`/`ed2` the drawing's fingerprint per page), moves the
+    opening page's drawing to `x:<extra id>` in every layout, and keeps
+    `B.kept` (pages a send kept at the end, so later sends don't flag them
+    again) and `B.sid` (per layout, the last send of its own the tracker
+    took). A drawing counts as sent only while `I.ttSent === B.sid`, so
+    after a send from another layout or going back in time, every drawing
+    gets flagged again. A screenshot counts as sent only while the tracker
+    still shows that sha.
+  - Old screenshot files stay on GitHub now, for the send and for replacing
+    or removing one in the tracker, so Undo and Go back in time still show
+    them. GitHub keeps every file in the branch's history anyway, so
+    deleting never saved space.
+  - `test38.mjs` covers this, with the tracker served at `/progress/`
+    through a Playwright route like on the live site.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -411,9 +461,11 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   tool column, selection with copy and paste) are out too, and so are the
   audit round (links, the picker, the status line and Key, Off the board)
   and round two (maybe marks, sides, Sketch & Edit, layers, covers).
-  Phase 5 (sync,
-  Send this order to the tracker with a preview, and printable pacing
-  cards) comes next. "Send this order" is the remedy for her question about
+  Phase 5 started with Send to the tracker (version 20). Still to come in
+  phase 5: board sync between her devices through a new private repo
+  (`thecrucibleborn/thumbthumb`, waiting on her key having access to it),
+  and printing pacing cards like her 3x5 cut sheets plus a contact sheet
+  PDF with a yes or no for each thing on it and a paper size. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
   page by id, and sending the order rewrites the tracker's page order so the
   notes, stages and touch-ups move for real. All the phases are planned in her
