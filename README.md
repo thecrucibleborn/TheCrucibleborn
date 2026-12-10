@@ -624,6 +624,28 @@ as:
   - `test46.mjs` covers this part: the manifest and icons, pages from GitHub
     and the offline copy, a send through the repo, the tracker taking it in
     once, and a key-less Home Screen copy.
+- Phase 2, part A (the Pencil and fingers in Sketch & Edit):
+  - The Pencil always wins (`edPenWins`). When it touches down, whatever a
+    finger or a resting palm started stops, whether that's a slide, a pinch,
+    or a stroke a finger began before the Pencil had drawn. Those fingers go
+    in `ed.palm` and do nothing until they lift, and so does any finger that
+    lands while the Pencil is down. If they landed less than a second before
+    the Pencil (`ED_PALM_MS`), the page goes back to where it was then.
+  - A quick tap with two fingers undoes and with three redoes (`edTapEnd`,
+    `edTapUndo`). Every finger has to come down and lift within 450 ms
+    (`ED_TAP_MS`) without sliding more than 14 px (`ED_TAP_SLOP`). The page
+    goes back to where it was before the tap, and a toast says Undone or
+    Redone. An eraser touch that turns into a pinch gives back what it took.
+  - On an iPad or a computer, Undo and Redo sit at the top of the left column
+    (`edUndoHTML`), and stay in view when the column scrolls. A phone keeps
+    them in the top bar. Their explanations mention the finger taps only on
+    a touch screen (`edFingers`).
+  - Touch screens have no Hand tool (`edHandOK`, from `(pointer: coarse)`).
+    One finger moves the page once the Pencil has drawn, and two fingers
+    move and zoom it. H does nothing there, and a Hand saved from before
+    turns into the pen. A computer keeps Hand.
+  - `test47.mjs` covers this part, with pointer events the way an iPad sends
+    them and real touches through Chrome.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -664,7 +686,10 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   the layout showing stays on each device, a note and Undo for sync, sync
   history, and the GitHub key in ThumbThumb's Settings) and part two
   (ThumbThumb as its own Home Screen app with its own icon, sharing pages and
-  sends with the tracker through GitHub). Phase 2 is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
+  sends with the tracker through GitHub), and the first part of phase 2 (the
+  Pencil always wins, finger taps for undo and redo, Undo and Redo at the top
+  of the left column, and no Hand on touch screens). The rest of phase 2 is
+  next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

@@ -786,6 +786,9 @@ span.linkchain{cursor:default}
   .edside .edopts .swatches{display:grid;grid-template-columns:repeat(4,32px);gap:9px}
   .edside .edopts .tbtn{justify-content:flex-start}
   .edside .edhint{font-size:13.5px;line-height:1.35}
+  .edundo{position:sticky;top:-12px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;margin:-12px -10px 0;padding:12px 10px 4px;background:#fff}
+  .edundo .tbtn{justify-content:center;gap:5px;min-width:0;padding:8px 6px;font-size:14.5px}
+  .edundo .tbtn svg{width:20px;height:20px;flex:none}
 }
 .edtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .edtools::-webkit-scrollbar{display:none}
@@ -4242,7 +4245,7 @@ const ed = (() => {
   const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
   if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
   return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, layersOpen: false, sheet: '',
-    view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), space: false, words: null, els: null };
+    view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
 const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
@@ -4265,6 +4268,7 @@ const edLabel = e => (!e ? 'Page' : e.t === 'story' ? itemLabel(e) : e.lab);
 function openEditor(id) {
   if (id.startsWith('f:') ? !edStory().some(e => e.it.id === id) : !B.items.some(i => i.id === id)) return;
   ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = []; ed.area = null;
+  ed.ptrs.clear(); ed.palm.clear(); edPinch = null; edTouch = null;
   ed.session = snapItems();
   ui.ed = true;
   const el = $('#ed');
@@ -4330,9 +4334,22 @@ const edIcon = {
   back: svg(`<rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/><rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/>`)
 };
 const edWide = () => matchMedia('(min-width: 700px)').matches;
-const edGroupHTML = ([g, name, color, ids, tip]) => `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
+// Hand is for a mouse or a trackpad. On a touch screen, one finger moves the page once the Pencil has drawn, and
+// two fingers move and zoom it.
+const edHandOK = () => !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+// Undo and Redo step through everything done since Sketch & Edit opened, on any page.
+const edFingers = () => navigator.maxTouchPoints > 0;
+const edUndoTip = () => `Undo (Ctrl or Cmd + Z): takes back the last thing you did, and if that happened on another page, takes you there.${edFingers() ? ' Tapping the page with two fingers works too.' : ''}`;
+const edRedoTip = () => `Redo (Ctrl or Cmd + Shift + Z): puts back what you just undid.${edFingers() ? ' Tapping the page with three fingers works too.' : ''}`;
+const edUndoHTML = () => `<div class="edundo" role="group" aria-label="Undo and redo"><button class="tbtn" data-a="ed-undo" title="${esc(edUndoTip())}">${ICON.undo}<span>Undo</span></button><button class="tbtn" data-a="ed-redo" title="${esc(edRedoTip())}">${ICON.redo}<span>Redo</span></button></div>`;
+const edGroupHTML = ([g, name, color, all, tip]) => {
+  // A touch screen has no Hand tool, so Pick and move says nothing about moving around the page there.
+  const ids = all.filter(id => id !== 'hand' || edHandOK());
+  if (g === 'pick' && !edHandOK()) tip = 'Pick part of the page to copy, cut or white out, and move what you drew';
+  return `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
       <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(`${tip}. Tap to fold these tools up or open them again.`)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
       <div class="edgtools">${ids.map(id => { const [, label, key] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label} (${key}): ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`;
+};
 function edBuild() {
   const it = edItem();
   if (!it) { closeEditor(); return; }
@@ -4340,6 +4357,7 @@ function edBuild() {
   const paper = !fixed || !e || e.t === 'extra' || e.part === 'open' ? col.story : e.part === 'insert' ? col.insert : col.cover;
   // On an iPad or a computer, Pick and move, Layers and Make it a spread stand in a column on the right.
   const wide = ed.wide = edWide();
+  if (ed.tool === 'hand' && !edHandOK()) ed.tool = 'pen';
   const tools = TOOL_GROUPS.filter(t => !(wide && t[0] === 'pick')).map(edGroupHTML).join('');
   const mk = MARKS[it.st];
   const layFold = lsGet('thumbthumb-layfold') === '1';
@@ -4357,10 +4375,10 @@ function edBuild() {
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Go to the page after this one, still in Sketch &amp; Edit (Page Down)">${ICON.right}</button>
       <span class="edgap"></span>${mk ? `<span class="edmark${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span><small class="mkas">Marked as: </small>${esc(markName(it.st, it.may))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}${wide ? spreadBtn : ''}
-      <button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="Undo: takes back the last thing you drew, moved or deleted on this page (Ctrl or Cmd + Z)">${ICON.undo}</button>
-      <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="Redo: puts back what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
+      ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
+      <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
-    <div class="edmain"><div class="edbar edside"><div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
+    <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
     ${right}</div>
@@ -4930,6 +4948,8 @@ function edEndAct(cancel) {
   }
   if (a.kind === 'erase') {
     edClearLive();
+    // A second finger or the Pencil coming down means this touch wasn't meant to rub anything out.
+    if (cancel === 'pinch' && a.hit) { const was = JSON.parse(a.before); if (was.length) it.ed = was; else delete it.ed; edInk(); return; }
     if (a.hit) { edPushRaw(it, a.before); edSave(); }
     return;
   }
@@ -5150,7 +5170,7 @@ function edDelete() {
   edWordsDone(); edInk(); edTools();
 }
 function edSetTool(t) {
-  if (!TOOLS.some(x => x[0] === t)) return;
+  if (!TOOLS.some(x => x[0] === t) || (t === 'hand' && !edHandOK())) return;
   edEndAct(true);
   const areaTool = x => x === 'sel' || x === 'lasso' || x === 'move';
   if (ed.area && (ed.area.closed ? !areaTool(t) : t !== ed.tool)) ed.area = null;
@@ -5160,36 +5180,62 @@ function edSetTool(t) {
 }
 // Pointers on the page. Two fingers pinch to zoom and move. A mouse moves the page with Space held, the middle
 // button, or the scroll wheel, and zooms with Ctrl or Cmd and the wheel (or a trackpad pinch).
-let edPinch = null;
+// The Pencil always wins. When it touches down, whatever a finger or a resting hand started stops, and fingers that
+// land while it draws are left alone until they lift. A quick tap with two fingers undoes, and with three redoes.
+let edPinch = null, edTouch = null;
+const ED_PALM_MS = 1000, ED_TAP_MS = 450, ED_TAP_SLOP = 14;
+const edTouches = () => [...ed.ptrs.values()].filter(p => p.type === 'touch');
 function edToolFor(e) {
   if (ed.space || e.button === 1) return 'hand';
   if (e.pointerType === 'touch' && ed.penSeen) return 'hand';
   return ed.tool;
 }
+// The fingers on the glass turn into a resting hand. If they landed just before the Pencil, the page goes back to
+// where it was when they did.
+function edPenWins() {
+  const t = edTouch;
+  ed.ptrs.forEach((p, id) => { if (p.type === 'touch') { ed.ptrs.delete(id); ed.palm.add(id); } });
+  if (ed.act) { if (ed.act.kind === 'pan') ed.act = null; else edEndAct('pinch'); }
+  edPinch = null; edTouch = null;
+  if (t && performance.now() - t.t0 < ED_PALM_MS) {
+    const v = t.view0;
+    if (v.z !== ed.view.z || v.tx !== ed.view.tx || v.ty !== ed.view.ty) { ed.view = Object.assign({}, v); edView(); }
+  }
+}
 function edDown(e) {
   if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers')) return;
   e.preventDefault();
-  if (e.pointerType === 'pen') ed.penSeen = true;
+  const touch = e.pointerType === 'touch';
+  if (touch && [...ed.ptrs.values()].some(p => p.type === 'pen')) { ed.palm.add(e.pointerId); return; }
+  if (e.pointerType === 'pen') { ed.penSeen = true; edPenWins(); }
   try { ed.els.stage.setPointerCapture(e.pointerId); } catch (er) {}
   ed.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
-  const touches = [...ed.ptrs.values()].filter(p => p.type === 'touch');
-  if (e.pointerType === 'touch' && touches.length >= 2) {
+  const touches = edTouches();
+  if (touch) {
+    if (!edTouch) edTouch = { t0: performance.now(), view0: Object.assign({}, ed.view), at: new Map(), n: 0, moved: false, dead: false };
+    edTouch.at.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    edTouch.n = Math.max(edTouch.n, touches.length);
+  }
+  if (touch && touches.length >= 2) {
     // A second finger turns whatever the first one started into a pinch.
-    if (ed.act && ed.act.kind !== 'pan') edEndAct(ed.act.kind === 'stroke' ? 'pinch' : true); else ed.act = null;
+    if (ed.act && ed.act.kind !== 'pan') edEndAct(ed.act.kind === 'stroke' || ed.act.kind === 'erase' ? 'pinch' : true); else ed.act = null;
     const [a, b] = touches, r = ed.els.stage.getBoundingClientRect();
     edPinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2 - r.left, cy: (a.y + b.y) / 2 - r.top, view: Object.assign({}, ed.view) };
     return;
   }
-  if (e.pointerType === 'pen' && ed.act && ed.act.kind !== 'pan') edEndAct('pinch');
   if (ed.words) edWordsDone();
   if (!ed.act) edStartAct(e, edToolFor(e));
 }
 function edMove(e) {
-  if (!ui.ed || !ed.ptrs.has(e.pointerId)) return;
+  if (!ui.ed) return;
+  if (ed.palm.has(e.pointerId)) { e.preventDefault(); return; }
+  if (!ed.ptrs.has(e.pointerId)) return;
   e.preventDefault();
   ed.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+  const at = edTouch && edTouch.at.get(e.pointerId);
+  if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) > ED_TAP_SLOP) edTouch.moved = true;
   if (edPinch) {
-    const touches = [...ed.ptrs.values()].filter(p => p.type === 'touch');
+    const touches = edTouches();
     if (touches.length < 2) return;
     const [a, b] = touches, r = ed.els.stage.getBoundingClientRect(), d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
     const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top, v0 = edPinch.view;
@@ -5201,10 +5247,31 @@ function edMove(e) {
   if (ed.act && ed.act.pid === e.pointerId) edMoveAct(e);
 }
 function edUp(e) {
-  if (!ed.ptrs.has(e.pointerId)) return;
+  if (ed.palm.delete(e.pointerId)) return;
+  const p = ed.ptrs.get(e.pointerId);
+  if (!p) return;
   ed.ptrs.delete(e.pointerId);
-  if (edPinch) { if ([...ed.ptrs.values()].filter(p => p.type === 'touch').length < 2) edPinch = null; return; }
-  if (ed.act && ed.act.pid === e.pointerId) edEndAct(e.type === 'pointercancel');
+  const tap = p.type === 'touch' ? edTapEnd(e) : null;
+  if (edPinch) { if (edTouches().length < 2) edPinch = null; }
+  else if (ed.act && ed.act.pid === e.pointerId) edEndAct(e.type === 'pointercancel');
+  if (tap) edTapUndo(tap);
+}
+// Two or three fingers that come down and lift again quickly, without sliding, make a tap.
+function edTapEnd(e) {
+  const t = edTouch;
+  if (!t) return null;
+  if (e.type === 'pointercancel') t.dead = true;
+  if (edTouches().length) return null;
+  edTouch = null;
+  return !t.dead && !t.moved && (t.n === 2 || t.n === 3) && performance.now() - t.t0 <= ED_TAP_MS ? t : null;
+}
+function edTapUndo(t) {
+  const back = t.n === 2, list = back ? ed.hist : ed.redo, step = list[list.length - 1];
+  // Fingers can nudge the page a little as they tap, so it goes back to where it was.
+  ed.view = Object.assign({}, t.view0); edView();
+  if (!step) { toast(back ? 'Nothing to undo' : 'Nothing to redo'); return; }
+  edUndoRedo(back);
+  if (!step.item) toast(back ? 'Undone' : 'Redone');
 }
 document.addEventListener('pointerdown', edDown, { passive: false });
 document.addEventListener('pointermove', edMove, { passive: false });
