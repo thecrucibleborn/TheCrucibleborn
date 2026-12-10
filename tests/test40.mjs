@@ -1,4 +1,4 @@
-// Phase 5: ThumbThumb boards sync between devices through the private thumbthumb repo. Two browser contexts play two
+// Phase 5: ThumbThumb boards sync between devices (device names updated in round six) through the private thumbthumb repo. Two browser contexts play two
 // devices, sharing a pretend GitHub. Covers turning sync on, pushing a board with its pictures, a new device taking the
 // board without asking, both devices changing (Keep both, Keep this device's), Check access, a device with no key and
 // a key GitHub turns down. Makes its own data.
@@ -86,7 +86,7 @@ await turnOn(A.page);
 await sync(A.page);
 let rb = remoteBoard();
 const picIds = (await Bd(A.page)).items.map(i => i.pic).filter(Boolean);
-ok('turning sync on sends the board to the repo', rb && rb.thumbthumb === 1 && rb.board.items.length === 8 && rb.board.items[1].st === 'keep' && rb.device === 'iPad', rb && { n: rb.board.items.length, dev: rb.device });
+ok('turning sync on sends the board to the repo', rb && rb.thumbthumb === 1 && rb.board.items.length === 8 && rb.board.items[1].st === 'keep' && rb.device === 'Safari on the iPad', rb && { n: rb.board.items.length, dev: rb.device });
 ok("the board's pictures go up too, once each", picIds.length === 2 && picIds.every(id => repo.has(`pictures/${id}.jpg`)) && Object.keys(rb.pics).length === 2);
 ok("this device's zoom stays here", rb.board.zoom === undefined && rb.board.pend === undefined);
 await click(A.page, '#hdr [data-a="set-open"]'); await W(A.page, 200);
@@ -111,12 +111,12 @@ await A.page.evaluate(async () => { window.__thumbthumb.board.items[4].st = 'cut
 await sync(A.page);
 await C.page.evaluate(async () => { window.__thumbthumb.board.items[5].st = 'move'; await window.__thumbthumb.saveNow(); });
 await sync(C.page); await W(C.page, 300);
-ok('when both changed, the board asks what to keep', await C.page.locator('.synccard').isVisible() && /changed here and on the iPad/.test(await C.page.locator('.synccard').textContent()));
+ok('when both changed, the board asks what to keep', await C.page.locator('.synccard').isVisible() && /changed here and on Safari on the iPad/.test(await C.page.locator('.synccard').textContent()));
 await click(C.page, '.synccard [data-a="sync-both"]'); await W(C.page, 1500);
 bc = await Bd(C.page);
 ok("Keep both adds the other device's layout as an extra layout", bc.lays.length === 1 && /\(other device\)/.test(bc.lays[0].name) && bc.items[5].st === 'move' && bc.lays[0].items[4].st === 'cut', { lays: bc.lays.map(l => l.name) });
 rb = remoteBoard();
-ok('and sends the result, so both devices end up with both', rb.board.lays.length === 1 && rb.device === 'computer' || rb.device === 'Mac' || rb.device === 'Windows computer');
+ok('and sends the result, so both devices end up with both', rb.board.lays.length === 1 && /^Chrome on the (computer|Mac|Windows computer)$/.test(rb.device), { dev: rb.device });
 await sync(A.page); await W(A.page, 600);
 const ba = await Bd(A.page);
 ok('the iPad takes it, since it had no new changes', ba.lays.length === 1 && ba.items[5].st === 'move' && !(await A.page.evaluate(() => window.__thumbthumb.sync.ask)));
@@ -128,7 +128,9 @@ await sync(C.page); await W(C.page, 300);
 ok('asked again when both changed again', await C.page.locator('.synccard').isVisible());
 await click(C.page, '.synccard [data-a="sync-mine"]'); await W(C.page, 1200);
 rb = remoteBoard();
-ok("Keep this device's sends this board as it is", rb.board.items[7].st === 'script' && !rb.board.items[6].st && !(await C.page.locator('.synccard').count()), { i6: rb.board.items[6].st, i7: rb.board.items[7].st, card: await C.page.locator('.synccard').count(), sync: await C.page.evaluate(() => window.__thumbthumb.sync) });
+// GitHub's copy keeps its layouts in a fixed order, so find the one the computer shows.
+const cLid = (await Bd(C.page)).lid, rl = rb.board.lid === cLid ? rb.board : rb.board.lays.find(l => l.id === cLid);
+ok("Keep this device's sends this board as it is", rl.items[7].st === 'script' && !rl.items[6].st && !(await C.page.locator('.synccard').count()), { i6: rl.items[6].st, i7: rl.items[7].st, card: await C.page.locator('.synccard').count(), sync: await C.page.evaluate(() => window.__thumbthumb.sync) });
 await ctx_close(A); await ctx_close(C);
 async function ctx_close(d) { await d.ctx.close(); }
 

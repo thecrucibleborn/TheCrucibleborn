@@ -555,6 +555,44 @@ as:
   - A Claude session can push, but GitHub refused it deleting branches (a
     403 from the session's access). She deletes old branches herself on
     GitHub's Branches page.
+- Round six, the iPad audit, became a plan in phases at the top of her audit
+  doc: her December 10 list (her notes 1 to 34), the round six rows she said
+  Yes to, and rows from a pass over the whole app with the iPad sideways,
+  which is how she mostly works now. Plan rows are numbered 1 to 64 straight
+  through the phases, so she can answer by number.
+- Phase 1, part one (safer sync):
+  - Each copy of ThumbThumb names itself (`deviceName`): "Safari on the
+    iPad", "the iPad's Home Screen app", "Chrome on the Mac", or a name typed
+    in Settings (`thumbthumb-device-name`). An iPad's Home Screen app keeps
+    its own storage, apart from Safari, so it's a second copy even on one
+    device. Older pushes said only "iPad", and `devSay` adds "the" to those.
+  - The layout showing stays on each device. `syncCanon` sends and compares
+    every board with the lowest layout id in front (`boardAs`), so switching
+    layouts never pushes, and `syncTake` keeps showing this device's layout
+    when the other board has it. On December 10 her board seemed to lose its
+    work around Print. It hadn't: the board had switched to another layout
+    with no marks yet, and the old sync carried that switch to her other copy.
+    Sync state saved before this has no `fv: 2`, so its fingerprint gets
+    checked the old way once (`syncCanonV1`), and a board that matched then
+    counts as unchanged now.
+  - When sync brings in another board, `syncTake` puts a full snapshot of the
+    old one on the undo stack and leaves a note at the top of the board saying
+    who changed it and what (`boardNews`): a new page order, new pages, pages
+    taken off, marks, art or drawings, stars and links, and layouts that came,
+    went or changed. A fresh board takes the first sync quietly.
+  - Settings has Sync history: the board's commits on GitHub, newest first,
+    each with its time, the copy that sent it and a summary of every layout
+    (`boardSum`). Bring this back puts a version on the board the same way,
+    with a note and Undo, and it goes to GitHub as a new version.
+  - ThumbThumb takes the GitHub key in its own Settings (`data-form="ghkey"`),
+    since a Home Screen app can't reach the tracker's storage. It's the same
+    `TOKEN_KEY`, so in one browser the tracker gets it too. Change the key
+    takes it off the device. Both apps show the same key steps, which now
+    pick both TheCrucibleborn and thumbthumb and say how to add thumbthumb to
+    a key she already has.
+  - `test45.mjs` covers this part, with a pretend GitHub that keeps every
+    version. `test40.mjs` has the new device names and finds layouts by id,
+    since GitHub's copy keeps its layouts in a fixed order.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -589,9 +627,12 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   Phase 5 is out: Send to the tracker (version 20), round three, board
   sync and printing, and so is round four (Big moment removed, hold a
   button to see what it does, the Send and sync dots, her Sketch & Edit
-  notes), and round five (explanations on every tracker control, pacing
+  notes), round five (explanations on every tracker control, pacing
   cards that match her Issue 1 card sheets, and a `.gitignore` for the
-  private files). Each audit round is a table in her Claude doc "ThumbThumb
+  private files), and the first part of round six's phase 1 (device names,
+  the layout showing stays on each device, a note and Undo for sync, sync
+  history, and the GitHub key in ThumbThumb's Settings). The rest of phase 1
+  is ThumbThumb as its own Home Screen app with its own icon. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

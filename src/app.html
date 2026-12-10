@@ -2687,10 +2687,11 @@ function syncCard() {
   const steps = `<details class="tpl" data-key="sync-help" ${openSet.has('sync-help') ? 'open' : ''}><summary><span>How to make a GitHub key</span></summary><div class="tplbody"><ol class="steps">
       <li>On github.com, signed in as thecrucibleborn, open your profile menu, then Settings, then Developer settings.</li>
       <li>Open Personal access tokens, then Fine-grained tokens, and tap "Generate new token."</li>
-      <li>Name it "Progress tracker" and pick the longest expiration it offers.</li>
-      <li>Under Repository access, choose "Only select repositories" and pick TheCrucibleborn.</li>
-      <li>Under Permissions, find Contents and set it to "Read and write."</li>
-      <li>Tap "Generate token," copy the key (it starts with github_pat_), and paste it here.</li></ol></div></details>`;
+      <li>Name it "Crucibleborn apps" and pick the longest expiration it offers.</li>
+      <li>Under Repository access, choose "Only select repositories" and pick both TheCrucibleborn and thumbthumb. ThumbThumb syncs its boards to thumbthumb.</li>
+      <li>Under Permissions, add Contents and set it to "Read and write."</li>
+      <li>Tap "Generate token," copy the key (it starts with github_pat_), and paste it here.</li></ol>
+      <p class="fine">Already have a key? Open it under Fine-grained tokens, tap Edit, add thumbthumb under Repository access, check that Contents says "Read and write," and tap Update. The key itself stays the same, so there's nothing to change on your devices.</p></div></details>`;
   const form = `<form class="addrow" data-form="sync" data-allow><input name="key" type="password" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn small" type="submit">Connect</button></form>`;
   let body;
   if (sync.viewOnly) body = `<p class="fine" style="margin-top:0">This device is showing a view-only copy. If it's yours, paste your GitHub key to edit and sync here.</p>${form}${steps}`;
