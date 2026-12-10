@@ -2335,7 +2335,7 @@ const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length +
 const ttHref = iss => `../thumbthumb/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
 // From a page's screenshot: ThumbThumb opens with that page picked. Other pages open the issue's board.
 const ttPageHref = d => `../thumbthumb/#/p/${encodeURIComponent(d.pid)}/i/${d.n}${d.kind === 'page' ? `/pg/${d.id + 1}` : ''}`;
-const ttPageBtn = d => (sync.viewOnly ? '' : `<a class="btn ghost small ttpage" href="${esc(ttPageHref(d))}" title="${esc(d.kind === 'page' ? `Open ThumbThumb with ${d.label} picked on the board, to see where it falls in the issue, mark it, or draw on it in Sketch & Edit` : `Open this issue's board in ThumbThumb, to see the pages in order and draw on them in Sketch & Edit`)}">${ICON.thumbs}Open in ThumbThumb</a>`);
+const ttPageBtn = d => (sync.viewOnly ? '' : `<a class="btn ghost small ttpage" href="${esc(ttPageHref(d))}" title="${esc(d.kind === 'page' ? `Open ThumbThumb with ${d.label} picked on the board, to see where it falls in the issue, mark it, or draw on it in Sketch & Edit.` : `Open this issue's board in ThumbThumb, to see the pages in order and draw on them in Sketch & Edit.`)}">${ICON.thumbs}Open in ThumbThumb</a>`);
 const ttLink = iss => (iss.pages && !sync.viewOnly ? `<a class="card ttlink" href="${ttHref(iss)}"><span class="ttic">${ICON.thumbs}</span><span class="ttwords"><b>Open in ThumbThumb</b><small>Plan the page order on a board</small></span><span class="ttgo">${ICON.chevR}</span></a>` : '');
 // A short label for an extras page, like Comp 2, the way the book map and the sheets show it.
 function xpLab(iss, x) { const t = ptype(x.type), nm = xpName(iss, x), k = nm === x.name ? '' : nm.slice(x.name.length).trim(); return (t && t.short ? t.short : mapLabel(x.name)) + (k ? ' ' + k : ''); }
@@ -2575,7 +2575,7 @@ function mapHTML(iss, c, pm) {
   const t = o => {
     const hex = o.filler ? null : hexOf(c[o.part]), pc = Math.round(o.f * 100);
     const tag = o.a ? 'button' : 'span';
-    return `<${tag} class="mp ${o.part}${o.xtra ? ' xtra' : ''}${o.lab.length > 6 ? ' long' : ''}${o.filler ? ' filler' : ''}${hex || o.filler ? '' : ' none'}${o.f >= 1 ? ' full' : ''}${o.f <= 0 ? ' zero' : ''}" style="--c:${hex || '#fff'};--f:${pc}%;--fr:${clamp(o.f, 0, 1).toFixed(3)}${onColor(hex)}" title="${esc(o.title)}: ${pc}%"${o.a ? ` ${o.a} aria-label="Open ${esc(o.title)}, ${pc}% done"` : ''}>${o.f >= 1 ? `<i class="mstar">${ICON.star}</i>` : ''}<em>${esc(o.lab)}</em></${tag}>`;
+    return `<${tag} class="mp ${o.part}${o.xtra ? ' xtra' : ''}${o.lab.length > 6 ? ' long' : ''}${o.filler ? ' filler' : ''}${hex || o.filler ? '' : ' none'}${o.f >= 1 ? ' full' : ''}${o.f <= 0 ? ' zero' : ''}" style="--c:${hex || '#fff'};--f:${pc}%;--fr:${clamp(o.f, 0, 1).toFixed(3)}${onColor(hex)}" title="${esc(o.filler ? "A page the last sheet still needs, so no page prints blank. Add it on the Print tab." : `${o.title}${o.part === 'insert' && !/insert/i.test(o.title) ? ' on the insert' : ''}, ${pc}% done.${o.a ? ' Tap to open its card.' : ''}`)}"${o.a ? ` ${o.a} aria-label="Open ${esc(o.title)}, ${pc}% done"` : ''}>${o.f >= 1 ? `<i class="mstar">${ICON.star}</i>` : ''}<em>${esc(o.lab)}</em></${tag}>`;
   };
   let h = `<div class="spread single"><span class="mp spacer"></span>${t(seq[0])}</div>`;
   for (let k = 1; k < seq.length - 1; k += 2) h += `<div class="spread">${t(seq[k])}${t(seq[k + 1])}</div>`;
@@ -5622,9 +5622,362 @@ else {
   if (sync.token) syncPull(true).then(ttStart, ttStart); else ttStart();
 }
 takeJump();
+/* ---- what each control does ----
+   Every button, link, switch, field and fold gets a title in plain words, so a mouse shows what it does, and holding it
+   on a touch screen shows the same words in a bubble. The words live here: TIPS by data-a, and TIP_RULES for links,
+   fields and folds that have no data-a. A watcher gives each new control its words as the page draws it. A control
+   that already has a title keeps it. A field's words go on the label around it when there is one, so pointing at the
+   label or the box shows them. */
+const tipText = el => (el ? el.textContent || '' : '').replace(/\s+/g, ' ').trim();
+const tipIss = el => (el && el.dataset && el.dataset.i && P ? P.issues[+el.dataset.i - 1] : null) || curIss() || (P && route().n ? P.issues[route().n - 1] : null);
+const tipStage = el => { const s = el && el.dataset && el.dataset.s ? stageById(el.dataset.s) : null; return s ? s.name : 'this stage'; };
+const tipOn = el => el.classList.contains('on') || ['aria-pressed', 'aria-checked', 'aria-selected'].some(a => el.getAttribute(a) === 'true');
+const tipPage = el => (el && el.dataset && el.dataset.p != null && el.dataset.p !== '' ? +el.dataset.p + 1 : ui.sheet && ui.sheet.p != null ? ui.sheet.p + 1 : 0);
+const tipName = el => { const n = el && el.querySelector && el.querySelector('.xname'); return n ? (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : tipText(n)).trim() : tipText(el); };
+const tipQ = t => `"${String(t || '').replace(/^\s*(Remove|Delete)\s+/, '').trim()}"`;
+const tipFirst = el => { if (!el) return ''; const t = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); return (t ? t.textContent : el.textContent || '').replace(/\s+/g, ' ').trim(); };
+const TIP_STATUS = ['not started yet', 'being worked on', 'done'];
+const TIP_SEC = {
+  'h-new': 'Start a new project: a name, and it gets its own issues, stages and checklist.',
+  'pr-later': 'Not started yet: the issues with no progress so far.',
+  'pr-colors': 'Colors by issue: the paper for every issue at a glance, with your list of papers.',
+  'i-count': 'Pages and sheets: how many story and extras pages this issue has, and how they fill the printed sheets.',
+  'i-story': 'Story: every story page and how far along it is.',
+  'i-tools': 'For the whole issue: catch up on past work, go back in time, or clear the issue.',
+  'i-fx': 'Touch-ups: the small fixes still waiting on pages, grouped by what they say.',
+  'i-book': 'Cover, insert and extras: every page outside the story, with its steps.',
+  'i-check': "Checklist: the issue's checklist and its one-off to-dos.",
+  'i-paper': 'Paper: the paper colors for the cover, insert and story pages, and how many copies to print.',
+  'i-sheets': 'Sheet by sheet: which pages print on each folded sheet, front and back.',
+  'i-copier': 'At the copier: the settings to use when you print this issue.',
+  'i-trim': 'Fold and trim: where to fold and cut, at your trim size.',
+  'i-notes': "Notes: the issue's own notes, plus hours that aren't on a page when hour tracking is on.",
+  'i-script': "Script: the whole script for this issue, pasted once, so each page gets its part.",
+  'i-gdoc': 'Google Doc: link your master script doc, so this issue reads its tab straight from it.',
+  's-project': "This comic's settings: its name, label, issue count, copies, trim size and print guide.",
+  's-stages': 'Page stages: the steps each page goes through, like thumbnails and inks.',
+  's-tpl': 'Cover and insert pages: their names and the steps each one has.',
+  's-ptypes': 'Extras page types: kinds of extras pages, each with its own steps.',
+  's-check': 'Issue checklist: the steps every issue goes through before it prints.',
+  's-del': 'Delete this project and everything in it. Your other projects stay.',
+  's-features': 'Features: deadlines, hour tracking, confetti and animations.',
+  's-buddy': 'Progress bar buddy: the little picture that rides along your progress bars.',
+  's-backup': 'Backup: save everything to a file, or load a file you saved.',
+  's-reset': 'Start over: erase all progress in the tracker.',
+  's-look': 'Colors and background: how the tracker looks on this device.',
+  's-sync': 'Sync: connect this device to GitHub, so your progress saves there and reaches your other devices.'
+};
+const TIP_SYNC = {
+  view: "This is a view-only copy of the tracker, so nothing here can change. Tap to see what that means and how to connect your own device.",
+  off: 'Sync is off on this device, so changes stay here only. Tap to see how to connect it to GitHub.',
+  synced: 'Synced. Everything on this device is saved to GitHub. Tap to see the details.',
+  waiting: 'Changes are waiting to save to GitHub. They go a few seconds after your last change. Tap to see the details.',
+  saving: 'Saving your changes to GitHub right now. Tap to see the details.',
+  error: 'Sync ran into a problem. Tap to see what went wrong and what to do about it.',
+  conflict: 'This device and GitHub both changed. Tap to pick which version to keep.'
+};
+const TIP_TABS = {
+  pages: 'Pages: every story page and its stages, the cover, insert and extras, and tools for the whole issue.',
+  script: "Script: paste the whole script or read it from your Google Doc, and each page gets its part. It also counts the words in each page's lettering.",
+  print: 'Print: how many pages and sheets, the paper colors, which pages go on each sheet, and notes for the copier.',
+  list: "Checklist: the issue's checklist, one-off to-dos, touch-ups, and the issue's notes and hours."
+};
+const TIP_GOTO = { 'i-script': 'the Script section on the Script tab', 'i-count': 'Pages and sheets on the Print tab', 'i-story': 'the story pages on the Pages tab', 'i-book': 'the cover, insert and extras on the Pages tab', 'i-check': 'the checklist on the Checklist tab', 'i-paper': 'the paper colors on the Print tab' };
+const TIPS = {
+  'sync-info': () => TIP_SYNC[syncState()] || 'Tap to see how syncing is going.',
+  'find-sheet': () => 'Find words in the scripts and notes of your pages. Tap to open the search.',
+  'undo': () => 'Undo the last change you made in the tracker.',
+  'hero-more': () => (heroMore ? 'Hide the thin bar for each stage under the big progress bar.' : 'Show a thin bar for each stage under the big progress bar, so you can see how far along each one is.'),
+  'hero-view': el => (el.dataset.v === 'map' ? "Show the issue as a book map: each sheet of paper, with its pages colored by paper and filled in as they're done." : 'Show how far along this issue is as one big progress bar.'),
+  'mb-go': el => {
+    const go = el.dataset.go, iss = el.dataset.i ? tipIss(el) : null, where = iss ? `Issue ${iss.n}` : 'the first issue that still needs it';
+    if (go === 'stage') return `Go to ${where}, with the pages that still need ${tipStage(el)} highlighted.`;
+    if (go === 'book') return `Go to the cover, insert and extras of ${where}.`;
+    return `Go to the checklist of ${where}.`;
+  },
+  'tab': el => { const left = /,\s*(.+) left$/.exec(el.getAttribute('aria-label') || ''); return `${TIP_TABS[el.dataset.t] || tipText(el)}${left ? ` Still open: ${left[1]}.` : ''}${el.querySelector('.tabdot') ? " The yellow dot means your Google Doc has changes the pages don't have yet." : ''}`; },
+  'sec-toggle': el => {
+    const open = el.getAttribute('aria-expanded') === 'true', name = tipText(el.closest('.sechead') ? el.closest('.sechead').querySelector('.sectitle') : el) || 'this section';
+    return `${TIP_SEC[el.dataset.k] || name + '.'} ${open ? 'Tap to fold it up.' : 'Tap to open it.'} This device remembers which ones you keep open.`;
+  },
+  'goto': el => `Go to ${TIP_GOTO[el.dataset.k] || `the ${(TABS.find(t => t[0] === el.dataset.t) || ['', 'Pages'])[1]} tab`}.${el.dataset.k === 'i-script' ? ' Paste the whole script there, and each page gets its part. The page count comes from it too.' : el.dataset.k === 'i-count' ? ' That is where you set how many story and extras pages this issue has.' : ''}`,
+  'chip-filter': el => {
+    const iss = tipIss(el), s = tipStage(el);
+    if (!el.classList.contains('chip')) return `Stop highlighting the pages that still need ${s}.`;
+    const m = /(\d+)\/(\d+)/.exec(tipText(el.querySelector('b')));
+    return tipOn(el) ? `The pages that still need ${s} are highlighted. Tap to stop highlighting them.` : `Highlight the pages that still need ${s}.${m ? ` ${m[1]} of ${m[2]} pages${iss ? ` in Issue ${iss.n}` : ''} have it so far.` : ''}`;
+  },
+  'pview': el => (el.dataset.v === 'list' ? 'Panels: a row for each page with its panel count, so you can set panels quickly.' : 'Pages: a tile for each story page, filled in as it gets done.'),
+  'page': el => {
+    const n = tipPage(el);
+    if (el.classList.contains('pg')) return `${el.getAttribute('aria-label') || `Page ${n}`}. Tap to open its card, where you check off stages and see its script, screenshot, panels, touch-ups and notes.`;
+    if (el.classList.contains('pgchip')) return `Open page ${n}'s card, to work on this touch-up there.`;
+    if (el.classList.contains('ttopen')) return `Open ${tipText(el.querySelector('b')) || 'this page'} to see what to update in Clip Studio.`;
+    return `Open page ${n}'s card.`;
+  },
+  'xp-open': el => { const row = !el.querySelector('.xname') && el.closest('.brow'); return `Open ${tipName(row ? row.querySelector('.xrow') : el)}: its steps, notes and screenshot.`; },
+  'bk-toggle': el => (el.getAttribute('aria-expanded') === 'true' ? `Fold up the steps for ${tipName(el)}.` : `Show the steps for ${tipName(el)}, so you can check them off.`),
+  'bk-item': el => `${tipText(el.querySelector('.ctext'))}: ${tipOn(el) ? 'checked off. Tap to uncheck it.' : 'tap to check it off.'}`,
+  'bk-status': el => `Mark this page as ${TIP_STATUS[+el.dataset.v] || tipText(el)}.${tipOn(el) ? ' It is set that way now.' : ''}`,
+  'extra': el => { const row = el.closest('.brow'); return `Open ${row ? tipName(row.querySelector('.xrow')) : 'this page'}: its steps, notes, screenshot and more.`; },
+  'extra-status': el => `Mark this page as ${TIP_STATUS[+el.dataset.v] || tipText(el)}.${tipOn(el) ? ' It is set that way now.' : ''}`,
+  'pe-open': () => "Change this page itself: rename it, or give it a different set of steps for this issue only.",
+  'pe-back': () => 'Go back to the page without changing anything else.',
+  'pe-done': () => 'Done changing this page. Your changes are saved.',
+  'pe-type': el => (el.dataset.t ? `Give this page the steps of the ${tipText(el)} page type, for this issue only.` : 'Go back to the usual steps for this page.'),
+  'tt-done': () => 'Mark this page as updated in Clip Studio. Its blue flag goes away.',
+  'tt-clear': () => 'Mark every page on this list as updated in Clip Studio. Their blue flags go away.',
+  'tt-undo': () => 'Undo the whole send from ThumbThumb, and put the pages back the way they were.',
+  'bulk': () => 'Catch up on past work: check off a stage on every page of this issue at once, for work you did before you started tracking it.',
+  'bulk-all': el => `Check off ${tipStage(el)} on every page of this issue.`,
+  'bulk-clear': el => `Clear ${tipStage(el)} from every page of this issue. It asks first.`,
+  'rs-open': () => 'Go back in time: look at earlier saves and checkpoints of this issue, and bring back its stage checks or the whole issue.',
+  'rs-cp': el => `Open the checkpoint ${tipFirst(el.querySelector('span') || el)}, to see what it held and bring it back.`,
+  'rs-pick': el => `Open the save from ${tipText(el)}, to see what it held and bring it back.`,
+  'rs-more': () => 'Show older saves of this issue.',
+  'rs-back': () => 'Go back to the list of saves.',
+  'rs-retry': () => 'Try loading from GitHub again.',
+  'rs-stages': () => "Bring back just the stage checks from this save. Scripts, panels and notes stay the way they are now. Undo takes it back.",
+  'rs-all': () => 'Bring back the whole issue the way it was in this save. Undo takes it back.',
+  'clr-open': el => (el.dataset.scope === 'issue' ? 'Clear this issue: pick what goes, like stage checks, scripts or notes, then type CLEAR to confirm. Nothing goes before that.' : 'Clear this page: pick what goes, then type CLEAR to confirm. Nothing goes before that.'),
+  'clr-back': () => 'Go back without clearing anything.',
+  'clr-go': () => 'Clear what you switched on above. Undo brings it back.',
+  'del-open': el => (el.dataset.kind === 'page' ? 'Delete this page from the issue. The pages after it move up one. You type DELETE first, and Undo brings it back.' : 'Delete this extras page from the issue. You type DELETE first, and Undo brings it back.'),
+  'del-go': () => 'Delete it now. Undo brings it back.',
+  'check': el => `${tipText(el.querySelector('.ctext'))}: ${tipOn(el) ? 'checked off for this issue. Tap to uncheck it.' : 'tap to check it off for this issue.'}`,
+  'todo-toggle': el => `${tipText(el.querySelector('.ctext'))}: ${tipOn(el) ? 'crossed off. Tap to bring it back.' : 'tap to cross it off.'}`,
+  'todo-del': () => 'Delete this to-do.',
+  'color-pick': el => {
+    const part = el.dataset.part === 'insert' ? 'insert' : el.dataset.part === 'cover' ? 'cover' : 'story pages', iss = tipIss(el), now = tipText(el.querySelector('b'));
+    return `Pick the paper color for ${iss ? `Issue ${iss.n}'s ` : 'the '}${part}.${now && now !== 'Pick' ? ` It's ${now} now.` : ' None is picked yet.'}`;
+  },
+  'color-set': el => (el.dataset.paper ? `Print on ${tipText(el)}.${tipOn(el) ? ' This one is picked now.' : ''}` : `Leave this paper color unpicked for now.${tipOn(el) ? ' None is picked now.' : ''}`),
+  'paper-del': el => `Remove ${(el.getAttribute('aria-label') || 'this paper').replace(/^Remove /, '')} from your papers. If an issue uses it, it asks first.`,
+  'xp-add': el => `Add ${el.dataset.c} blank extras ${plural(+el.dataset.c, 'page')}, so every printed sheet is full and no page prints blank.`,
+  'pages-fill': () => 'Add story pages until every printed sheet is full.',
+  'xp-trim': el => `Take away ${el.dataset.c} blank extras ${plural(+el.dataset.c, 'page')}, so the last sheet isn't mostly empty. Extras with anything on them stay.`,
+  'pages-step': el => (+el.dataset.d < 0 ? 'One fewer story page. It comes off the end of the issue.' : 'One more story page, added at the end of the issue.'),
+  'xp-step': el => (+el.dataset.d < 0 ? 'One fewer extras page. A blank one goes first.' : 'One more extras page, added after the story.'),
+  'fx-group-done': () => 'Check off this touch-up on every page that still has it.',
+  'fx-rename': el => (el.classList.contains('chipbtn') ? `Change the words of the finished touch-up ${tipQ(tipText(el))}, on every page that has it.` : 'Change the words of this touch-up on every page in this issue, or in every issue.'),
+  'fx-group-del': () => 'Take this touch-up off every page in this issue. It asks first.',
+  'fx-bulk': () => 'Add one touch-up to several pages at once. You pick the pages next.',
+  'fx-toggle': el => `${(el.getAttribute('aria-label') || '').replace(/, done$/, '')}: ${tipOn(el) ? 'done. Tap to uncheck it.' : 'tap to check it off.'}`,
+  'fx-edit': () => 'Change the words of this touch-up, on this page only.',
+  'fx-edit-cancel': () => 'Keep the words the way they were.',
+  'fx-del': () => 'Remove this touch-up from this page.',
+  'fx-quick': el => `Add the touch-up ${tipQ(tipText(el).replace(/^\+\s*/, ''))} to this ${el.dataset.k != null ? 'panel' : 'page'}.`,
+  'fx-pick': el => `Page ${tipText(el)}: ${tipOn(el) ? 'it gets this touch-up. Tap to leave it out.' : 'tap to add this touch-up to it.'}`,
+  'fx-all': () => 'Pick every page in the issue.',
+  'fx-none': () => 'Pick no pages, so you can start over.',
+  'fx-fill': el => `Use the words ${tipQ(tipText(el))}.`,
+  'hours-add': el => `Add ${({ '0.25': '15 minutes', '0.5': '30 minutes', '1': 'an hour' })[el.dataset.h] || tipText(el)} to the hours on this page.`,
+  'wordlimit-use': el => { const t = WORD_TIPS.find(x => x.n === +el.dataset.n); return `Flag pages with more than ${el.dataset.n} words in their lettering.${t ? ` ${t.head} ${t.text}` : ''}`; },
+  'nowc-toggle': el => (/again/i.test(tipText(el)) ? 'Flag this page again whenever it goes over your word limit.' : "Stop flagging this page for its word count. It's over your limit, and that's fine for this one."),
+  'script-view': () => "Go to the issue's Script tab, where you can paste the whole script at once and every page gets its part.",
+  'script-paste': () => "Paste this page's script from what you copied.",
+  'script-page': el => `Open page ${tipPage(el)}'s card at its script.${/has a script/.test(el.getAttribute('aria-label') || '') ? ' It has a script.' : ' It has no script yet.'}`,
+  'note-edit': el => { const k = el.dataset.k || ''; return k.startsWith('s:') ? "Type or change this page's script." : `${/^Add/.test(tipText(el)) ? 'Add' : 'Edit'} ${k.startsWith('i:') ? "the issue's notes" : 'these notes'}. They save as you type.`; },
+  'note-done': () => "Done editing. It's saved.",
+  'note-clear': () => 'Clear everything in this box. Undo brings it back.',
+  'note-fx': () => 'Turn each line of these notes into its own touch-up on this page.',
+  'ptab': el => { const has = !!el.querySelector('.cdot'), open = el.classList.contains('on'); return el.dataset.t === 'script' ? `${open ? "Fold up this page's script." : "Show this page's script."}${has ? '' : ' It has none yet.'}` : `${open ? "Fold up this page's screenshot." : "Show this page's screenshot."}${has ? '' : ' It has none yet.'}`; },
+  'crop-open': () => "Crop the screenshot to the page's trim shape, so only the page shows.",
+  'crop-cancel': () => 'Go back without changing the crop.',
+  'crop-save': el => (el.dataset.all ? 'Use this crop on every page in this issue that has a screenshot.' : 'Use this crop on this page.'),
+  'crop-none': () => 'Show the whole screenshot, with no crop.',
+  'pic-del': () => 'Remove this screenshot from the page. Undo brings it back.',
+  'pn-step': el => (+el.dataset.d < 0 ? 'One fewer panel on this page.' : 'One more panel on this page.'),
+  'pn-open': el => (el.getAttribute('aria-expanded') === 'true' ? 'Fold up this panel.' : "Show this panel's stages and touch-ups."),
+  'pn-stage': el => `${el.getAttribute('aria-label') || tipStage(el)}: ${tipOn(el) ? 'checked off. Tap to uncheck it.' : 'tap to check it off on this panel.'}`,
+  'stage-next': el => `Check off the next step this page needs: ${tipText(el).replace(/ done!$/, '')}.`,
+  'stage-toggle': el => (el.getAttribute('aria-disabled') === 'true' ? `${tipStage(el)} isn't needed on this page. Change that under Not needed on this page.` : `${tipStage(el)}: ${el.classList.contains('on') ? 'done on this page. Tap to uncheck it.' : el.classList.contains('part') ? 'done on some panels. Tap to check it off on the whole page.' : 'tap to check it off on this page.'}`),
+  'skip-toggle': el => (tipOn(el) ? `${tipStage(el)} is marked not needed on this page. Tap to bring it back.` : `Mark ${tipStage(el)} as not needed on this page. It stops counting toward the page's progress.`),
+  'sheet-close': () => 'Close this and go back.',
+  'sheet-prev': el => (el.disabled ? 'This is the first page, so there is no page before it.' : `Go to page ${tipPage() - 1}'s card. Swiping right does the same.`),
+  'sheet-next': el => (el.disabled ? 'This is the last page, so there is no page after it.' : `Go to page ${tipPage() + 1}'s card. Swiping left does the same.`),
+  'bk-step': el => (el.disabled ? `There is no page ${+el.dataset.d < 0 ? 'before' : 'after'} this one in the book.` : +el.dataset.d < 0 ? 'Go to the page before this one in the book. Swiping right does the same.' : 'Go to the page after this one in the book. Swiping left does the same.'),
+  'xp-type': el => `Make this a ${tipText(el)} page. Its steps come from that page type.`,
+  'xp-place': el => (el.dataset.v === 'before' ? 'Put this extras page before the story.' : 'Put this extras page after the story.'),
+  'xp-move': el => (+el.dataset.d < 0 ? 'Move this extras page one spot earlier.' : 'Move this extras page one spot later.'),
+  'xp-item': el => `${tipText(el.querySelector('.ctext') || el)}: ${tipOn(el) ? 'checked off. Tap to uncheck it.' : 'tap to check it off.'}`,
+  'xp-item-del': el => `Remove ${tipQ(el.getAttribute('aria-label'))} from this page's steps.`,
+  'xp-status': el => `Mark this page as ${TIP_STATUS[+el.dataset.v] || tipText(el)}.${tipOn(el) ? ' It is set that way now.' : ''}`,
+  'tp-item': el => `${tipText(el.querySelector('.ctext') || el)}: ${tipOn(el) ? 'checked off. Tap to uncheck it.' : 'tap to check it off.'}`,
+  'tpl-item-del': el => `Remove ${tipQ(el.getAttribute('aria-label'))} from this page's steps, in every issue.`,
+  'pt-item-del': el => `Remove ${tipQ(el.getAttribute('aria-label'))} from this page type.`,
+  'pt-del': () => 'Delete this page type. Pages that already use it keep their steps. It asks first.',
+  'set-cur': el => `Show the settings for ${tipText(el)}.`,
+  'set-mascot': el => { const m = MASCOTS.find(x => x[0] === el.dataset.m); return `Use the ${m ? m[1].toLowerCase() : 'picture'} as the buddy that rides along your progress bars.${tipOn(el) ? ' It is the one now.' : ''}`; },
+  'look-c': el => `Use the ${tipText(el)} colors for the tracker on this device.${tipOn(el) ? ' They are the colors now.' : ''}`,
+  'look-p': el => `Use ${tipText(el)} for the background on this device.${tipOn(el) ? ' It is the background now.' : ''}`,
+  'stg-style': el => `Change the icon and color for ${tipStage(el)}. They show on every page and on the progress bars.`,
+  'stg-up': () => 'Move this stage up the list. Pages show their stages in this order.',
+  'stg-down': () => 'Move this stage down the list. Pages show their stages in this order.',
+  'stg-del': el => `Delete the ${(el.getAttribute('aria-label') || 'Delete this').replace(/^Delete /, '')} stage. Anything checked off for it goes too. It asks first.`,
+  'stg-icon': () => 'Use this icon for the stage.',
+  'stg-color': () => 'Use this color for the stage.',
+  'ck-up': () => 'Move this step up the checklist.',
+  'ck-down': () => 'Move this step down the checklist.',
+  'ck-del': el => `Delete ${tipQ(el.getAttribute('aria-label'))} from the issue checklist. It asks first.`,
+  'proj-del': () => 'Delete this project and all of its progress. It asks first. Your other projects stay.',
+  'backup-save': () => 'Save a backup file of everything in the tracker to this device. Keep it somewhere safe.',
+  'backup-load': () => 'Load a backup file you saved before. It replaces what the tracker has now, so it asks first.',
+  'reset': () => 'Erase all progress and start over. It asks first. Save a backup before you do this.',
+  'sync-now': () => 'Sync now instead of waiting a few seconds.',
+  'sync-off': () => 'Disconnect this device from GitHub. Its progress stays here, but it stops syncing until you paste the key again. It asks first.',
+  'sync-use-remote': () => "Use the version on GitHub. This device's changes since the last sync go away.",
+  'sync-keep-local': () => "Keep this device's version. It goes to GitHub and replaces the version there.",
+  'viewer-retry': () => 'Try loading the tracker from GitHub again.',
+  'imp-paste': () => 'Paste the whole script from what you copied. You see what it does to the pages before anything changes.',
+  'imp-move': el => `Carry this paste over to Issue ${el.dataset.to}, the issue the script names.`,
+  'imp-go': el => (el.dataset.src === 'gdoc' ? "Copy this tab of your Google Doc into the issue's script and update the pages, the way the switches above say." : el.dataset.src === 'saved' ? "Update the pages from the script you saved, the way the switches above say." : "Put each page's part of the script on its page, the way the switches above say."),
+  'imp-clear': el => (/Keep/.test(tipText(el)) ? 'Close the paste box and keep the script you have now.' : 'Empty the paste box.'),
+  'imp-new': () => 'Paste a new version of the whole script. You see what changes before anything does.',
+  'gdoc-check': () => 'Read the Google Doc again now, instead of waiting.',
+  'gdoc-off': () => 'Unlink the Google Doc on this device. The script already on your pages stays.',
+  'find-open': el => `Open ${tipText(el.querySelector('b') || el)}, at this match.`
+};
+// Fields, links and folds that have no data-a.
+const TIP_F = {
+  sfind: 'Type the words to find. It looks through page scripts and notes as you type.',
+  fxedit: 'The new words for this touch-up, on this page. Press Save to keep them.',
+  clrword: 'Type CLEAR here. The button below unlocks once you do.',
+  delword: 'Type DELETE here. The button below unlocks once you do.',
+  xpname: "This extras page's name, as it shows in the tracker.",
+  wordlimit: "The most words a page's lettering can have before the page gets flagged. 0 turns the flag off.",
+  trimw: 'The width of a printed page after trimming, in inches, like 6 5/8.',
+  trimh: 'The height of a printed page after trimming, in inches, like 10 1/4.',
+  title: "This issue's title. It shows in place of the issue number.",
+  target: 'The date you want this issue done by. The countdown and the pace use it.',
+  stgname: "This stage's name. Change it here, and it changes everywhere.",
+  ptname: "This page type's name.",
+  projname: "This comic's name.",
+  projlabel: 'A label that shows under the name, like Volume One.',
+  pncount: 'How many panels this page has. Type a number.',
+  pename: "This page's name, for this issue only.",
+  otherHours: "Hours on this issue that aren't on a page, like layout and printing. They count toward the issue's total.",
+  issuecount: 'How many issues this comic has.',
+  imptext: 'Paste or type the whole script here. Lines like PAGE 5 split it into pages, and lines that start with P1 or P2 count as panels.',
+  guide: 'The address of your print guide. The Print tab links to it.',
+  gdoctab: "Pick which tab of your Google Doc holds this issue's script.",
+  fxtext: 'The words for the touch-up, like eye highlights.',
+  fxrename: 'The new words for this touch-up.',
+  exname: "This cover or insert page's name, in every issue.",
+  defcopies: 'How many copies a new issue starts with. Each issue can change its own.',
+  cropsize: 'How big the crop is. Make it smaller to zoom in on the page.',
+  copies: 'How many copies of this issue you plan to print.',
+  ckname: "This checklist step's words. Change them here, and they change in every issue.",
+  pages: 'How many story pages this issue has. Type a number, or use the minus and plus buttons.',
+  xpcount: 'How many extras pages this issue has, like compendium pages. Type a number, or use the minus and plus buttons.',
+  inotes: "The issue's own notes. They save as you type.",
+  pnote: "This page's notes. They save as you type.",
+  pscript: "This page's script. It saves as you type.",
+  xnote: "This page's notes. They save as you type.",
+  xpnote: "This page's notes. They save as you type.",
+  wscript: "The issue's whole script. It saves as you type. Update the pages to send the changes to them.",
+  phours: 'Hours spent on this page. Type a number, or use the buttons to add time.',
+  xhours: 'Hours spent on this page. Type a number, or use the buttons to add time.',
+  xphours: 'Hours spent on this page. Type a number, or use the buttons to add time.'
+};
+const TIP_FORM = {
+  project: ['The name of a new project, like a zine or a one-shot.', 'Start a new project with this name. It gets its own issues, stages and checklist.'],
+  paper: ['The name of a new paper, like Astrobrights Pink.', 'Add this paper to your papers, so any issue can print on it.'],
+  todo: ['A one-off to-do for this issue.', "Add this to-do to the issue's checklist."],
+  tplitem: ["A new step for this page, in every issue.", "Add this step to the page's steps."],
+  ptitem: ['A new step for this page type.', 'Add this step to the page type.'],
+  ptype: ['The name of a new page type, like Creature entry.', 'Add this page type. Extras pages can use it.'],
+  stage: ['The name of a new stage, like Flats.', 'Add this stage. Every page gets it.'],
+  ck: ['A new step for the issue checklist.', 'Add this step to every issue\'s checklist.'],
+  checkpoint: ['A name for this checkpoint, like Before the paste.', 'Save a checkpoint with this name. Go back in time can bring the tracker back to it.'],
+  sync: ["Your GitHub key. It stays on this device and is never shared.", 'Connect this device to GitHub with the key, so your progress saves there and reaches your other devices.'],
+  gdoc: ['The link to the web app that reads your Google Doc. It stays on this device.', 'Link the Google Doc with this web app link.'],
+  xpitem: ['A new step for this extras page.', 'Add this step to the page.'],
+  pnfill: ['The number of panels to give every page that has none yet.', 'Give every page with no panels this many. Pages that already have panels stay the way they are.'],
+  fx: ['A touch-up for this page, like eye highlights.', 'Add this touch-up.'],
+  fxedit: ['', 'Save the new words for this touch-up.'],
+  fxbulk: ['The words for the touch-up.', 'Add this touch-up to every page you picked.'],
+  fxrename: ['The new words for this touch-up.', 'Change the words on every page that has this touch-up.']
+};
+const TIP_FOLD = {
+  'How to make a GitHub key': 'How to make a GitHub key: the steps for a key that can save to your repo.',
+  'Format key': 'Format key: how to write a script so the tracker can split it, with page lines, panel lines and notes.',
+  Stages: "Stages: this page's steps, to check off as you go.",
+  'Not needed on this page': "Not needed on this page: stages this page can skip, so they don't count against it.",
+  Panels: "Panels: this page's panels, each with its own stages and touch-ups.",
+  'Touch-ups': 'Touch-ups: small fixes for this page, to check off once they are done.',
+  'Hours on this page': 'Hours on this page: the time you spent on it.',
+  Notes: "Notes: this page's notes.",
+  'Page turn': 'Page turn: which side of the book this page lands on.',
+  'Your papers': 'Your papers: every paper you can print on, and a way to add more.',
+  'Map key': 'Map key: what the colors and marks on the book map mean.',
+  'From other issues': 'From other issues: touch-ups you used in other issues, to add here in one tap.',
+  Checklist: "Checklist: this page's steps.",
+  'Page by page (balloons · words)': "Page by page: how many balloons and words each page's lettering has, with the wordy ones flagged.",
+  'Suggested touch-ups': "Suggested touch-ups: ones you've used before, to add in one tap."
+};
+const TIP_RULES = [
+  ['a.crumb', el => (el.getAttribute('href') === H.home ? 'Go to the home screen, with all your projects.' : `Go to the Issues screen of ${tipText(el)}, with every issue.`)],
+  ['a.hbtn', el => `Go to ${(el.getAttribute('aria-label') || '').toLowerCase().startsWith('previous') ? 'the issue before this one' : 'the next issue'}.`],
+  ['a.pcard', el => `Open ${tipText(el.querySelector('b, h3, .pname') || el)}: its issues and how far along they are.`],
+  ['a.icard, a.book, a.pnum', el => { const m = /\/i\/(\d+)/.exec(el.getAttribute('href') || ''); return `Open Issue ${m ? m[1] : ''}: its pages, script, print plan and checklist.${el.classList.contains('book') ? ' The book shows its paper colors.' : ''}`; }],
+  ['a.ttlink', () => 'Open this issue in ThumbThumb, the pacing board, to plan the page order.'],
+  ['a.ttpage', el => (/Back to/.test(tipText(el)) ? 'Go back to ThumbThumb.' : 'Open this page in ThumbThumb, the pacing board.')],
+  ['.guidelink a', () => 'Open your full print guide in a new tab.'],
+  ['.picbox a', () => 'Open the whole screenshot in a new tab.'],
+  ['.viewnote a', () => 'Go to Settings to connect this device to GitHub.'],
+  ['a.tab', el => (el.dataset.view === 'home' ? 'Go to the home screen, with all your projects.' : el.dataset.view === 'project' ? `Go to the Issues screen of ${P ? P.name : 'this comic'}, with every issue.` : 'Go to Settings: this comic, all your comics, and this device.')],
+  ['a[href="' + GDOC_HOW + '"]', () => 'Open the steps for making the Google Doc link, in a new tab.'],
+  ['a.btn[href="' + H.settings + '"]', () => 'Go to Settings, to connect this device to GitHub or change how it syncs.'],
+  ['a', el => `Go to ${tipText(el) || 'this link'}.`],
+  ['label.filebtn input, label.filebtn', el => (/Replace/.test(tipText(el.closest('label') || el)) ? 'Pick a new screenshot or photo to replace this one. It gets saved to your repo on GitHub.' : 'Pick a screenshot or photo of this page. It gets saved to your repo on GitHub, so it shows up on your other devices too.')],
+  ['input[type="color"]', () => 'The color of the new paper. Tap to pick it.'],
+  ['input[name="pn"]', () => TIP_FORM.pnfill[0]],
+  ['summary', el => {
+    const d = el.closest('details'), sp = [...el.querySelectorAll('span')].find(x => tipFirst(x)), name = sp ? tipFirst(sp) : tipText(el), open = !!(d && d.open);
+    const what = TIP_FOLD[name] || (d && d.classList.contains('tpl') && !d.classList.contains('psec') ? `${name}: its name and its steps.` : `${name}.`);
+    return `${what} ${open ? 'Tap to fold it up.' : 'Tap to open it.'}${d && d.classList.contains('psec') ? ' Every page card keeps it the way you leave it.' : ''}`;
+  }]
+];
+function tipFor(el) {
+  const a = el.getAttribute('data-a');
+  if (a && TIPS[a]) return TIPS[a](el);
+  const f = el.getAttribute('data-f');
+  if (f && TIP_F[f]) return TIP_F[f];
+  const form = el.closest('form[data-form]'), kind = form && TIP_FORM[form.dataset.form];
+  if (kind && el.matches('input, textarea, select')) return kind[0];
+  if (kind && el.matches('button[type="submit"]')) return kind[1];
+  for (const [sel, fn] of TIP_RULES) if (el.matches(sel)) return fn(el);
+  return '';
+}
+// Switches made with tg() carry their own words. This gives them the same full sentence ThumbThumb's switches have.
+function tipSwitch(el) {
+  const label = tipText(el.querySelector('.tgt b')), sub = tipText(el.querySelector('.tgt small')), on = tipOn(el);
+  const name = label || (el.getAttribute('aria-label') || '').replace(/ on or off$/, '');
+  if (el.dataset.a === 'clr-tg') return `${name}${sub ? `: ${sub[0].toLowerCase()}${sub.slice(1).replace(/\.$/, '')}` : ''}. ${on ? 'It is on, so it gets cleared. Tap to keep it.' : 'It is off, so it stays. Tap to clear it too.'}`;
+  const say = { 'stg-toggle': `${name}: whether this stage shows on pages and counts toward progress.`, 'match-toggle': 'Cover matches the story pages: the cover prints on the same paper as the story. Turn it off to pick its own paper.', 'tentative-toggle': "These colors are still a maybe: the issue's paper colors aren't decided yet. They look faded on the Issues screen until you turn this off.", 'find-all': 'Look in every issue: find matches in all your issues, not only this one.' }[el.dataset.a];
+  return `${say || `${name}.${sub ? ' ' + sub + (/[.!?]$/.test(sub) ? '' : '.') : ''}`} ${on ? 'It is on now. Tap to turn it off.' : 'It is off now. Tap to turn it on.'}`;
+}
+const TIP_CTRL = 'button, a[href], [data-a], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"]';
+function addTips(root) {
+  const list = [];
+  if (root.matches && root.matches(TIP_CTRL)) list.push(root);
+  if (root.querySelectorAll) list.push(...root.querySelectorAll(TIP_CTRL));
+  list.forEach(el => {
+    if (el.hasAttribute('title')) return;
+    let t = '';
+    try { t = el.getAttribute('role') === 'switch' && el.classList.contains('tg') ? tipSwitch(el) : tipFor(el); } catch (e) { t = ''; }
+    if (!t) return;
+    // A field inside a label shows its words on the label, so the words show over the label's text too.
+    const lab = el.matches('input, select, textarea') ? el.closest('label') : null;
+    if (lab && !lab.hasAttribute('title')) lab.title = t; else if (!lab) el.title = t;
+  });
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) addTips(n); }))).observe(document.body, { childList: true, subtree: true });
+addTips(document.body);
 // Holding a button for half a second on a touch screen shows what it does, in a bubble. A touch screen never shows
-// the explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. Pages on the
-// board, the drawing area and sliders keep their own press-and-hold.
+// the explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. Fields and the
+// crop frame keep their own touch.
 (() => {
   let timer = 0, bubble = null, held = null, sx = 0, sy = 0;
   const hide = () => { clearTimeout(timer); if (bubble) { bubble.remove(); bubble = null; } };
@@ -5632,7 +5985,7 @@ takeJump();
     hide(); held = null;
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
     const el = e.target.closest && e.target.closest('[title]');
-    if (!el || !el.title || el.closest('.tile, #edstage, input, textarea, select, .pg, .fliphero')) return;
+    if (!el || !el.title || el.closest('input, textarea, select, [data-crop]')) return;
     sx = e.clientX; sy = e.clientY;
     timer = setTimeout(() => {
       held = el;

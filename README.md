@@ -22,7 +22,9 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test36.mjs` make up their own data, so they run without them.
+  `test44.mjs` make up their own data, so they run without them.
+  `.gitignore` lists those private files, so copying them in for a test run
+  can't sweep them into a commit.
 - `guide/` builds the print guide page at
   https://www.thecrucibleborn.com/print-guide/ (on `main` in `print-guide/`).
 - `thumbthumb/app.html` is ThumbThumb, the pacing board, at
@@ -112,8 +114,9 @@ as:
 - Find opens from the magnifier in the issue header and looks through page
   scripts and page notes.
 - Story paper page 1 is a right-hand page, so even places on the story paper
-  are left-hand pages (`pageSide`). `p.big` marks a big moment, from the Page
-  turn section of a page. ThumbThumb shows it with a star.
+  are left-hand pages (`pageSide`). `p.big` used to mark a big moment. Round
+  four took the switch out of both apps: the tracker keeps old values in its
+  data, and ThumbThumb reads them as pages that want a left-hand page.
 - Not needed on this page (`p.sk`) is a twirl inside a page's Stages since
   version 19.
 - The Google Doc link (version 19): an Apps Script web app reads her Google
@@ -500,8 +503,8 @@ as:
     explanation in a bubble (`.holdtip`), in both apps, since a touch screen
     never shows hover text. The click that follows is stopped on `window`,
     before the app's own capture handler. Pages on the board, the drawing
-    area and sliders keep their own press-and-hold. The tracker has few
-    explanations to show yet.
+    area and sliders keep their own press-and-hold. The tracker had few
+    explanations to show then, and round five added the rest.
   - On an iPad, Sketch & Edit's notes sit at the bottom of the page area
     instead of over the top of the page.
   - Her Sketch & Edit notes the next morning: picking a mark or drawing a
@@ -518,6 +521,40 @@ as:
   - Her No answers: Copy page stays, the two spread buttons stay as they
     are, empty stars and hearts stay, and the "What's it for?" labels stay.
   - `test42.mjs` covers this round.
+- Round five (her notes of December 10):
+  - Every control in the tracker has an explanation now. The words live in
+    one place near the end of `src/app.html`: `TIPS` by `data-a`, `TIP_F` by
+    `data-f` for fields, `TIP_FORM` for the add rows, `TIP_SEC` for the
+    sections, `TIP_FOLD` for the folds, and `TIP_RULES` for links and the
+    rest. `tipSwitch` gives every `tg()` switch a full sentence that ends with
+    whether it's on, and the Clear sheet's switches say whether a thing gets
+    cleared or stays. A `MutationObserver` runs `addTips` on everything the
+    page draws, so new screens and sheets get their words without touching
+    each template, and a control that already has a title keeps it. A field
+    inside a label gets its words on the label. New controls need an entry,
+    or `test43.mjs` fails. Holding a page tile now shows its words too (the
+    tracker's tiles have no press-and-hold of their own); fields and the
+    crop frame still don't.
+  - ThumbThumb's pacing cards match her Issue 1 card sheets, made in her crit
+    chat: the page fills the card at trim shape with a gray outline, `p. 5`
+    sits bottom left in bold, and two short lines sit bottom right (the mark,
+    then page turns, a heart, the side it wants, or the other half of a
+    spread). The page in front of page 1 always gets a card when page 1 is a
+    right-hand page, in its paper color with diagonal lines on a pattern page,
+    so facing pages face each other on the table. Covers and inserts adds the
+    rest, named from the tracker's `P.extras`. Six blank "new page" cards
+    close the set (`cblanks`). 3 by 5 cards sit four to a Letter or A4 sheet,
+    butted together, with gray cut lines, crop marks outside them, and a line
+    of words at the top. 4 by 6 cards come one to a page (`csize`), a quarter
+    inch in from every edge, for printing straight onto index cards. Lines for
+    notes start off, and older saved choices lose them once (`cv: 2`). The
+    labels use Helvetica, like her sheets. `cardList` builds the list,
+    `drawCard` draws one card, and `window.__thumbthumb.cards()` returns the
+    list for tests. Her real Issue 1 gives 28 cards, the same set as her old
+    sheets. `test44.mjs` covers it, and `test41.mjs` has the new counts.
+  - A Claude session can push, but GitHub refused it deleting branches (a
+    403 from the session's access). She deletes old branches herself on
+    GitHub's Branches page.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -552,8 +589,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   Phase 5 is out: Send to the tracker (version 20), round three, board
   sync and printing, and so is round four (Big moment removed, hold a
   button to see what it does, the Send and sync dots, her Sketch & Edit
-  notes). If she sends one of her old 3x5 card sheets, match the pacing
-  cards to it. Each audit round is a table in her Claude doc "ThumbThumb
+  notes), and round five (explanations on every tracker control, pacing
+  cards that match her Issue 1 card sheets, and a `.gitignore` for the
+  private files). Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

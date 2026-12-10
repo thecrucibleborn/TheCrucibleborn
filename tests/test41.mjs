@@ -1,5 +1,6 @@
 // Phase 5: printing from ThumbThumb. The Print panel next to Send, a contact sheet PDF on each paper size with each
-// label a yes or no, and pacing cards (3 by 5 inches, four to a sheet, cut lines, lines for notes). Checks the PDFs
+// label a yes or no, and pacing cards (3 by 5 inches, four to a sheet, cut lines; test44 covers how they match her
+// Issue 1 sheets). Checks the PDFs
 // themselves: page count, page size, and that they open as PDFs. Makes its own data.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -67,17 +68,17 @@ ok('the choices are remembered on this device', await page.evaluate(() => { cons
 await btn.click(); await W(300);
 await click('#print [data-k="kind"][data-v="cards"]'); await W();
 const ct = (await page.locator('#print').textContent()).replace(/\s+/g, ' ');
-ok('pacing cards say how many cards and sheets', /10 cards, so 3 sheets/.test(ct), ct.slice(0, 300));
-ok('each card has a switch for its labels and the notes lines', await page.locator('#print [data-a="print-opt"]').count() === 5 && await page.locator('#print [data-a="print-opt"][data-v="lines"]').getAttribute('aria-checked') === 'true');
+ok('pacing cards say how many cards and sheets: the insert page across from page 1, ten pages and six blanks', /17 cards, so 5 sheets/.test(ct), ct.slice(0, 300));
+ok('each card has a switch for each thing on it, and the notes lines start off', await page.locator('#print [data-a="print-opt"]').count() === 7 && await page.locator('#print [data-a="print-opt"][data-v="lines"]').getAttribute('aria-checked') === 'false');
 r = await make();
-ok('the cards come out on Letter, four to a sheet', r.name === 'ThumbThumb Issue 1 pacing cards.pdf' && r.info.w === 612 && r.info.h === 792 && r.info.pages === 3, r.info);
+ok('the cards come out on Letter, four to a sheet', r.name === 'ThumbThumb Issue 1 pacing cards.pdf' && r.info.w === 612 && r.info.h === 792 && r.info.pages === 5, r.info);
 const cardPdf = r.path;
 await btn.click(); await W(300);
 await click('#print [data-a="print-opt"][data-v="ccovers"]'); await W();
-ok('with covers and inserts there are more cards', /18 cards, so 5 sheets/.test((await page.locator('#print').textContent()).replace(/\s+/g, ' ')));
+ok('with covers and inserts there are more cards', /24 cards, so 6 sheets/.test((await page.locator('#print').textContent()).replace(/\s+/g, ' ')));
 await click('#print [data-k="cpaper"][data-v="a4"]'); await W();
 r = await make();
-ok('and A4 works too', Math.round(r.info.w) === 595 && Math.round(r.info.h) === 842 && r.info.pages === 5, r.info);
+ok('and A4 works too', Math.round(r.info.w) === 595 && Math.round(r.info.h) === 842 && r.info.pages === 6, r.info);
 // a phone
 await page.setViewportSize({ width: 390, height: 664 }); await W(400);
 await btn.click(); await W(300);
