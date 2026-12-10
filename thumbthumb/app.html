@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#ff8fc1">
 <meta name="robots" content="noindex">
 <title>ThumbThumb</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ThumbThumb">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='9' y='5' width='30' height='38' rx='5' fill='%23fff' stroke='%233d2b56' stroke-width='3'/%3E%3Crect x='13.5' y='9.5' width='9.5' height='8.5' rx='2' fill='%23bfe8ff' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='25' y='9.5' width='9.5' height='8.5' rx='2' fill='%23ffe55c' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='13.5' y='20' width='21' height='6.5' rx='2' fill='%23ffc2de' stroke='%233d2b56' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fredoka";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
@@ -966,7 +972,12 @@ function xpLab(x) {
   lab = lab.charAt(0).toUpperCase() + lab.slice(1);
   return same.length > 1 ? `${lab} ${same.indexOf(x) + 1}` : lab;
 }
-function readLocal() { try { const d = JSON.parse(lsGet(KEY) || 'null'); return d && Array.isArray(d.projects) ? d : null; } catch (e) { return null; } }
+// The tracker's own save in this browser, or the copy ThumbThumb keeps from GitHub, whichever is newer. A Home Screen
+// app only has its copy, since it can't see the tracker's storage. ThumbThumb never writes the tracker's own save.
+const TT_COPY = 'thumbthumb-tracker-copy';
+const parseData = v => { try { const d = JSON.parse(v || 'null'); return d && Array.isArray(d.projects) ? d : null; } catch (e) { return null; } };
+function readLocal() { const a = parseData(lsGet(KEY)), b = parseData(lsGet(TT_COPY)); return !a ? b : !b ? a : (+b.updatedAt || 0) > (+a.updatedAt || 0) ? b : a; }
+function keepCopy(d) { const c = parseData(lsGet(TT_COPY)); if (!c || (+d.updatedAt || 0) > (+c.updatedAt || 0)) lsSet(TT_COPY, JSON.stringify(d)); }
 // The copy on GitHub, for a device that hasn't opened the tracker lately. ThumbThumb only reads it.
 async function readRemote() {
   const token = lsGet(TOKEN_KEY) || '';
@@ -2036,9 +2047,23 @@ async function load() {
   goToPg();
   // A newer copy on GitHub wins, so another device's progress shows up here too.
   const remote = await readRemote();
+  if (remote) keepCopy(remote);
   if (remote && (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0))) { useData(remote); await openBoard(); }
+  remoteAt = Date.now();
   goToPg();
 }
+// Coming back to ThumbThumb checks GitHub for newer pages, at most twice a minute. That's how a Home Screen app hears
+// that the tracker took in a send.
+let remoteAt = 0;
+async function refreshRemote() {
+  if (!remoteAt || Date.now() - remoteAt < 30000) return;
+  remoteAt = Date.now();
+  const remote = await readRemote();
+  if (!remote) return;
+  keepCopy(remote);
+  if (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0)) { useData(remote); await openBoard(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshRemote(); });
 function refreshLocal() {
   const d = readLocal();
   if (!d || !T || (+d.updatedAt || 0) <= (+T.updatedAt || 0)) return;
@@ -2190,7 +2215,7 @@ function header() {
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print pacing cards (3 by 5 inches, four to a sheet, with cut lines) or a contact sheet of the whole layout. You pick what shows on them, and it makes a PDF.">${ICON.print}<span>Print</span></button>
     </div>` : '';
-  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="Go back to this issue in the progress tracker">${ICON.back}Tracker</a></div>${tools}`;
+  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="${isHomeApp() ? 'Look at this issue in the progress tracker, in a view-only window. To change things there, open the tracker app from your Home Screen.' : 'Go back to this issue in the progress tracker'}">${ICON.back}Tracker</a></div>${tools}`;
 }
 /* ================= sending to the tracker =================
    Send puts this layout into the tracker: its page order (new pages, and pages off the board kept with a Cut flag or
@@ -2310,6 +2335,7 @@ function renderSend() {
   const top = el.scrollTop, lay = B.ln || 'Layout 1';
   const head = `<div class="overhead"><b>Send to the tracker</b><button class="x" data-a="send-close" aria-label="Close" ${S.busy ? 'disabled' : ''} title="Close this panel without sending anything">${ICON.close}</button></div>`;
   if (S.busy) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><span class="spin" aria-hidden="true"></span><b>${esc(S.busy)}</b><p class="fine">Keep this page open. The tracker opens by itself when everything is ready.</p></div></div>`; return; }
+  if (S.done) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><b>Sent through GitHub</b><p class="fine">Open the tracker app now. It saves a checkpoint, takes in ${esc(lay)} and shows what changed, the same as always. Undo there takes the whole send back.</p><div class="sendgo"><button class="btn blue" data-a="send-close" title="Close this panel and go back to the board">Done</button></div></div></div>`; return; }
   const pl = sendPlan(), on = S.parts, token = !!lsGet(TOKEN_KEY);
   const list = (key, rows) => { const all = S.more[key], shown = all ? rows : rows.slice(0, 6); return `<ul class="sendlist">${shown.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${rows.length > 6 ? `<button class="linkbtn" data-a="send-more" data-v="${key}" title="${all ? 'Show only the first six' : 'Show every line of this list'}">${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`; };
   const toggle = (key, title, sub, can) => tg('send-part', on[key] && can !== false, title, sub).replace('data-a="send-part"', `data-a="send-part" data-v="${key}"${can === false ? ' disabled' : ''}`);
@@ -2322,9 +2348,9 @@ function renderSend() {
   const flagRows = sendFlags(pl, S), flagN = flagRows.length;
   const shotRows = sendShots(pl, on);
   const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
-  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Connect it in the tracker's Settings." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
+  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Sync with your other devices." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
   el.innerHTML = `${head}<div class="overbody sendbody">
-    <p class="fine" style="margin-top:0">Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.</p>
+    <p class="fine" style="margin-top:0">${isHomeApp() ? `Sends ${esc(lay)} to Issue ${I.n} in the tracker through GitHub. The tracker takes it in the next time you open it, saves a checkpoint first, and Undo there takes the whole send back.` : `Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.`}</p>
     ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
     ${offSec}
     ${sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
@@ -2400,11 +2426,29 @@ async function keepOldShots(it, olds, day) {
   if (!it.vn) it.vn = 'Version 1';
   return 1;
 }
-const sendSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Sync with your other devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+// A Home Screen app can't hand the tracker a package in this browser's storage, so it leaves the package in the
+// thumbthumb repo, in sends/pending.json, one per issue. The tracker takes it in the next time it opens.
+const SEND_PATH = 'sends/pending.json';
+async function sendPut(pkg) {
+  for (let tries = 0; tries < 3; tries++) {
+    const cur = await syncFetch(`contents/${SEND_PATH}`);
+    let sha = null, box = null;
+    if (cur.ok) { const j = await cur.json(); sha = j.sha; try { box = JSON.parse(b64text(j.content || '')); } catch (e) { box = null; } }
+    else if (cur.status !== 404) throw ghFail(cur.status);
+    if (!box || box.v !== 1 || !box.packs || typeof box.packs !== 'object') box = { v: 1, packs: {} };
+    box.packs[`${pkg.pid}:${pkg.iid}`] = pkg;
+    const r = await syncFetch(`contents/${SEND_PATH}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb sends Issue ${pkg.n} to the tracker, from ${deviceName()}`, content: textB64(JSON.stringify(box)) }, sha ? { sha } : {})) });
+    if (r.ok) return;
+    if (r.status !== 409 && r.status !== 422) throw ghFail(r.status);
+  }
+  throw ghFail(409);
+}
 async function doSend() {
   const S = ui.send;
   if (!S || S.busy || !B || !I) return;
   const on = Object.assign({}, S.parts), token = lsGet(TOKEN_KEY) || '';
+  if (isHomeApp() && !token) { S.err = sendSay({ status: 'nokey' }); renderSend(); return; }
   if (!token) on.pics = false;
   const lay = B.ln || 'Layout 1', sendId = 's' + uid() + uid(), day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   S.err = ''; S.busy = 'Getting the pages ready…'; renderSend();
@@ -2458,6 +2502,12 @@ async function doSend() {
       order: pl.order.map(tid).filter(Boolean), cut: on.order ? pl.off.map(x => ({ id: x.id, keep: S.cut.get(x.id) !== false, old: x.old })) : [], art, big: [], pics, open: openId ? { id: openId } : null };
     B.pend = pend;
     await saveNow();
+    if (isHomeApp()) {
+      S.busy = 'Sending through GitHub…'; renderSend();
+      await sendPut(pkg);
+      S.busy = ''; S.done = true; renderSend();
+      return;
+    }
     if (!lsSet(SEND_KEY, JSON.stringify(pkg))) throw Object.assign(new Error('store'), { status: 'store' });
     S.busy = 'Opening the tracker…'; renderSend();
     location.href = `../progress/#/p/${encodeURIComponent(P.id)}/i/${I.n}/send`;
@@ -3417,7 +3467,7 @@ function markRowEnds() {
   ops.forEach((o, i) => { const n = ops[i + 1]; o.classList.toggle('rowend', !!n && n.offsetTop >= o.offsetTop + o.offsetHeight - 2); });
 }
 function body() {
-  if (!T || !P) return `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/" title="Open the progress tracker on this device, so ThumbThumb can get your pages from it">Open the tracker</a></div>`;
+  if (!T || !P) return isHomeApp() ? `<div class="card empty"><p>ThumbThumb gets your pages from the tracker through GitHub, and this copy hasn't got them yet. Check that the iPad is online, then close ThumbThumb and open it again.</p></div>` : `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/" title="Open the progress tracker on this device, so ThumbThumb can get your pages from it">Open the tracker</a></div>`;
   if (!I) return `<div class="card empty"><p>This comic has no issues yet.</p></div>`;
   const L = layout(), inTracker = B.items.filter(it => (it.ref && byId.has(it.ref)) || (it.ref2 && byId.has(it.ref2))).length;
   const fresh = B.items.filter(it => !it.ref && !it.ref2), gone = B.items.filter(it => (it.ref && !byId.has(it.ref)) || (it.ref2 && !byId.has(it.ref2))).length;

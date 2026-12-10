@@ -83,11 +83,13 @@ for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
   const cx = 28 + x * 57 + (y % 2 ? 28 : 0), cy = 28 + y * 57;
   dots += `<circle cx="${cx}" cy="${cy}" r="7" fill="#fff" opacity=".28"/>`;
 }
+// A star by its middle, size and turn, for the icons.
+const starAt = (cx, cy, R, fill, rot, w) => `<polygon points="${starPts(cx, cy, R, R * .48)}" fill="${fill}" ${sw(w)} transform="rotate(${rot} ${cx} ${cy})"/>`;
+// The tracker: the pink balloon in the middle of blue, with two yellow stars on the right.
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#8fd6ff"/>${dots}
-<g transform="translate(59 56) scale(8.2)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.1)}/>${face(24, 19.5, 1)}</g>
-<g transform="translate(372 46) scale(2.6) rotate(14 24 24)"><polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${sw(3.2)}/></g>
-<g transform="translate(36 340) scale(1.9) rotate(-16 24 24)"><polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ff8fc1" ${sw(3.6)}/></g>
+<g transform="translate(66 74) scale(7.9)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.2)}/>${face(24, 19.5, 1)}</g>
+${starAt(432, 92, 44, '#ffe55c', 14, 13)}${starAt(442, 412, 30, '#ffe55c', -12, 12)}
 </svg>`;
 fs.writeFileSync(path.join(root, 'icon.svg'), iconSvg);
 const buf = Buffer.from(iconSvg);
@@ -98,6 +100,30 @@ await sharp(buf, { density: 300 }).resize(512, 512).flatten({ background: '#8fd6
 fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
   name: 'Progress Tracker',
   short_name: 'Progress',
+  start_url: './',
+  scope: './',
+  display: 'standalone',
+  background_color: '#fffbea',
+  theme_color: '#ff8fc1',
+  icons: [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+  ]
+}, null, 2) + '\n');
+// ThumbThumb's own Home Screen app: the page from its header, tipped left on yellow, with three blue stars.
+const ttIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#ffe55c"/>${dots}
+<g transform="rotate(-7 256 262)"><rect x="128" y="62" width="256" height="352" rx="36" fill="#fff" ${sw(18)}/><rect x="162" y="98" width="88" height="82" rx="16" fill="#8fd6ff" ${sw(12)}/><rect x="262" y="98" width="88" height="82" rx="16" fill="#ff8fc1" ${sw(12)}/><rect x="162" y="192" width="188" height="62" rx="16" fill="#9be8c4" ${sw(12)}/>${face(256, 318, 7)}</g>
+${starAt(74, 86, 36, '#8fd6ff', -14, 12)}${starAt(450, 250, 30, '#8fd6ff', 10, 11)}${starAt(88, 432, 26, '#8fd6ff', 18, 10)}
+</svg>`;
+fs.writeFileSync(path.join(root, 'thumbthumb/icon.svg'), ttIconSvg);
+const ttBuf = Buffer.from(ttIconSvg);
+await sharp(ttBuf, { density: 300 }).resize(180, 180).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'apple-touch-icon.png'));
+await sharp(ttBuf, { density: 300 }).resize(192, 192).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'icon-192.png'));
+await sharp(ttBuf, { density: 300 }).resize(512, 512).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'icon-512.png'));
+fs.writeFileSync(path.join(ttDist, 'manifest.webmanifest'), JSON.stringify({
+  name: 'ThumbThumb',
+  short_name: 'ThumbThumb',
   start_url: './',
   scope: './',
   display: 'standalone',
@@ -137,6 +163,6 @@ fs.writeFileSync(path.join(dist, 'sw.js'), swFor('the progress tracker', 'cb-tra
 // pdf.js (Mozilla, Apache license) for reading PDFs, kept in thumbthumb/pdfjs/ so imports work offline.
 fs.mkdirSync(path.join(ttDist, 'pdfjs'), { recursive: true });
 for (const f of ['pdf.min.js', 'pdf.worker.min.js', 'LICENSE.txt']) fs.copyFileSync(path.join(root, 'thumbthumb/pdfjs', f), path.join(ttDist, 'pdfjs', f));
-fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js']));
+fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js']));
 const sizes = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f + ' ' + fs.statSync(path.join(dir, f)).size).join(', ');
 console.log('built', sizes(dist), '| thumbthumb:', sizes(ttDist), '| thumby:', sizes(oldDist));

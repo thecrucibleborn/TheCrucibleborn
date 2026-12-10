@@ -3564,13 +3564,43 @@ async function ttApply(pkg) {
   ui.tt = { pkg, step: 'done', sum, cp, n: iss.n };
   if (ui.sheet && ui.sheet.type === 'ttsend') renderSheet(false);
 }
-// Runs once the first pull is done, when ThumbThumb opened the tracker to send.
+// Runs once the first pull is done, when ThumbThumb opened the tracker to send. Then it looks for sends left on GitHub.
 function ttStart() {
-  if (!ttWanted || sync.viewOnly) return;
+  if (!ttWanted || sync.viewOnly) { ttRemote(); return; }
   ttWanted = false;
   const pkg = ttPending();
-  if (pkg) ttApply(pkg);
+  if (pkg) ttApply(pkg); else ttRemote();
 }
+// ThumbThumb running as its own Home Screen app can't reach this browser's storage, so it leaves its package in the
+// private thumbthumb repo, in sends/pending.json, one per issue. The tracker takes each one in once, then takes it out
+// of the file. The ids it took in are kept here too, in case taking one out of the file didn't work.
+const TT_REMOTE = 'https://api.github.com/repos/thecrucibleborn/thumbthumb/contents/sends/pending.json', TT_DONE = 'thumbthumb-sends-done';
+let ttRemoteAt = 0;
+const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+async function ttRemote() {
+  if (!sync.token || sync.viewOnly || sync.status === 'conflict' || (ui.tt && ui.tt.step !== 'done') || Date.now() - ttRemoteAt < 20000) return;
+  ttRemoteAt = Date.now();
+  let j, box;
+  try { const r = await ghFetch(TT_REMOTE, { headers: ghHeaders(), cache: 'no-store' }); if (!r.ok) return; j = await r.json(); box = JSON.parse(b64dec(j.content || '')); } catch (e) { return; }
+  const packs = box && box.v === 1 && box.packs && typeof box.packs === 'object' ? box.packs : {};
+  let done = [];
+  try { done = JSON.parse(lsGet(TT_DONE) || '[]'); } catch (e) { done = []; }
+  if (!Array.isArray(done)) done = [];
+  const issOf = p => { const proj = state.projects.find(x => x.id === p.pid); return proj && proj.issues.find(x => x.id === p.iid); };
+  const ok = p => p && p.v === 1 && typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id);
+  const stale = Object.keys(packs).filter(k => !ok(packs[k]) || done.includes(packs[k].id) || (issOf(packs[k]) && issOf(packs[k]).ttSent === packs[k].id));
+  const key = Object.keys(packs).find(k => !stale.includes(k) && ok(packs[k]));
+  if (key) {
+    // A send the tracker can't take yet (a sync conflict, say) stays in the file for next time.
+    const pkg = packs[key], had = !!issOf(pkg);
+    await ttApply(pkg);
+    if (!had || (issOf(pkg) && issOf(pkg).ttSent === pkg.id)) { lsSet(TT_DONE, JSON.stringify(done.concat(pkg.id).slice(-50))); stale.push(key); }
+  }
+  if (!stale.length) return;
+  stale.forEach(k => delete packs[k]);
+  try { await ghFetch(TT_REMOTE, { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message: 'The tracker took in a send from ThumbThumb', content: b64enc(JSON.stringify({ v: 1, packs })), sha: j.sha }) }); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ttRemote(); });
 function sheetTTSend(iss) {
   const t = ui.tt;
   if (!t || !iss) return '';
@@ -3594,7 +3624,7 @@ function sheetTTSend(iss) {
   if (!lines.length) lines.push('Nothing needed to change.');
   return `${head}<ul class="ttsum">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
     <p class="fine">Undo puts it back right now. Later, the checkpoint "${esc(t.cp)}" in Go back in time can bring back how the issue was.</p>
-    <div class="btnrow col"><button class="btn blue" data-a="sheet-close">See the pages</button><a class="btn ghost ttpage" href="${esc(ttHref(iss))}">${ICON.thumbs}Back to ThumbThumb</a><button class="btn ghost" data-a="tt-undo">Undo the send</button></div>`;
+    <div class="btnrow col"><button class="btn blue" data-a="sheet-close">See the pages</button>${isHomeApp() ? '' : `<a class="btn ghost ttpage" href="${esc(ttHref(iss))}">${ICON.thumbs}Back to ThumbThumb</a>`}<button class="btn ghost" data-a="tt-undo">Undo the send</button></div>`;
 }
 // A flagged page, cover, insert or extras page shows what to update, with Done.
 function ttBox(iss, kind, id, o, i) {

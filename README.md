@@ -593,6 +593,37 @@ as:
   - `test45.mjs` covers this part, with a pretend GitHub that keeps every
     version. `test40.mjs` has the new device names and finds layouts by id,
     since GitHub's copy keeps its layouts in a fixed order.
+- Phase 1, part two (two apps on the Home Screen):
+  - ThumbThumb has its own manifest (`thumbthumb/manifest.webmanifest`,
+    scope `./`), Home Screen icon and tags, so it installs as its own app
+    beside the tracker. `build.mjs` draws both icons: the tracker's pink
+    balloon in the middle of blue with two yellow stars, and ThumbThumb's
+    page from its header, tipped left on yellow, with three blue stars. She
+    picked them on December 10. The SVGs land in `icon.svg` and
+    `thumbthumb/icon.svg`.
+  - Every Home Screen app on an iPad keeps its own storage, apart from Safari
+    and from each other, so the two apps share pages through GitHub there.
+    ThumbThumb reads the tracker's own save when this browser has one, and
+    otherwise its copy of `progress.json` from GitHub (`thumbthumb-tracker-copy`,
+    the newer of the two wins). It never writes the tracker's own save. Coming
+    back to the app checks GitHub again, at most twice a minute
+    (`refreshRemote`).
+  - Send from a Home Screen ThumbThumb (`isHomeApp`) puts the package in the
+    thumbthumb repo, in `sends/pending.json`, one per issue (`sendPut`), and
+    ends on a "Sent through GitHub" panel. In a browser, Send still hands the
+    package over in this browser's storage and opens the tracker, as before.
+    The tracker checks that file after its first pull and whenever it comes
+    back to the screen (`ttRemote`, at most every 20 seconds), takes each
+    package in once with the usual checkpoint and summary, then takes it out
+    of the file. The ids it took in stay in `thumbthumb-sends-done` too, in
+    case taking one out didn't work, and a send it can't take yet (a sync
+    conflict) stays in the file. A Home Screen tracker leaves out the "Back to
+    ThumbThumb" link, since it would open ThumbThumb in a separate window.
+  - Links from a Home Screen ThumbThumb into the tracker still open, in a
+    view-only window, and the Tracker button says so.
+  - `test46.mjs` covers this part: the manifest and icons, pages from GitHub
+    and the offline copy, a send through the repo, the tracker taking it in
+    once, and a key-less Home Screen copy.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -631,8 +662,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   cards that match her Issue 1 card sheets, and a `.gitignore` for the
   private files), and the first part of round six's phase 1 (device names,
   the layout showing stays on each device, a note and Undo for sync, sync
-  history, and the GitHub key in ThumbThumb's Settings). The rest of phase 1
-  is ThumbThumb as its own Home Screen app with its own icon. Each audit round is a table in her Claude doc "ThumbThumb
+  history, and the GitHub key in ThumbThumb's Settings) and part two
+  (ThumbThumb as its own Home Screen app with its own icon, sharing pages and
+  sends with the tracker through GitHub). Phase 2 is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
