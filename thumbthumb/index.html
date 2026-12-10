@@ -65,6 +65,21 @@ svg{display:block}
 .card{background:#fff;border:var(--b);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin:0 0 16px}
 .card h3{margin:0 0 6px;font-size:18px;font-weight:650}
 .fine{font-size:14px;line-height:1.4;color:var(--ink2);margin:8px 0 0}
+.keyform{display:flex;gap:8px;margin:0 0 10px}
+.keyform input,.devname input{flex:1;min-width:0;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px}
+.devname{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px}
+.devname span{display:flex;flex-direction:column}
+.devname small{font-size:13px;color:var(--ink2)}
+.keyhow{margin-top:12px}
+.keyhow summary{cursor:pointer;font-weight:650}
+.keyhow .steps{margin:8px 0;padding-left:22px;font-size:14px;line-height:1.4}
+.keyhow .steps li{margin:4px 0}
+.histlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.histlist li{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.histwhen{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.histwhen small{font-size:13px;color:var(--ink2)}
+.histsum{font-size:13.5px}
+.histnote{margin:10px 0 0}
 .note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 14px;font-size:14.5px;background:var(--yellowpale);border:2px solid var(--ink);border-radius:14px}
 .note b{font-weight:650}
 .board{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--tw) * 2 + 17px));justify-content:center;align-items:end;gap:24px 26px;padding:4px 0 22px}
@@ -2472,18 +2487,42 @@ const picExt = t => (/png/.test(t || '') ? 'png' : /webp/.test(t || '') ? 'webp'
 const extType = e => (e === 'png' ? 'image/png' : e === 'webp' ? 'image/webp' : 'image/jpeg');
 const b64text = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0)));
 const textB64 = t => { const u = new TextEncoder().encode(t); let out = ''; for (let i = 0; i < u.length; i += 0x8000) out += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(out); };
-function deviceName() {
+// Each copy of ThumbThumb names itself, so sync can tell them apart. On an iPad, Safari and a Home Screen app keep
+// their own storage, so they're two copies even on one device. A name typed in Settings wins.
+const DEV_NAME = 'thumbthumb-device-name';
+function deviceKind() {
   const ua = navigator.userAgent || '';
   return /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android device' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows computer' : 'computer';
 }
+const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+function browserName() {
+  const ua = navigator.userAgent || '';
+  return /EdgiOS|Edg\//.test(ua) ? 'Edge' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'A browser';
+}
+const autoDeviceName = () => (isHomeApp() ? `the ${deviceKind()}'s Home Screen app` : `${browserName()} on the ${deviceKind()}`);
+const deviceName = () => (lsGet(DEV_NAME) || '').trim().slice(0, 40) || autoDeviceName();
+// Names saved before December 10 were only the kind of device, like iPad.
+const devSay = d => (!d ? 'another device' : /^(iPad|iPhone|Android device|Mac|Windows computer|computer)$/.test(d) ? 'the ' + d : String(d).slice(0, 60));
+const andJoin = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} ${plural(m, 'minute')} ago` : new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 async function syncFetch(path, opts) {
   const o = opts || {}, h = Object.assign({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + (lsGet(TOKEN_KEY) || '') }, o.headers || {});
   if (o.body) h['Content-Type'] = 'application/json';
   try { return await fetch(`https://api.github.com/repos/${SYNC_REPO.owner}/${SYNC_REPO.repo}${path ? '/' + path : ''}`, Object.assign({}, o, { headers: h, cache: 'no-store' })); } catch (e) { throw ghFail(0, 'offline'); }
 }
-// What syncs of a board, in one fixed shape so two copies of the same board compare equal.
-const syncCanon = b => { const o = normBoard(JSON.parse(JSON.stringify(b))); delete o.zoom; delete o.pend; delete o.at; return o; };
+// Every layout of a board, the one showing first.
+const layList = b => [{ id: b.lid, name: b.ln || 'Layout 1', items: b.items, cut: b.cut, turns: b.turns, links: b.links, bin: b.bin || [], fixed: b.fixed || {}, sid: b.sid || '' }].concat(b.lays || []);
+const layIds = b => layList(b).map(l => l.id);
+// The same board with the layout lid showing, and the other layouts in the order of their ids.
+function boardAs(b, lid) {
+  const all = layList(b), cur = all.find(l => l.id === lid) || all[0], rest = all.filter(l => l !== cur).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  return Object.assign({}, b, { items: cur.items, cut: cur.cut, turns: cur.turns, links: cur.links, bin: cur.bin || [], fixed: cur.fixed || {}, sid: cur.sid || '', lays: rest, ln: all.length > 1 ? cur.name : b.ln, lid: cur.id });
+}
+// What syncs of a board, in one fixed shape so two copies of the same board compare equal. Which layout is showing
+// stays on each device, so the shape always has the layout with the lowest id in front.
+const syncCanon = b => { let o = normBoard(JSON.parse(JSON.stringify(b))); o = boardAs(o, layIds(o).sort()[0]); delete o.zoom; delete o.pend; delete o.at; return o; };
+// How boards were fingerprinted before December 10, with the layout showing in front. Only reads old sync state.
+const syncCanonV1 = b => { const o = normBoard(JSON.parse(JSON.stringify(b))); delete o.zoom; delete o.pend; delete o.at; return o; };
 function boardPicIds(b) {
   const all = new Set();
   [b].concat(b.lays || []).forEach(l => { (l.items || []).forEach(it => itemPics(it, all)); (l.bin || []).forEach(x => x && itemPics(x.it, all)); Object.values(l.fixed || {}).forEach(f => itemPics(f, all)); });
@@ -2534,20 +2573,60 @@ async function syncPush(sha, canon, myFp) {
   const pics = {};
   for (const id of ids) { const r = await picRead(id).catch(() => null); if (r && r.full) pics[id] = { ext: picExt(r.full.type), name: String(r.name || '').slice(0, 120), page: +r.page || 1 }; }
   const body = { thumbthumb: 1, at: Date.now(), device: deviceName(), project: P.id, issue: I.id, n: I.n, board: canon, pics };
-  const r = await syncFetch(`contents/${syncPath()}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb board for Issue ${I.n}, from the ${deviceName()}`, content: textB64(JSON.stringify(body)) }, sha ? { sha } : {})) });
+  const r = await syncFetch(`contents/${syncPath()}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb board for Issue ${I.n}, from ${deviceName()}`, content: textB64(JSON.stringify(body)) }, sha ? { sha } : {})) });
   if (!r.ok) throw ghFail(r.status === 422 ? 409 : r.status);
-  syncStPut(boardKey, { sha: (await r.json()).content.sha, fp: myFp, at: Date.now() });
+  syncStPut(boardKey, { sha: (await r.json()).content.sha, fp: myFp, fv: 2, at: Date.now() });
 }
-// Puts the other device's board here, keeping this device's zoom and any send still waiting for the tracker.
-async function syncTake(remote) {
-  const b = remote.board;
-  b.zoom = B.zoom; b.pend = B.pend; b.pid = P.id; b.iid = I.id;
-  B = b; hist.undo = []; hist.redo = []; histBy.clear(); sel = null;
+// Puts another board here: the other device's, or an older version from the history. This device keeps its zoom, the
+// layout it shows (when the other board has it) and any send still waiting for the tracker. Undo puts back the board
+// it had, and a note says what changed. how is 'sync', 'theirs' (picked in the sync card) or 'hist'.
+async function syncTake(remote, how, at) {
+  const old = B, before = snapFull(), fresh = boardFresh(old), keep = layIds(remote.board).includes(old.lid);
+  const b = keep ? boardAs(remote.board, old.lid) : remote.board;
+  b.zoom = old.zoom; b.pend = old.pend; b.pid = P.id; b.iid = I.id;
+  B = b; histBy.clear(); sel = null;
+  hist.undo = fresh ? [] : [before]; hist.redo = [];
   reconcile();
   await saveNow();
-  syncStPut(boardKey, { sha: remote.sha, fp: fp(JSON.stringify(syncCanon(B))), at: Date.now() });
+  // A version from the history goes to GitHub as a new change. Anything else is what GitHub has now.
+  if (how === 'hist') syncStPut(boardKey, { fp: '', fv: 2 });
+  else syncStPut(boardKey, { sha: remote.sha, fp: fp(JSON.stringify(syncCanon(B))), fv: 2, at: Date.now() });
+  const who = devSay(remote.data && remote.data.device), back = fresh ? '' : ' Undo puts back what you had.';
+  if (how === 'hist') note = `Brought back the board from ${ago(at || 0)}.${back}`;
+  else if (how === 'theirs') note = `This board is the one from ${who} now.${back}`;
+  else if (fresh) note = '';
+  else if (!keep) note = `${capFirst(who)} changed this board, and ${old.ln || 'the layout you had'} isn't on it anymore, so ${B.ln || 'Layout 1'} is showing.${back}`;
+  else { const news = boardNews(normBoard(JSON.parse(JSON.stringify(old))), normBoard(JSON.parse(JSON.stringify(B)))); note = `${capFirst(who)} changed this board${news ? ': ' + news : ''}.${back}`; }
   render();
-  await syncPicsDown(remote.data.pics);
+  toast(note || `Got this board from ${who}`);
+  await syncPicsDown(remote.data && remote.data.pics);
+}
+// What sync changed, in a few words: on the layout this device shows, and which layouts came, went or changed.
+function boardNews(a, b) {
+  const bits = [], la = layList(a), lb = layList(b), ida = new Map(la.map(l => [l.id, l])), idb = new Map(lb.map(l => [l.id, l]));
+  const ia = new Map(a.items.map(it => [it.id, it])), common = b.items.filter(it => ia.has(it.id)).map(it => it.id);
+  const was = a.items.filter(it => common.includes(it.id)).map(it => it.id);
+  const added = b.items.filter(it => !ia.has(it.id)).length, off = a.items.filter(it => !b.items.some(x => x.id === it.id)).length;
+  let marks = 0, art = 0;
+  b.items.forEach(it => {
+    const x = ia.get(it.id);
+    if (!x) return;
+    if ((x.st || '') !== (it.st || '') || !x.may !== !it.may) marks++;
+    if (JSON.stringify([x.pic, x.pic2, x.crop, x.crop2, x.ed || [], x.vers || []]) !== JSON.stringify([it.pic, it.pic2, it.crop, it.crop2, it.ed || [], it.vers || []])) art++;
+  });
+  if (common.join() !== was.join()) bits.push('a new page order');
+  if (added) bits.push(`${added} new ${plural(added, 'page')}`);
+  if (off) bits.push(`${off} ${plural(off, 'page')} taken off`);
+  if (marks) bits.push(`${marks} ${plural(marks, 'mark')}`);
+  if (art) bits.push(`new art or drawing on ${art} ${plural(art, 'page')}`);
+  if (JSON.stringify([a.turns, a.links]) !== JSON.stringify([b.turns, b.links])) bits.push('stars, hearts or links');
+  const body = l => JSON.stringify([l.items, l.cut, l.turns, l.links, l.bin, l.fixed]);
+  const fresh = lb.filter(l => !ida.has(l.id)).map(l => l.name), gone = la.filter(l => !idb.has(l.id)).map(l => l.name);
+  const other = lb.filter(l => l.id !== b.lid && ida.has(l.id) && body(l) !== body(ida.get(l.id))).map(l => l.name);
+  if (fresh.length) bits.push(`${fresh.length === 1 ? 'a new layout' : 'new layouts'}, ${andJoin(fresh)}`);
+  if (other.length) bits.push(`changes to ${andJoin(other)}`);
+  if (gone.length) bits.push(`${andJoin(gone)} deleted`);
+  return andJoin(bits);
 }
 // Keep both: the other device's layouts come in as extra layouts here, unless one matches a layout already here.
 function syncMerge(theirs) {
@@ -2573,13 +2652,15 @@ async function syncNow() {
   if (ui.over === 'set') renderSet();
   try {
     const st = syncSt(key), canon = syncCanon(B), myFp = fp(JSON.stringify(canon));
+    // Sync state from before December 10 counted the layout showing too. A board that matched then matches now.
+    if (st.fp && st.fv !== 2) { if (fp(JSON.stringify(syncCanonV1(B))) === st.fp) st.fp = myFp; st.fv = 2; syncStPut(key, { fp: st.fp, fv: 2 }); }
     const remote = await syncRead();
     if (key !== boardKey) return;
     if (remote && remote.sha !== st.sha) {
       if (!remote.board) throw ghFail(-2);
       const theirFp = fp(JSON.stringify(syncCanon(remote.board))), changedHere = st.fp ? st.fp !== myFp : !boardFresh(B);
-      if (theirFp === myFp) syncStPut(key, { sha: remote.sha, fp: myFp, at: Date.now() });
-      else if (!changedHere) await syncTake(remote);
+      if (theirFp === myFp) syncStPut(key, { sha: remote.sha, fp: myFp, fv: 2, at: Date.now() });
+      else if (!changedHere) await syncTake(remote, 'sync');
       else { syncAsk = { key, remote }; render(); }
     } else if (!remote || myFp !== st.fp) await syncPush(remote ? remote.sha : null, canon, myFp);
     else syncStPut(key, { at: Date.now() });
@@ -2597,40 +2678,116 @@ async function syncResolve(how) {
   if (!a || a.key !== boardKey) { syncAsk = null; render(); return; }
   syncAsk = null;
   render();
-  if (how === 'theirs') { await syncTake(a.remote); toast(`This board is the one from the ${a.remote.data.device || 'other device'} now`); return; }
+  if (how === 'theirs') { await syncTake(a.remote, 'theirs'); return; }
   let n = 0;
   if (how === 'both') { layStash(); n = syncMerge(a.remote.board); save(); await saveNow(); render(); syncPicsDown(a.remote.data.pics); }
-  syncStPut(a.key, { sha: a.remote.sha, fp: '' });
+  syncStPut(a.key, { sha: a.remote.sha, fp: '', fv: 2 });
   toast(how === 'both' ? (n ? `Kept both. The other device's ${plural(n, 'layout')} ${n === 1 ? 'is' : 'are'} in the layout picker now.` : 'Kept both. The other device had no layout that isn\'t here already.') : "Kept this device's board. It goes to your other devices now.");
   syncNow();
 }
 function syncCardHTML() {
   const a = syncAsk;
   if (!a || a.key !== boardKey) return '';
-  const who = a.remote.data.device ? `the ${a.remote.data.device}` : 'another device', when = a.remote.data.at ? ` (${ago(a.remote.data.at)})` : '';
+  const who = devSay(a.remote.data.device), when = a.remote.data.at ? ` (${ago(a.remote.data.at)})` : '';
   return `<div class="card synccard" role="alert"><span class="helloic">${ICON.board}</span><div><b>This board changed here and on ${esc(who)}${esc(when)}</b>
     <p>Both changed since they last synced. Keep both adds the other device's layouts here as extra layouts, so nothing gets lost.</p>
     <div class="btnrow"><button class="btn blue" data-a="sync-both" title="Keep this board, and add the other device's layouts to it as extra layouts. Then both devices get the result.">Keep both</button><button class="btn ghost" data-a="sync-mine" title="Keep this device's board as it is. The other device's changes get replaced on GitHub, and that device gets this board next time it syncs.">Keep this device's</button><button class="btn ghost" data-a="sync-theirs" title="Use the other device's board here instead. This device's changes to this board go away.">Use the other one</button></div></div></div>`;
 }
+// The steps for a GitHub key that both apps can use. The same steps are in the tracker's Settings.
+const KEY_STEPS = `<details class="keyhow"><summary title="Show the steps for making a GitHub key that the tracker and ThumbThumb can both use">How to make a GitHub key</summary><ol class="steps">
+  <li>On github.com, signed in as thecrucibleborn, open your profile menu, then Settings, then Developer settings.</li>
+  <li>Open Personal access tokens, then Fine-grained tokens, and tap Generate new token.</li>
+  <li>Name it Crucibleborn apps and pick the longest expiration it offers.</li>
+  <li>Under Repository access, choose Only select repositories, and pick both TheCrucibleborn and thumbthumb.</li>
+  <li>Under Permissions, add Contents and set it to Read and write.</li>
+  <li>Tap Generate token, copy the key (it starts with github_pat_), and paste it here.</li></ol>
+  <p class="fine">Already have a key? Open it under Fine-grained tokens, tap Edit, add thumbthumb under Repository access, check that Contents says Read and write, and tap Update. The key itself stays the same, so there's nothing to change on your devices.</p></details>`;
 function syncSetHTML() {
   const key = !!lsGet(TOKEN_KEY), on = key && lsGet(SYNC_ON) === '1', st = boardKey ? syncSt(boardKey) : {};
-  const status = !key ? "This device has no GitHub key yet. Add it in the tracker's Settings, then come back here." : !on ? 'Off on this device.' : syncBusy ? 'Syncing…' : syncErr || (syncAsk ? 'Waiting for you to pick what to keep, at the top of the board.' : st.at ? `This board synced ${ago(st.at)}.` : 'On. This board syncs in a moment.');
+  const status = !key ? 'This device has no GitHub key yet. Paste yours here, and it stays on this device.' : !on ? 'Off on this device.' : syncBusy ? 'Syncing…' : syncErr || (syncAsk ? 'Waiting for you to pick what to keep, at the top of the board.' : st.at ? `This board synced ${ago(st.at)}.` : 'On. This board syncs in a moment.');
+  const keyForm = key ? '' : `<form class="keyform" data-form="ghkey"><input name="key" type="password" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false" title="Your GitHub key, the one that starts with github_pat_. It stays on this device and never goes anywhere else."><button class="btn small" type="submit" title="Save the key on this device and check that it can reach your thumbthumb repo">Save the key</button></form>`;
   return `<section class="card"><h3>Sync with your other devices</h3>
-    ${tg('sync-toggle', on, 'Sync this device', "Boards and their pictures go to your private thumbthumb repo on GitHub, with the key the tracker uses, so your other devices get them. Each device has its own switch.").replace('data-a="sync-toggle"', `data-a="sync-toggle"${key ? '' : ' disabled'}`)}
+    ${keyForm}
+    ${tg('sync-toggle', on, 'Sync this device', 'Boards and their pictures go to your private thumbthumb repo on GitHub, with your GitHub key, so your other devices get them. Each device has its own switch.').replace('data-a="sync-toggle"', `data-a="sync-toggle"${key ? '' : ' disabled'}`)}
     <p class="fine syncstat" role="status">${esc(status)}</p>
-    <div class="btnrow"><button class="btn small" data-a="sync-now" ${on && !syncBusy ? '' : 'disabled'} title="Sync this board now instead of waiting a few seconds">Sync now</button><button class="btn small ghost" data-a="sync-check" ${key ? '' : 'disabled'} title="Check that your GitHub key can read and save to the private thumbthumb repo. It saves a tiny file there called sync-check.txt.">Check access</button></div>
-    ${syncCheck ? `<p class="fine synccheck">${esc(syncCheck)}</p>` : ''}</section>`;
+    <div class="btnrow"><button class="btn small" data-a="sync-now" ${on && !syncBusy ? '' : 'disabled'} title="Sync this board now instead of waiting a few seconds">Sync now</button><button class="btn small ghost" data-a="sync-check" ${key ? '' : 'disabled'} title="Check that your GitHub key can read and save to the private thumbthumb repo. It saves a tiny file there called sync-check.txt.">Check access</button><button class="btn small ghost" data-a="sync-hist" ${key ? '' : 'disabled'} aria-expanded="${histUI.open && histUI.key === boardKey}" title="${histUI.open && histUI.key === boardKey ? 'Hide the list of versions of this board' : 'See every version of this board that went to GitHub, newest first, and bring an older one back'}">Sync history</button></div>
+    ${syncCheck ? `<p class="fine synccheck">${esc(syncCheck)}</p>` : ''}
+    ${histHTML()}
+    <label class="devname"><span><b>This device's name</b><small>What sync calls this copy of ThumbThumb when it asks which board to keep, and in the history.</small></span><input data-f="devname" value="${esc(lsGet(DEV_NAME) || '')}" placeholder="${esc(autoDeviceName())}" maxlength="40" autocomplete="off" title="The name sync uses for this copy of ThumbThumb. Leave it empty to use ${esc(autoDeviceName())}."></label>
+    ${key ? `<div class="btnrow"><button class="btn small ghost" data-a="key-off" title="Take the GitHub key off this device, to paste a new one. Sync stops here until you do. In this browser the tracker uses the same key, so it stops too.">Change the key</button></div>` : ''}
+    ${KEY_STEPS}</section>`;
+}
+// The board's versions on GitHub, newest first. Each save there is one version.
+let histUI = { open: false, busy: false, err: '', list: [], key: '' };
+async function syncReadAt(sha) {
+  const r = await syncFetch(`contents/${syncPath()}?ref=${encodeURIComponent(sha)}`, { headers: { Accept: 'application/vnd.github.raw' } });
+  if (!r.ok) throw ghFail(r.status);
+  const data = JSON.parse(await r.text());
+  return { sha, data, board: data && data.thumbthumb === 1 ? normBoard(data.board) : null };
+}
+// A short summary of a version: each layout with its pages, marks and drawings.
+function boardSum(b) {
+  return layList(b).sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)).map(l => {
+    const n = l.items.reduce((a, it) => a + (it.span === 2 ? 2 : 1), 0), m = l.items.filter(it => it.st).length, d = l.items.filter(it => it.ed && it.ed.length).length;
+    return `${l.name}: ${n} ${plural(n, 'page')}, ${m} marked, ${d} with drawings`;
+  }).join('. ') + '.';
+}
+async function syncHistOpen() {
+  if (histUI.open && histUI.key === boardKey) { histUI.open = false; renderSet(); return; }
+  const key = boardKey;
+  histUI = { open: true, busy: true, err: '', list: [], key };
+  renderSet();
+  try {
+    const r = await syncFetch(`commits?path=${syncPath()}&per_page=20`);
+    if (!r.ok) throw ghFail(r.status);
+    const arr = await r.json();
+    histUI.list = (Array.isArray(arr) ? arr : []).filter(c => c && typeof c.sha === 'string').map(c => {
+      const cm = c.commit || {}, who = cm.committer || cm.author || {}, m = /, from (.+)$/.exec(String(cm.message || '').split('\n')[0]);
+      return { sha: c.sha, at: Date.parse(who.date) || 0, dev: m ? m[1].slice(0, 60) : '', sum: '', ok: false };
+    });
+  } catch (e) { histUI.err = syncSay(e); }
+  if (histUI.key !== key) return;
+  histUI.busy = false;
+  renderSet();
+  for (const h of histUI.list) {
+    if (!histUI.open || histUI.key !== key) return;
+    try { const v = await syncReadAt(h.sha); h.ok = !!v.board; h.sum = v.board ? boardSum(v.board) : "This version can't be read."; } catch (e) { h.sum = "Couldn't get this version just now."; }
+    renderSet();
+  }
+}
+function histHTML() {
+  if (!histUI.open || histUI.key !== boardKey) return '';
+  if (histUI.busy) return '<p class="fine histnote" role="status">Getting this board\'s history from GitHub…</p>';
+  if (histUI.err) return `<p class="fine histnote" role="status">${esc(histUI.err)}</p>`;
+  if (!histUI.list.length) return '<p class="fine histnote" role="status">No versions of this board on GitHub yet.</p>';
+  // Two versions saved in the same minute get their seconds too, so they don't look the same.
+  const lab = h => capFirst(ago(h.at)), seen = {};
+  histUI.list.forEach(h => { seen[lab(h)] = (seen[lab(h)] || 0) + 1; });
+  const when = h => (seen[lab(h)] > 1 ? new Date(h.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }) : lab(h));
+  return `<ol class="histlist">${histUI.list.map((h, k) => `<li><span class="histwhen"><b>${esc(when(h))}</b><small>${esc([h.dev ? 'From ' + devSay(h.dev) : '', k === 0 ? 'the one on GitHub now' : ''].filter(Boolean).join(', '))}</small><span class="histsum">${esc(h.sum || 'Getting the details…')}</span></span><button class="btn small ghost" data-a="hist-back" data-v="${esc(h.sha)}" ${h.ok ? '' : 'disabled'} title="Put this version on the board in place of what's there now. Undo brings back what you had, and the board goes to your other devices like any change.">Bring this back</button></li>`).join('')}</ol>`;
+}
+async function syncHistBack(sha) {
+  const h = histUI.list.find(x => x.sha === sha);
+  if (!h || !confirm(`Bring back the board from ${ago(h.at)}? What's on the board now goes away, and Undo brings it back.`)) return;
+  try {
+    const v = await syncReadAt(sha);
+    if (!v.board) throw ghFail(-2);
+    await syncTake(v, 'hist', h.at);
+    histUI.open = false;
+    renderSet();
+    syncSoon(600);
+  } catch (e) { toast(syncSay(e)); }
 }
 async function syncCheckAccess() {
   syncCheck = 'Checking…'; renderSet();
   try {
     const repo = await syncFetch('');
     if (repo.status === 404) syncCheck = "Your key can't see the thumbthumb repo yet. In GitHub, give the key access to it, with Contents set to Read and write.";
-    else if (repo.status === 401 || repo.status === 403) syncCheck = "GitHub turned the key down. It may have run out. Make a new one and put it in the tracker's Settings.";
+    else if (repo.status === 401 || repo.status === 403) syncCheck = 'GitHub turned the key down. It may have run out. Make a new one with the steps below, then tap Change the key.';
     else if (!repo.ok) syncCheck = "Couldn't check just now. Try again in a minute.";
     else {
       const was = await syncFetch('contents/sync-check.txt'), sha = was.ok ? (await was.json()).sha : null;
-      const put = await syncFetch('contents/sync-check.txt', { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'ThumbThumb checks it can save here', content: textB64(`Last checked from the ${deviceName()} on ${new Date().toISOString()}\n`) }, sha ? { sha } : {})) });
+      const put = await syncFetch('contents/sync-check.txt', { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'ThumbThumb checks it can save here', content: textB64(`Last checked from ${deviceName()} on ${new Date().toISOString()}\n`) }, sha ? { sha } : {})) });
       syncCheck = put.ok ? 'Your key can read and save to the thumbthumb repo. Sync is ready.' : put.status === 403 || put.status === 404 ? "Your key can see the thumbthumb repo but can't save to it. In GitHub, set the key's Contents to Read and write for that repo." : "Couldn't check just now. Try again in a minute.";
     }
   } catch (e) { syncCheck = "Couldn't reach GitHub. Try again once you're online."; }
@@ -5067,6 +5224,13 @@ const A = {
   'send-open': () => openSend(),
   'sync-toggle': () => { if (!lsGet(TOKEN_KEY)) return; const on = lsGet(SYNC_ON) !== '1'; lsSet(SYNC_ON, on ? '1' : '0'); syncErr = ''; renderSet(); syncDot(); if (on) syncNow(); toast(on ? 'Sync is on for this device' : 'Sync is off for this device. Your boards stay here.'); },
   'sync-now': () => syncNow(),
+  'sync-hist': () => syncHistOpen(),
+  'hist-back': el => syncHistBack(el.dataset.v),
+  'key-off': () => {
+    if (!confirm('Take the GitHub key off this device? Sync stops here until you paste a key again. In this browser the tracker uses the same key, so it stops too.')) return;
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    syncErr = ''; syncCheck = ''; histUI.open = false; renderSet(); syncDot(); toast('The key is off this device');
+  },
   'sync-check': () => syncCheckAccess(),
   'sync-both': () => syncResolve('both'),
   'sync-mine': () => syncResolve('mine'),
@@ -5345,6 +5509,12 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset && el.dataset.f === 'devname') {
+    const v = el.value.trim().slice(0, 40);
+    if (v && v !== autoDeviceName()) lsSet(DEV_NAME, v); else try { localStorage.removeItem(DEV_NAME); } catch (er) {}
+    renderSet(); toast(`Sync calls this device ${deviceName()} now`);
+    return;
+  }
   if (el.id === 'openfile') { const f = el.files && el.files[0]; if (f) fileOpen(f); return; }
   if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
   if (el.dataset && el.dataset.f === 'cmp-size') { if (ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick(); return; }
@@ -5361,6 +5531,16 @@ document.addEventListener('change', e => {
     if (!it || v === 'cur') return;
     if (!verAction(it, v, inEd)) { el.value = 'cur'; render(); if (inEd) edBuild(); }
   }
+});
+
+// The GitHub key form in Settings.
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f || !f.dataset || f.dataset.form !== 'ghkey') return;
+  e.preventDefault();
+  const v = String(new FormData(f).get('key') || '').trim();
+  if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) { syncCheck = "That doesn't look like a GitHub key. A key starts with github_pat_."; renderSet(); return; }
+  lsSet(TOKEN_KEY, v); syncErr = ''; renderSet(); syncDot(); syncCheckAccess();
 });
 
 /* ================= keys ================= */
@@ -5562,7 +5742,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; } };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
