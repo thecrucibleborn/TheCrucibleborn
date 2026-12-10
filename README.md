@@ -550,8 +550,12 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   audit round (links, the picker, the status line and Key, Off the board)
   and round two (maybe marks, sides, Sketch & Edit, layers, covers).
   Phase 5 is out: Send to the tracker (version 20), round three, board
-  sync and printing. If she sends one of her old 3x5 card sheets, match the
-  pacing cards to it. "Send this order" is the remedy for her question about
+  sync and printing, and so is round four (Big moment removed, hold a
+  button to see what it does, the Send and sync dots, her Sketch & Edit
+  notes). If she sends one of her old 3x5 card sheets, match the pacing
+  cards to it. Each audit round is a table in her Claude doc "ThumbThumb
+  audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
+  newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker
   page by id, and sending the order rewrites the tracker's page order so the
   notes, stages and touch-ups move for real. All the phases are planned in her
@@ -567,3 +571,5 @@ The tracker grew over a long chat. To carry on somewhere fresh:
 - She'll name the tracker app herself later. App Store versions of both apps
   wait until she has them figured out for herself.
 - Parked for later: importing crit notes and an ashcan feedback tally.
+- The four old data snapshots already in `old/` (`her-data-1130`, `-1204`,
+  `-live`, `-v6`) stay; she said to keep them. Don't add new ones.
