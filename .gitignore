@@ -1,2 +1,11 @@
 dist/
 node_modules/
+
+# Real saves and scripts never go on this public branch. Tests 22 to 26 read
+# snapshots from old/ and the Issue 3 script from tests/fixtures/, so keep those
+# on your own machine. The four snapshots already in old/ are tracked on purpose,
+# and these lines don't touch files that are already tracked.
+old/her-data-*.json
+tests/fixtures/*.txt
+*script*.txt
+progress*.json
