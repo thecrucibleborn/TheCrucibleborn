@@ -947,6 +947,12 @@ as:
   good page turn?" from the book's left edge. Tracker & Notes has a big bar,
   a bar per stage (both link to the tracker page), and the touch-ups under the
   notes; with one page it sits beside the notes. `test62.mjs`.
+- Phase 9, part B (keys): a Keys button on Sketch & Edit's top bar (wide
+  screens) opens a sheet with every key in three groups and what each does
+  (`edKeysSheetHTML`, `ED_KEY_SAY`, `keySay`). The Key and Settings show the
+  same lines on hover. Pressing a tool's key again switches to its other kind
+  (`TOOL_PAIR`: W, T and M); a key with Shift goes straight to its tool.
+  `test63.mjs` checks the keys against what they do.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

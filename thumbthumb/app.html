@@ -758,6 +758,16 @@ button.tile.fixed{cursor:pointer}
 .edsheet{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(61,43,86,.35)}
 .edsheet[hidden]{display:none}
 .edsheetin{width:min(440px,100%);padding:16px 16px 12px;background:#fff;border:var(--b);border-radius:18px;box-shadow:var(--sh)}
+.edsheetin.wide{width:min(860px,100%);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
+.kshead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.kshead b{font-size:18px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 22px}
+.kgrid h4{margin:6px 0 4px;font-size:15px}
+.kgrid ul{list-style:none;margin:0;padding:0}
+.kgrid li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px 0;border-top:1.5px dashed rgba(61,43,86,.15)}
+.kgrid .kn{min-width:0}.kgrid .kn b{display:block;font-size:14px}.kgrid .kn small{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2)}
+.kgrid .kk2{flex:none;max-width:45%;padding:1px 7px;font-size:13px;font-weight:700;text-align:right;background:var(--cream);border:2px solid var(--ink);border-radius:8px}
+.kgrid .kk2 i{font-weight:500;color:var(--ink2)}
+
 .edsheetin>b{display:block;font-size:18px}
 .edsheetin .fine{margin:6px 0 12px}
 .sheetbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -1102,6 +1112,7 @@ const ICON = {
   chainbroke: svg(`<path d="M17 21l-3 3a6.4 6.4 0 0 0 9 9l3-3M31 27l3-3a6.4 6.4 0 0 0-9-9l-3 3" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M17 21l-3 3a6.4 6.4 0 0 0 9 9l3-3M31 27l3-3a6.4 6.4 0 0 0-9-9l-3 3" fill="none" stroke="#e8343b" stroke-width="4.2" stroke-linecap="round"/><path d="M21 8l1.5 5M27 8l-1.5 5M21 40l1.5-5M27 40l-1.5-5" fill="none" stroke="#e8343b" stroke-width="3" stroke-linecap="round"/>`),
   burst: svg(`<polygon points="${starPts(24, 24, 21, 11, 8)}" fill="#ff9a3c" ${SW}/>`),
   heart: svg(`<path d="M24 40C9 31 6 22 9.5 15.5c3.4-6.2 11.3-6.6 14.5-.6 3.2-6 11.1-5.6 14.5.6C42 22 39 31 24 40Z" fill="#ff8fc1" ${SW}/>`),
+  kbd: svg(`<rect x="4.5" y="13" width="39" height="23" rx="4" fill="#fff" ${SW}/><path d="M11 20h2.5M17.5 20H20M24 20h2.5M30.5 20H33M37 20h.5M11 25.5h2.5M37 25.5h.5M17 30h14" fill="none" ${sw(2.8)}/>`),
   key: svg(`<circle cx="15" cy="24" r="8.5" fill="#ffe55c" ${SW}/><circle cx="15" cy="24" r="3" fill="#fff" ${sw(2.2)}/><path d="M23.5 24H42M36 24v6M41 24v5" fill="none" ${sw(3.4)}/>`),
   tray: svg(`<path d="M7 27l5-15h24l5 15v11H7Z" fill="#fff" ${SW}/><path d="M7 27h10l2 4h10l2-4h10" fill="#dff3ff" ${SW}/>`),
   fold: line('M14 20l10 10 10-10'),
@@ -4435,7 +4446,7 @@ function keyHTML() {
       </ul>
       <p class="fine" style="margin-top:10px">Tap a page to pick it, then drag it somewhere else or use the bar that comes up. Tap it twice quickly to open it in Sketch &amp; Edit. With a finger or the pencil, hold a page for a moment before you drag. Pinch with two fingers, or use the size control on the right, to make the pages bigger or smaller.</p></section>
       <section class="keyrow keykeys" aria-label="Keyboard keys"><h3>Keyboard keys</h3>
-        <div><h4>In Sketch &amp; Edit</h4><ul class="kkeys">${ED_KEYS.map(([id, name]) => `<li><span>${esc(name)}</span><b>${esc(keysAll(id) || 'No key')}</b></li>`).join('')}</ul>
+        <div><h4>In Sketch &amp; Edit</h4><ul class="kkeys">${ED_KEYS.map(([id, name]) => `<li title="${esc(keySay(id))}"><span>${esc(name)}</span><b>${esc(keysAll(id) || 'No key')}</b></li>`).join('')}</ul>
           <p class="fine">Hold Space to move around the page with any tool. Escape lets go of what's picked, and closes Sketch &amp; Edit when nothing is. Change these keys in Settings, under Keys in Sketch &amp; Edit.</p></div>
         <div><h4>On the board</h4><ul class="kkeys">${BOARD_KEYS.map(([name, ks]) => `<li><span>${esc(name)}</span><b>${esc(ks.map(keyName).join(' or '))}</b></li>`).join('')}</ul></div>
       </section>
@@ -4490,7 +4501,7 @@ function keysSetHTML() {
     const ks = edKeyMap[id] || [], cap = keyCap && keyCap.id === id;
     const chips = ks.length ? ks.map(c => `<span class="kchip"><button class="kk" data-a="key-set" data-v="${id}" data-k="${esc(c)}" title="${esc(`${name} uses ${keyName(c)}. Tap here, then press the key you want in its place, on a keyboard or a key pad.`)}">${esc(keyName(c))}</button><button class="kx" data-a="key-del" data-v="${id}" data-k="${esc(c)}" aria-label="${esc(`Take ${keyName(c)} off ${name}`)}" title="${esc(`Take ${keyName(c)} off ${name}. Nothing else gets it.`)}">${ICON.close}</button></span>`).join('') : '<i class="knone">No key</i>';
     const add = ks.length < 4 ? `<button class="kadd" data-a="key-add" data-v="${id}" aria-label="${esc(`Add a key for ${name}`)}" title="${esc(`Give ${name} ${ks.length ? 'one more key' : 'a key'}. Tap here, then press the key on a keyboard or a key pad.`)}">+</button>` : '';
-    return `<li class="${cap ? 'cap' : ''}"><span class="kname">${esc(name)}</span><span class="kchips">${cap ? `<i class="kwait">${keyCap.old ? 'Press the new key now' : 'Press the key you want now'}</i><button class="btn ghost small" data-a="key-stop" title="${esc(`Stop waiting for a key, and keep what ${name} had`)}">Stop</button>` : chips + add}</span>${said(id)}</li>`;
+    return `<li class="${cap ? 'cap' : ''}"><span class="kname" title="${esc(keySay(id))}">${esc(name)}</span><span class="kchips">${cap ? `<i class="kwait">${keyCap.old ? 'Press the new key now' : 'Press the key you want now'}</i><button class="btn ghost small" data-a="key-stop" title="${esc(`Stop waiting for a key, and keep what ${name} had`)}">Stop</button>` : chips + add}</span>${said(id)}</li>`;
   }).join('');
   return `<section class="card keyset"><h3>Keys in Sketch &amp; Edit</h3>
     <p class="fine" style="margin-top:0">They start out like Clip Studio Paint's, with P for the pen. Each device keeps its own, so a keyboard or a key pad on the iPad can have its own set. Tap a key to change it, or the + to add one. Escape, Enter and holding Space for the hand stay as they are.</p>
@@ -5250,10 +5261,44 @@ const ED_KEYS = [
   ['box', 'Panel box', ['U']], ['line', 'Panel line', ['L']], ['text', 'Text box', ['T']], ['balloon', 'Balloon', ['Shift+T']],
   ['sel', 'Box select', ['M']], ['lasso', 'Point lasso', ['Shift+M']], ['move', 'Move', ['O', 'V']], ['hand', 'Hand', ['H']],
   ['undo', 'Undo', ['Mod+Z']], ['redo', 'Redo', ['Mod+Shift+Z', 'Mod+Y']], ['copy', 'Copy', ['Mod+C']], ['cut', 'Cut', ['Mod+X']],
-  ['paste', 'Paste', ['Mod+V']], ['dup', 'Duplicate', []], ['desel', 'Deselect', ['Mod+D']], ['del', "Delete or white out what's picked", ['Delete', 'Backspace']],
+  ['paste', 'Paste', ['Mod+V']], ['dup', 'Duplicate', []], ['desel', 'Deselect', ['Mod+D']], ['del', "Delete what's picked", ['Delete', 'Backspace']],
   ['smaller', 'Smaller size', ['[']], ['bigger', 'Bigger size', [']']], ['zin', 'Zoom in', ['Mod+=']], ['zout', 'Zoom out', ['Mod+-']],
   ['fit', 'Fit the page', ['Mod+0']], ['next', 'Next page', ['PageDown', 'Alt+ArrowRight']], ['prev', 'Page before', ['PageUp', 'Alt+ArrowLeft']]
 ];
+// What each key does, in a line. A tool with two kinds says which key switches to the other one.
+const ED_KEY_SAY = {
+  pen: () => 'Draw in the pen color, see-through and size you picked.',
+  eraser: () => 'Rub out what you drew or pasted. It never touches the picture.',
+  wb: () => `Paint white over the page, like correction fluid.${again('wb', 'the white box')}`,
+  wr: () => `Drag out a box of white.${again('wb', 'the whiteout brush')}`,
+  box: () => 'Drag out a panel border.',
+  line: () => 'Drag out a straight panel line, like a gutter.',
+  text: () => `Drag out a box for words.${again('text', 'a balloon')}`,
+  balloon: () => `Drag out a word balloon.${again('text', 'a text box')}`,
+  sel: () => `Drag a box around part of the page to copy, cut or white it out.${again('sel', 'the point lasso')}`,
+  lasso: () => `Tap points around part of the page, then tap the first point to close the shape.${again('sel', 'box select')}`,
+  move: () => 'Tap something you drew or pasted, then drag it, or drag its corners to size it.',
+  hand: () => 'Drag to move around the page when you are zoomed in. Holding Space does the same with any tool.',
+  undo: () => 'Take back the last change on this page.',
+  redo: () => 'Put back the change you just took back.',
+  copy: () => 'Copy what you picked, or what is inside the shape you drew, to paste on any page.',
+  cut: () => 'Copy what you picked, then take it off the page. Inside a shape, the spot turns white.',
+  paste: () => 'Put down what you copied, on this page or another one.',
+  dup: () => 'Make a copy of what you picked, right on top of it, ready to drag.',
+  desel: () => 'Let go of what you picked, or of the shape you drew.',
+  del: () => 'Take the mark you picked off the page, or white out what is inside the shape you drew.',
+  smaller: () => 'Make the pen, eraser, whiteout or panel lines a size smaller.',
+  bigger: () => 'Make the pen, eraser, whiteout or panel lines a size bigger.',
+  zin: () => 'Zoom in on the page.',
+  zout: () => 'Zoom out to see more of the page.',
+  fit: () => 'Fit the whole page on the screen again.',
+  next: () => 'Go to the next page without leaving Sketch & Edit.',
+  prev: () => 'Go to the page before without leaving Sketch & Edit.'
+};
+// A tool with two kinds switches to the other one when you press its key again.
+const TOOL_PAIR = { wb: 'wr', wr: 'wb', text: 'balloon', balloon: 'text', sel: 'lasso', lasso: 'sel' };
+function again(id, other) { const k = keysSay(id); return k ? ` Press ${k} again for ${other}.` : ''; }
+const keySay = id => (ED_KEY_SAY[id] ? ED_KEY_SAY[id]() : '');
 const KEYS_KEY = 'thumbthumb-keys', FIXED_KEYS = ['Escape', 'Enter', 'Space', 'Tab'];
 const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|iPhone|iPad/.test(navigator.userAgent || '');
 let edKeyMap = {}, edKeyAct = new Map();
@@ -5437,7 +5482,7 @@ function edBuild() {
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn : ''}
-      <span class="edgap"></span>${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
+      <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keys in Sketch &amp; Edit.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
@@ -5616,6 +5661,7 @@ function edCanAdd(k) {
 function edSheet() {
   const el = ed.els && ed.els.sheet, it = edItem();
   if (!el) return;
+  if (ed.sheet === 'keys') { el.hidden = false; el.innerHTML = edKeysSheetHTML(); const x = el.querySelector('[data-a="ed-sheet-close"]'); if (x) x.focus(); return; }
   if (ed.sheet !== 'spread' || !it || it.span === 2) { el.hidden = true; el.innerHTML = ''; ed.sheet = ''; return; }
   const e = edStory().find(x => x.it.id === it.id), lab = edLabel(e);
   const half = (on, side) => `<span class="sdemo" aria-hidden="true"><i class="${side === 'l' ? 'on' : ''}"></i><i class="${side === 'r' ? 'on' : ''}"></i></span>`;
@@ -5624,6 +5670,15 @@ function edSheet() {
     <p class="fine">Which side should this page's picture and drawing go on? The other side starts blank, ready to draw on.${e && e.side === 'r' ? ' A spread starts on a left-hand page, so the board shows a spot to fill in front of it until you add a page there or move it.' : ''}</p>
     <div class="sheetbtns"><button class="sheetbtn" data-a="ed-spread-go" data-v="l" title="Put this page on the left half of the spread. The right half starts blank.">${half(1, 'l')}<span>On the left</span></button><button class="sheetbtn" data-a="ed-spread-go" data-v="r" title="Put this page on the right half of the spread. The left half starts blank.">${half(1, 'r')}<span>On the right</span></button></div>
     <div class="btnrow center"><button class="btn ghost small" data-a="ed-sheet-close" title="Leave the page as it is">Cancel</button></div></div>`;
+}
+// Every key in Sketch & Edit, in three groups, with what each one does. The keys shown are the ones this device uses.
+const ED_KEY_GROUPS = [['Tools', ['pen', 'eraser', 'wb', 'wr', 'box', 'line', 'text', 'balloon', 'sel', 'lasso', 'move', 'hand']], ['Changes', ['undo', 'redo', 'copy', 'cut', 'paste', 'dup', 'desel', 'del']], ['Size, zoom and pages', ['smaller', 'bigger', 'zin', 'zout', 'fit', 'next', 'prev']]];
+function edKeysSheetHTML() {
+  const li = (name, keys, say) => `<li><span class="kn"><b>${esc(name)}</b><small>${esc(say)}</small></span><span class="kk2">${keys ? esc(keys) : '<i>No key</i>'}</span></li>`;
+  const groups = ED_KEY_GROUPS.map(([g, ids]) => `<section><h4>${esc(g)}</h4><ul>${ids.map(id => { const k = ED_KEYS.find(x => x[0] === id); return k ? li(k[1], keysAll(id), keySay(id)) : ''; }).join('')}${g === 'Tools' ? li('Move around', 'Hold Space', 'Hold Space and drag to move around the page with any tool.') : g === 'Changes' ? li('Let go', 'Escape', "Let go of what's picked. With nothing picked, Escape closes Sketch & Edit.") + li('Close the lasso', 'Enter', 'Finish a point lasso shape without tapping its first point.') : ''}</ul></section>`).join('');
+  return `<div class="edsheetin wide" role="dialog" aria-label="Keys in Sketch &amp; Edit"><div class="kshead"><b>Keys in Sketch &amp; Edit</b><button class="x" data-a="ed-sheet-close" aria-label="Close the keys" title="Close the list of keys and go back to the page (Escape)">${ICON.close}</button></div>
+    <div class="kgrid">${groups}</div>
+    <p class="fine">These are this device's keys. Change them in Settings, under Keys in Sketch &amp; Edit.</p></div>`;
 }
 function edHist() {
   const u = $('#ed [data-a="ed-undo"]'), r = $('#ed [data-a="ed-redo"]');
@@ -6719,7 +6774,11 @@ function edKey(e) {
   if (!mod && k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
   if (!mod && k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
   // A key with Shift that nothing uses works like the key without it, the way it always has.
-  const c = comboOf(e), id = edKeyAct.get(c) || (e.shiftKey ? edKeyAct.get(c.replace(/(^|\+)Shift\+/, '$1')) : '');
+  const c = comboOf(e);
+  let id = edKeyAct.get(c) || (e.shiftKey ? edKeyAct.get(c.replace(/(^|\+)Shift\+/, '$1')) : '');
+  // Pressing a tool's key again switches to its other kind: W for the whiteout brush, then the white box, then the brush.
+  // A key with Shift, like Shift + M for the lasso, goes straight to its tool every time.
+  if (id && TOOL_PAIR[id] && ed.tool === id && !e.shiftKey) id = TOOL_PAIR[id];
   if (id && edRun(id)) e.preventDefault();
 }
 // Some keyboards on the iPad send Copy, Cut and Paste as the browser's own commands rather than keys.
@@ -6989,6 +7048,7 @@ const A = {
   'ed-spread': () => { const it = edItem(); if (!it || it.span === 2 || edFixed()) return; edEndAct(true); ed.sheet = 'spread'; edSheet(); },
   'ed-spread-go': el => edMakeSpread(el.dataset.v),
   'ed-sheet-close': () => { ed.sheet = ''; edSheet(); },
+  'ed-keys': () => { ed.sheet = ed.sheet === 'keys' ? '' : 'keys'; edSheet(); },
   'ed-front': () => edOrder(true),
   'ed-back': () => edOrder(false),
   'ed-words': () => { if (ed.sel) edWords(ed.sel); },
