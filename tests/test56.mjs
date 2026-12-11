@@ -61,7 +61,7 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   // the Marks tab
   await pick(page, 3); await marksTab(page);
   const groups = await page.evaluate(() => [...document.querySelectorAll('#bar .mkgroup')].map(g => ({ head: g.querySelector('.mkhead b').textContent, marks: g.querySelectorAll('[data-a="mark"]').length, sure: g.querySelectorAll('[data-a="mark-may"]').length })));
-  ok('the Marks tab has two groups, each with its own Sure and Maybe', JSON.stringify(groups) === JSON.stringify([{ head: 'Where it sits', marks: 6, sure: 2 }, { head: 'The page itself', marks: 2, sure: 2 }]), groups);
+  ok('the Marks tab has two groups, each with its own Sure and Maybe', JSON.stringify(groups) === JSON.stringify([{ head: 'Marks for Page Placement', marks: 6, sure: 2 }, { head: 'Marks for Page Fixes', marks: 7, sure: 2 }]), groups);
   ok('every mark and switch explains itself', await page.evaluate(() => [...document.querySelectorAll('#bar .mkgroup button')].every(b => b.title.length > 30)));
   const bar = await page.evaluate(() => document.querySelector('#bar').getBoundingClientRect().bottom);
   const bottoms = await page.evaluate(() => [...document.querySelectorAll('#bar .mkgroup button, #bar .mside .mrow, #bar .mside .linkrow')].map(b => b.getBoundingClientRect().bottom));
@@ -91,8 +91,8 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('.status .keychip').click(); await W(page, 300);
   const kh = await page.locator('#key .keylist .khead').allTextContents();
-  ok('the Key lists the marks in their two kinds', kh.join('|') === 'Where it sits|The page itself', kh);
-  ok('and says a page can have one of each', /one mark for where it sits and one for the page itself/.test(await page.locator('#key').textContent()));
+  ok('the Key lists the marks in their two kinds', kh.join('|') === 'Marks for Page Placement|Marks for Page Fixes', kh);
+  ok('and says a page can have one of each', /one Mark for Page Placement and one Mark for Page Fixes/.test(await page.locator('#key').textContent()));
   await page.locator('#key [data-a="key-toggle"]').click(); await W(page, 200);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page, 120); await page.locator('#board .tile.story[data-k="2"]').click(); await W(page, 900);
   const em = await page.evaluate(() => { const e = document.querySelector('#ed .edmark'); return e ? { text: e.textContent, signs: e.querySelectorAll('i').length, title: e.title } : null; });
@@ -106,7 +106,7 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   const { ctx, page } = await context(devices['iPhone 13']);
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await pick(page, 1); await marksTab(page);
-  ok('on a phone both groups are there too', await page.locator('#bar .mkgroup').count() === 2 && await page.locator('#bar [data-a="mark"]').count() === 8);
+  ok('on a phone both groups are there too', await page.locator('#bar .mkgroup').count() === 2 && await page.locator('#bar [data-a="mark"]').count() === 13);
   await page.screenshot({ path: `${DIR}/phone-marks.png` });
   await ctx.close();
 }

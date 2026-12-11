@@ -933,6 +933,20 @@ as:
   (`cbig`) fill the card with the page and print a back after each front
   (`drawCardBack`); on 3 by 5 sheets the backs swap columns, so printing both
   sides and flipping on the long edge lines them up. `test61.mjs`.
+- Phase 9, part A (the bar): five more page marks (`crowd`, `follow`, `cont`,
+  `redraw`, `show`, each with a sign, a short line and both explanations). The
+  two kinds are called Marks for Page Placement and Marks for Page Fixes, with
+  17px headings. At 1180px wide and up the bar is 1080px wide and its body
+  202px tall (one size on every tab), and the Marks tab has three columns:
+  placement, fixes, then Side and Links (`grid-template-areas`). Narrower, the
+  two kinds stack on the left with Side and Links on the right, and the bar
+  scrolls. Each tab has a color on its icon, on the tab when open and on its
+  buttons (`#bar[data-tab]`, set in `render`): Layout blue, Art yellow, Marks
+  purple, Tracker & Notes mint. Sketch & Edit shows the version picker and
+  Make it a spread right after the page name. Flip through asks "Was that a
+  good page turn?" from the book's left edge. Tracker & Notes has a big bar,
+  a bar per stage (both link to the tracker page), and the touch-ups under the
+  notes; with one page it sits beside the notes. `test62.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

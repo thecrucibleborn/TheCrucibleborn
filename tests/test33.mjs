@@ -91,7 +91,7 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   // marks
   await page.locator('#board .tile.story[data-k="1"]').click(); await W(page);
   await tab(page, 'outlines');
-  ok('the Outlines tab has all eight outlines', await page.locator('#bar [data-a="mark"]').count() === 8);
+  ok('the Marks tab has all thirteen marks', await page.locator('#bar [data-a="mark"]').count() === 13);
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page);
   let it = (await items(page))[1];
   ok('Needs work marks the page with an orange ring and a sign', it.wk === 'fix' && !it.st && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 1);

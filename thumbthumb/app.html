@@ -282,7 +282,24 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .tstages li.done{color:var(--ink)}
 .tstages li.done i{background:var(--ink)}
 .tstages li.part i{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
-.tfx{margin:0 0 6px}
+.tfx{margin:6px 0 0;font-size:14px}
+.tfx b{font-weight:700}
+.tfx ul{margin:3px 0 0;padding-left:20px}
+.tfx li{margin:1px 0}
+.tbig,.tsbar{display:block;color:inherit;text-decoration:none;border-radius:8px}
+.tbig:hover .pbar,.tsbar:hover .pbar{box-shadow:0 0 0 2px var(--yellowpale)}
+.tbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.tbl b{font-weight:750}
+.tbl small{font-size:12.5px;color:var(--ink2)}
+.pbar{display:block;height:8px;margin-top:3px;overflow:hidden;background:#f2eef7;border:2px solid var(--ink);border-radius:99px}
+.pbar i{display:block;height:100%;background:var(--sc,#7ed6a0);border-radius:99px}
+.pbar.big{height:15px}
+.pbar.big i{background:#7ed6a0}
+.tsbars{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin:8px 0 10px}
+.tsbar{font-size:13px}
+@media (min-width:701px){.tnotes.one .tnote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:4px 20px;align-items:start}.tnotes.one .tsbars{margin-bottom:0}}
+.tsbar .tbl{font-size:13px}
+.tsbar.skip{opacity:.55}
 .tnlab{display:block;margin:0 0 3px;font-size:13px;font-weight:700}
 .tnote textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;max-height:120px;resize:vertical;padding:6px 9px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
 .tnote textarea:focus{outline:3px solid var(--ink);outline-offset:2px}
@@ -599,6 +616,17 @@ body.sending>:not(#send):not(#toast){pointer-events:none}
 .outkey button.maybe i{opacity:.5}
 .outkey button.on.maybe{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--mk) 40%,transparent)}
 .bartab .tabdot.maybe{opacity:.5}
+/* Each tab has its own color, on its icon, on the tab when it's open and on its buttons: Layout blue, Art yellow,
+   Marks purple, Tracker & Notes mint. Delete stays pink everywhere. */
+.bartab[data-v="layout"].on{background:var(--bluepale)}
+.bartab[data-v="art"].on{background:#fff3b8}
+.bartab[data-v="outlines"].on{background:#efe6ff}
+.bartab[data-v="notes"].on{background:#d9f6e6}
+#bar[data-tab="layout"] .barbody .act:not(.warn){background:var(--bluepale)}
+#bar[data-tab="art"] .barbody .act:not(.warn){background:#fff3b8}
+#bar[data-tab="art"] .barbody .act.draw{background:#ffe55c}
+#bar[data-tab="outlines"] .barbody .act:not(.warn){background:#efe6ff}
+#bar[data-tab="notes"] .barbody .act:not(.warn),#bar[data-tab="notes"] .golink{background:#d9f6e6}
 .edmark.maybe i{opacity:.5}
 .edstage.marked.maybe{background-color:color-mix(in srgb,var(--mk) 10%,var(--bg-c));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--mk) 40%,transparent)}
 .kring.maybe{opacity:1;background:color-mix(in srgb,var(--mk) 45%,#fff);box-shadow:0 0 0 2.5px #fff,0 0 0 5px color-mix(in srgb,var(--mk) 36%,transparent)}
@@ -639,11 +667,15 @@ button.tile.fixed{cursor:pointer}
 #bar .barbody .act.warn{background:#ffe0e0}
 #bar .barbody .bartip,#bar .barbody .kinds{margin-top:10px}
 .barnote{margin:12px 2px 0}
-/* The Marks tab: the marks in two columns on the left, how sure, the page turn, the side and links on the right. */
-.mgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 16px;align-items:start}
+/* The Marks tab: the two kinds of marks on the left, one over the other, and the side and links on the right. A wide
+   screen has room for three columns side by side. */
+.mgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"sit side" "page side";gap:8px 16px;align-items:start}
+.mgrid .mkgroup.sit{grid-area:sit}
+.mgrid .mkgroup.page{grid-area:page}
+.mgrid .mside{grid-area:side}
 .mgrid .outkey{grid-template-columns:1fr 1fr;gap:5px;margin-top:0}
-.mkhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 3px}
-.mkhead b{font-size:13.5px;font-weight:700}
+.mkhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:0 0 6px}
+.mkhead b{font-size:17px;font-weight:750}
 .seg.mini button{padding:1px 9px;font-size:12.5px;line-height:1.25}
 .mside .mkgroup{margin-bottom:6px}
 .mgrid .mkgroup .outkey{gap:4px}
@@ -659,6 +691,17 @@ button.tile.fixed{cursor:pointer}
 .mside .linkrow .lrlab{width:66px;flex:none}
 .mside .lchip{padding:4px 10px 4px 6px;font-size:13.5px}
 @media (min-width:900px){#bar .in{max-width:840px}}
+/* On a wide screen, like the iPad held sideways, the bar is wider and a little taller, so thirteen marks with their
+   short lines, the side and the links all show without scrolling. It stays clear of the zoom bar on the right. */
+@media (min-width:1180px){
+  #bar .in{max-width:1080px}
+  #bar .barbody{height:202px}
+  .mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.5fr);grid-template-areas:"sit page side"}
+  .mgrid .outkey button{padding-top:2px;padding-bottom:2px;line-height:1.05}
+  .mgrid .outkey button small{margin-top:0;line-height:1.12}
+  .mside .mrow,.mside .linkrow{flex-wrap:wrap}
+  .mside .mlab,.mside .linkrow .lrlab{width:auto;min-width:40px}
+}
 .setrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:8px 0}
 .setrow>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:220px}
 .setrow>span b{font-weight:600}
@@ -811,7 +854,7 @@ span.linkchain{cursor:default}
 .bartip.broke>svg{width:22px;height:22px}
 .tile.dragging .dragmore{position:absolute;top:-12px;right:-12px;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 5px;font-size:13px;font-weight:700;background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
 .tile.dragging .dragmore svg{width:15px;height:15px}
-.flipturnrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px}
+.flipturnrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;width:calc(var(--tw) * 2 + 23px);max-width:100%;margin:0 auto 10px}
 .flipturnrow .flipturn{margin:0}
 .fliplink{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 7px;font-size:15px;font-weight:650;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px}
 .fliplink svg{width:20px;height:20px}
@@ -959,7 +1002,7 @@ span.linkchain{cursor:default}
 @media (max-width:560px){
   #bar .in{display:flex;flex-direction:column;max-height:52vh;max-height:min(52vh,calc(100dvh - 230px))}
   #bar .barbody{flex:0 1 auto;height:min(24vh,180px);min-height:0;-webkit-overflow-scrolling:touch}
-  .mgrid{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:1fr;grid-template-areas:"sit" "page" "side"}
   .mside .mrow,.mside .linkrow{flex-wrap:wrap}
 }
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
@@ -1051,6 +1094,8 @@ const ICON = {
   crop: line('M14 6v28h28M6 14h28v28'),
   layers: svg(`<rect x="15" y="7" width="22" height="28" rx="3" fill="#dff3ff" ${SW}/><rect x="10" y="13" width="22" height="28" rx="3" fill="#fff" ${SW}/>`),
   pen: svg(`<path d="M10 38l4-12L32 8l8 8-18 18Z" fill="#ffe55c" ${SW}/><path d="M14 26l8 8M28 12l8 8" ${sw(2.2)}/>`),
+  laytab: svg(`<rect x="5.5" y="11" width="17.5" height="27" rx="2.5" fill="#bfe4fa" ${SW}/><rect x="25" y="11" width="17.5" height="27" rx="2.5" fill="#ffc9e3" ${SW}/>`),
+  tntab: svg(`<rect x="9" y="6" width="28" height="36" rx="4" fill="#bff0d4" ${SW}/><path d="M15 15h16M15 22h16M15 29h8" ${sw(2.6)}/><path d="M27 33l3.5 3.5 7-8" fill="none" ${sw(3)}/>`),
   gear: svg(`<path d="M24 4.5v6.5M24 37v6.5M4.5 24H11M37 24h6.5M10.2 10.2l4.6 4.6M33.2 33.2l4.6 4.6M10.2 37.8l4.6-4.6M33.2 14.8l4.6-4.6" fill="none" ${sw(4.4)}/><circle cx="24" cy="24" r="10.5" fill="#fff" ${sw(3)}/><circle cx="24" cy="24" r="4" fill="#ffe55c" ${sw(2.4)}/>`),
   link: line('M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4'),
   chain: svg(`<path d="M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4" fill="none" ${sw(4.2)}/>`),
@@ -1183,11 +1228,16 @@ const MARKS = {
   split: { name: 'Split it up', maybe: 'Might split it', color: '#8a4fd8', sign: 'split', kind: 'sit' },
   spread: { name: 'Make it a spread', maybe: 'Might be a spread', color: '#d6338a', sign: 'spread', kind: 'sit' },
   squeeze: { name: 'Squeeze it', maybe: 'Might squeeze it', color: '#12a19a', sign: 'squeeze', kind: 'sit' },
-  script: { name: 'Check the script', maybe: 'Might not match the script', color: '#e0a800', sign: 'script', kind: 'page' }
+  script: { name: 'Check the script', maybe: 'Might not match the script', color: '#e0a800', sign: 'script', kind: 'page' },
+  crowd: { name: 'Too crowded', maybe: 'Might be too crowded', color: '#8d5a2b', sign: 'crowd', kind: 'page' },
+  follow: { name: 'Hard to follow', maybe: 'Might be hard to follow', color: '#3f51b5', sign: 'follow', kind: 'page' },
+  cont: { name: 'Check the continuity', maybe: 'Maybe check the continuity', color: '#7cb518', sign: 'cont', kind: 'page' },
+  redraw: { name: 'Redraw it', maybe: 'Might redraw it', color: '#546e7a', sign: 'redraw', kind: 'page' },
+  show: { name: 'Show someone', maybe: 'Maybe show someone', color: '#ff6f91', sign: 'show', kind: 'page' }
 };
-// Two kinds of marks, so a page can be Perfect where it sits and still Need work inside. A page keeps one of each:
-// st and may for where it sits, wk and wmay for the page itself.
-const MARK_KINDS = [['sit', 'Where it sits'], ['page', 'The page itself']];
+// Two kinds of marks, so a page can be Perfect where it sits and still Need work. A page keeps one of each: st and may
+// for its placement, wk and wmay for what the page needs.
+const MARK_KINDS = [['sit', 'Marks for Page Placement'], ['page', 'Marks for Page Fixes']];
 const MK_KEY = { sit: ['st', 'may'], page: ['wk', 'wmay'] };
 const MARK_DESC = {
   keep: "This page is done and should stay right where it is. ThumbThumb won't let it move until you take this mark off.",
@@ -1197,7 +1247,12 @@ const MARK_DESC = {
   split: 'There is too much on this page. It wants to become two pages.',
   spread: 'This moment wants more room, across two pages that face each other.',
   squeeze: 'There is not quite enough here for a whole page. It could fold into the page next to it.',
-  script: "The thumbnail and the script don't match yet. Check one against the other."
+  script: "The thumbnail and the script don't match yet. Check one against the other.",
+  crowd: 'There is too much on this page: too many panels or too many words.',
+  follow: "The reading order or the action doesn't read clearly yet.",
+  cont: 'Check the costumes, the props and the time of day against the pages around it.',
+  redraw: 'This page needs to be drawn again from the start.',
+  show: 'Show this page to someone, like at a crit, and see how it reads.'
 };
 const MARK_MAYBE_DESC = {
   keep: "This page might be done. It's marked so you remember, but it can still move.",
@@ -1207,14 +1262,19 @@ const MARK_MAYBE_DESC = {
   split: 'There might be too much on this page for one page.',
   spread: 'This moment might want more room, across two pages that face each other.',
   squeeze: 'This page might be thin enough to fold into the page next to it.',
-  script: "The thumbnail and the script might not match. It's worth a look."
+  script: "The thumbnail and the script might not match. It's worth a look.",
+  crowd: 'There might be too much on this page.',
+  follow: 'The reading order or the action might not read clearly.',
+  cont: "Something here might not match the pages around it. It's worth a check.",
+  redraw: "You're thinking about drawing this page again from the start.",
+  show: 'This page might be worth showing someone.'
 };
 const markName = (st, may) => (MARKS[st] ? (may ? MARKS[st].maybe : MARKS[st].name) : '');
 // A page's marks, where it sits first. The ring around a page shows the first one there is.
 const marksOf = it => (it ? [['sit', it.st, !!it.may], ['page', it.wk, !!it.wmay]].filter(x => MARKS[x[1]] && MARKS[x[1]].kind === x[0]).map(([kind, m, may]) => ({ kind, m, may, mk: MARKS[m], name: markName(m, may) })) : []);
 const markNamesOf = it => marksOf(it).map(x => x.name);
 // One short line per mark for the Marks tab, so every mark fits. The Key and each mark's hover text say it in full.
-const MARK_SHORT = { keep: ["Done. It can't move.", 'Might be done.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'] };
+const MARK_SHORT = { keep: ["Done. It can't move.", 'Might be done.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'], crowd: ['Too many panels or words.', 'Might be too busy.'], follow: ["Doesn't read clearly.", 'Might not read clearly.'], cont: ['Things match page to page.', 'Things might not match.'], redraw: ['Start the page over.', 'Might start over.'], show: ['Get a second opinion.', 'Worth a second look.'] };
 const markShort = (st, may) => (MARK_SHORT[st] ? MARK_SHORT[st][may ? 1 : 0] : '');
 const markDesc = (st, may) => (MARKS[st] ? (may ? MARK_MAYBE_DESC[st] : MARK_DESC[st]) : '');
 function normItems(list) {
@@ -2648,7 +2708,12 @@ const MARK_SIGN = {
   spread: svg(`<path d="M24 13c-5-3-12-3-17-1v26c5-2 12-2 17 1 5-3 12-3 17-1V12c-5-2-12-2-17 1Z" fill="#fff" ${sw(3)}/><path d="M24 13v26" fill="none" ${sw(3)}/>`),
   squeeze: svg(`<path d="M5 24h11M11 18l6 6-6 6M43 24H32M37 18l-6 6 6 6M24 11v26" fill="none" ${sw(3.4)}/>`),
   script: svg(`<path d="M13 7h15l8 8v26H13Z" fill="#fff" ${sw(3)}/><path d="M18 21h13M18 27h13M18 33h8" fill="none" ${sw(2.8)}/>`),
-  cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(3)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(3)}/><path d="M18 30 34 9M30 30 14 9" ${sw(3)}/>`)
+  cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(3)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(3)}/><path d="M18 30 34 9M30 30 14 9" ${sw(3)}/>`),
+  crowd: svg(`<rect x="9" y="7" width="30" height="34" rx="2" fill="#fff" ${sw(3)}/><path d="M9 18.5h30M9 29.5h30M19 7v34M29 7v34" fill="none" ${sw(2.4)}/>`),
+  follow: svg(`<path d="M16.5 17a7.5 7.5 0 1 1 10.5 6.9c-2.2 1-3 2.6-3 5.1v1" fill="none" ${sw(3.6)}/><path d="M24 37v.5" fill="none" ${sw(4)}/>`),
+  cont: svg(`<circle cx="21" cy="21" r="10.5" fill="#fff" ${sw(3)}/><path d="M28.8 28.8 39 39" fill="none" ${sw(3.8)}/>`),
+  redraw: svg(`<path d="M35.5 15.5a13 13 0 1 0 3.3 11" fill="none" ${sw(3.2)}/><path d="M37 7v9.5h-9.5" fill="none" ${sw(3.2)}/>`),
+  show: svg(`<path d="M5 24c5-8 12-12 19-12s14 4 19 12c-5 8-12 12-19 12S10 32 5 24Z" fill="#fff" ${sw(3)}/><circle cx="24" cy="24" r="5.5" fill="${INK}"/>`)
 };
 function header() {
   const issues = P ? (P.issues || []).filter(is => is && (+is.pages > 0 || is === I)) : [];
@@ -4350,7 +4415,7 @@ function keyHTML() {
   const marks = MARK_KINDS.map(([kind, label]) => `<li class="khead"><b>${label}</b></li>${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(markLi).join('')}`).join('');
   return `<div class="overhead"><b>What the signs mean</b><button class="x" data-a="key-toggle" aria-label="Close the key" title="Close the key. What the signs mean, above the board, opens it again.">${ICON.close}</button></div>
     <div class="overbody">
-      <section class="keyrow" aria-label="Marks"><h3>Marks</h3><p class="fine">A colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom. A page can have one mark for where it sits and one for the page itself, so it can be Perfect where it is and still Need work inside. The ring shows the first one.</p><ul class="keylist">${marks}
+      <section class="keyrow" aria-label="Marks"><h3>Marks</h3><p class="fine">A colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom. A page can have one Mark for Page Placement and one Mark for Page Fixes, so it can be Perfect where it is and still Need work. The ring shows the first one.</p><ul class="keylist">${marks}
         <li><i class="kring maybe" style="--mk:#ff8a1f">${MARK_SIGN.fix}</i><span><b>A maybe</b>Every mark comes sure or as a maybe. A maybe has a fainter ring and sign, so you can tell a hunch from a decision. Pick Sure or Maybe at the top of the Marks tab. A maybe Perfect doesn't lock the page.</span></li>
         <li><i class="kic"><span class="perfdemo"></span></i><span><b>Faint green lines</b>A page marked Perfect, don't move for sure. It can't move until you take the mark off.</span></li></ul></section>
       <section class="keyrow" aria-label="Signs"><h3>Signs</h3><h4>Between pages</h4><ul class="keylist">
@@ -4483,7 +4548,7 @@ function setCmpSize(v, keep) {
   if (!keep && ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick();
 }
 let barFold = lsGet('thumbthumb-barfold') === '1';
-const BAR_TABS = [['layout', 'Layout', 'spread', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with colored rings and signs, one for where it sits and one for the page itself'], ['notes', 'Tracker & Notes', 'note', 'See how far this page is in the tracker, and read or write its notes. Notes go both ways between ThumbThumb and the tracker.', 'Notes']];
+const BAR_TABS = [['layout', 'Layout', 'laytab', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with colored rings and signs: one Mark for Page Placement and one Mark for Page Fixes'], ['notes', 'Tracker & Notes', 'tntab', 'See how far this page is in the tracker, and read or write its notes. Notes go both ways between ThumbThumb and the tracker.', 'Notes']];
 let barTab = (() => { const t = lsGet('thumbthumb-bartab'); return BAR_TABS.some(x => x[0] === t) ? t : 'layout'; })();
 // The links a page can make, and any broken ones, for the Marks tab.
 function linkRowsHTML(L, e) {
@@ -4508,12 +4573,12 @@ function linkRowsHTML(L, e) {
 function markGroupHTML(it, kind, label) {
   const mayOf = k => (MARKS[it[MK_KEY[k][0]]] ? !!it[MK_KEY[k][1]] : k === 'page' ? markMayW : markMay);
   const markBtn = (m, may) => { const on = it[MK_KEY[MARKS[m].kind][0]] === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b><small>${esc(markShort(m, may))}</small></span></button>`; };
-  const may = mayOf(kind), what = kind === 'page' ? 'the page itself' : 'where the page sits';
-  return `<div class="mkgroup ${kind}" role="group" aria-label="${label}"><div class="mkhead"><b title="${esc(kind === 'page' ? 'Marks for the page itself: what still needs doing inside it. A page can have one of these and one for where it sits.' : "Marks for where the page sits in the issue. A page can have one of these and one for the page itself. Only Perfect, for sure, keeps the page from moving.")}">${label}</b><div class="seg mini" role="radiogroup" aria-label="${esc(`How sure you are about ${what}`)}"><button role="radio" data-a="mark-may" data-k="${kind}" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="${esc(`Sure: the mark for ${what} is a decision. Its ring and sign are drawn in full color.`)}">Sure</button><button role="radio" data-a="mark-may" data-k="${kind}" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="${esc(`Maybe: you're not sure about ${what} yet. Its ring and sign are drawn fainter${kind === 'sit' ? ', and a maybe Perfect doesn\'t lock the page' : ''}.`)}">Maybe</button></div></div><div class="outkey">${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(m => markBtn(m, may)).join('')}</div></div>`;
+  const may = mayOf(kind), what = kind === 'page' ? 'page fix' : 'placement';
+  return `<div class="mkgroup ${kind}" role="group" aria-label="${label}"><div class="mkhead"><b title="${esc(kind === 'page' ? 'Marks for Page Fixes: what this page still needs. A page can have one of these and one Mark for Page Placement.' : "Marks for Page Placement: where this page sits in the issue. A page can have one of these and one Mark for Page Fixes. Only Perfect, for sure, keeps the page from moving.")}">${label}</b><div class="seg mini" role="radiogroup" aria-label="${esc(`How sure you are about the ${what} mark`)}"><button role="radio" data-a="mark-may" data-k="${kind}" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="${esc(`Sure: the ${what} mark is a decision. Its ring and sign are drawn in full color.`)}">Sure</button><button role="radio" data-a="mark-may" data-k="${kind}" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="${esc(`Maybe: you're not sure about the ${what} mark yet. Its ring and sign are drawn fainter${kind === 'sit' ? ', and a maybe Perfect doesn\'t lock the page' : ''}.`)}">Maybe</button></div></div><div class="outkey">${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(m => markBtn(m, may)).join('')}</div></div>`;
 }
 // The bar for a cover, insert or extras page: its art and its marks, the way a story page has them. They stay where they
 // are, so there's no Layout tab and only the marks for the page itself.
-const FIXED_TABS = [['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark what this page itself still needs, with a colored ring and a sign']];
+const FIXED_TABS = [['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark what this page still needs, with a colored ring and a sign']];
 function fixedBarHTML(L) {
   const e = L.slots.find(x => (x.t === 'wrap' || x.t === 'extra') && fixKey(x) === sel.key && shown(x));
   if (!e) { sel = null; return ''; }
@@ -4524,7 +4589,7 @@ function fixedBarHTML(L) {
   const tabs = FIXED_TABS.map(([id, nm, ic, tip]) => `<button role="tab" class="bartab${tab === id ? ' on' : ''}" data-a="bartab" data-v="${id}" aria-selected="${tab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span class="tlong">${nm}</span>${id === 'outlines' && ring ? `<i class="tabdot${ring.may ? ' maybe' : ''}" style="--mk:${ring.mk.color}" title="${esc('Marked ' + andJoin(markNamesOf(f)))}"></i>` : ''}</button>`).join('');
   const head = `<div class="barhead"><div><b>${esc(e.lab)}</b><small>${esc(info.join(' · '))}</small></div><button class="x fold" data-a="bar-fold" aria-expanded="${!barFold}" aria-label="${barFold ? 'Unfold the bar' : 'Fold the bar'}" title="${barFold ? 'Unfold the bar to see its buttons again' : 'Fold the bar down to its tabs, so you can see more of the board. The page stays picked.'}">${barFold ? ICON.unfold : ICON.fold}</button><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div><div class="bartabs" role="tablist" aria-label="What to change">${tabs}</div>`;
   if (barFold) return `<div class="in folded">${head}</div>`;
-  if (tab === 'outlines') return `<div class="in">${head}<div class="barbody"><div class="fmarks">${markGroupHTML(f, 'page', MARK_KINDS[1][1])}<p class="fine">Covers, inserts and extras stay where they are, so they take only the marks for the page itself.</p></div></div></div>`;
+  if (tab === 'outlines') return `<div class="in">${head}<div class="barbody"><div class="fmarks">${markGroupHTML(f, 'page', MARK_KINDS[1][1])}<p class="fine">Covers, inserts and extras stay where they are, so they take only Marks for Page Fixes.</p></div></div></div>`;
   const picBtns = f.pic ? `<button class="act" data-a="crop-open" title="${esc(`Choose which part of the picture shows on the ${low}`)}">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="${esc(`Put a different picture on the ${low}. The old one stays on this device.`)}">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="${esc(`Take the picture off the ${low}. The drawing stays, and Undo puts the picture back.`)}">${ICON.close}Take the picture off</button>`
     : `<button class="act" data-a="pic-new" title="${esc(`Put a picture on the ${low}: a PDF, or a PNG or JPEG file. A PDF can fill the whole ${e.t === 'extra' ? 'set of extras' : e.part === 'insert' ? 'insert' : e.part === 'cover' ? 'cover' : 'page'} at once.`)}">${ICON.image}Add a picture</button>`;
   return `<div class="in">${head}<div class="barbody">
@@ -4560,15 +4625,18 @@ function barHTML(L) {
     const block = x => {
       const p = x.p, pend = notePending(x.id), val = pend ? pend.text : String(p.note || '');
       const fx = (p.fx || []).filter(f => f && !f.done && String(f.text || '').trim()).map(f => String(f.text).trim());
-      const stages = st.length ? `<ul class="tstages" aria-label="Stages in the tracker">${st.map(s => { const f = sFrac(p, s), sk = skipped(p, s); return `<li class="${f >= 1 ? 'done' : f > 0 ? 'part' : ''}" title="${esc(`${s.name}: ${sk ? 'skipped on this page' : f >= 1 ? 'done' : f > 0 ? `started, ${fmtPct(f)} done` : 'not started yet'}`)}"><i></i>${esc(s.name)}</li>`; }).join('')}</ul>` : '';
-      // The bar's top line already names a single page and how far along it is. A spread shows each of its two.
-      return `<section class="tnote" aria-label="Tracker page ${x.i + 1}">${linked.length > 1 ? `<div class="tnhead"><b>Tracker page ${x.i + 1}</b><span>${fmtPct(pageFrac(p))} done</span></div>` : ''}${stages}${fx.length ? `<p class="fine tfx">${esc(`${plural(fx.length, 'Touch-up', 'Touch-ups')} to do: ${andJoin(fx)}`)}</p>` : ''}
+      // One big bar for the whole page, then a small bar for each stage. Tapping any of them opens the page in the tracker.
+      const href = esc(trackerPageHref(x)), frac = pageFrac(p), pbar = (f, cls) => `<span class="pbar${cls ? ' ' + cls : ''}" aria-hidden="true"><i style="width:${f >= 1 ? 100 : Math.floor(clamp(f, 0, 1) * 100)}%"></i></span>`;
+      const big = `<a class="tbig" href="${href}" title="${esc(`Tracker page ${x.i + 1} is ${fmtPct(frac)} done across all its stages. Tap to open it in the tracker.`)}"><span class="tbl"><b>${linked.length > 1 ? `Tracker page ${x.i + 1}` : 'All stages'}</b><span>${fmtPct(frac)} done</span></span>${pbar(frac, 'big')}</a>`;
+      const stages = st.length ? `<div class="tsbars" aria-label="Stages in the tracker">${st.map(s => { const f = sFrac(p, s), sk = skipped(p, s); return `<a class="tsbar${sk ? ' skip' : ''}" href="${href}" style="--sc:${esc(s.color || '#7ed6a0')}" title="${esc(`${s.name}: ${sk ? 'skipped on this page' : f >= 1 ? 'done' : f > 0 ? `started, ${fmtPct(f)} done` : 'not started yet'}. Tap to open this page in the tracker.`)}"><span class="tbl"><span>${esc(s.name)}</span><small>${sk ? 'skipped' : fmtPct(f)}</small></span>${pbar(sk ? 0 : f)}</a>`; }).join('')}</div>` : '';
+      const fxList = fx.length ? `<div class="tfx"><b>${plural(fx.length, 'Touch-up', 'Touch-ups')} to do</b><ul>${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '';
+      return `<section class="tnote" aria-label="Tracker page ${x.i + 1}"><div class="tnbars">${big}${stages}</div><div class="tnbox">
         <label class="tnlab" for="tn-${esc(x.id)}">Notes</label><textarea id="tn-${esc(x.id)}" data-f="tnote" data-p="${esc(x.id)}" rows="2" placeholder="Notes for this page. The tracker shows them too." title="${esc(`Tracker page ${x.i + 1}'s notes. What you write here goes to the tracker, and notes written in the tracker show up here.`)}">${esc(val)}</textarea>
-        <p class="fine tnsay" data-say="${esc(x.id)}" aria-live="polite">${esc(noteSay(x.id))}</p></section>`;
+        <p class="fine tnsay" data-say="${esc(x.id)}" aria-live="polite">${esc(noteSay(x.id))}</p>${fxList}</div></section>`;
     };
     const half = it.span === 2 && linked.length === 1 ? `<p class="fine">The other page of this spread is new here. Send puts it in the tracker.</p>` : '';
     const body = linked.length ? linked.map(block).join('') + half : `<p class="fine">${it.span === 2 ? 'This spread is' : 'This page is'} new here, so the tracker doesn't have it yet. Once Send puts it there, its stages show here and its notes go both ways.</p>`;
-    return `<div class="in">${head}<div class="barbody"><div class="tnotes">${body}</div></div></div>`;
+    return `<div class="in">${head}<div class="barbody"><div class="tnotes${linked.length === 1 ? ' one' : ''}">${body}</div></div></div>`;
   }
   if (barTab === 'art') return `<div class="in">${head}<div class="barbody">
     <div class="bbtns"><div class="bset">${verPick(it, 'bar')}</div><div class="bset"><button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button></div><div class="bset">${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>
@@ -4580,8 +4648,8 @@ function barHTML(L) {
     const sideNow = `Which side this page wants. ${itemLabel(e)} is on ${sideWord(e.side)} now.${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''} Left suits a reveal, since readers see it right after they turn. Right suits a cliffhanger, the last thing before the turn.`;
     return `<div class="in">${head}<div class="barbody"><div class="mgrid">
       ${group('sit', MARK_KINDS[0][1])}
-      <div class="mside">${group('page', MARK_KINDS[1][1])}
-        <div class="mrow"><span class="mlab" title="${esc(sideNow)}">Side</span>${sideSeg}</div>
+      ${group('page', MARK_KINDS[1][1])}
+      <div class="mside"><div class="mrow"><span class="mlab" title="${esc(sideNow)}">Side</span>${sideSeg}</div>
         ${linkRowsHTML(L, e)}
       </div></div></div></div>`;
   }
@@ -4637,6 +4705,7 @@ function render() {
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
   const ae = document.activeElement, typing = !!(ae && ae.dataset && ae.dataset.f === 'tnote' && bar.contains(ae) && html.includes(`data-f="tnote" data-p="${esc(ae.dataset.p)}"`));
   if (!typing) { bar.innerHTML = html; bar.hidden = !html; } else noteSayAll();
+  bar.dataset.tab = barTab;
   document.body.classList.toggle('hasbar', !!html);
   // The page keeps room at the bottom for the bar, however tall it is, so nothing hides behind it.
   document.documentElement.style.setProperty('--barh', (html ? bar.offsetHeight : 110) + 'px');
@@ -5102,10 +5171,10 @@ function renderFlip(dir) {
   const title = es.length ? es.map(itemLabel).join(' and ') : op.o === 0 ? 'The front cover' : [op.l, op.r].filter(shown).map(e => e.lab || 'Page').join(' and ');
   const prev = ops[k - 1], inKey = prev ? pairKey(prev.wide || prev.r, op.wide || op.l) : null, inOn = inKey && B.turns.includes(inKey), gk = gutKey(op);
   const inLinked = inKey && linksNow.ok.some(l => l.k === inKey && l.t === 'turn'), gutLinked = gk && linksNow.ok.some(l => l.k === gk && l.t === 'face');
-  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Good page turn into these pages. Tap to take the star off.' : 'Mark the page turn into these pages as a good one'}" title="${inOn ? 'This is marked as a good page turn: the moment a reader turns the page into these pages works. Tap to take the star off.' : 'Mark the page turn into these pages as a good one, where the moment a reader turns the page works. The star shows on the board too.'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
+  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Marked as a good page turn. Tap to take the star off.' : 'Was that a good page turn? Tap to mark it as one.'}" title="${inOn ? 'Marked as a good page turn: the moment a reader turns the page into these pages works. Tap to take the star off.' : 'Was turning the page into these pages a good page turn? Tap the star to mark it as one. The star shows on the board too.'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Was that a good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
   const fu = `<button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo the last change, like a page turn star you just put on or took off (Ctrl or Cmd + Z)">${ICON.undo}</button><button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>`;
   $('#flip').innerHTML = `<div class="fliphead"><b>${esc(title)}</b><small title="Which spread this is, counting the covers">${k + 1} of ${ops.length}</small>${fu}<button class="x" data-a="flip-close" aria-label="Close" title="Stop flipping through and go back to the board (Escape)">${ICON.close}</button></div>
-    <div class="flipstage"><div class="flipturnrow">${turn}${inLinked ? `<span class="fliplink" title="${esc(`${capFirst(linkWords(B.links.find(l => l.k === inKey), linksNow.m))} are linked as a page turn, so they stay a page turn when pages move.`)}">${ICON.chain}Linked page turn</span>` : ''}</div><div class="flipbook${dir ? ' turn-' + dir : ''}" style="--tw:${tw}px">${op.wide ? tile(op.wide, true) : tile(op.l, true) + tile(op.r, true)}${gk ? starBtn(gk, true) : ''}${gutLinked ? chainBtn(gk, true, 'span') : ''}</div></div>
+    <div class="flipstage"><div class="flipturnrow" style="--tw:${tw}px">${turn}${inLinked ? `<span class="fliplink" title="${esc(`${capFirst(linkWords(B.links.find(l => l.k === inKey), linksNow.m))} are linked as a page turn, so they stay a page turn when pages move.`)}">${ICON.chain}Linked page turn</span>` : ''}</div><div class="flipbook${dir ? ' turn-' + dir : ''}" style="--tw:${tw}px">${op.wide ? tile(op.wide, true) : tile(op.l, true) + tile(op.r, true)}${gk ? starBtn(gk, true) : ''}${gutLinked ? chainBtn(gk, true, 'span') : ''}</div></div>
     <div class="flipnav"><button class="btn ghost" data-a="flip-prev" ${k > 0 ? '' : 'disabled'} title="Turn back to the spread before this one (left arrow). Swiping right works too.">${ICON.back}Back</button><button class="btn" data-a="flip-next" ${k < ops.length - 1 ? '' : 'disabled'} title="Turn the page to the next spread (right arrow or Space). Swiping left works too.">Next${ICON.next}</button></div>`;
 }
 let fsw = null;
@@ -5367,13 +5436,13 @@ function edBuild() {
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
-      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>
-      <span class="edgap"></span>${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}${verPick(it, 'ed')}${wide ? spreadBtn : ''}
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn : ''}
+      <span class="edgap"></span>${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
     <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
-    <div class="edstage${mk ? ' marked' : ''}${mk && ring.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
+    <div class="edstage${mk ? ' marked' : ''}${mk && ring.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ring.name}: ${markDesc(ring.m, ring.may)} Change the marks in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(ring.name)}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edwords" hidden role="dialog" aria-label="The words"></div>
       <div class="edhidden" hidden role="status"></div>
       <button class="eddesel" data-a="ed-unselect" hidden title="${esc(`Deselect (Escape${keysSay('desel') ? `, or ${keysSay('desel')}` : ''}): let go of what's picked. Anything you moved stays where it is.`)}">${ICON.close}Deselect</button>

@@ -56,7 +56,7 @@ const box = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await page.locator('#bar [data-a="bartab"][data-v="outlines"]').click().catch(async () => { await page.locator('#bar [data-a="bartab"]').nth(2).click(); }); await W(page, 250);
   const marks = await page.evaluate(() => [...document.querySelectorAll('#bar .outkey button')].map(b => { const r = b.getBoundingClientRect(), s = b.querySelector('small'); return { short: s ? s.textContent : '', title: b.title, bottom: r.bottom, h: r.height }; }));
   const bar = await box(page, '#bar');
-  ok('each mark has one short line', marks.length === 8 && marks.every(m => m.short && m.short.length <= 30), marks.map(m => m.short));
+  ok('each mark has one short line', marks.length === 13 && marks.every(m => m.short && m.short.length <= 30), marks.map(m => m.short));
   ok('and every mark fits in the bar, nothing cut off', marks.every(m => m.bottom <= bar.b + 1) && await page.evaluate(() => { const o = document.querySelector('#bar .outkey'); return o.scrollHeight <= o.clientHeight + 1; }), { bar, bottoms: marks.map(m => m.bottom) });
   ok('hover or hold still says all of what a mark means', marks.every(m => m.title.length > 40));
   await page.screenshot({ path: `${DIR}/marks-tab.png` });

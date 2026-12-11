@@ -60,12 +60,14 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   const mk = await box(page, '#bar .mkgroup.sit'), sd = await box(page, '#bar .mside');
   ok(`${tag}: the marks sit on the left and the page turn controls on the right`, mk && sd && sd.x > mk.x + mk.width - 2 && Math.abs(sd.y - mk.y) < 6, { mk, sd });
   const over = await page.evaluate(() => { const b = document.querySelector('#bar .barbody'); return { sh: b.scrollHeight, ch: b.clientHeight, kids: [...b.querySelectorAll('.mkgroup, .mrow, .linkrow')].map(e => [e.className, Math.round(e.getBoundingClientRect().bottom)]), bb: Math.round(b.getBoundingClientRect().bottom) }; });
-  ok(`${tag}: everything in the Marks tab fits without scrolling`, over.sh <= over.ch + 1, over);
+  // Thirteen marks fit without scrolling with the iPad sideways. Upright isn't a priority, so the bar scrolls there.
+  if (tag === 'sideways') ok(`${tag}: everything in the Marks tab fits without scrolling`, over.sh <= over.ch + 1, over);
+  else ok(`${tag}: the Marks tab scrolls inside the bar`, over.sh > over.ch && await page.evaluate(() => getComputedStyle(document.querySelector('#bar .barbody')).overflowY === 'auto'), over);
   ok(`${tag}: the side choices are short, with the full words in their explanations`, JSON.stringify(await page.locator('#bar [data-a="want"]').allTextContents()) === '["Either","Left","Right"]' && /right-hand page/.test(await page.locator('#bar [data-a="want"][data-v="r"]').getAttribute('title')));
   ok(`${tag}: link chips are short too`, /^Facing page 2$/.test((await page.locator('#bar .lchip').first().textContent()).trim()) && /Link this page and page 2/.test(await page.locator('#bar .lchip').first().getAttribute('title')));
   await tab(page, 'layout');
   const rows = await page.locator('#bar .barbody > .bbtns').count();
-  ok(`${tag}: the Layout tab has two rows of grouped buttons`, rows === 2 && await page.locator('#bar .bbtns').first().locator('.bset').count() === 3 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar [data-a="move"]')).backgroundColor) === 'rgb(255, 255, 255)');
+  ok(`${tag}: the Layout tab has two rows of grouped buttons, in the Layout tab's blue`, rows === 2 && await page.locator('#bar .bbtns').first().locator('.bset').count() === 3 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar [data-a="move"]')).backgroundColor) === 'rgb(223, 243, 255)');
   await tab(page, 'art');
   ok(`${tag}: the Art tab says what the page has`, /^No picture yet, nothing drawn\.$/.test((await page.locator('#bar .barnote').textContent()).trim()));
   if (SHOTS) await page.screenshot({ path: SHOTS + `r3-${tag}-bar.png` });

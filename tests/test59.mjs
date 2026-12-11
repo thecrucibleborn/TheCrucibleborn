@@ -73,7 +73,7 @@ const planText = page => page.locator('#imp .impplan').textContent();
   // marks: only the page itself
   await tab(page, 'outlines');
   const mk = await page.evaluate(() => [...document.querySelectorAll('#bar .outkey [data-a="mark"]')].map(b => b.dataset.v));
-  ok('Marks offers only the marks for the page itself', mk.join(',') === 'fix,script' && /take only the marks for the page itself/.test(await page.locator('#bar .fmarks').textContent()), mk);
+  ok('Marks offers only the Marks for Page Fixes', mk.join(',') === 'fix,script,crowd,follow,cont,redraw,show' && /take only Marks for Page Fixes/.test(await page.locator('#bar .fmarks').textContent()), mk);
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page, 250);
   ok('Needs work goes on the cover', (await F(page, 'w:fc')).wk === 'fix');
   ok('its tile gets the ring and the sign', await tile(page, 'w:fc').evaluate(n => n.classList.contains('marked') && n.querySelectorAll('.mksign').length === 1));

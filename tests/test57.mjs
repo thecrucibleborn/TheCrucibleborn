@@ -79,9 +79,10 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   await notesTab(tt);
   const head = await tt.evaluate(() => ({ n: document.querySelectorAll('#bar .tnote').length, heads: document.querySelectorAll('#bar .tnhead').length, top: document.querySelector('#bar .barhead small').textContent }));
   ok("one page, with the bar's top line naming its tracker page and how far along it is", head.n === 1 && head.heads === 0 && /tracker page 2 · 50% done/.test(head.top), head);
-  const st = await tt.evaluate(() => [...document.querySelectorAll('#bar .tstages li')].map(li => ({ t: li.textContent, c: li.className, tip: li.title })));
-  ok('each stage shows done or not, with words of its own', st.length === 2 && st[0].t === 'Thumbnails' && st[0].c === 'done' && st[0].tip === 'Thumbnails: done' && st[1].c === '' && st[1].tip === 'Pencils: not started yet', st);
-  ok('the touch-ups still to do are named, the done one left out', (await tt.locator('#bar .tfx').textContent()) === 'Touch-up to do: eye highlights');
+  const st = await tt.evaluate(() => [...document.querySelectorAll('#bar .tsbar')].map(a => ({ t: a.querySelector('.tbl span').textContent, n: a.querySelector('.tbl small').textContent, w: a.querySelector('.pbar i').style.width, tip: a.title })));
+  ok('each stage has its own bar, with words of its own', st.length === 2 && st[0].t === 'Thumbnails' && st[0].n === '100%' && st[0].w === '100%' && st[0].tip === 'Thumbnails: done. Tap to open this page in the tracker.' && st[1].w === '0%' && st[1].tip === 'Pencils: not started yet. Tap to open this page in the tracker.', st);
+  const fxl = await tt.evaluate(() => ({ head: document.querySelector('#bar .tfx b').textContent, items: [...document.querySelectorAll('#bar .tfx li')].map(li => li.textContent), below: !!(document.querySelector('#bar textarea[data-f="tnote"]').compareDocumentPosition(document.querySelector('#bar .tfx')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
+  ok('the touch-ups still to do are listed under the notes, the done one left out', fxl.head === 'Touch-up to do' && fxl.items.join() === 'eye highlights' && fxl.below, fxl);
   const ta = tt.locator('#bar textarea[data-f="tnote"]');
   const look = await ta.evaluate(n => ({ v: n.value, fs: getComputedStyle(n).fontSize, tip: n.title, ph: n.placeholder, lab: document.querySelector(`label[for="${n.id}"]`).textContent }));
   ok("the notes box holds the tracker's note, in 16px text so the iPad doesn't zoom", look.v === 'Check the hands' && look.fs === '16px' && look.lab === 'Notes', look);
