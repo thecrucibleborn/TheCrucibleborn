@@ -915,6 +915,24 @@ as:
   Duplicate already drew what you see (`drawPageInto` with 'seen').
   `test60.mjs`, and test 37 expects the white and the piece just under what
   moves.
+- Phase 7 (print): PDFs are named `MM_DD_YY_<Comic>_Issue_N_<Kind>.pdf`, with
+  the layout's name on the end when the board has more than one (`pdfName`).
+  Covers, inserts and extras each have a switch (`printShows`; cards use the
+  ones that start with c), and old choices carry over once (`cv: 3`). Four
+  kinds now: the contact sheet, pacing cards, wall pages (`wallSheets`, one
+  page to a sheet, 11 by 17 to start) and the dummy (`dummySheets`). The dummy
+  takes the pages in book order (`bookSeq`), keeps page 1 on the side it has on
+  the board, pads to a multiple of 4 with blank pages after the story and
+  extras, and pairs them for a folded stack (`dummyPlan`: sheet s holds pages
+  N-2s and 2s+1 on the front, 2s+2 and N-2s-1 on the back), on 17 by 11 sheets
+  with the 6.625 by 10.25 inch pages centered, trim marks and a fold mark.
+  With the covers left out, a title page comes first (`titleWanted`,
+  `titlePageInto`): title, issue, who made it, the draft and the date, or a
+  logo picture saved like any picture (`takeLogo`; `unusedPics` keeps it). In
+  the dummy the title page gets a blank back, like a cover. Big cards
+  (`cbig`) fill the card with the page and print a back after each front
+  (`drawCardBack`); on 3 by 5 sheets the backs swap columns, so printing both
+  sides and flipping on the long edge lines them up. `test61.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -971,14 +989,24 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   a clean Flip through, a double tap to open Sketch & Edit, the Key beside the
   board in three rows, two kinds of marks, and the Tracker & Notes tab), and
   phase 6 (a sheet calculator under Add, covers, inserts and extras that work
-  like story pages, and a selection that cuts up pasted pieces). She asked for
-  a break after each phase, so wait for her go-ahead before phase 7. Her
+  like story pages, and a selection that cuts up pasted pieces), and phase 7
+  (PDF names, a switch each for covers, inserts and extras, wall pages, a title
+  page, big cards with backs, and the folded dummy). On December 11 she asked
+  to keep going phase by phase without breaks, making each phase live before
+  starting the next. Phase 8's row says to sketch how it works with her before
+  building it, so its plan is in the doc for her answer. Her
   December 10 notes on the Home Screen apps, the icons, a dropdown for the
   fonts and font names in capitals went into phase 9, and so did her December
   11 notes (rows 70 to 77: opacity and size sliders, colors for words and
   panels, the keys inside Sketch & Edit, pressing a tool's key again to switch
   its kind, clearer key explanations, Settings in groups that fold, and red
-  graph paper by default in both apps, with three styles each to pick from). Each audit round is a
+  graph paper by default in both apps, with three styles each to pick from),
+  and her early morning December 11 notes (rows 78 to 88: more page marks,
+  plainer words in both apps, bigger names for the two kinds of marks, the bar
+  grouped by color, more numbers in Tracker & Notes, colors for two tab icons,
+  versions beside the page name, the page turn question in Flip through,
+  touch-ups under the notes, moiré, and a name for the tracker). Phase 10 is a
+  full audit of the tracker and the link between the apps. Each audit round is a
   table in her Claude doc "ThumbThumb audit and cleanup plan"
   (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
   where she answers Yes, No or Later per row. "Send this order" is the remedy
