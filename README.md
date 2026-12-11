@@ -837,7 +837,41 @@ as:
     (`thumbthumb-markmay`, `thumbthumb-markmay-page`).
   - Making a spread or splitting one keeps both marks and their maybes.
   - `test56.mjs` covers this part. Tests 39, 40 and 45 expect an old Needs work
-    or Check the script under `wk` now.
+    or Check the script under `wk` now, and tests 33, 34, 36 and 37 read the
+    two groups.
+- Phase 5, part D (the Tracker & Notes tab):
+  - The bar's fourth tab, Tracker & Notes (just Notes under 700 px), shows the
+    page's stages from the tracker (done, started or not), the touch-ups still
+    to do, and the page's notes. The bar's top line names a single page's
+    tracker page and how far along it is, so a spread is the only time the tab
+    gives each page a heading of its own. A page the tracker doesn't have yet
+    says Send puts it there.
+  - Notes go both ways. ThumbThumb reads the tracker's notes with its pages. A
+    note written in ThumbThumb waits in `thumbthumb-notes` in this browser's
+    storage. A tracker in the same browser takes it in when it opens, when it
+    comes back on screen, and 2.5 seconds after typing in ThumbThumb stops
+    (`ttNotesLocal`). With a GitHub key, ThumbThumb also puts it under `notes`
+    in the thumbthumb repo's `sends/pending.json`, next to the sends
+    (`notesPush`), and a tracker anywhere takes it in from there in `ttRemote`,
+    then takes it out of the file.
+  - A waiting note keeps `was`, the tracker's note it started from, and
+    `prior`, the versions already handed over. The tracker (`ttNoteMerge`)
+    sets the page's note when nothing written there would be lost, leaves it
+    when the page already has the words, and otherwise keeps both, with the
+    new words after "From ThumbThumb:". A toast says what came in, and Undo
+    takes it back.
+  - The tracker marks the notes it took from this browser's storage (`took`).
+    One that went through GitHub is `sent`, then `gone` once the tracker took
+    it out of the file (`notesCheck`). ThumbThumb lets go of a note once the
+    tracker's note shows it (`notesTidy`), and until then the box keeps what
+    she wrote. When the tracker kept both, the box shows the two together.
+  - While she types a note, a redraw of the board leaves the bar alone, so the
+    box keeps its place and the iPad's keyboard stays up. The box uses 16 px
+    text so Safari doesn't zoom in on it.
+  - `sendPut` keeps the notes in the file, and so does the tracker when it
+    writes the file back. The tracker's data shape didn't change.
+  - `test57.mjs` covers this part: both apps in one browser, a phone, and each
+    app on its own Home Screen through GitHub.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -890,9 +924,12 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   second (lettering in Comic Neue, with Architects Daughter and Gochi Hand as
   picks, in capitals with the crossbar rule), and phase 4 (a line naming hidden
   layers, Clear for each layer, a white background, gray for what hangs off the
-  page, and guides). She asked for a break after each phase, so wait for her
-  go-ahead before phase 5. Her December 10 notes on the Home Screen apps, the
-  icons and a dropdown for the fonts went into phase 9. Each audit round is a
+  page, and guides), and phase 5 (one header row with a dropdown for versions,
+  a clean Flip through, a double tap to open Sketch & Edit, the Key beside the
+  board in three rows, two kinds of marks, and the Tracker & Notes tab). She
+  asked for a break after each phase, so wait for her go-ahead before phase 6.
+  Her December 10 notes on the Home Screen apps, the icons, a dropdown for the
+  fonts and font names in capitals went into phase 9. Each audit round is a
   table in her Claude doc "ThumbThumb audit and cleanup plan"
   (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
   where she answers Yes, No or Later per row. "Send this order" is the remedy

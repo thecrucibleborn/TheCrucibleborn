@@ -81,7 +81,7 @@ let savedFile = null;
 
   // ---- tabs in the bar ----
   await pick(page, 1);
-  ok('a picked page gets three tabs, starting on Layout', await page.locator('#bar .bartab').count() === 3 && await page.locator('#bar .bartab.on[data-v="layout"]').count() === 1);
+  ok('a picked page gets four tabs, starting on Layout', await page.locator('#bar .bartab').count() === 4 && await page.locator('#bar .bartab.on[data-v="layout"]').count() === 1);
   ok('Layout has the page moves and not the art', await page.locator('#bar [data-a="move"]').count() === 2 && await page.locator('#bar [data-a="dup"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 0);
   await tab(page, 'art');
   ok('Art has the versions button, Sketch & Edit and Add a picture', await page.locator('#bar .verpick select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && await page.locator('#bar [data-a="pic-new"]').count() === 1 && await page.locator('#bar [data-a="move"]').count() === 0);
