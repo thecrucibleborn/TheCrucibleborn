@@ -1050,6 +1050,21 @@ as:
   - `test69.mjs` covers this part. Tests 33, 35 and 66 expect the red start
     now, and tests 49 and 52 were behind the plainer wording from row 79 (the
     eraser's "It skips locked layers" and the fonts without descriptions).
+- Phase 10, part B (row 121): she asked for best judgment instead of bringing
+  row 79's answers back, so every row 79 line got read whole, where it shows.
+  Three changed: the font buttons ("Use Comic Neue for the words in this
+  balloon"), Flip through's star ("Did the turn to the next page work?") and
+  the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
+  From here on, a row that asks for her call carries the whole sentence, where
+  it shows up and a picture when that helps.
+- Phase 10, part C (row 89, the audit): every tracker screen with her real
+  progress, on an iPad sideways and upright, a phone and a computer, plus
+  sends, notes, sync and the Home Screen apps. Nothing ran off the screen, cut
+  words or threw an error. The findings are rows 122 to 127 in the plan doc,
+  with pictures: issues 19 and 20 (Volume One has 18), the public
+  `progress.json` holding her scripts and notes, a sign when a device has
+  changes GitHub doesn't, bigger touch targets, folding Settings groups in the
+  tracker and a soft eraser for pasted pieces. Her answers become phase 11.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
