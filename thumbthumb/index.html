@@ -5286,7 +5286,7 @@ const TOOL_GROUPS = [
   ['pick', 'Pick and move', '#8fe3bb', ['sel', 'lasso', 'move', 'hand'], 'Pick part of the page to copy, cut or white out, move what you drew, and move around the page']
 ];
 const TOOL_TIPS = {
-  pen: 'Draw with the color, see-through and size you pick.',
+  pen: 'Draw with the color, opacity and size you pick.',
   eraser: 'Rubs out what you drew or pasted, never the picture. What you start on decides what it takes until you lift: strokes, lines and panel borders, or white boxes, white shapes and balloons, or bits of a pasted piece. Locked layers stay safe.',
   wb: 'Cover parts of the picture or drawing with white, like correction fluid. Pick Brush to paint it or Box to drag out a white box. The picture underneath stays safe.',
   wr: 'Drag out a white box to cover part of the picture.',
@@ -5304,8 +5304,6 @@ const SIZES = { pen: [4, 9, 18], eraser: [12, 26, 52], wb: [16, 36, 80], box: [4
 // How far each size slider goes, on a page 1000 wide.
 const SIZE_RANGE = { pen: [1, 60], eraser: [4, 140], wb: [4, 200], box: [1, 30], line: [1, 30] };
 const COLOR_NAMES = ['Black', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink'];
-// How see-through the pen is. Faint lines are good for rough sketching under the final lines.
-const OPACS = [[1, 'Solid', 'Solid: the pen draws in full color.'], [0.6, 'Soft', 'Soft: the pen is a little see-through, so the picture shows under it.'], [0.3, 'Faint', 'Faint: the pen is very light, for rough sketch lines you can draw over.']];
 // Layers are kinds of marks. Locking a kind keeps it from being picked, moved or rubbed out, and stops new marks of
 // that kind. Hiding takes it out of view in Sketch & Edit only, so the board still shows everything.
 const LAYERS = [
@@ -5340,7 +5338,7 @@ const ED_KEYS = [
 ];
 // What each key does, in a line. A tool with two kinds says which key switches to the other one.
 const ED_KEY_SAY = {
-  pen: () => 'Draw in the pen color, see-through and size you picked.',
+  pen: () => 'Draw in the pen color, opacity and size you picked.',
   eraser: () => 'Rub out what you drew or pasted. It never touches the picture.',
   wb: () => `Paint white over the page, like correction fluid.${again('wb', 'the white box')}`,
   wr: () => `Drag out a box of white.${again('wb', 'the whiteout brush')}`,
