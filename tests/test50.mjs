@@ -90,13 +90,12 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
 
   // the Key lists them
   await page.locator('.status [data-a="key-toggle"]').click(); await W(page, 300);
-  const kk = page.locator('.keycard .keykeys');
-  ok('the Key has Keyboard keys, folded', await kk.count() === 1 && await kk.getAttribute('open') === null);
-  await kk.locator('summary').click(); await W(page, 150);
-  const pairs = await page.evaluate(() => [...document.querySelectorAll('.keycard .kkeys')].map(ul => Object.fromEntries([...ul.querySelectorAll('li')].map(li => [li.querySelector('span').textContent, li.querySelector('b').textContent]))));
+  const kk = page.locator('#key .keykeys');
+  ok('the Key has Keyboard keys, always open, in its own row', await kk.count() === 1 && await kk.locator('summary').count() === 0 && await kk.isVisible());
+  const pairs = await page.evaluate(() => [...document.querySelectorAll('#key .kkeys')].map(ul => Object.fromEntries([...ul.querySelectorAll('li')].map(li => [li.querySelector('span').textContent, li.querySelector('b').textContent]))));
   ok("the Key lists Sketch & Edit's keys as they are now", pairs[0].Eraser === 'Q' && pairs[0].Pen === 'P or Shift + P' && pairs[0].Duplicate === 'Cmd + J' && pairs[0].Move === 'O' && pairs[0].Undo === 'Cmd + Z', pairs[0]);
   ok("and the board's own keys", pairs[1].Undo === 'Cmd + Z' && pairs[1]['Move the picked page'] === 'Shift + Right arrow or Shift + Left arrow' && /Change these keys in Settings/.test(await kk.textContent()), pairs[1]);
-  await page.locator('.status [data-a="key-toggle"]').click(); await W(page, 200);
+  await page.locator('#key [data-a="key-toggle"]').click(); await W(page, 200);
 
   // Sketch & Edit goes by them
   await openEd(page);

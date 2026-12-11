@@ -94,10 +94,10 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   ok('the Outlines tab has all eight outlines', await page.locator('#bar [data-a="mark"]').count() === 8);
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page);
   let it = (await items(page))[1];
-  ok('Needs work marks the page with an orange ring and a sign', it.st === 'fix' && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 1);
+  ok('Needs work marks the page with an orange ring and a sign', it.wk === 'fix' && !it.st && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 1);
   await page.locator('#bar [data-a="mark"][data-v="keep"]').click(); await W(page);
   it = (await items(page))[1];
-  ok('a page has one mark at a time', it.st === 'keep');
+  ok('a page has one mark of each kind, so Perfect sits beside Needs work', it.st === 'keep' && it.wk === 'fix' && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 2);
   await tab(page, 'layout');
   ok("Perfect, don't move turns off Earlier and Later", await page.locator('#bar [data-a="move"][data-d="-1"]').isDisabled() && await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled());
   const order0 = (await items(page)).map(x => x.id).join();

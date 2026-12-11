@@ -66,12 +66,14 @@ await page.keyboard.press('Escape'); await W(page);
 ok('Escape closes the Add menu', await page.locator('.addmenu').count() === 0);
 const status = await page.locator('.status').textContent();
 ok('status line counts the pages once when the tracker has the same ones, and hides an empty Off the board', /^12 pages/.test(status.trim()) && !/in the tracker|the tracker has/.test(status) && !/off the board/.test(status), status);
-ok('the Key shows by default, with marks, links and tags explained', await page.locator('.keycard').count() === 1 && /Linked pages/.test(await page.locator('.keycard').textContent()) && /Broken link/.test(await page.locator('.keycard').textContent()));
-const wasDemo = await page.locator('.keycard .wasdemo').boundingBox();
-ok('the Key\'s "was 4" sample stays on one line', wasDemo && wasDemo.height < 24, wasDemo);
-ok('the key button sits at the end of the status line now', await page.locator('#hdr [data-a="key-toggle"]').count() === 0 && /Hide what the signs mean/.test(await page.locator('.status .keychip').textContent()));
+ok('the Key stays closed until you ask for it', await page.locator('#key').isHidden() && await page.locator('.status .keychip').getAttribute('aria-pressed') === 'false');
 await page.locator('.status .keychip').click(); await W(page);
-ok('What the signs mean turns the key off', await page.locator('.keycard').count() === 0 && /^What the signs mean$/.test((await page.locator('.status .keychip').textContent()).trim()));
+ok('What the signs mean opens the Key beside the board, with marks, links and tags explained', await page.locator('#key').isVisible() && /Linked pages/.test(await page.locator('#key').textContent()) && /Broken link/.test(await page.locator('#key').textContent()) && await page.locator('.status .keychip').getAttribute('aria-pressed') === 'true');
+const wasDemo = await page.locator('#key .wasdemo').boundingBox();
+ok('the Key\'s "was 4" sample stays on one line', wasDemo && wasDemo.height < 24, wasDemo);
+ok('the key button sits at the end of the status line now', await page.locator('#hdr [data-a="key-toggle"]').count() === 0 && /What the signs mean/.test(await page.locator('.status .keychip').textContent()));
+await page.locator('#key [data-a="key-toggle"]').click(); await W(page);
+ok('its close button closes the Key', await page.locator('#key').isHidden() && /^What the signs mean$/.test((await page.locator('.status .keychip').textContent()).trim()));
 ok('every button and link at the top explains itself on hover', await page.evaluate(() => [...document.querySelectorAll('#hdr button, #hdr a, #hdr select')].every(b => (b.title || '').length > 12)));
 
 // ---- the size control on the right, and its own lane ----
@@ -221,7 +223,7 @@ ok('Put it back returns it between its tracker neighbors', refs(await Bd(page)).
 await page.locator('#bar [data-a="bar-fold"]').click(); await W(page);
 ok('the bar folds down to its tabs', await page.locator('#bar .acts').count() === 0 && await page.locator('#bar .bartabs').count() === 1);
 await tab(page, 'outlines');
-ok('a tab unfolds the bar again', await page.locator('#bar .outkey').count() === 1);
+ok('a tab unfolds the bar again', await page.locator('#bar .outkey').count() === 2);
 ok('the Marks tab is called Marks', /Marks/.test(await page.locator('#bar [data-v="outlines"]').textContent()));
 ok('every button in the bar explains itself on hover', await page.evaluate(() => [...document.querySelectorAll('#bar button, #bar a')].every(b => (b.title || b.getAttribute('aria-label') || '').length > 4)));
 await tab(page, 'layout');

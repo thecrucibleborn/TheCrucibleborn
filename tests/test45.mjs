@@ -180,11 +180,11 @@ ok('each version says which copy sent it and what was on it', /From Safari on th
 await rows.last().locator('[data-a="hist-back"]').click(); await W(H.page, 1500);
 bh = await Bd(H.page);
 const og = layOf(bh, 'OG');
-ok('Bring this back puts that version on the board', og.items[1].st === 'keep' && og.items[2].st === 'fix' && !og.items[4].st && !og.items[5].st && (bh.lays || []).some(l => l.name === 'Plain'), { sts: og.items.map(i => i.st || '') });
+ok('Bring this back puts that version on the board', og.items[1].st === 'keep' && og.items[2].wk === 'fix' && !og.items[4].st && !og.items[5].st && (bh.lays || []).some(l => l.name === 'Plain'), { sts: og.items.map(i => i.st || '') });
 await closeSet(H.page);
 ok('with a note and Undo', /^Brought back the board from .+\. Undo puts back what you had\.$/.test(await noteText(H.page)), await noteText(H.page));
 await sync(H.page); await W(H.page, 400);
-ok('and it goes to GitHub as a new version', remote() && layOf(remote().board, 'OG').items[2].st === 'fix' && !layOf(remote().board, 'OG').items[5].st);
+ok('and it goes to GitHub as a new version', remote() && layOf(remote().board, 'OG').items[2].wk === 'fix' && !layOf(remote().board, 'OG').items[5].st);
 await click(H.page, '#hdr [data-a="undo"]'); await W(H.page, 400);
 ok('Undo takes the board back to what it was before', layOf(await Bd(H.page), 'OG').items[5].st === 'split');
 

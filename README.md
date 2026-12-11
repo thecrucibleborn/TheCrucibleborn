@@ -803,6 +803,41 @@ as:
   - The count of new pages above the board counts each half of a spread, the
     way Send does.
   - `test54.mjs` covers this part.
+- Phase 5, part B (the Key beside the board):
+  - What the signs mean opens the Key in a side panel (`#key`, opened with
+    `openOver('key')` and drawn by `renderKey`), the way Settings opens, and as
+    a sheet from the bottom on a phone. It starts closed every time, so the old
+    `thumbthumb-key` setting isn't read anymore.
+  - The panel has three rows, the layout she picked on December 10: the marks,
+    the signs between and on pages, and the keyboard keys, always open.
+  - On a screen 900 px wide or more, the board moves over into the room beside
+    the panel (`body[data-over="key"] #main`), so no page hides behind it.
+    Pages can still be picked with it open.
+  - The Marks tab gives each mark one short line (`MARK_SHORT`, with a maybe
+    version), in two columns, so all eight fit in the bar. Each mark's hover
+    text and the Key still say it in full.
+  - `test55.mjs` covers this part. Tests 36, 42 and 50 close the Key from the
+    panel now.
+- Phase 5, part C (two kinds of marks):
+  - Each mark has a kind (`MARKS[m].kind`): where the page sits (Perfect, Move
+    it, Cut it, Split it up, Make it a spread, Squeeze it) or the page itself
+    (Needs work, Check the script). A page keeps one of each: `st` and `may`
+    for where it sits, `wk` and `wmay` for the page itself (`MK_KEY`). Only
+    Perfect, for sure, locks a page, as before.
+  - `normItems` moves a page-itself mark saved under `st`, from before there
+    were two kinds, over to `wk` with its maybe.
+  - `marksOf(it)` lists a page's marks, where it sits first. The ring around a
+    page, the frame in Sketch & Edit and the contact sheet's outline take the
+    first one's color. Each mark gets its own sign in the corner, and the
+    names are joined wherever a mark is named (hover text, the tray, cards,
+    the contact sheet, the top of Sketch & Edit).
+  - The Marks tab has two groups, each with its own Sure and Maybe: where it
+    sits on the left, and the page itself above Side and Links on the right.
+    The Sure or Maybe for a kind with no mark yet is remembered per device
+    (`thumbthumb-markmay`, `thumbthumb-markmay-page`).
+  - Making a spread or splitting one keeps both marks and their maybes.
+  - `test56.mjs` covers this part. Tests 39, 40 and 45 expect an old Needs work
+    or Check the script under `wk` now.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

@@ -48,8 +48,8 @@ async function hold(page, sel, ms) {
   ok('one page count, and no Off the board with nothing off it', /^8 pages/.test(status) && !/off the board/.test(status) && !/in the tracker/.test(status), status);
   ok('What the signs mean ends the status line, and Key left the header', await page.locator('.status .keychip').isVisible() && await page.locator('#hdr [data-a="key-toggle"]').count() === 0);
   await page.locator('.status .keychip').click(); await W(page, 300);
-  ok('it opens the key, which explains the ! without big moments', await page.locator('.keycard').count() === 1 && /reveal, right for a cliffhanger/.test(await page.locator('.keycard').textContent()) && !/big moment/i.test(await page.locator('.keycard').textContent()));
-  await page.locator('.status .keychip').click(); await W(page, 300);
+  ok('it opens the key, which explains the ! without big moments', await page.locator('#key').isVisible() && /reveal, right for a cliffhanger/.test(await page.locator('#key').textContent()) && !/big moment/i.test(await page.locator('#key').textContent()));
+  await page.locator('#key [data-a="key-toggle"]').click(); await W(page, 300);
   // a page taken off the board shows the chip
   await page.evaluate(async () => { const B = window.__thumbthumb.board; const it = B.items.splice(7, 1)[0]; B.cut.push(it.ref); B.bin.unshift({ it, at: 7, t: Date.now() }); await window.__thumbthumb.saveNow(); });
   await page.reload(); await W(page, 900);

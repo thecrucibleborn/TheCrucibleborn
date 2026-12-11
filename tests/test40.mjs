@@ -130,7 +130,7 @@ await click(C.page, '.synccard [data-a="sync-mine"]'); await W(C.page, 1200);
 rb = remoteBoard();
 // GitHub's copy keeps its layouts in a fixed order, so find the one the computer shows.
 const cLid = (await Bd(C.page)).lid, rl = rb.board.lid === cLid ? rb.board : rb.board.lays.find(l => l.id === cLid);
-ok("Keep this device's sends this board as it is", rl.items[7].st === 'script' && !rl.items[6].st && !(await C.page.locator('.synccard').count()), { i6: rl.items[6].st, i7: rl.items[7].st, card: await C.page.locator('.synccard').count(), sync: await C.page.evaluate(() => window.__thumbthumb.sync) });
+ok("Keep this device's sends this board as it is", rl.items[7].wk === 'script' && !rl.items[6].st && !(await C.page.locator('.synccard').count()), { i6: rl.items[6].st, i7: rl.items[7].st, card: await C.page.locator('.synccard').count(), sync: await C.page.evaluate(() => window.__thumbthumb.sync) });
 await ctx_close(A); await ctx_close(C);
 async function ctx_close(d) { await d.ctx.close(); }
 

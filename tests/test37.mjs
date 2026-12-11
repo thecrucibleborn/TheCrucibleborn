@@ -57,15 +57,15 @@ async function addPictures(page, files) {
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await pickNum(page, 2); await tab(page, 'outlines');
-  ok('the Marks tab has the links, the side and how sure, and no Big moment', await page.locator('#bar .linkrow').count() > 0 && await page.locator('#bar [data-a="want"]').count() === 3 && await page.locator('#bar [data-a="big-toggle"]').count() === 0 && await page.locator('#bar [data-a="mark-may"]').count() === 2);
+  ok('the Marks tab has the links, the side and how sure, and no Big moment', await page.locator('#bar .linkrow').count() > 0 && await page.locator('#bar [data-a="want"]').count() === 3 && await page.locator('#bar [data-a="big-toggle"]').count() === 0 && await page.locator('#bar [data-a="mark-may"]').count() === 4);
   ok('the Layout tab has no links now', await (async () => { await tab(page, 'layout'); const n = await page.locator('#bar .linkrow').count(); await tab(page, 'outlines'); return n === 0; })());
-  ok('Move it and Cut it, with their maybes', /Move it/.test(await page.locator('#bar .outkey').textContent()) && /Cut it/.test(await page.locator('#bar .outkey').textContent()));
+  ok('Move it and Cut it, with their maybes', /Move it/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')) && /Cut it/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')));
   await click(page, '#bar [data-a="mark"][data-v="keep"]'); await W(page, 200);
   let t2 = await tileOf(page, 2);
   ok('a sure Perfect gets the green lines and locks', (await t2.getAttribute('class')).includes('perfect') && /can't move/.test(await toastText(page)));
   await pickNum(page, 3);
   await click(page, '#bar [data-a="mark-may"][data-v="1"]'); await W(page);
-  ok('Maybe names the marks as maybes', /Might move/.test(await page.locator('#bar .outkey').textContent()) && /Maybe perfect/.test(await page.locator('#bar .outkey').textContent()));
+  ok('Maybe names the marks as maybes', /Might move/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')) && /Maybe perfect/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')));
   await click(page, '#bar [data-a="mark"][data-v="keep"]'); await W(page, 200);
   let b = await Bd(page);
   const it3 = b.items.find(i => i.id === (b.items[2] || {}).id);

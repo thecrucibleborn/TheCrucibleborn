@@ -86,7 +86,7 @@ let savedFile = null;
   await tab(page, 'art');
   ok('Art has the versions button, Sketch & Edit and Add a picture', await page.locator('#bar .verpick select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && await page.locator('#bar [data-a="pic-new"]').count() === 1 && await page.locator('#bar [data-a="move"]').count() === 0);
   await tab(page, 'outlines');
-  const keyText = await page.locator('#bar .outkey').textContent();
+  const keyText = (await page.locator('#bar .outkey').allTextContents()).join(' ');
   ok('Outlines is the key, with all eight', await page.locator('#bar .outkey [data-a="mark"]').count() === 8 && ['Perfect, don\'t move', 'Needs work', 'Move it', 'Cut it', 'Split it up', 'Make it a spread', 'Squeeze it', 'Check the script'].every(t => keyText.includes(t)));
   await page.locator('#bar [data-a="mark"][data-v="split"]').click(); await W(page);
   ok('tapping one outlines the page, and the tab shows its color', (await B(page)).items[1].st === 'split' && await page.locator('#board .tile.story.marked[data-k="1"]').count() === 1 && await page.locator('#bar .bartab[data-v="outlines"] .tabdot').count() === 1);
@@ -96,7 +96,7 @@ let savedFile = null;
   await pick(page, 2);
   ok('even after a reload', await page.locator('#bar .bartab.on[data-v="outlines"]').count() === 1);
   for (const m of ['spread', 'squeeze', 'script']) { await page.locator(`#bar [data-a="mark"][data-v="${m}"]`).click(); await W(page, 120); }
-  ok('the new outlines save like the old ones', (await B(page)).items[2].st === 'script');
+  ok('the new outlines save like the old ones, Check the script beside Squeeze it', (await B(page)).items[2].st === 'squeeze' && (await B(page)).items[2].wk === 'script');
   await tab(page, 'layout');
 
   // ---- stars along the bottom ----

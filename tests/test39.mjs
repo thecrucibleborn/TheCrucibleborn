@@ -57,9 +57,10 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   const inb = await box(page, '#bar .in');
   ok(`${tag}: the bar sits above the bottom edge`, vh - (inb.y + inb.height) >= 19, vh - (inb.y + inb.height));
   await tab(page, 'outlines');
-  const mk = await box(page, '#bar .outkey'), sd = await box(page, '#bar .mside');
+  const mk = await box(page, '#bar .mkgroup.sit'), sd = await box(page, '#bar .mside');
   ok(`${tag}: the marks sit on the left and the page turn controls on the right`, mk && sd && sd.x > mk.x + mk.width - 2 && Math.abs(sd.y - mk.y) < 6, { mk, sd });
-  ok(`${tag}: everything in the Marks tab fits without scrolling`, await page.evaluate(() => { const b = document.querySelector('#bar .barbody'); return b.scrollHeight <= b.clientHeight + 1; }));
+  const over = await page.evaluate(() => { const b = document.querySelector('#bar .barbody'); return { sh: b.scrollHeight, ch: b.clientHeight, kids: [...b.querySelectorAll('.mkgroup, .mrow, .linkrow')].map(e => [e.className, Math.round(e.getBoundingClientRect().bottom)]), bb: Math.round(b.getBoundingClientRect().bottom) }; });
+  ok(`${tag}: everything in the Marks tab fits without scrolling`, over.sh <= over.ch + 1, over);
   ok(`${tag}: the side choices are short, with the full words in their explanations`, JSON.stringify(await page.locator('#bar [data-a="want"]').allTextContents()) === '["Either","Left","Right"]' && /right-hand page/.test(await page.locator('#bar [data-a="want"][data-v="r"]').getAttribute('title')));
   ok(`${tag}: link chips are short too`, /^Facing page 2$/.test((await page.locator('#bar .lchip').first().textContent()).trim()) && /Link this page and page 2/.test(await page.locator('#bar .lchip').first().getAttribute('title')));
   await tab(page, 'layout');
