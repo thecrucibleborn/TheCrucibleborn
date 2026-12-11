@@ -994,6 +994,29 @@ as:
   icon. ThumbThumb's texts that point to Settings name the new group names.
   On an upright iPad, Sketch & Edit's side columns are slimmer (150px tools in
   one column, 214px on the right), so the page gets more room. `test67.mjs`.
+- Phase 8 (Rearrange, rows 90 to 95): a mode in Sketch & Edit for moving
+  panels around, from a Rearrange button on the top bar (on a phone it sits
+  with Make it a spread in the Page group). It copies the page into a new
+  version called Rearranged first (`rrStart`), so the page as it was stays in
+  the version list. `ed.rr` holds the step and the picks, and the left column
+  shows the steps instead of the tools (`rrPanelHTML`). Clear has only the
+  Whiteout brush, the White box and the Eraser. Pick has Tap a panel
+  (`rrtap`), Box and Lasso. A tap runs `rrFind`: the page drawn at half size,
+  ink anything darker than the paper (`rrGrow` closes small gaps), the gutters
+  flood in from the page's edge, and the panel is what they can't reach,
+  joined to the tap. Its outline is traced (`rrTrace`) and simplified
+  (`rrSimplify`). A Box or Lasso shape becomes a pick in `edAreaReady`. Each
+  pick gets the lowest free number and that number's color. Next cuts every
+  pick out at once (`rrCut`): a white `wpoly` cover where it was and an `img`
+  piece of the page as it looks, in one undo step. In Move only the pieces
+  can be picked (`rrStartAct`), and dragging or sizing snaps their edges to
+  the trim, the safe area and each other, at one gutter apart (`rrSnap`,
+  `rrGutter`), with a pink line where it snaps. Shift or Snap to edges turns
+  that off. Swap fits each of two panels into the other's spot. Undo past the
+  cut goes back to Pick (`rrSync`), and Back to Pick puts the panels back.
+  Done, Stop and Escape leave the mode and put back the tool from before
+  (`rrDrop`); the pieces stay. Enter is Next. Tool keys outside the step do
+  nothing, and copy and paste wait until you leave. `test68.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

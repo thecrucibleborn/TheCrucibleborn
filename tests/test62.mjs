@@ -97,7 +97,7 @@ const bg = (page, sel) => page.locator(sel).first().evaluate(n => getComputedSty
   await page.locator('#hdr [data-a="flip-open"]').first().click(); await W(page, 500);
   await page.locator('#flip [data-a="flip-next"]').click(); await W(page, 500);
   const fl = await page.evaluate(() => { const t = document.querySelector('#flip .flipturn'), b = document.querySelector('#flip .flipbook'); return { text: t.textContent.trim(), dl: Math.round(t.getBoundingClientRect().left - b.getBoundingClientRect().left), tip: t.title }; });
-  ok('Flip through asks "Was that a good page turn?" from the left edge of the pages', fl.text === 'Was that a good page turn?' && Math.abs(fl.dl) <= 4 && /Was turning the page into these pages a good page turn\?/.test(fl.tip), fl);
+  ok('Flip through asks "Was that a good page turn?" from the left edge of the pages', fl.text === 'Was that a good page turn?' && Math.abs(fl.dl) <= 4 && /Was turning to the next page a good page turn\?/.test(fl.tip), fl);
   await page.locator('#flip .flipturn').click(); await W(page, 300);
   ok('tapping it marks a good page turn', (await page.locator('#flip .flipturn').textContent()).trim() === 'Good page turn' && (await page.evaluate(() => window.__thumbthumb.board.turns.length)) === 1);
   await page.screenshot({ path: OUT + 't62-flip.png' });

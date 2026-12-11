@@ -70,7 +70,7 @@ const cards = page => page.evaluate(() => window.__thumbthumb.cards());
   ok('a starred page turn says so on the page it opens onto', c[4].line2 === 'good page turn', c[4]);
   ok('a heart says which page it reads across with, and a page can say the side it wants', c[6].line2 === 'reads across with p. 7 · wants a left-hand page' && c[7].line2 === 'reads across with p. 6', [c[6], c[7]]);
   ok('a new page planned as a splash says splash', c[9].line1 === 'splash', c[9]);
-  ok('six blank new page cards close the set, like her Issue 1 sheets', c.length === 16 && c.slice(10).every(x => x.kind === 'blank' && x.big === 'new page' && x.line1 === 'goes after p. ____' && x.line2 === 'splash? breathing room? chart?'), c.slice(10));
+  ok('six blank new page cards close the set, like her Issue 1 sheets', c.length === 16 && c.slice(10).every(x => x.kind === 'blank' && x.big === 'new page' && x.line1 === 'goes after p. ____' && x.line2 === ''), c.slice(10));
   // a spread gives two cards, and each half says which page it goes with
   await page.evaluate(async () => { const B = window.__thumbthumb.board; B.items[2].span = 2; B.items[2].ref2 = B.items[3].ref; B.items.splice(3, 1); B.turns = []; await window.__thumbthumb.saveNow(); });
   await page.reload(); await W(page, 900);
@@ -87,19 +87,19 @@ const cards = page => page.evaluate(() => window.__thumbthumb.cards());
   c = await cards(page);
   ok('with those off, the cards drop the page turn words, the blank cards and the page numbers', !c.some(x => x.kind === 'blank') && !c.some(x => /page turn|reads across|wants/.test(x.line2)) && c.filter(x => x.kind === 'page').every(x => x.big === ''), c.slice(0, 4));
   for (const k of ['cturns', 'cblanks', 'cnums']) { await sw(k).click(); await W(page, 200); }
-  await sw('ccovers').click(); await W(page, 200);
+  await sw('ccovers').click(); await sw('cinserts').click(); await W(page, 200);
   c = await cards(page);
   ok('Covers and inserts adds every cover and insert page, each in its paper and named from the tracker', c[0].big === 'cover' && c[0].line1 === 'baby blue front cover' && c.find(x => x.big === 'insert p. 1').line1 === 'yellow title page' && c.filter(x => x.big === 'insert p. 2').length === 1 && c.find(x => x.big === 'insert p. 3').line1 === 'yellow letter from the artist' && c.find(x => x.big === 'inside cover').pattern, c.slice(0, 5));
-  await sw('ccovers').click(); await W(page, 200);
+  await sw('ccovers').click(); await sw('cinserts').click(); await W(page, 200);
   const n = (await cards(page)).length;
   ok('the panel counts the cards and sheets', new RegExp(`${n} cards, so ${Math.ceil(n / 4)} sheets`).test((await page.locator('#print').textContent()).replace(/\s+/g, ' ')));
   let r = await make(page);
-  ok('3 by 5 cards come four to a Letter sheet', r.name === 'ThumbThumb Issue 1 pacing cards.pdf' && r.info.pdf && r.info.w === 612 && r.info.h === 792 && r.info.pages === Math.ceil(n / 4), r);
+  ok('3 by 5 cards come four to a Letter sheet', /^\d\d_\d\d_\d\d_TheCrucibleborn_Issue_1_Pacing Cards\.pdf$/.test(r.name) && r.info.pdf && r.info.w === 612 && r.info.h === 792 && r.info.pages === Math.ceil(n / 4), r);
   await page.locator('#hdr [data-a="print-open"]').click(); await W(page, 300);
   await page.locator('#print [data-k="csize"][data-v="4x6"]').click(); await W(page);
   ok('4 by 6 cards hide the paper size and say they come one to a page', await page.locator('#print [data-k="cpaper"]').count() === 0 && /one on each page/.test(await page.locator('#print').textContent()));
   r = await make(page);
-  ok('4 by 6 cards come one to a page, 4 by 6 inches', r.name === 'ThumbThumb Issue 1 pacing cards 4x6.pdf' && r.info.w === 288 && r.info.h === 432 && r.info.pages === n, r);
+  ok('4 by 6 cards come one to a page, 4 by 6 inches', /^\d\d_\d\d_\d\d_TheCrucibleborn_Issue_1_Pacing Cards 4x6\.pdf$/.test(r.name) && r.info.w === 288 && r.info.h === 432 && r.info.pages === n, r);
   ok('it says what it made', /one on each page/.test(await page.locator('#toast').textContent()));
   // the panel on a phone, and every control there explains itself
   await page.setViewportSize({ width: 390, height: 664 }); await W(page, 300);

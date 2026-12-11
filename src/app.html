@@ -2168,7 +2168,7 @@ function viewProject() {
   </section>
   <div class="issues">${cards.map(x => issueCard(x.iss, x.S)).join('')}</div>
   ${later.length ? sec('pr-later', ICON.book, 'Not started yet', `<div class="shelf">${later.map(x => bookLink(x.iss)).join('')}</div>
-    <p class="fine">Each one wears its cover color, with the insert and story paper sticking out. Tap an issue to set it up.</p>`, { badge: `${later.length} ${plural(later.length, 'issue')}`, cls: 'later' }) : ''}
+    <p class="fine">Each one shows its cover color, with the insert and story paper sticking out. Tap an issue to set it up.</p>`, { badge: `${later.length} ${plural(later.length, 'issue')}`, cls: 'later' }) : ''}
   ${colorsSec()}`;
 }
 // Version 19 folded the Paper screen into the Issues screen: every issue's paper colors, and your list of papers.
@@ -2183,7 +2183,7 @@ function colorsSec() {
   }).join('');
   const maybe = P.issues.filter(x => x.colors.tentative).length;
   return sec('pr-colors', ICON.papers, 'Colors by issue', `<div class="shelf">${P.issues.map(bookLink).join('')}</div>
-      <p class="fine">Here's the whole ${/volume/i.test(P.label) ? 'volume' : 'series'} in its cover colors, with the insert and story paper sticking out. A dashed outline means the colors are still a maybe.</p>
+      <p class="fine">The whole ${/volume/i.test(P.label) ? 'volume' : 'series'} in its cover colors, with the insert and story paper sticking out. A dashed outline means the colors are still a maybe.</p>
       <div class="prows" style="margin-top:16px"><div class="prow head"><span></span><span>Cover</span><span>Insert</span><span>Story</span></div>${rows}</div>
       <p class="fine">Tap any color to change it. A yellow number means that issue's colors are still a maybe.</p>
       ${miniTwirl('plib', 'Your papers', `<div class="plib">${state.papers.map(p => `<span class="ppill"><span class="sw" style="--c:${p.hex}"></span>${esc(p.name)}<button class="x" data-a="paper-del" data-paper="${p.id}" aria-label="Remove ${esc(p.name)}">${ICON.close}</button></span>`).join('')}</div>
@@ -2514,7 +2514,7 @@ function sheetsCard(iss, c) {
   for (let i = 1; i + 1 < sp.length && pairs.length < 2; i += 2) if (sp[i].n && sp[i + 1].n) pairs.push(`${sp[i].n} and ${sp[i + 1].n}`);
   const n = story.sheets.length, cs = hexOf(c.cover);
   const each = [`1 of card stock for the cover`].concat(hasIns(iss) ? ['1 for the insert'] : [], n ? [`${n} of story paper`] : []);
-  const body = `<p class="fine" style="margin-top:0">Each paper prints as its own run. Here's what lands on both sides of every sheet, and which page of the PDF each side comes from.</p>
+  const body = `<p class="fine" style="margin-top:0">Each paper prints as its own run. This shows what prints on both sides of every sheet, and which page of the PDF each side comes from.</p>
     ${runs.map(block).join('')}
     <div class="legend"><span><i class="sw stock" style="--c:${cs || '#fff'}"></i>Card stock</span>${iss.xp.length ? `<span><i class="sw xtra" style="--c:${hexOf(c.story) || '#fff'}"></i>Extras</span>` : ''}${sp.some(o => o.filler) ? '<span><i class="sw dash"></i>Open page, prints blank</span>' : ''}</div>
     ${mid ? `<p class="fine">${pairs.length === 2 ? `Two-page spreads go on pages ${pairs.join(', ')} and so on. ` : ''}${twoPages(mid[0], mid[1])} face each other in the middle of the book, on one sheet, so a spread there prints in one piece. Any other spread lands on two sheets that can shift a hair at the fold, so keep faces and lettering at least 1/4 in from the middle.</p>` : ''}
@@ -2592,7 +2592,7 @@ function mapHTML(iss, c, pm) {
   const lg = (id, label, cls) => { const hx = hexOf(id); return `<span><i class="sw${cls ? ' ' + cls : ''}${hx ? '' : ' none'}" style="--c:${hx || '#fff'}"></i>${label}</span>`; };
   return `<div class="map">${h}</div>
     ${miniTwirl('mapkey', 'Map key', `<div class="legend">${lg(c.cover, 'Cover card stock', 'stock')}${hasIns(iss) ? lg(c.insert, 'Insert') : ''}${lg(c.story, 'Story pages')}${iss.xp.length ? lg(c.story, 'Extras', 'xtra') : ''}${pm.add && storyPaper(iss) ? '<span><i class="sw dash"></i>Open page</span>' : ''}<span><i class="sw fillsw"></i>How much is done</span></div>
-    <p class="fine">Here are all ${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, over its paper color. Tap a page to open it.</p>`)}`;
+    <p class="fine">All ${pm.fit + wrapPages(iss)} pages in reading order, two facing pages at a time. Each page fills up from the bottom as you finish it, over its paper color. Tap a page to open it.</p>`)}`;
 }
 function notesCard(iss, S) {
   const hrs = state.settings.hours;
@@ -3077,7 +3077,7 @@ function impBox(iss, plan, o, text, mode) {
   return `${warn}${tgs}
     <p class="impsum">Found ${covered} ${plural(covered, 'page')} in the script${spreads.length ? `, with ${joinList(spreads.map(blockLabel))} as ${spreads.length === 1 ? 'a spread' : 'spreads'}` : ''}.${wordBit}${topBit}${pageBit}</p>
     <div class="impgrid">${chips}</div>
-    ${notes.length ? `<div class="impcheck"><b>Worth a look</b><ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>The panel counts come from how many P lines each page has. You can fix any of them later in Panel counts.</p></div>` : ''}
+    ${notes.length ? `<div class="impcheck"><b>Check these</b><ul>${notes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p>The panel counts come from how many P lines each page has. You can fix any of them later in Panel counts.</p></div>` : ''}
     ${impGo(iss, plan, text, mode)}`;
 }
 function impGo(iss, plan, text, mode) {
@@ -3356,7 +3356,7 @@ function letterLine(text) {
 // Rules of thumb for the word limit, each a tap away. Sources: Alan Moore in Zarjaz #3 (via downthetubes.net), Dark Horse's
 // script format guide, and blackageofcomics.com.
 const WORD_TIPS = [
-  { n: 150, head: '120 to 150 words a page.', text: 'A stricter ceiling some writers keep to, with captions and sound effects counted.' },
+  { n: 150, head: '120 to 150 words a page.', text: 'A stricter ceiling, with captions and sound effects counted.' },
   { n: 210, head: 'About 210 words a page.', text: 'Alan Moore passed this one on from DC editor Mort Weisinger: 35 words a panel on a six-panel page, and no more than 25 in one balloon.' }
 ];
 // The Script tab's lettering summary, with a bar per page so the wordy ones stand out.
@@ -4926,7 +4926,7 @@ const A = {
     commit();
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
-  'icon-seen': () => { lsSet(ICON_SEEN, String(ICON_V)); render(); toast('Thanks. The new icon note is gone.'); },
+  'icon-seen': () => { lsSet(ICON_SEEN, String(ICON_V)); render(); toast('The new icon note is gone.'); },
   'look-c': el => { const v = el.dataset.v; if (!LOOKS.some(l => l[0] === v)) return; look.c = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
   'look-p': el => { const v = el.dataset.v; if (!PATS.some(x => x[0] === v)) return; look.p = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
   'extra': el => openSheet({ type: 'extra', i: +el.dataset.i, x: el.dataset.x }),
@@ -4943,7 +4943,7 @@ const A = {
     const iss = P.issues[el.dataset.i - 1], id = el.dataset.c, before = stats(iss).pct, c = P.checklist.find(z => z.id === id);
     if (iss.ck[id]) { delete iss.ck[id]; logRemove(iss.n, 'c:' + id); commit(); return; }
     iss.ck[id] = true; logAdd(iss.n, 'c:' + id); commit();
-    if (id === 'release') cheer(iss, before, `Issue ${iss.n} is out in the world!`, 3);
+    if (id === 'release') cheer(iss, before, `Issue ${iss.n} is released!`, 3);
     else cheer(iss, before, `${c ? c.name : 'Step'}: checked off`, 1);
   },
   'todo-toggle': el => { const iss = P.issues[el.dataset.i - 1], t = iss.todos.find(z => z.id === el.dataset.t); if (!t) return; t.done = !t.done; commit(); if (t.done) toast('Crossed off!', 1); },
@@ -5774,7 +5774,7 @@ const TIP_STATUS = ['not started yet', 'being worked on', 'done'];
 const TIP_SEC = {
   'h-new': 'Start a new project: a name, and it gets its own issues, stages and checklist.',
   'pr-later': 'Not started yet: the issues with no progress so far.',
-  'pr-colors': 'Colors by issue: the paper for every issue at a glance, with your list of papers.',
+  'pr-colors': 'Colors by issue: the paper colors of every issue side by side, with your list of papers.',
   'i-count': 'Pages and sheets: how many story and extras pages this issue has, and how they fill the printed sheets.',
   'i-story': 'Story: every story page and how far along it is.',
   'i-tools': 'For the whole issue: catch up on past work, go back in time, or clear the issue.',
@@ -6025,7 +6025,7 @@ const TIP_FORM = {
   stage: ['The name of a new stage, like Flats.', 'Add this stage. Every page gets it.'],
   ck: ['A new step for the issue checklist.', 'Add this step to every issue\'s checklist.'],
   checkpoint: ['A name for this checkpoint, like Before the paste.', 'Save a checkpoint with this name. Go back in time can bring the tracker back to it.'],
-  sync: ["Your GitHub key. It stays on this device and is never shared.", 'Connect this device to GitHub with the key, so your progress saves there and reaches your other devices.'],
+  sync: ["Your GitHub key. It stays on this device and only goes to GitHub.", 'Connect this device to GitHub with the key, so your progress saves there and reaches your other devices.'],
   gdoc: ['The link to the web app that reads your Google Doc. It stays on this device.', 'Link the Google Doc with this web app link.'],
   xpitem: ['A new step for this extras page.', 'Add this step to the page.'],
   pnfill: ['The number of panels to give every page that has none yet.', 'Give every page with no panels this many. Pages that already have panels stay the way they are.'],
@@ -6052,7 +6052,7 @@ const TIP_FOLD = {
   'Suggested touch-ups': "Suggested touch-ups: ones you've used before, to add in one tap."
 };
 const TIP_RULES = [
-  ['a.crumb', el => (el.getAttribute('href') === H.home ? 'Go to the home screen, with all your projects.' : `Go to the Issues screen of ${tipText(el)}, with every issue.`)],
+  ['a.crumb', el => (el.getAttribute('href') === H.home ? 'Go to Home, with all your projects.' : `Go to the Issues screen of ${tipText(el)}, with every issue.`)],
   ['a.hbtn', el => `Go to ${(el.getAttribute('aria-label') || '').toLowerCase().startsWith('previous') ? 'the issue before this one' : 'the next issue'}.`],
   ['a.pcard', el => `Open ${tipText(el.querySelector('b, h3, .pname') || el)}: its issues and how far along they are.`],
   ['a.icard, a.book, a.pnum', el => { const m = /\/i\/(\d+)/.exec(el.getAttribute('href') || ''); return `Open Issue ${m ? m[1] : ''}: its pages, script, print plan and checklist.${el.classList.contains('book') ? ' The book shows its paper colors.' : ''}`; }],
@@ -6061,7 +6061,7 @@ const TIP_RULES = [
   ['.guidelink a', () => 'Open your full print guide in a new tab.'],
   ['.picbox a', () => 'Open the whole screenshot in a new tab.'],
   ['.viewnote a', () => 'Go to Settings to connect this device to GitHub.'],
-  ['a.tab', el => (el.dataset.view === 'home' ? 'Go to the home screen, with all your projects.' : el.dataset.view === 'project' ? `Go to the Issues screen of ${P ? P.name : 'this comic'}, with every issue.` : 'Go to Settings: this comic, all your comics, and this device.')],
+  ['a.tab', el => (el.dataset.view === 'home' ? 'Go to Home, with all your projects.' : el.dataset.view === 'project' ? `Go to the Issues screen of ${P ? P.name : 'this comic'}, with every issue.` : 'Go to Settings: this comic, all your comics, and this device.')],
   ['a[href="' + GDOC_HOW + '"]', () => 'Open the steps for making the Google Doc link, in a new tab.'],
   ['a.btn[href="' + H.settings + '"]', () => 'Go to Settings, to connect this device to GitHub or change how it syncs.'],
   ['a', el => `Go to ${tipText(el) || 'this link'}.`],
