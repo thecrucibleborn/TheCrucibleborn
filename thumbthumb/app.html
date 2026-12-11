@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff8fc1">
+<meta name="theme-color" content="#ff6b6b">
 <meta name="robots" content="noindex">
 <title>ThumbThumb</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,8 +30,14 @@
   --tw:110px;--trim:.6463;
 }
 /* Looks, picked on the board: colors move the palette around, and the background is a pattern with no hearts or
-   stars. Diagonal lines on blue to start. */
-:root,html[data-look="blue"]{--hdr-c:#8fd6ff;--bg-c:#fffbea;--pc:rgba(71,178,240,.2);--hpc:rgba(255,255,255,.55)}
+   stars. New devices start on the red colors with the Red on pink paper. Red is the one set that also takes over
+   --pink, so Sketch & Edit's top bar and the main buttons match the top bar. --hot stays hot pink in every set: it
+   rings the picked page, and red already means Cut it on the board. */
+:root,html[data-look="red"]{--hdr-c:#ff6b6b;--bg-c:#fff7f5;--pc:rgba(214,48,49,.16);--hpc:rgba(255,255,255,.5)}
+html[data-look="red"]{--pink:#ff6b6b;--pinkpale:#ffe3e3}
+/* With red buttons, the light red of a warning button would read as the calmer one, so warnings go deep red. */
+html[data-look="red"] .btn.warn,html[data-look="red"] .tbtn.warn{color:#fff;background:#b3261e}
+html[data-look="blue"]{--hdr-c:#8fd6ff;--bg-c:#fffbea;--pc:rgba(71,178,240,.2);--hpc:rgba(255,255,255,.55)}
 html[data-look="mint"]{--hdr-c:#8fe3bb;--bg-c:#f6f1ff;--pc:rgba(52,168,112,.17);--hpc:rgba(255,255,255,.55)}
 html[data-look="lilac"]{--hdr-c:#c9b6f2;--bg-c:#f0fbf5;--pc:rgba(138,96,210,.16);--hpc:rgba(255,255,255,.5)}
 html[data-look="pink"]{--hdr-c:#ff8fc1;--bg-c:#fffbea;--pc:rgba(255,92,168,.15);--hpc:rgba(255,255,255,.5)}
@@ -4584,9 +4590,9 @@ function renderSet() {
         ${SHOWS.map(([k, name, sub]) => tg('show-' + k, show[k], name, sub)).join('')}
       </section>
       <section class="card"><h3>Colors</h3>
-        <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="Use the ${name.toLowerCase()} colors for ThumbThumb's top bar and buttons on this device"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
-        <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${id === 'white' ? 'Plain white behind the board and around the page in Sketch & Edit, with no pattern or color, on this device. A marked page keeps its colored frame in Sketch & Edit.' : id === 'plain' ? 'No pattern behind the board or around the page in the editor, on this device' : RED_TIPS[id] ? `Red graph paper behind the board and around the page in Sketch & Edit, on this device: ${RED_TIPS[id]}` : `Put ${name.toLowerCase()} behind the board and around the page in the editor, on this device`}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${id === 'dots' ? '8px 8px' : id === 'grid' || id === 'redfine' || id === 'redpink' ? '5px 5px' : id === 'redbig' ? '8px 8px' : 'auto'}${id === 'plain' ? ';background-color:var(--bg-c)' : id === 'redfine' ? ';background-color:#fffcf1' : id === 'redpink' ? ';background-color:#fff0f3' : ''}"></i>${name}</button>`).join('')}</div>
-        <p class="fine">The editor uses the same background around the page.</p>
+        <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="${lookTip(id, name)}"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
+        <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${patTip(id, name)}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${PAT_SWATCH[id] || 'auto'}${PAT_PAPER[id] ? ';background-color:' + PAT_PAPER[id] : ''}"></i>${name}</button>`).join('')}</div>
+        <p class="fine">Sketch &amp; Edit uses the same background around the page. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>
       </section>
       ${syncSetHTML()}
       ${keysSetHTML()}
@@ -4885,12 +4891,57 @@ function closeOver() {
   if (n === 'key') { render(); setTimeout(markRowEnds, 40); }
 }
 let filePics = true;
-const LOOKS = [['blue', 'Blue', '#8fd6ff'], ['mint', 'Mint', '#8fe3bb'], ['lilac', 'Lilac', '#c9b6f2'], ['pink', 'Pink', '#ff8fc1'], ['yellow', 'Yellow', '#ffe55c']];
-const PATS = [['redfine', 'Red graph'], ['redbig', 'Big red squares'], ['redpink', 'Red on pink'], ['lines', 'Diagonal lines'], ['dots', 'Dots'], ['grid', 'Colored grid'], ['plain', 'Plain'], ['white', 'White']];
+const LOOKS = [['red', 'Red', '#ff6b6b'], ['blue', 'Blue', '#8fd6ff'], ['mint', 'Mint', '#8fe3bb'], ['lilac', 'Lilac', '#c9b6f2'], ['pink', 'Pink', '#ff8fc1'], ['yellow', 'Yellow', '#ffe55c']];
+const PATS = [['redpink', 'Red on pink'], ['redfine', 'Red graph'], ['redbig', 'Big red squares'], ['lines', 'Diagonal lines'], ['dots', 'Dots'], ['grid', 'Colored grid'], ['plain', 'Plain'], ['white', 'White']];
+const RED_PATS = ['redpink', 'redfine', 'redbig'];
 const RED_TIPS = { redfine: 'small squares on cream paper, with a darker line every five squares.', redbig: 'big squares on white paper.', redpink: 'squares on pale pink paper, with a darker line every five squares.' };
+// Hover and hold text for the Colors and Background buttons in Settings, and the look of each background's swatch.
+function lookTip(id, name) {
+  if (id === 'red') return "Use red for the top bar, Sketch & Edit's top bar and the main buttons, on this device. It goes with red graph paper, and picking a red graph paper background switches to it.";
+  return `Use ${name.toLowerCase()} for ThumbThumb's top bar on this device. Diagonal lines, Dots, Colored grid and Plain take their colors from it too.`;
+}
+function patTip(id, name) {
+  if (id === 'white') return 'Plain white behind the board and around the page in Sketch & Edit, with no pattern or color, on this device. A marked page keeps its colored frame in Sketch & Edit.';
+  if (id === 'plain') return 'No pattern behind the board or around the page in Sketch & Edit, on this device. The paper takes its color from the colors you picked.';
+  if (RED_TIPS[id]) return `Red graph paper behind the board and around the page in Sketch & Edit, on this device: ${RED_TIPS[id]} If the colors aren't red, they turn red to match. The ones you had come back when you pick a background without red, unless you've picked other colors since.`;
+  return `Put ${name.toLowerCase()} behind the board and around the page in Sketch & Edit, on this device, in the colors you picked.`;
+}
+const PAT_SWATCH = { dots: '8px 8px', grid: '5px 5px', redfine: '5px 5px', redpink: '5px 5px', redbig: '8px 8px' };
+const PAT_PAPER = { plain: 'var(--bg-c)', redfine: '#fffcf1', redpink: '#fff0f3' };
 const PAT_PREVIEW = { redfine: 'linear-gradient(rgba(214,48,49,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(214,48,49,.55) 1px,transparent 1px)', redbig: 'linear-gradient(rgba(214,48,49,.6) 1.4px,transparent 1.4px),linear-gradient(90deg,rgba(214,48,49,.6) 1.4px,transparent 1.4px)', redpink: 'linear-gradient(rgba(214,48,49,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(214,48,49,.55) 1px,transparent 1px)', lines: 'repeating-linear-gradient(135deg,#3d2b56 0 1.5px,transparent 1.5px 5px)', dots: 'radial-gradient(#3d2b56 1.2px,transparent 1.6px)', grid: 'linear-gradient(#3d2b56 1px,transparent 1px),linear-gradient(90deg,#3d2b56 1px,transparent 1px)', plain: 'none', white: 'none' };
-const look = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('thumbthumb-look') || '{}') || {}; } catch (e) {} const pat = !o.lv && o.pat === 'lines' ? 'redfine' : PATS.some(x => x[0] === o.pat) ? o.pat : 'redfine'; return { look: LOOKS.some(l => l[0] === o.look) ? o.look : 'blue', pat, lv: 2 }; })();
-function saveLook() { try { localStorage.setItem('thumbthumb-look', JSON.stringify(look)); } catch (e) {} applyLook(); render(); }
+// The colors and background on this device (thumbthumb-look). New devices start on red with Red on pink. A device
+// saved before lv 3 moves once: the old first backgrounds (diagonal lines before lv 2, then Red graph with the blue
+// colors) go to Red on pink, and the old first colors, blue, turn red on red paper. Anything else it picked stays.
+// After that nothing moves a look on its own. mine marks a pick the person made, so any later move like this one can
+// leave it alone.
+const look = (() => {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem('thumbthumb-look') || 'null'); } catch (e) {}
+  if (!o || typeof o !== 'object') return { look: 'red', pat: 'redpink', lv: 3 };
+  let c = LOOKS.some(l => l[0] === o.look) ? o.look : 'red', pat = PATS.some(x => x[0] === o.pat) ? o.pat : 'redpink';
+  if (o.lv >= 3) {
+    const kept = Object.assign({}, o, { look: c, pat });
+    if (!LOOKS.some(l => l[0] === kept.before)) delete kept.before;
+    return kept;
+  }
+  if ((!o.lv && o.pat === 'lines') || (o.lv === 2 && o.pat === 'redfine' && c === 'blue')) pat = 'redpink';
+  if (c === 'blue' && RED_PATS.includes(pat)) c = 'red';
+  const moved = { look: c, pat, lv: 3 };
+  try { localStorage.setItem('thumbthumb-look', JSON.stringify(moved)); } catch (e) {}
+  return moved;
+})();
+function saveLook() { look.mine = 1; try { localStorage.setItem('thumbthumb-look', JSON.stringify(look)); } catch (e) {} applyLook(); render(); }
+// Picking a red graph paper from a background without red turns the colors red too, so the paper and the app match,
+// and keeps the colors from before in look.before. A background without red brings them back. Picking colors
+// yourself drops before, so those colors stay whatever background comes next.
+function pickPat(p) {
+  const isRed = RED_PATS.includes(p);
+  if (isRed && !RED_PATS.includes(look.pat) && look.look !== 'red') { look.before = look.look; look.look = 'red'; }
+  else if (!isRed && look.before) { look.look = look.before; delete look.before; }
+  look.pat = p;
+  saveLook();
+}
+function pickColors(c) { look.look = c; delete look.before; saveLook(); }
 function applyLook() {
   document.documentElement.dataset.look = look.look;
   document.documentElement.dataset.pat = look.pat;
@@ -7595,8 +7646,8 @@ const A = {
     change(() => { if (on) B.turns = B.turns.filter(t => t !== key); else B.turns.push(key); }, on ? (gut ? 'Took the heart off that spread' : 'Took the star off that page turn') : (gut ? 'Marked a spread that reads well across' : 'Marked a good page turn'));
   },
   'extras-toggle': () => { B.showExtras = !B.showExtras; save(); render(); },
-  'look': el => { look.look = el.dataset.v; saveLook(); },
-  'pat': el => { look.pat = el.dataset.v; saveLook(); },
+  'look': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickColors(el.dataset.v); },
+  'pat': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickPat(el.dataset.v); },
   // ---- the page editor ----
   'draw': () => { const it = selItem(); if (it) openEditor(it.id); else if (sel && sel.kind === 'fixed') openEditor('f:' + sel.key); },
   'sel-fixed': el => { const key = el.dataset.k; if (dblTap('f:' + key)) { sel = { kind: 'fixed', key }; openEditor('f:' + key); return; } sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },

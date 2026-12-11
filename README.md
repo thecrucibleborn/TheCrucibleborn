@@ -200,7 +200,8 @@ as:
   `test32.mjs` covers it, with a pencil sent through CDP.
 - ThumbThumb phase 4, on the board: five color sets and four backgrounds
   (`thumbthumb-look` in localStorage, set on `<html>` as `data-look` and
-  `data-pat`; blue with diagonal lines to start), used by the editor's
+  `data-pat`; blue with diagonal lines to start then, red with Red on pink
+  since phase 10), used by the editor's
   stage too. Settings (the gear at the top, `#set`) holds the cover and
   extras switches, the colors, the project file, the pictures on the device
   and Start over. A switch hides the extras pages (`B.showExtras`),
@@ -261,8 +262,9 @@ as:
   in progress.json, so no SCHEMA change. `patArt` draws each pattern in the
   picked colors for the page and in see-through white for the header, and
   `applyLook` sets the CSS variables (`--hdr-c`, `--bg-c`, `--bg-img` and
-  the rest) and the phone's theme color. Pink with hearts and stars is the
-  default, the way the tracker always looked. `test35.mjs` covers it.
+  the rest) and the phone's theme color. Pink with hearts and stars was the
+  default then, the way the tracker always looked. Phase 10 starts new
+  devices on red with Red graph. `test35.mjs` covers it.
 - ThumbThumb, the audit round (her answers to the 25 items in the Claude doc
   "ThumbThumb audit and cleanup plan",
   https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A). The top has one Add
@@ -1017,6 +1019,37 @@ as:
   Done, Stop and Escape leave the mode and put back the tool from before
   (`rrDrop`); the pieces stay. Enter is Next. Tool keys outside the step do
   nothing, and copy and paste wait until you leave. `test68.mjs`.
+- Phase 10, part A (rows 118 to 120, red as the main color):
+  - Both apps have a Red color set, listed first, and a new device starts on
+    it: ThumbThumb with Red on pink, which moved to the front of its
+    backgrounds, and the tracker with Red graph. The looks stay per device
+    and out of `progress.json`, so `SCHEMA` didn't change.
+  - Red is the one set with accents of its own. In ThumbThumb it takes over
+    `--pink` and `--pinkpale` (`html[data-look="red"]`), so Sketch & Edit's
+    top bar and the main buttons match the top bar. `--hot` stays hot pink
+    there, because it rings the picked page and red already means Cut it on
+    the board, and the four tab colors stay as they are. In the tracker,
+    Red's `pink`, `hot` and `pale` take over `--pink`, `--hot` and
+    `--pinkpale` in `applyLook`, so the buttons, the open tab, the switches
+    and the checks go red. Every other set puts the pinks from `:root` back.
+  - Under Red, warning buttons (`.btn.warn`, and `.tbtn.warn` in ThumbThumb)
+    are deep red with white words. Their usual light red would have looked
+    calmer than a red button.
+  - Picking a red graph paper from a background without red turns the
+    colors red and keeps the old ones in `before` (`pickPat` in ThumbThumb,
+    `pickLook` in the tracker). A background without red brings them back.
+    Picking colors drops `before`, so colors she picks stay put.
+  - A look saved below `lv: 3` moves once and is written back: the old first
+    background (diagonal lines before `lv: 2`, then Red graph with blue, in
+    ThumbThumb; hearts and stars before `lv: 2` in the tracker) goes to the
+    new first one, and the old first colors (blue in ThumbThumb, pink in the
+    tracker) turn red on red paper. Anything else stays. A fresh device saves
+    nothing until something gets picked, and every pick saves `mine: 1`, so
+    any later move like this one can leave her picks alone. Each Home Screen
+    app has its own storage, so each moves over the first time it opens.
+  - `test69.mjs` covers this part. Tests 33, 35 and 66 expect the red start
+    now, and tests 49 and 52 were behind the plainer wording from row 79 (the
+    eraser's "It skips locked layers" and the fonts without descriptions).
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -1035,6 +1068,9 @@ rules, what's done, what went wrong and what's next. The plan doc, with every
 numbered row and her answers, is https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A.
 In short:
 
+- This codebase is Claude's. What it's for and how it's built are Claude's
+  call, and Claude is the one who keeps building on it, so keep it clean
+  enough to come back to.
 - Code: this branch. Clone `thecrucibleborn/TheCrucibleborn`, check out
   `tracker-source`, and build with `node build.mjs`.
 - Live data: `progress.json` on `tracker-data`. Read it before changing how

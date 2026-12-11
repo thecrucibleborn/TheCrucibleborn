@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Progress tracker</title>
-<meta name="theme-color" content="#ff8fc1">
+<meta name="theme-color" content="#ff6b6b">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,8 +23,8 @@
   --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
   --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),24px));
-  /* The header and page background. Pink with hearts and stars to start; Settings can change them on a device. */
-  --hdr-c:#ff8fc1;--hdr-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");--hdr-size:24px 24px;
+  /* Starting values for the header and page background, until applyLook sets the look picked on this device. */
+  --hdr-c:#ff6b6b;--hdr-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");--hdr-size:24px 24px;
   --bg-c:#fffbea;--bg-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");--bg-size:40px 40px;
 }
 *{box-sizing:border-box}
@@ -242,6 +242,8 @@ svg{display:block}
 .btn.small{padding:7px 14px;font-size:15px}
 .btn.big{width:100%;padding:12px 18px;font-size:19px}
 .btn.warn{background:#ff8a8a}
+/* With red buttons, the light red of a warning button would read as the calmer one, so warnings go deep red. */
+html[data-look="red"] .btn.warn{color:#fff;background:#b3261e}
 .btn .bic{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:50%}
 .btn .bic svg{width:30px;height:30px}
 
@@ -1386,19 +1388,57 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch
 
 /* ================= colors and background, for this device ================= */
 // The tracker's own colors and backgrounds, a different set from ThumbThumb's. They stay on this device and never go
-// in progress.json. Each color set has the header color, the page color and two pale colors for the pattern.
+// in progress.json. Each color set has the header color, the page color and two pale colors for the pattern. Red
+// also brings its own pink, hot and pale, which take over --pink, --hot and --pinkpale, so the buttons, switches and
+// checks turn red with the top bar.
 const LOOK_KEY = KEY + '-look';
 const LOOKS = [
+  ['red', 'Red', { hdr: '#ff6b6b', bg: '#fff7f5', a: '#ffcaca', b: '#ffe39a', pink: '#ff6b6b', hot: '#e5484d', pale: '#ffe3e3' }],
   ['pink', 'Pink', { hdr: '#ff8fc1', bg: '#fffbea', a: '#ffcde3', b: '#c7ebff' }],
   ['peach', 'Peach', { hdr: '#ffb380', bg: '#fff9f2', a: '#ffd8bd', b: '#c6edd6' }],
   ['lime', 'Lime', { hdr: '#b2e086', bg: '#fafff0', a: '#d6f0bb', b: '#ffe0a0' }],
   ['teal', 'Teal', { hdr: '#7fd6cc', bg: '#f4fffc', a: '#bfece5', b: '#ffd3e6' }],
   ['grape', 'Grape', { hdr: '#c6a8ff', bg: '#fbf9ff', a: '#e2d4ff', b: '#ffe6a0' }]
 ];
-// Red graph paper comes first, in three styles of the tracker's own, different from ThumbThumb's. A device still on
-// the old first pick, hearts and stars, moves to red graph paper once.
+// Red graph paper comes first, in three styles of the tracker's own, different from ThumbThumb's.
 const PATS = [['redgrid', 'Red graph'], ['redsmall', 'Small red squares'], ['redmargin', 'Red margin'], ['hearts', 'Hearts and stars'], ['checks', 'Checks'], ['waves', 'Waves'], ['confetti', 'Confetti'], ['plain', 'Plain']];
-const look = (() => { let o = {}; try { o = JSON.parse(lsGet(LOOK_KEY) || '{}') || {}; } catch (e) {} const p = !o.lv && o.p === 'hearts' ? 'redgrid' : PATS.some(x => x[0] === o.p) ? o.p : 'redgrid'; return { c: LOOKS.some(l => l[0] === o.c) ? o.c : 'pink', p, lv: 2 }; })();
+const RED_PATS = ['redgrid', 'redsmall', 'redmargin'];
+// New devices start on red with Red graph. A device saved before lv 3 moves once: hearts and stars from before lv 2
+// goes to Red graph, and the old first colors, pink, turn red on red paper. Anything else it picked stays. After that
+// nothing moves a look on its own. mine marks a pick the person made, so any later move like this one can leave it
+// alone.
+const look = (() => {
+  let o = null;
+  try { o = JSON.parse(lsGet(LOOK_KEY) || 'null'); } catch (e) {}
+  if (!o || typeof o !== 'object') return { c: 'red', p: 'redgrid', lv: 3 };
+  let c = LOOKS.some(l => l[0] === o.c) ? o.c : 'red', p = PATS.some(x => x[0] === o.p) ? o.p : 'redgrid';
+  if (o.lv >= 3) {
+    const kept = Object.assign({}, o, { c, p });
+    if (!LOOKS.some(l => l[0] === kept.before)) delete kept.before;
+    return kept;
+  }
+  if (!o.lv && o.p === 'hearts') p = 'redgrid';
+  if (c === 'pink' && RED_PATS.includes(p)) c = 'red';
+  const moved = { c, p, lv: 3 };
+  lsSet(LOOK_KEY, JSON.stringify(moved));
+  return moved;
+})();
+// Picking a red graph paper from a background without red turns the colors red too, so the paper and the tracker
+// match, and keeps the colors from before in look.before. A background without red brings them back. Picking colors
+// yourself drops before, so those colors stay whatever background comes next.
+function pickLook(c, p) {
+  if (p) {
+    const isRed = RED_PATS.includes(p);
+    if (isRed && !RED_PATS.includes(look.p) && look.c !== 'red') { look.before = look.c; look.c = 'red'; }
+    else if (!isRed && look.before) { look.c = look.before; delete look.before; }
+    look.p = p;
+  }
+  if (c) { look.c = c; delete look.before; }
+  look.mine = 1;
+  lsSet(LOOK_KEY, JSON.stringify(look));
+  applyLook();
+  render();
+}
 const lookColors = () => (LOOKS.find(l => l[0] === look.c) || LOOKS[0])[2];
 const svgUrl = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
 const hexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
@@ -1432,6 +1472,8 @@ function patArt(id, L) {
 function applyLook() {
   const L = lookColors(), a = patArt(look.p, L), st = document.documentElement.style;
   [['--hdr-c', L.hdr], ['--bg-c', a.paper || L.bg], ['--bg-img', a.bg], ['--bg-size', a.bgSize], ['--hdr-img', a.hdr], ['--hdr-size', a.hdrSize]].forEach(([k, v]) => st.setProperty(k, v));
+  // Only Red brings its own accents. Every other set goes back to the pinks in :root.
+  [['--pink', L.pink], ['--hot', L.hot], ['--pinkpale', L.pale]].forEach(([k, v]) => (v ? st.setProperty(k, v) : st.removeProperty(k)));
   document.documentElement.dataset.look = look.c;
   document.documentElement.dataset.pat = look.p;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -2700,7 +2742,7 @@ function lookCard() {
   const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(',').map(part => part.trim().split(' ').map(x => (/%$/.test(x) ? x : parseFloat(x) / 2 + 'px')).join(' ')).join(','));
   const cs = LOOKS.map(([id, name, c]) => `<button data-a="look-c" data-v="${id}" class="${look.c === id ? 'on' : ''}" aria-pressed="${look.c === id}"><i class="sw" style="--swc:${c.hdr}"></i>${name}</button>`).join('');
   const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${a.paper || L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
-  return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">For the tracker on this device. ThumbThumb has its own set, under its Settings.</p>
+  return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">For the tracker on this device. ThumbThumb has its own set, under its Settings. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>
     <div class="looks"><span>Colors</span>${cs}</div>
     <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
 }
@@ -4927,8 +4969,8 @@ const A = {
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
   'icon-seen': () => { lsSet(ICON_SEEN, String(ICON_V)); render(); toast('The new icon note is gone.'); },
-  'look-c': el => { const v = el.dataset.v; if (!LOOKS.some(l => l[0] === v)) return; look.c = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
-  'look-p': el => { const v = el.dataset.v; if (!PATS.some(x => x[0] === v)) return; look.p = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
+  'look-c': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickLook(el.dataset.v); },
+  'look-p': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickLook('', el.dataset.v); },
   'extra': el => openSheet({ type: 'extra', i: +el.dataset.i, x: el.dataset.x }),
   'extra-status': el => {
     const iss = curIss(), x = P.extras.find(z => z.id === ui.sheet.x), e = exOf(iss, x.id), v = +el.dataset.v, was = e.s, before = stats(iss).pct;
@@ -5944,8 +5986,10 @@ const TIPS = {
   'pt-del': () => 'Delete this page type. Pages that already use it keep their steps. It asks first.',
   'set-cur': el => `Show the settings for ${tipText(el)}.`,
   'set-mascot': el => { const m = MASCOTS.find(x => x[0] === el.dataset.m); return `Use the ${m ? m[1].toLowerCase() : 'picture'} as the buddy that rides along your progress bars.${tipOn(el) ? ' It is the one now.' : ''}`; },
-  'look-c': el => `Use the ${tipText(el)} colors for the tracker on this device.${tipOn(el) ? ' They are the colors now.' : ''}`,
-  'look-p': el => `Use ${tipText(el)} for the background on this device.${tipOn(el) ? ' It is the background now.' : ''}`,
+  'look-c': el => (el.dataset.v === 'red'
+    ? 'Use red for the top bar, the buttons, the switches and the checks, on this device. It goes with red graph paper, and picking a red graph paper background switches to it.'
+    : `Use ${tipText(el).toLowerCase()} for the tracker's top bar on this device. Hearts and stars, Checks, Waves, Confetti and Plain take their colors from it too.`) + (tipOn(el) ? ' They are the colors now.' : ''),
+  'look-p': el => `Use ${tipText(el)} for the background on this device.${RED_PATS.includes(el.dataset.v) ? " If the colors aren't red, they turn red to match. The ones you had come back when you pick a background without red, unless you've picked other colors since." : ''}${tipOn(el) ? ' It is the background now.' : ''}`,
   'stg-style': el => `Change the icon and color for ${tipStage(el)}. They show on every page and on the progress bars.`,
   'stg-up': () => 'Move this stage up the list. Pages show their stages in this order.',
   'stg-down': () => 'Move this stage down the list. Pages show their stages in this order.',

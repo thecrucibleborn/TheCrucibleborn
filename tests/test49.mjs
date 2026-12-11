@@ -155,7 +155,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
 
   // the eraser takes what it starts on
   const et = await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').getAttribute('title');
-  ok('the Eraser explains what it takes', /never the picture/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /Locked layers stay safe/.test(et), et);
+  ok('the Eraser explains what it takes', /never the picture/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /skips locked layers/.test(et), et);
   await tool(page, 'eraser');
   await dragU(page, [[300, 220], [300, 380]]);
   ok('starting on nothing, it takes the stroke it crosses', (await ids(page)) === 'm1,m2,m3,m4,m5');

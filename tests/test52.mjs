@@ -117,7 +117,8 @@ const placedOf = (page, id) => page.evaluate(id => { const m = window.__thumbthu
   const fb = opts(page).locator('.tfonts [data-a="ed-tfont"]');
   ok('a picked balloon offers the three fonts', await fb.count() === 3 && (await fb.allTextContents()).join('|') === 'Comic Neue|Architects Daughter|Gochi Hand', await fb.allTextContents());
   const titles = await fb.evaluateAll(bs => bs.map(b => b.title));
-  ok('each font button explains itself in full', titles.every(t => t.length > 60 && /\.$/.test(t)) && /main lettering/.test(titles[0]) && titles.slice(1).every(t => /sound effects/.test(t)), titles);
+  // Row 101 took the fonts' descriptions out, so each button now just says which font letters the words.
+  ok('each font button says which font letters the words', titles.length === 3 && ['Comic Neue', 'Architects Daughter', 'Gochi Hand'].every((f, i) => titles[i].includes(f) && /^Letter the words/.test(titles[i]) && /\.$/.test(titles[i])), titles);
   ok('each button shows its name in its own font', (await fb.evaluateAll(bs => bs.map(b => getComputedStyle(b).fontFamily))).every((f, i) => f.includes(['Comic Neue', 'Architects Daughter', 'Gochi Hand'][i])));
   ok('the main font is the one on for this balloon', await opts(page).locator('.tfonts .on').textContent() === 'Comic Neue');
   await opts(page).locator('.fontnow').click(); await W(page, 100);

@@ -30,18 +30,18 @@ const now = page => page.evaluate(() => [document.documentElement.dataset.look, 
   const { ctx, page } = await open();
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   let n = await now(page);
-  ok('ThumbThumb starts on red graph paper, on cream', n[1] === 'redfine' && n[2] === 'rgb(255, 252, 241)' && /214, 48, 49/.test(n[3]), n.slice(0, 3));
+  ok('ThumbThumb starts on Red on pink, with the red colors (phase 10)', n[0] === 'red' && n[1] === 'redpink' && n[2] === 'rgb(255, 240, 243)' && /214, 48, 49/.test(n[3]), n.slice(0, 3));
   await page.locator('#hdr [data-a="set-open"]').click(); await W(page, 400);
   const pats = await page.evaluate(() => [...document.querySelectorAll('#set [data-a="pat"]')].map(b => [b.dataset.v, b.textContent.trim(), getComputedStyle(b.querySelector('.pat')).backgroundImage !== 'none', b.title.length]));
-  ok('its three red graph paper styles come first, each with a preview and an explanation', pats.slice(0, 3).map(p => p[1]).join('|') === 'Red graph|Big red squares|Red on pink' && pats.slice(0, 3).every(p => p[2] && p[3] > 20), pats);
-  await page.locator('#set [data-a="pat"][data-v="redpink"]').click(); await W(page);
+  ok('its three red graph paper styles come first, each with a preview and an explanation', pats.slice(0, 3).map(p => p[1]).join('|') === 'Red on pink|Red graph|Big red squares' && pats.slice(0, 3).every(p => p[2] && p[3] > 20), pats);
+  await page.locator('#set [data-a="pat"][data-v="redfine"]').click(); await W(page);
   n = await now(page);
-  ok('Red on pink puts the red grid on pink paper', n[1] === 'redpink' && n[2] === 'rgb(255, 240, 243)', n.slice(0, 3));
+  ok('Red graph puts the red grid on cream paper', n[1] === 'redfine' && n[2] === 'rgb(255, 252, 241)', n.slice(0, 3));
   await page.reload(); await W(page, 900);
-  ok('and the device remembers it', (await now(page))[1] === 'redpink');
+  ok('and the device remembers it', (await now(page))[1] === 'redfine');
   await page.goto(SITE); await W(page, 900);
   n = await now(page);
-  ok('the tracker starts on red graph paper of its own, on white', n[1] === 'redgrid' && n[2] === 'rgb(255, 255, 255)' && /214, 48, 49/.test(n[3]), n.slice(0, 3));
+  ok('the tracker starts on red graph paper of its own, on white, with the red colors', n[0] === 'red' && n[1] === 'redgrid' && n[2] === 'rgb(255, 255, 255)' && /214, 48, 49/.test(n[3]), n.slice(0, 3));
   await page.goto(SITE + '#/settings'); await W(page, 700);
   if (await page.locator('[data-sec="s-look"].closed').count()) { await page.locator('[data-sec="s-look"] [data-a="sec-toggle"]').click(); await W(page, 300); }
   const tp = await page.evaluate(() => [...document.querySelectorAll('[data-a="look-p"]')].map(b => [b.dataset.v, b.textContent.trim(), getComputedStyle(b.querySelector('.pat')).backgroundSize]));
@@ -56,7 +56,7 @@ const now = page => page.evaluate(() => [document.documentElement.dataset.look, 
   const { ctx, page } = await open({ 'thumbthumb-look': { look: 'mint', pat: 'lines' }, [KEY + '-look']: { c: 'teal', p: 'hearts' } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   let n = await now(page);
-  ok('ThumbThumb on diagonal lines moves to red graph paper and keeps its colors', n[0] === 'mint' && n[1] === 'redfine', n.slice(0, 2));
+  ok('ThumbThumb on diagonal lines moves to Red on pink and keeps its colors', n[0] === 'mint' && n[1] === 'redpink', n.slice(0, 2));
   await page.locator('#hdr [data-a="set-open"]').click(); await W(page, 400);
   await page.locator('#set [data-a="pat"][data-v="lines"]').click(); await W(page);
   await page.reload(); await W(page, 900);

@@ -42,14 +42,14 @@ async function openLook(page) {
   const { ctx, page } = await context({ viewport: { width: 1100, height: 900 } });
   await page.goto(SITE); await W(page, 800);
   let l = await looks(page);
-  ok('the tracker starts pink, on red graph paper', l.hdr === 'rgb(255, 143, 193)' && l.body === 'rgb(255, 255, 255)' && /linear-gradient/.test(l.img) && /214, 48, 49/.test(l.img) && /linear-gradient/.test(l.hdrImg) && l.meta === '#ff8fc1', l);
+  ok('the tracker starts red, on red graph paper', l.hdr === 'rgb(255, 107, 107)' && l.body === 'rgb(255, 255, 255)' && /linear-gradient/.test(l.img) && /214, 48, 49/.test(l.img) && /linear-gradient/.test(l.hdrImg) && l.meta === '#ff6b6b', l);
   await openLook(page);
-  ok('Settings has Colors and background under This device', await page.locator('[data-sec="s-look"]').count() === 1 && await page.locator('[data-sec="s-look"] [data-a="look-c"]').count() === 5 && await page.locator('[data-sec="s-look"] [data-a="look-p"]').count() === 8);
+  ok('Settings has Colors and background under This device', await page.locator('[data-sec="s-look"]').count() === 1 && await page.locator('[data-sec="s-look"] [data-a="look-c"]').count() === 6 && await page.locator('[data-sec="s-look"] [data-a="look-p"]').count() === 8);
   const order = await page.evaluate(() => [...document.querySelectorAll('.setup-head, [data-sec]')].map(e => e.dataset.sec || e.textContent.trim()));
   ok('it sits with the sync card, in This device', order.indexOf('s-look') === order.indexOf('s-sync') + 1 && order.indexOf('This device') < order.indexOf('s-look'), order);
   const names = await page.locator('[data-sec="s-look"] [data-a="look-c"]').allTextContents();
   const pats = await page.locator('[data-sec="s-look"] [data-a="look-p"]').allTextContents();
-  ok("its colors and backgrounds aren't ThumbThumb's", JSON.stringify(names.map(s => s.trim())) === '["Pink","Peach","Lime","Teal","Grape"]' && JSON.stringify(pats.map(s => s.trim())) === '["Red graph","Small red squares","Red margin","Hearts and stars","Checks","Waves","Confetti","Plain"]', { names, pats });
+  ok("its colors and backgrounds aren't ThumbThumb's", JSON.stringify(names.map(s => s.trim())) === '["Red","Pink","Peach","Lime","Teal","Grape"]' && JSON.stringify(pats.map(s => s.trim())) === '["Red graph","Small red squares","Red margin","Hearts and stars","Checks","Waves","Confetti","Plain"]', { names, pats });
   ok('each background shows in the picked colors', (await page.locator('[data-sec="s-look"] [data-a="look-p"] .pat').evaluateAll(els => els.map(e => getComputedStyle(e).backgroundImage))).filter(x => x !== 'none').length === 7);
   await page.locator('[data-a="look-c"][data-v="grape"]').click(); await W(page);
   l = await looks(page);
@@ -73,7 +73,7 @@ async function openLook(page) {
   const kept = await page.evaluate(k => ({ mine: JSON.parse(localStorage.getItem(k + '-look')), saved: JSON.parse(localStorage.getItem(k)).settings }), KEY);
   ok('it stays on this device and out of the saved progress', kept.mine.c === 'grape' && kept.mine.p === 'waves' && !('look' in kept.saved) && !('c' in kept.saved), kept);
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
-  ok("ThumbThumb keeps its own look", await page.evaluate(() => document.documentElement.dataset.look) === 'blue' && await page.evaluate(() => getComputedStyle(document.querySelector('#hdr')).backgroundColor) === 'rgb(143, 214, 255)');
+  ok("ThumbThumb keeps its own look", await page.evaluate(() => document.documentElement.dataset.look) === 'red' && await page.evaluate(() => getComputedStyle(document.querySelector('#hdr')).backgroundColor) === 'rgb(255, 107, 107)');
   await page.goto(SITE); await W(page, 700);
   await page.screenshot({ path: '/tmp/tt34/tracker-grape-waves.png' });
   await ctx.close();
