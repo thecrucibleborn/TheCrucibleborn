@@ -1028,7 +1028,12 @@ as:
 
 ## Picking this up in a new chat
 
-The tracker grew over a long chat. To carry on somewhere fresh:
+The tracker grew over a long chat. To carry on somewhere fresh, start from the
+handoff doc, ThumbThumb and the tracker: starting a new chat
+(https://claude.ai/artifact/NwD5edCrA6LLXNCCyyEFVD). It has the goal, her
+rules, what's done, what went wrong and what's next. The plan doc, with every
+numbered row and her answers, is https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A.
+In short:
 
 - Code: this branch. Clone `thecrucibleborn/TheCrucibleborn`, check out
   `tracker-source`, and build with `node build.mjs`.
