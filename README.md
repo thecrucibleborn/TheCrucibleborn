@@ -714,6 +714,28 @@ as:
     names a key shows the key in use, as Cmd on an Apple device and Ctrl
     elsewhere (`keysSay`, `inKeys`).
   - `test50.mjs` covers this part.
+- Phase 3, part A (words):
+  - The Text box and Balloon tools pick a box or balloon you tap, the way
+    Move does: drag it, size it from its corners, or tap again for the words.
+    Anywhere else starts a new one.
+  - The words box (`.edwords`) sits next to the balloon in the page area,
+    under it or over it, and stays clear of the iPad's keyboard
+    (`edWordsPlace`, with `visualViewport`). It's a contenteditable with B and
+    I, which keep the selection (`edWordsRange`). Enter starts a new line, and
+    Done or Escape finishes. `edWordsRead` turns it back into runs.
+  - Text marks can carry `fs` (a size in page units, shown as 8 to 24 pt;
+    none means fit), `c` (a color), `nw` (no white behind) and `rt` (runs of
+    `[text, 1 for bold + 2 for italic]`, kept only while they spell out `v`).
+    New ones take the choices made with nothing picked (`ed.tfs`, `ed.tc`,
+    `ed.tnw`).
+  - `layWords` lays words out with the font itself (a canvas `measureText`),
+    so lines break between words. Fit shrinks the words until every word fits
+    whole and splits one only at the smallest size. A fixed size grows the box
+    instead (`edWordsFit`): a balloon from its middle, a box downward. SVG and
+    canvases draw the same lines, bold and italic included.
+  - On a phone the words' size and color fold up under one button.
+  - `test51.mjs` covers this part. `test32.mjs` finishes its words with Escape
+    now, since Enter makes a new line.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -762,7 +784,10 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   Layers pinned on the right, one Whiteout, a hint for every tool, Snap
   straight, 15 degree turns, and an eraser that rubs out bits of pasted
   pieces) and the fourth (keys that start like Clip Studio Paint's and change
-  in Settings). Phase 3 (words and balloons) is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
+  in Settings), and the first part of phase 3 (words: picking with the words
+  tools, a words box next to the balloon with bold and italic, words that
+  never split, sizes, colors and no white). The lettering font for row 33
+  waits on her pick from four free fonts. Phase 4 is next. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

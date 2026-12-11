@@ -834,11 +834,25 @@ span.linkchain{cursor:default}
 .sizebtn.on{background:var(--yellowpale);outline:3px solid var(--hot);outline-offset:1px}
 .edhint{font-size:14px;color:var(--ink2);font-weight:500}
 .tbtn.warn{background:#ff8a8a}
-.edwords{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px 10px calc(var(--safe-b) + 10px);background:#fff;border-top:var(--b);box-shadow:0 -4px 0 rgba(61,43,86,.12)}
+.edwords{position:absolute;left:8px;top:8px;z-index:7;width:min(340px,calc(100% - 16px));padding:8px 10px 10px;background:#fff;border:var(--b);border-radius:14px;box-shadow:3px 4px 0 rgba(61,43,86,.25);touch-action:auto;cursor:auto;-webkit-user-select:text;user-select:text}
 .edwords[hidden]{display:none}
-.edwordsin{max-width:760px;margin:0 auto}
-.edwordsin label span{display:block;margin-bottom:4px;font-size:14px;font-weight:650}
-.edwordsin textarea{width:100%;padding:9px 11px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;resize:vertical}
+.edwhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.edwhead>b{flex:1;font-size:14px;font-weight:650}
+.edwtools{display:flex;gap:5px}
+.edwbtn{display:grid;place-items:center;width:34px;height:34px;padding:0;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:9px;cursor:pointer}
+.edwbtn.on{background:var(--yellowpale);outline:3px solid var(--hot);outline-offset:1px}
+.edwtext{min-height:58px;max-height:170px;overflow-y:auto;padding:8px 10px;font:inherit;font-size:17px;line-height:1.3;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;outline:none;white-space:pre-wrap;overflow-wrap:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.edwtext:focus{box-shadow:0 0 0 3px var(--hot)}
+.edwtext:empty::before{content:attr(data-ph);color:var(--ink2)}
+.edwords .btnrow{margin-top:8px}
+.tsizes{display:flex;flex-wrap:wrap;gap:5px}
+.tstyle{flex:1 1 100%}
+.tstyle>summary{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;font-size:14px;font-weight:650;background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer;list-style:none}
+.tstyle>summary::-webkit-details-marker{display:none}
+.tstyle[open]>summary{background:var(--yellowpale)}
+.tstylein{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px}
+.tsizes .opbtn{padding:4px 9px}
+@media (min-width:700px){.edside .tsizes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.edside .tsizes .opbtn{flex-direction:row;justify-content:center;padding:6px 2px;font-size:13px}}
 .act.draw{background:var(--yellowpale)}
 @media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edtop{gap:6px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
 /* On a phone, each row of buttons in the bar scrolls sideways, so the bar covers less of the board. */
@@ -1542,7 +1556,18 @@ function normEdits(list) {
       if ([x, y, w, h].includes(null)) continue;
       const o = { id, t: e.t, x, y, w, h };
       if (e.t === 'box') o.s = s;
-      if (e.t === 'text') { o.v = String(e.v == null ? '' : e.v).slice(0, 400); o.b = e.b ? 1 : 0; }
+      if (e.t === 'text') {
+        o.v = String(e.v == null ? '' : e.v).slice(0, 400); o.b = e.b ? 1 : 0;
+        // fs: a size for the words (no fs fits them to the box). c: their color. nw: no white behind them.
+        // rt: the words in runs, [text, 1 for bold + 2 for italic], kept only while they spell out v.
+        const tf = num(e.fs, 8, 200); if (tf) o.fs = tf;
+        if (PENS.includes(e.c) && e.c !== PENS[0]) o.c = e.c;
+        if (e.nw) o.nw = 1;
+        if (Array.isArray(e.rt)) {
+          const rt = e.rt.slice(0, 200).filter(r => Array.isArray(r) && typeof r[0] === 'string' && r[0]).map(r => [r[0], [0, 1, 2, 3].includes(r[1]) ? r[1] : 0]);
+          if (rt.some(r => r[1]) && rt.map(r => r[0]).join('') === o.v) o.rt = rt;
+        }
+      }
       out.push(o);
     } else if (e.t === 'line') {
       const pts = (Array.isArray(e.p) ? e.p : []).slice(0, 4).map(v => num(v, -200, 2400));
@@ -1658,22 +1683,89 @@ function edHTML(it) {
 
 // One edit as SVG, in the page's own units.
 const INKC = '#3d2b56';
-function wrapWords(text, w, h, fs0) {
-  let fs = fs0;
-  for (; fs >= 14; fs -= 2) {
-    const per = Math.max(1, Math.floor(w / (fs * 0.56))), lines = [];
-    String(text).split(/\n/).forEach(par => {
-      let cur = '';
-      par.split(/\s+/).filter(Boolean).forEach(word => {
-        while (word.length > per) { if (cur) { lines.push(cur); cur = ''; } lines.push(word.slice(0, per)); word = word.slice(per); }
-        if (!cur) cur = word; else if ((cur + ' ' + word).length <= per) cur += ' ' + word; else { lines.push(cur); cur = word; }
-      });
-      lines.push(cur);
-    });
-    if (lines.length * fs * 1.18 <= h || fs <= 14) return { fs, lines };
+// Words are laid out with the font itself, so a line breaks between words, never inside one. With no size of their
+// own, they shrink until every word fits whole, and split a word only if it won't fit even at the smallest size.
+const PT_PER_UNIT = 6.625 * 72 / 1000, TEXT_PTS = [8, 10, 12, 16, 24], WORDS_MAX = 40, WORDS_MIN = 12;
+const wordFont = (f, fs) => `${f & 2 ? 'italic ' : ''}${f & 1 ? 700 : 500} ${fs}px Fredoka, system-ui, sans-serif`;
+let wordG = null;
+const wordCache = new Map();
+function runsOf(e) { const v = String(e.v || ''); return Array.isArray(e.rt) && e.rt.map(r => r[0]).join('') === v ? e.rt : [[v, 0]]; }
+// The room for the words: inside a balloon's oval, inside a box's border, or the whole box with no white behind.
+const wordRoom = e => (e.b && !e.nw ? { w: Math.max(10, e.w * 0.72), h: Math.max(10, e.h * 0.66) } : { w: Math.max(10, e.w - 24), h: Math.max(10, e.h - 18) });
+function layWords(e, fsIn) {
+  const room = wordRoom(e), key = JSON.stringify([runsOf(e), room.w, room.h, fsIn || 0]);
+  if (wordCache.has(key)) return wordCache.get(key);
+  if (!wordG) wordG = document.createElement('canvas').getContext('2d');
+  const g = wordG, paras = [[]];
+  let word = [];
+  const flush = () => { if (word.length) { paras[paras.length - 1].push(word); word = []; } };
+  for (const [t, f] of runsOf(e)) for (const ch of t) {
+    if (ch === '\n') { flush(); paras.push([]); } else if (/\s/.test(ch)) flush();
+    else { const last = word[word.length - 1]; if (last && last[1] === f) last[0] += ch; else word.push([ch, f]); }
   }
-  return { fs: 14, lines: [String(text)] };
+  flush();
+  const width = (segs, fs) => segs.reduce((n, [t, f]) => { g.font = wordFont(f, fs); return n + g.measureText(t).width; }, 0);
+  const tryAt = (fs, split) => {
+    g.font = wordFont(0, fs);
+    const sp = g.measureText(' ').width, lines = [];
+    let whole = true;
+    for (const words of paras) {
+      let cur = [], curW = 0;
+      const put = (wd, ww) => {
+        if (!cur.length) { cur = wd.map(x => x.slice()); curW = ww; return; }
+        if (curW + sp + ww <= room.w) { cur.push([' ', 0]); wd.forEach(x => cur.push(x.slice())); curW += sp + ww; return; }
+        lines.push(cur); cur = wd.map(x => x.slice()); curW = ww;
+      };
+      for (const wd of words) {
+        const ww = width(wd, fs);
+        if (ww <= room.w) { put(wd, ww); continue; }
+        whole = false;
+        if (!split) return null;
+        // The last resort: a word too long for the room breaks letter by letter.
+        let piece = [], pw = 0;
+        for (const [t, f] of wd) for (const ch of t) {
+          g.font = wordFont(f, fs);
+          const cw = g.measureText(ch).width;
+          if (piece.length && pw + cw > room.w) { put(piece, pw); lines.push(cur); cur = []; curW = 0; piece = []; pw = 0; }
+          const last = piece[piece.length - 1];
+          if (last && last[1] === f) last[0] += ch; else piece.push([ch, f]);
+          pw += cw;
+        }
+        if (piece.length) put(piece, pw);
+      }
+      lines.push(cur);
+    }
+    // Neighbors with the same style join up, so the page draws fewer pieces.
+    const out = lines.map(l => l.reduce((a, x) => { const p = a[a.length - 1]; if (p && p[1] === x[1]) p[0] += x[0]; else a.push(x.slice()); return a; }, []));
+    return { fs, lines: out, whole };
+  };
+  let res = null;
+  if (fsIn) res = tryAt(fsIn, true);
+  else {
+    for (let fs = WORDS_MAX; fs >= WORDS_MIN && !res; fs -= 2) { const r = tryAt(fs, false); if (r && r.lines.length * fs * 1.18 <= room.h) res = r; }
+    if (!res) res = tryAt(WORDS_MIN, true);
+  }
+  if (wordCache.size > 400) wordCache.clear();
+  wordCache.set(key, res);
+  return res;
 }
+// The font is in the page itself, but words laid out before it's ready would measure with another font.
+if (document.fonts && document.fonts.load) document.fonts.load('500 40px Fredoka').then(() => { wordCache.clear(); if (typeof render === 'function' && B) render(); if (ui.ed && ed.els) edInk(); }).catch(() => {});
+// A fixed size can need more room than the box has, so the box grows before any word splits: a balloon from its
+// middle, a box downward (and wider for a word that won't fit across).
+function edWordsFit(m) {
+  if (!m || m.t !== 'text' || !m.fs) return;
+  const r1 = v => Math.round(v * 10) / 10;
+  for (let i = 0; i < 40; i++) {
+    const L = layWords(m, m.fs), room = wordRoom(m);
+    if (L.whole && L.lines.length * m.fs * 1.18 <= room.h) return;
+    if (m.w > PAGE_W * 2 || m.h > PAGE_H * 2) return;
+    if (m.b && !m.nw) { const cx = m.x + m.w / 2, cy = m.y + m.h / 2; m.w = r1(m.w * 1.06); m.h = r1(m.h * 1.06); m.x = r1(cx - m.w / 2); m.y = r1(cy - m.h / 2); }
+    else { if (!L.whole) m.w = r1(m.w * 1.06); else m.h = r1(m.h * 1.06); }
+  }
+}
+// One line of laid out words as SVG pieces.
+const wordsTspans = ln => (ln.length ? ln.map(([t, f]) => (f ? `<tspan${f & 1 ? ' font-weight="700"' : ''}${f & 2 ? ' font-style="italic"' : ''}>${esc(t)}</tspan>` : esc(t))).join('') : '&#160;');
 function edSVG(e, big) {
   const pts = a => { let d = `M${a[0]} ${a[1]}`; if (a.length === 2) return d + 'l0.1 0'; for (let i = 2; i < a.length; i += 2) d += `L${a[i]} ${a[i + 1]}`; return d; };
   if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}"${e.o ? ` stroke-opacity="${e.o}"` : ''} stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1691,10 +1783,10 @@ function edSVG(e, big) {
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
   if (e.t === 'text') {
-    const inW = e.b ? e.w * 0.72 : e.w - 24, inH = e.b ? e.h * 0.66 : e.h - 18, t = wrapWords(e.v || '', Math.max(10, inW), Math.max(10, inH), 40);
-    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * t.fs * 1.18 / 2 + t.fs * 0.35;
-    const shape = e.b ? `<ellipse cx="${cx}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
-    return `${shape}<text x="${cx}" y="${top}" font-size="${t.fs}" text-anchor="middle" fill="${INKC}" font-family="Fredoka, system-ui, sans-serif" font-weight="500">${t.lines.map((l, i) => `<tspan x="${cx}" dy="${i ? t.fs * 1.18 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
+    const t = layWords(e, e.fs), lh = t.fs * 1.18;
+    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * lh / 2 + t.fs * 0.35;
+    const shape = e.nw ? '' : e.b ? `<ellipse cx="${cx}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
+    return `${shape}<text x="${cx}" y="${top}" font-size="${t.fs}" text-anchor="middle" fill="${e.c || INKC}" font-family="Fredoka, system-ui, sans-serif" font-weight="500">${t.lines.map((l, i) => `<tspan x="${cx}" dy="${i ? lh : 0}">${wordsTspans(l)}</tspan>`).join('')}</text>`;
   }
   return '';
 }
@@ -4390,10 +4482,10 @@ const ed = (() => {
   try { o = JSON.parse(localStorage.getItem(EDK) || '{}') || {}; } catch (e) {}
   const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
   if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, layersOpen: false, sheet: '',
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0 })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0 })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -4531,10 +4623,11 @@ function edBuild() {
     </div>
     <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
+      <div class="edwords" hidden role="dialog" aria-label="The words"></div>
       <button class="eddesel" data-a="ed-unselect" hidden title="${esc(`Deselect (Escape${keysSay('desel') ? `, or ${keysSay('desel')}` : ''}): let go of what's picked. Anything you moved stays where it is.`)}">${ICON.close}Deselect</button>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${inKeys('zout')}. Pinching with two fingers works too.`)}">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${inKeys('zin')}. Pinching with two fingers works too.`)}">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}`)}">${edIcon.fit}</button></div></div>
     ${right}</div>
-    <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
+    <div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
   edSizeCanvas();
@@ -4567,6 +4660,7 @@ function edView() {
   if (!ed.els) return;
   const v = ed.view;
   ed.els.page.style.transform = `translate(${v.tx}px,${v.ty}px) scale(${v.z})`;
+  if (ed.words) edWordsPlace();
   const it = edItem(), r = ed.els.stage.getBoundingClientRect(), fitZ = it ? Math.min((r.width - 28) / edW(it), (r.height - 28) / PAGE_H) : 1;
   if (ed.els.pct) ed.els.pct.textContent = Math.round(v.z / fitZ * 100) + '%';
   if (ed.sel || ed.area) edInk();
@@ -4595,14 +4689,17 @@ function edTools() {
     wr: 'Drag a box to cover a spot with white.',
     box: 'Drag to draw a panel border.',
     line: 'Drag to draw a straight panel line.',
-    text: 'Drag out a box, then type the words.',
-    balloon: 'Drag out a balloon, then type the words.',
+    text: 'Drag out a box, then type the words. Tap one that is there to pick it.',
+    balloon: 'Drag out a balloon, then type the words. Tap one that is there to pick it.',
     hand: 'Drag to move around. Space does it too.'
   };
   // A phone's bar is short on room, so it keeps only the hints a tool's buttons don't already make plain.
   const PHONE_HINTS = { eraser: 'Rubs out what you start on, never the picture.', text: HINTS.text, balloon: HINTS.balloon };
   const hint = (ed.wide ? HINTS : PHONE_HINTS)[ed.tool];
-  if (hint) html += `<span class="edhint">${hint}</span>`;
+  const picked = edPicked(), wordsPicked = (ed.tool === 'text' || ed.tool === 'balloon') && picked && picked.t === 'text';
+  if (wordsPicked) html += `<span class="edhint">${picked.b ? 'Balloon' : 'Text box'} picked. Drag it, size it from a pink corner, or tap it again to change the words.</span><button class="tbtn" data-a="ed-words" title="Open the words in this ${picked.b ? 'balloon' : 'box'} to change them">Change the words</button>${edTextOpts(picked)}<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}">${edIcon.dup}Duplicate</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`;
+  else if (hint) html += `<span class="edhint">${hint}</span>`;
+  if (!wordsPicked && (ed.tool === 'text' || ed.tool === 'balloon')) html += edTextOpts(null);
   if (ed.tool === 'wb' || ed.tool === 'wr') html += `<div class="opacs wmodes" role="group" aria-label="Whiteout as a brush or a box"><button class="opbtn${ed.tool === 'wb' ? ' on' : ''}" data-a="ed-wmode" data-v="wb" aria-pressed="${ed.tool === 'wb'}" title="${esc(`Brush${inKeys('wb')}: paint white where you drag, in the size you pick below.`)}">${edIcon.wb}<span>Brush</span></button><button class="opbtn${ed.tool === 'wr' ? ' on' : ''}" data-a="ed-wmode" data-v="wr" aria-pressed="${ed.tool === 'wr'}" title="${esc(`Box${inKeys('wr')}: drag out a box of white to cover a spot.`)}">${edIcon.wr}<span>Box</span></button></div>`;
   if (ed.tool === 'line') html += tg('ed-snap', ed.snap, 'Snap straight', 'Lines close to level or upright come out straight.', 'Holding Shift on a keyboard does the opposite while you draw.');
   if (ed.tool === 'pen') html += `<div class="swatches" role="group" aria-label="Pen color">${PENS.map((c, i) => `<button class="swatch${ed.color === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-color" data-v="${c}" aria-label="${COLOR_NAMES[i]}" aria-pressed="${ed.color === c}" title="Draw in ${COLOR_NAMES[i].toLowerCase()}"></button>`).join('')}</div>`;
@@ -4611,7 +4708,7 @@ function edTools() {
   const areaIn = ed.area && ed.area.closed;
   const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
   const copyBtn = ed.wide ? '' : `<button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip())}"${ed.copying ? ' disabled' : ''}>${ICON.copy}Copy</button>`;
-  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}${s.t === 'img' ? tg('ed-turn15', ed.turn15, 'Turn in 15° steps', 'The white handle snaps every 15 degrees.', 'With it off, turning snaps only close to level or upright. Holding Shift on a keyboard does the opposite while you turn.') : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' + edTextOpts(s) : ''}${s.t === 'img' ? tg('ed-turn15', ed.turn15, 'Turn in 15° steps', 'The white handle snaps every 15 degrees.', 'With it off, turning snaps only close to level or upright. Holding Shift on a keyboard does the opposite while you turn.') : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
     : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${dupBtn}${copyBtn}${edOrderBtns()}` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
@@ -4629,6 +4726,25 @@ function edTools() {
   const onRight = !!ed.els.opts2;
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
+}
+// Size, color and white behind the words, for a picked balloon or box, or for the next one when none is picked.
+function edTextOpts(m) {
+  const fs = m ? m.fs || 0 : ed.tfs, c = (m ? m.c : ed.tc) || PENS[0], nw = m ? !!m.nw : ed.tnw, whom = m ? (m.b ? 'this balloon' : 'this box') : 'the next balloon or box';
+  const pt = fs ? Math.round(fs * PT_PER_UNIT) : 0;
+  // A phone's bar is short on room, so the words' choices fold up there.
+  const fold = h => (ed.wide ? h : `<details class="tstyle"><summary title="Show or hide the size, color and white behind the words">Size and color</summary><div class="tstylein">${h}</div></details>`);
+  return fold(`<div class="tsizes" role="group" aria-label="Size of the words">${[0].concat(TEXT_PTS).map(v => `<button class="opbtn tsz${v === pt ? ' on' : ''}" data-a="ed-tsize" data-v="${v}" aria-pressed="${v === pt}" title="${esc(v ? `Words at ${v} point in ${whom}. The ${m && m.b ? 'balloon' : 'box'} grows if they need more room.` : `Fit: the words in ${whom} shrink or grow to fill it, and never split a word.`)}">${v ? v + ' pt' : 'Fit'}</button>`).join('')}</div>
+    <div class="swatches" role="group" aria-label="Color of the words">${PENS.map((x, i) => `<button class="swatch${c === x ? ' on' : ''}" style="--sc:${x}" data-a="ed-tcolor" data-v="${x}" aria-label="${COLOR_NAMES[i]} words" aria-pressed="${c === x}" title="${esc(`${COLOR_NAMES[i]} words in ${whom}`)}"></button>`).join('')}</div>
+    ${tg('ed-twhite', !nw, 'White behind the words', 'Off, the words sit right on the page with no balloon or box around them.', `This is for ${whom}.`)}`);
+}
+function edTextSet(k, v) {
+  const it = edItem(), m = edPicked();
+  if (m && m.t === 'text') {
+    edPush(it);
+    if (v) m[k] = k === 'nw' ? 1 : v; else delete m[k];
+    edWordsFit(m); edSave(); edInk();
+  } else { if (k === 'fs') ed.tfs = v; else if (k === 'c') ed.tc = v; else ed.tnw = !!v; edPrefs(); }
+  edTools(); if (ed.words) edWordsPlace();
 }
 const edOrderBtns = () => `<button class="tbtn" data-a="ed-front" title="Bring what's picked in front of everything else on the page. Picking something brings it to the front already, so this is for after To the back.">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send what's picked behind everything else on the page. The picture always stays underneath.">${edIcon.back}To the back</button>`;
 const EDIT_NAMES = { pen: 'Pen stroke', wb: 'Whiteout stroke', wr: 'White box', wpoly: 'White shape', box: 'Panel box', line: 'Panel line', text: 'Text', img: 'Pasted piece' };
@@ -4972,6 +5088,19 @@ function edStartAct(e, tool) {
     ed.act = { kind: 'lift', pid: e.pointerId, x: p.x, y: p.y, started: false };
     return;
   }
+  if (tool === 'text' || tool === 'balloon') {
+    // Tapping a balloon or text box that's already there picks it, the way Move does: drag it, size it from its
+    // corners, or tap again to change the words. Anywhere else starts a new one.
+    const s = edPicked(), h = s && s.t === 'text' && edHandles(s).find(q => Math.hypot(q.x - p.x, q.y - p.y) <= 18 / ed.view.z);
+    if (h) { ed.act = { kind: 'resize', pid: e.pointerId, id: s.id, h: h.k, orig: JSON.parse(JSON.stringify(s)), x: p.x, y: p.y, pushed: false }; return; }
+    const hit = edHit(it, p.x, p.y);
+    if (hit && hit.t === 'text') {
+      ed.sel = hit.id; edPickFront(it, [hit.id]); edInk(); edTools();
+      ed.act = { kind: 'drag', pid: e.pointerId, id: hit.id, orig: JSON.parse(JSON.stringify(hit)), x: p.x, y: p.y, pushed: false, t0: Date.now() };
+      return;
+    }
+    if (s) { ed.sel = null; edInk(); edTools(); }
+  }
   const kindOf = { pen: 'pen', wb: 'white', wr: 'white', box: 'panel', line: 'panel', text: 'words', balloon: 'words' };
   if (kindOf[tool] && !edCanAdd(kindOf[tool])) return;
   if (tool === 'pen' || tool === 'wb') {
@@ -5202,7 +5331,7 @@ function edEndAct(cancel) {
       // A tap makes a box of a usual size, centred where it landed.
       w = a.tool === 'balloon' ? 320 : 300; h = a.tool === 'balloon' ? 200 : 150; x = a.x0 - w / 2; y = a.y0 - h / 2;
     }
-    const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box') } : { t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 };
+    const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box') } : Object.assign({ t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 }, ed.tfs ? { fs: ed.tfs } : {}, ed.tc ? { c: ed.tc } : {}, ed.tnw ? { nw: 1 } : {});
     const got = edAdd(it, mark);
     edInk();
     if (got && words) { ed.sel = got.id; edInk(); edWords(got.id, true); }
@@ -5313,12 +5442,17 @@ async function drawMark(g, e) {
   else if (e.t === 'line') { g.strokeStyle = INKC; g.lineWidth = e.s; g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(e.p[2], e.p[3]); g.stroke(); }
   else if (e.t === 'text') {
     g.fillStyle = '#fff'; g.strokeStyle = INKC;
-    if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    if (e.nw) { /* the words sit right on the page */ }
+    else if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
     else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
-    const inW = e.b ? e.w * 0.72 : e.w - 24, inH = e.b ? e.h * 0.66 : e.h - 18, t = wrapWords(e.v || '', Math.max(10, inW), Math.max(10, inH), 40);
-    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * t.fs * 1.18 / 2 + t.fs * 0.35;
-    g.fillStyle = INKC; g.font = `500 ${t.fs}px Fredoka, system-ui, sans-serif`; g.textAlign = 'center';
-    t.lines.forEach((l, i) => g.fillText(l, cx, top + i * t.fs * 1.18));
+    const t = layWords(e, e.fs), lh = t.fs * 1.18;
+    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * lh / 2 + t.fs * 0.35;
+    g.fillStyle = e.c || INKC; g.textAlign = 'left';
+    t.lines.forEach((l, i) => {
+      const ws = l.map(([x, f]) => { g.font = wordFont(f, t.fs); return g.measureText(x).width; });
+      let x0 = cx - ws.reduce((a, b) => a + b, 0) / 2;
+      l.forEach(([x, f], k) => { g.font = wordFont(f, t.fs); g.fillText(x, x0, top + i * lh); x0 += ws[k]; });
+    });
   } else if (e.t === 'img') {
     const p = await picNow(e.pic);
     if (picReady(p)) {
@@ -5467,18 +5601,105 @@ function edPaste() {
   toast(got.t === 'img' ? 'Pasted. Drag it, size it from a pink corner, or turn it with the white handle.' : 'Pasted. Drag it into place, or size it from a pink corner.');
 }
 // The words for a text box or balloon. Typing shows on the page right away.
+// Runs of words as the words box shows them, bold and italic included.
+function runsHTML(runs) {
+  const h = runs.map(([t, f]) => { let x = esc(t).replace(/\n/g, '<br>'); if (f & 1) x = `<b>${x}</b>`; if (f & 2) x = `<i>${x}</i>`; return x; }).join('');
+  return /\n$/.test(runs.map(r => r[0]).join('')) ? h + '<br>' : h;
+}
+// The words box back into runs: bold and italic from the tags or styles the browser used, line breaks from <br> and
+// from the blocks some browsers make for a new line.
+function edWordsRead(root) {
+  const runs = [], add = (t, f) => { if (!t) return; const l = runs[runs.length - 1]; if (l && l[1] === f) l[0] += t; else runs.push([t, f]); };
+  const walk = (n, f) => {
+    for (const c of n.childNodes) {
+      if (c.nodeType === 3) { add(c.nodeValue.replace(/ /g, ' '), f); continue; }
+      if (c.nodeType !== 1) continue;
+      if (c.tagName === 'BR') { add('\n', 0); continue; }
+      let g = f;
+      const st = c.style || {};
+      if (/^(B|STRONG)$/.test(c.tagName) || st.fontWeight === 'bold' || +st.fontWeight >= 600) g |= 1;
+      if (/^(I|EM)$/.test(c.tagName) || st.fontStyle === 'italic') g |= 2;
+      if (/^(DIV|P)$/.test(c.tagName) && runs.length && !/\n$/.test(runs[runs.length - 1][0])) add('\n', 0);
+      walk(c, g);
+    }
+  };
+  walk(root, 0);
+  while (runs.length && /\n$/.test(runs[runs.length - 1][0])) { const l = runs[runs.length - 1]; l[0] = l[0].replace(/\n+$/, ''); if (!l[0]) runs.pop(); }
+  let left = 400;
+  const out = [];
+  for (const [t, f] of runs) { if (left <= 0) break; out.push([t.slice(0, left), f]); left -= t.length; }
+  return { v: out.map(r => r[0]).join(''), rt: out.some(r => r[1]) ? out : null };
+}
+let edWordsRange = null;
 function edWords(id, fresh) {
   const it = edItem(), e = it && (it.ed || []).find(x => x.id === id);
   if (!e || e.t !== 'text' || !ed.els) return;
   if (!fresh) edPush(it);
   ed.words = { id };
-  const w = ed.els.words;
+  const w = ed.els.words, what = e.b ? 'balloon' : 'box';
   w.hidden = false;
-  w.innerHTML = `<div class="edwordsin"><label><span>${e.b ? 'Words in the balloon' : 'Words in the box'}</span><textarea data-f="ed-words" rows="2" maxlength="400" placeholder="Leave it empty for a placeholder">${esc(e.v || '')}</textarea></label><div class="btnrow"><button class="btn small" data-a="ed-words-done">Done</button><button class="btn ghost small" data-a="ed-del">${ICON.trash}Delete it</button></div></div>`;
-  const ta = w.querySelector('textarea');
-  setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (er) {} }, 30);
+  w.innerHTML = `<div class="edwhead"><b>Words in the ${what}</b><span class="edwtools" role="group" aria-label="Bold and italic">
+      <button class="edwbtn" data-a="ed-wbold" aria-pressed="false" aria-label="Bold" title="Bold: makes the words you select bold, or the words you type next (Ctrl or Cmd + B)"><b>B</b></button>
+      <button class="edwbtn" data-a="ed-witalic" aria-pressed="false" aria-label="Italic" title="Italic: slants the words you select, or the words you type next (Ctrl or Cmd + I)"><i>I</i></button></span></div>
+    <div class="edwtext" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Words in the ${what}" data-f="ed-words" data-ph="Type the words. Enter starts a new line." spellcheck="true">${runsHTML(runsOf(e))}</div>
+    <div class="btnrow"><button class="btn small" data-a="ed-words-done" title="Done: close the words box. The words are saved as you type (Escape).">Done</button><button class="btn ghost small" data-a="ed-del" title="Delete this ${what}, words and all. Undo brings it back.">${ICON.trash}Delete it</button></div>`;
+  edWordsRange = null;
+  edWordsPlace();
+  const ta = w.querySelector('.edwtext');
+  setTimeout(() => {
+    try { ta.focus(); const r = document.createRange(); r.selectNodeContents(ta); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (er) {}
+    edWordsPlace();
+  }, 30);
 }
-function edWordsDone() { ed.words = null; if (ed.els) { ed.els.words.hidden = true; ed.els.words.innerHTML = ''; } edTools(); }
+// The words box goes under the balloon, or over it when there's no room below or the iPad's keyboard is in the way.
+function edWordsPlace() {
+  const w = ed.els && ed.els.words, it = edItem(), m = ed.words && it && (it.ed || []).find(x => x.id === ed.words.id);
+  if (!w || w.hidden || !m) return;
+  const st = ed.els.stage.getBoundingClientRect(), z = ed.view.z, gap = 12;
+  const L = ed.view.tx + m.x * z, T = ed.view.ty + m.y * z, R = L + m.w * z, Bt = T + m.h * z;
+  const bw = w.offsetWidth, bh = w.offsetHeight, vv = window.visualViewport;
+  const room = vv ? Math.min(st.height, vv.offsetTop + vv.height - st.top) : st.height;
+  let top = Bt + gap;
+  if (top + bh > room - 8) top = T - gap - bh;
+  if (top < 8) top = clamp(room - bh - 8, 8, Math.max(8, st.height - bh - 8));
+  w.style.left = clamp((L + R) / 2 - bw / 2, 8, Math.max(8, st.width - bw - 8)) + 'px';
+  w.style.top = top + 'px';
+}
+if (window.visualViewport) ['resize', 'scroll'].forEach(t => window.visualViewport.addEventListener(t, () => { if (ui.ed && ed.words) edWordsPlace(); }));
+// B and I work on the words you selected. The buttons keep the selection, since tapping them can take it away.
+function edWordsStyle(cmd) {
+  const t = ed.els && ed.els.words && ed.els.words.querySelector('.edwtext');
+  if (!t) return;
+  t.focus();
+  if (edWordsRange) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(edWordsRange); }
+  try { document.execCommand(cmd); } catch (e) {}
+  edWordsTake(t);
+  edWordsMarks();
+}
+function edWordsMarks() {
+  const w = ed.els && ed.els.words;
+  if (!w || w.hidden) return;
+  const on = c => { try { return document.queryCommandState(c); } catch (e) { return false; } };
+  w.querySelectorAll('[data-a="ed-wbold"], [data-a="ed-witalic"]').forEach(b => { const v = on(b.dataset.a === 'ed-wbold' ? 'bold' : 'italic'); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); });
+}
+document.addEventListener('selectionchange', () => {
+  const t = ed.words && ed.els && ed.els.words && ed.els.words.querySelector('.edwtext'), sel = getSelection();
+  if (!t || !sel.rangeCount || !t.contains(sel.anchorNode)) return;
+  edWordsRange = sel.getRangeAt(0).cloneRange();
+  edWordsMarks();
+});
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.edwtools button')) e.preventDefault(); });
+// What's typed goes into the balloon right away.
+function edWordsTake(el) {
+  const it = edItem(), m = it && ed.words && (it.ed || []).find(x => x.id === ed.words.id);
+  if (!m) return;
+  const r = edWordsRead(el);
+  m.v = r.v;
+  if (r.rt) m.rt = r.rt; else delete m.rt;
+  edWordsFit(m);
+  edSave(); edInk(); edWordsPlace();
+}
+function edWordsDone() { ed.words = null; edWordsRange = null; if (ed.els) { ed.els.words.hidden = true; ed.els.words.innerHTML = ''; } edTools(); }
 function edDelete() {
   const it = edItem();
   if (!it || !ed.sel) return;
@@ -5526,7 +5747,7 @@ function edPenWins() {
   }
 }
 function edDown(e) {
-  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers, .eddesel')) return;
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers, .eddesel, .edwords')) return;
   e.preventDefault();
   const touch = e.pointerType === 'touch';
   if (touch && [...ed.ptrs.values()].some(p => p.type === 'pen')) { ed.palm.add(e.pointerId); return; }
@@ -5626,8 +5847,13 @@ function edRun(id) {
   return false;
 }
 function edKey(e) {
-  const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input, select');
-  if (typing) { if (k === 'Escape' || (k === 'Enter' && !e.shiftKey && e.target.dataset.f === 'ed-words')) { e.preventDefault(); edWordsDone(); } return; }
+  const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input, select, [contenteditable="true"]');
+  if (typing) {
+    if (k === 'Escape') { e.preventDefault(); edWordsDone(); return; }
+    // Enter starts a new line in the words. Done or Escape finishes.
+    if (k === 'Enter' && e.target.closest('.edwtext')) { e.preventDefault(); try { document.execCommand('insertLineBreak'); } catch (er) {} edWordsTake(e.target.closest('.edwtext')); }
+    return;
+  }
   if (!mod && k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
   if (!mod && k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
   if (!mod && k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
@@ -5883,6 +6109,11 @@ const A = {
   'ed-back': () => edOrder(false),
   'ed-words': () => { if (ed.sel) edWords(ed.sel); },
   'ed-words-done': () => edWordsDone(),
+  'ed-wbold': () => edWordsStyle('bold'),
+  'ed-witalic': () => edWordsStyle('italic'),
+  'ed-tsize': el => edTextSet('fs', +el.dataset.v ? Math.round(+el.dataset.v / PT_PER_UNIT * 10) / 10 : 0),
+  'ed-tcolor': el => edTextSet('c', el.dataset.v === PENS[0] ? '' : el.dataset.v),
+  'ed-twhite': () => { const m = edPicked(); edTextSet('nw', m && m.t === 'text' ? !m.nw : !ed.tnw); },
   'ed-del': () => edDelete(),
   'ed-copy': () => edCopy(false),
   'ed-cut': () => edCopy(true),
@@ -5947,11 +6178,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
   if (el.dataset && el.dataset.f === 'cmp-size') { setCmpSize(+el.value / 100, true); return; }
-  if (el.dataset && el.dataset.f === 'ed-words' && ed.words) {
-    const it = edItem(), m = it && (it.ed || []).find(x => x.id === ed.words.id);
-    if (m) { m.v = el.value.slice(0, 400); edSave(); edInk(); }
-    return;
-  }
+  if (el.dataset && el.dataset.f === 'ed-words' && ed.words) { edWordsTake(el); return; }
   if (el.dataset && el.dataset.f === 'cropsize' && ui.crop) {
     const o = cropPic();
     if (!o || !picReady(o.p)) return;
@@ -6195,7 +6422,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>

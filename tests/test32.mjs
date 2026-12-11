@@ -74,9 +74,10 @@ async function drag(page, a, b, steps = 8) {
   ok('U draws a panel box, L a panel line, Shift + W a white box, W a whiteout stroke', ['box', 'line', 'wr', 'wb'].every(t => m.some(x => x.t === t)));
   ok('a nearly upright panel line snaps straight', ln && ln.p[0] === ln.p[2], ln && ln.p);
   await page.keyboard.press('t'); await drag(page, [0.15, 0.6], [0.45, 0.7]);
-  ok('a text box asks for its words', await page.locator('#ed .edwords:not([hidden]) textarea').count() === 1);
+  // Since round six the words box is a small box next to the text, and Enter starts a new line, so Escape finishes.
+  ok('a text box asks for its words', await page.locator('#ed .edwords:not([hidden]) .edwtext[contenteditable="true"]').count() === 1);
   await page.keyboard.type('Hymni wakes up');
-  await page.keyboard.press('Enter'); await W(page);
+  await page.keyboard.press('Escape'); await W(page);
   await page.keyboard.press('Shift+T');
   const tap = await at(page, 0.7, 0.3);
   await page.mouse.click(tap.x, tap.y); await W(page, 200);
