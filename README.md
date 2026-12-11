@@ -964,8 +964,8 @@ as:
   as `o` on `wb`, `wr` and `wpoly`) and a picked pasted piece (`o` on `img`,
   one undo step per slide). Panel boxes and lines take the pen colors
   (`ed.pc`, saved as `c`). Words get Fit and a size slider in points on one
-  line. The eraser has no opacity, since it takes marks off whole.
-  `test64.mjs`.
+  line. The eraser had no opacity then, since it takes marks off whole (phase
+  11 gave it one for pasted pieces). `test64.mjs`.
 - Phase 9, part D (fonts and Settings): the lettering fonts are one dropdown
   (`.fontpick`, `ed.fontOpen`, `ed-fontmenu`) showing the font in use, with
   every name in capitals (CSS `text-transform`) and in its own lettering.
@@ -1057,6 +1057,58 @@ as:
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 11 (her answers to the audit's rows 122 to 127). She said No to taking
+  issues 19 and 20 out (122) and to moving the tracker's saves out of the
+  public repo (123), so both stay as they are. The rest:
+  - Row 124, a dot for changes GitHub doesn't have. A device with sync off
+    remembers when it first changed something (`sync.meta.loose`, set in
+    `looseMark` from `saveNow`). It also reads GitHub's copy from
+    raw.githubusercontent.com (`ghPeek`: once a second after opening, when it
+    comes back on screen at most every five minutes, when it's back online, and
+    when the Sync sheet opens), with no key and no API limit, and keeps when that
+    copy was last changed and the whole thing as `snap()` text (`sync.gh`).
+    `aheadCheck` sets `sync.ahead` (this device has changes GitHub doesn't) and
+    `sync.same` (it matches GitHub exactly). Matching GitHub again, after an Undo
+    say, forgets the loose change. Without GitHub, a remembered loose change
+    still counts. Changes made before this version count when they're newer than
+    GitHub's copy and different from it. The heart gets a yellow dot
+    (`.sloose`, `heartDot`) with sync off and `sync.ahead`, or with a sync
+    problem and changes waiting (`sync.meta.dirty`). While changes only wait a
+    few seconds, the yellow heart says it already. `offSay` writes the words for
+    the heart's hover and hold text (`syncTip`), the Sync sheet and a line at the
+    top of the Sync card (`looseLine`, updated in place by `looseShow` so a key
+    half pasted stays), and the card's badge carries the dot (`syncBadge`).
+    Disconnecting with changes that never went up keeps them loose. Nothing here
+    goes in `progress.json`, so `SCHEMA` stays 20.
+  - Row 125, bigger controls on touch screens: an `@media (pointer:coarse)`
+    block near the end of the styles brings the crumbs, the view switches
+    (Progress bar, Book map, Pages, Panels), each paper's × (with more room
+    around it), the stage switches in Settings, and everything else a sweep on
+    the iPad found under 36 points (the heart, the tabs, issue numbers, the round
+    up and down buttons, the × buttons, chips, the color and background picks and
+    the page screenshot twirl) to 36 or more. Full-width rows and bars and links
+    inside sentences stay as they are. A computer keeps the old sizes.
+  - Row 126, Settings groups that fold: each group is `setgrp(id, names,
+    inner)`, a `.setgrp` holding its heading (a `button.setup-head` with a twirl,
+    `data-a="setgrp-fold"`), a line naming its cards that shows while it's shut
+    (`.setgrp-sum`), and the cards (`.setgrp-in`). They start open, and the
+    device keeps the shut ones in `-setfold`. A shut This device carries a dot
+    for sync trouble or loose changes and its New icon badge (`setgrpBadge`), so
+    nothing that needs her hides in there. View-only devices can fold them too.
+    Section folds now refresh their hover words after a tap, like the groups.
+  - Row 127, a soft eraser in Sketch & Edit: the eraser has an Opacity slider
+    (`ed.eop`, saved with the editor's choices, `data-f="ed-eop"`) before its
+    Size. A stroke it rubs across a pasted piece keeps it as `o` on the stroke in
+    `er`, and only when it's under 1. The page's SVG draws that stroke in the
+    mask at that opacity (`stroke-opacity`, with `color-interpolation="sRGB"`
+    on the mask so browsers agree), and canvases cut it out at that
+    `globalAlpha`, so one stroke at 50% leaves half the piece and two leave a
+    quarter. Pen strokes, lines, boxes, white boxes and balloons still come off
+    whole. Older copies of ThumbThumb drop `o` when they read a board, so a
+    device still on an old copy would sync soft strokes back as full ones; the
+    service worker gets every device the new copy the next time it opens online.
+  - `test70.mjs` covers all four, and test 29 reads the Settings groups
+    inside their new wrappers.
 - Phase 10, part C (row 89, the audit): every tracker screen with her real
   progress, on an iPad sideways and upright, a phone and a computer, plus
   sends, notes, sync and the Home Screen apps. Nothing ran off the screen, cut
@@ -1146,7 +1198,8 @@ In short:
   grouped by color, more numbers in Tracker & Notes, colors for two tab icons,
   versions beside the page name, the page turn question in Flip through,
   touch-ups under the notes, moiré, and a name for the tracker). Phase 10 is a
-  full audit of the tracker and the link between the apps. Each audit round is a
+  full audit of the tracker and the link between the apps, and phase 11 is her
+  answers to it (rows 122 to 127). Each audit round is a
   table in her Claude doc "ThumbThumb audit and cleanup plan"
   (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
   where she answers Yes, No or Later per row. "Send this order" is the remedy

@@ -1884,7 +1884,9 @@ function normEdits(list) {
           const p = (Array.isArray(q && q.p) ? q.p : []).slice(0, 4000).map(v => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, -1, 2) * 1e4) / 1e4 : null)).filter(v => v != null);
           if (p.length % 2) p.pop();
           const sw = q && typeof q.w === 'number' && isFinite(q.w) ? Math.round(clamp(q.w, 0.001, 2) * 1e4) / 1e4 : null;
-          return p.length >= 2 && sw ? { w: sw, p } : null;
+          // o: a soft eraser's stroke only fades the piece, by that much.
+          const so = q && typeof q.o === 'number' && q.o >= 0.05 && q.o < 1 ? Math.round(q.o * 100) / 100 : null;
+          return p.length >= 2 && sw ? (so ? { w: sw, p, o: so } : { w: sw, p }) : null;
         }).filter(Boolean);
         if (er.length) o.er = er;
       }
@@ -2125,8 +2127,8 @@ function edSVG(e, big) {
     if (!picReady(p)) return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="3" stroke-dasharray="10 8"${tf}/>`;
     if (!e.er) return `<image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none"${e.o ? ` opacity="${e.o}"` : ''}${tf}/>`;
     const mid = 'er' + (edSVG.n = (edSVG.n || 0) + 1), at = (u, v) => `${Math.round((e.x + u * e.w) * 10) / 10} ${Math.round((e.y + v * e.h) * 10) / 10}`;
-    const rubs = e.er.map(q => { let d = 'M' + at(q.p[0], q.p[1]); if (q.p.length === 2) d += 'l0.1 0'; for (let i = 2; i < q.p.length; i += 2) d += 'L' + at(q.p[i], q.p[i + 1]); return `<path d="${d}" fill="none" stroke="#000" stroke-width="${Math.round(q.w * e.w * 10) / 10}" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
-    return `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>${rubs}</mask><image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none" mask="url(#${mid})"${tf}/>`;
+    const rubs = e.er.map(q => { let d = 'M' + at(q.p[0], q.p[1]); if (q.p.length === 2) d += 'l0.1 0'; for (let i = 2; i < q.p.length; i += 2) d += 'L' + at(q.p[i], q.p[i + 1]); return `<path d="${d}" fill="none" stroke="#000"${q.o ? ` stroke-opacity="${q.o}"` : ''} stroke-width="${Math.round(q.w * e.w * 10) / 10}" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+    return `<mask id="${mid}" maskUnits="userSpaceOnUse" color-interpolation="sRGB" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>${rubs}</mask><image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none" mask="url(#${mid})"${tf}/>`;
   }
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${e.c || INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${e.c || INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
@@ -5512,10 +5514,10 @@ const ed = (() => {
   const px = {};
   if (o.px && typeof o.px === 'object') Object.keys(SIZE_RANGE).forEach(k => { const v = +o.px[k]; if (v >= SIZE_RANGE[k][0] && v <= SIZE_RANGE[k][1]) px[k] = Math.round(v); });
   const opac = [0, 1, 2].includes(o.opac) ? o.opac : 0, frac = v => (typeof v === 'number' && v >= 0.1 && v <= 1 ? Math.round(v * 100) / 100 : null);
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, px, op: frac(o.op) || [1, 0.6, 0.3][opac], wop: frac(o.wop) || 1, pc: PENS.includes(o.pc) ? o.pc : PENS[0], opac, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', layersOpen: false, sheet: '',
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, px, op: frac(o.op) || [1, 0.6, 0.3][opac], wop: frac(o.wop) || 1, eop: frac(o.eop) || 1, pc: PENS.includes(o.pc) ? o.pc : PENS[0], opac, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.rr ? ed.rr.prevTool : ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.rr ? ed.rr.prevTool : ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, eop: ed.eop, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -5735,7 +5737,7 @@ function edTools() {
   let html = '';
   const HINTS = {
     pen: 'Draws in the color and size you pick.',
-    eraser: 'Rubs out what you start on, never the picture. Starting on a pasted piece rubs out just that part of it.',
+    eraser: 'Rubs out what you start on, never the picture. Starting on a pasted piece rubs out just that part of it, or fades it when Opacity is under 100%.',
     wb: 'Paints white over the picture and the drawing.',
     wr: 'Drag a box to cover a spot with white.',
     box: 'Drag to draw a panel border.',
@@ -5757,6 +5759,7 @@ function edTools() {
   if (ed.tool === 'pen') html += edSlideHTML('op', 'Opacity', Math.round(ed.op * 100), 10, 100, 5, '%', 'How solid the pen is. 100% is solid, and lower lets the picture show through, good for rough sketching under the final lines.');
   if (ed.tool === 'wb' || ed.tool === 'wr') html += edSlideHTML('wop', 'Opacity', Math.round(ed.wop * 100), 10, 100, 5, '%', 'How solid the whiteout is. 100% covers completely, and lower lets what is under it show through, like a thin coat.');
   if (ed.tool === 'box' || ed.tool === 'line') html += `<div class="swatches" role="group" aria-label="Panel color">${PENS.map((c, i) => `<button class="swatch${ed.pc === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-pcolor" data-v="${c}" aria-label="${COLOR_NAMES[i]} panels" aria-pressed="${ed.pc === c}" title="${esc(`Draw panel borders and lines in ${COLOR_NAMES[i].toLowerCase()}`)}"></button>`).join('')}</div>`;
+  if (ed.tool === 'eraser') html += edSlideHTML('eop', 'Opacity', Math.round(ed.eop * 100), 10, 100, 5, '%', 'How much the eraser takes off a pasted piece. 100% rubs it out all the way, and lower fades it, a little more with each stroke. Pen strokes, lines, boxes and balloons still come off whole.');
   if (SIZES[ed.tool]) html += edSlideHTML('px', 'Size', edSize(ed.tool), SIZE_RANGE[ed.tool][0], SIZE_RANGE[ed.tool][1], 1, '', `How big the ${SIZE_WHAT[ed.tool]} is. Slide to change it, and a small window shows the size as you go. [ and ] step through three sizes.`);
   const areaIn = ed.area && ed.area.closed;
   const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
@@ -5899,6 +5902,7 @@ function edSlide(el, done) {
   if (k === 'px' && SIZES[ed.tool]) { ed.px[ed.tool] = v; const pre = SIZES[ed.tool]; ed.sizes[ed.tool] = pre.reduce((b, x, i) => (Math.abs(x - v) < Math.abs(pre[b] - v) ? i : b), 0); if (!done) edSizeWin(el); }
   else if (k === 'op') { ed.op = v / 100; ed.opac = v >= 80 ? 0 : v >= 45 ? 1 : 2; }
   else if (k === 'wop') ed.wop = v / 100;
+  else if (k === 'eop') ed.eop = v / 100;
   else if ((k === 'iop' && m && m.t === 'img') || (k === 'tpt' && m && m.t === 'text')) {
     if (!ed.sliding) { edPush(it); ed.sliding = true; }
     if (k === 'iop') { if (v >= 100) delete m.o; else m.o = v / 100; }
@@ -6336,7 +6340,7 @@ function edErase(it, x, y, sx, sy) {
       // A pasted piece rubs out where the eraser goes, as strokes across the piece that move and size with it.
       const pc = list[k], l = imgLocal(pc, x, y), u = Math.round((l.x / pc.w + 0.5) * 1e4) / 1e4, v = Math.round((l.y / pc.h + 0.5) * 1e4) / 1e4;
       let q = a.rubs.get(pc.id);
-      if (!q) { q = { w: Math.round(r * 2 / pc.w * 1e4) / 1e4, p: [u, v] }; a.rubs.set(pc.id, q); list[k] = Object.assign({}, pc, { er: (pc.er || []).concat([q]) }); a.hit++; edInk(); }
+      if (!q) { q = { w: Math.round(r * 2 / pc.w * 1e4) / 1e4, p: [u, v] }; if (ed.eop < 1) q.o = ed.eop; a.rubs.set(pc.id, q); list[k] = Object.assign({}, pc, { er: (pc.er || []).concat([q]) }); a.hit++; edInk(); }
       else {
         const n = q.p.length, du = (u - q.p[n - 2]) * pc.w, dv = (v - q.p[n - 1]) * pc.h;
         if (Math.hypot(du, dv) >= r / 3 && q.p.length < 3998) { q.p.push(u, v); edInk(); }
@@ -6618,7 +6622,7 @@ async function drawMark(g, e) {
           o.drawImage(im, 0, 0, W, H);
           o.globalCompositeOperation = 'destination-out'; o.lineCap = 'round'; o.lineJoin = 'round'; o.strokeStyle = '#000';
           for (const q of e.er) {
-            o.lineWidth = q.w * W; o.beginPath(); o.moveTo(q.p[0] * W, q.p[1] * H);
+            o.globalAlpha = q.o || 1; o.lineWidth = q.w * W; o.beginPath(); o.moveTo(q.p[0] * W, q.p[1] * H);
             if (q.p.length === 2) o.lineTo(q.p[0] * W + 0.1, q.p[1] * H);
             for (let i = 2; i < q.p.length; i += 2) o.lineTo(q.p[i] * W, q.p[i + 1] * H);
             o.stroke();
@@ -7809,7 +7813,7 @@ document.addEventListener('input', e => {
   if (el.dataset && el.dataset.f === 'ed-words' && ed.words) { edWordsTake(el); return; }
   if (el.dataset && el.dataset.f === 'tnote') { noteEdit(el.dataset.p, el.value); return; }
   if (el.dataset && el.dataset.f === 'pcalc') { pcalcShow(el); return; }
-  if (el.dataset && /^ed-(px|op|wop|iop|tpt)$/.test(el.dataset.f || '')) { edSlide(el, false); return; }
+  if (el.dataset && /^ed-(px|op|wop|eop|iop|tpt)$/.test(el.dataset.f || '')) { edSlide(el, false); return; }
   if (el.dataset && el.dataset.f === 'print-text' && ['ttitle', 'tauthors', 'tdraft'].includes(el.dataset.k)) { printOpts[el.dataset.k] = el.value.slice(0, 120); printSave(); return; }
   if (el.dataset && (el.dataset.f === 'guide-safe' || el.dataset.f === 'guide-bleed') && B) {
     const v = parseFloat(el.value), k = el.dataset.f === 'guide-safe' ? 'safe' : 'bleed';
@@ -7834,7 +7838,7 @@ document.addEventListener('change', e => {
     renderSet(); toast(`Sync calls this device ${deviceName()} now`);
     return;
   }
-  if (el.dataset && /^ed-(px|op|wop|iop|tpt)$/.test(el.dataset.f || '')) { edSlide(el, true); return; }
+  if (el.dataset && /^ed-(px|op|wop|eop|iop|tpt)$/.test(el.dataset.f || '')) { edSlide(el, true); return; }
   if (el.id === 'openfile') { const f = el.files && el.files[0]; if (f) fileOpen(f); return; }
   if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
   if (el.id === 'logofile') { if (el.files && el.files[0]) takeLogo(el.files[0]); return; }
