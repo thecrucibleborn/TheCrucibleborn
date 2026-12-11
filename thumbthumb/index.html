@@ -40,6 +40,8 @@ html[data-look="yellow"]{--hdr-c:#ffe55c;--bg-c:#eef7ff;--pc:rgba(71,178,240,.17
 html[data-pat="dots"]{--bg-img:radial-gradient(var(--pc) 2px,transparent 2.6px);--bg-size:22px 22px;--hdr-img:radial-gradient(var(--hpc) 1.6px,transparent 2px);--hdr-size:14px 14px}
 html[data-pat="grid"]{--bg-img:linear-gradient(var(--pc) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pc) 1.5px,transparent 1.5px);--bg-size:28px 28px;--hdr-img:linear-gradient(var(--hpc) 1px,transparent 1px),linear-gradient(90deg,var(--hpc) 1px,transparent 1px);--hdr-size:16px 16px}
 html[data-pat="plain"]{--bg-img:none;--hdr-img:none}
+html[data-pat="white"]{--bg-img:none;--hdr-img:none}
+html[data-pat="white"] body,html[data-pat="white"] .edstage,html[data-pat="white"] .edstage.marked,html[data-pat="white"] .edstage.marked.maybe{background-color:#fff}
 .looks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;font-size:14px;font-weight:650}
 .looks>span{min-width:92px}
 .looks button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
@@ -312,6 +314,22 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .edgap{flex:1}
 .edstage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size)}
 .edstage.panning{cursor:grab}
+.edhidden{position:absolute;left:0;right:0;top:10px;z-index:5;margin:0 auto;width:max-content;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);padding:4px 5px 4px 12px;font-size:14px;font-weight:600;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
+.edhidden[hidden]{display:none}
+.edhidden span{min-width:0}
+.edhidden .tbtn{flex:none;padding:3px 10px;font-size:13.5px;box-shadow:none}
+@media (max-width:699px){.edhidden{top:auto;bottom:62px}}
+.edzoom .tbtn[aria-pressed="true"]{background:var(--yellowpale)}
+.lbtn.lgap{visibility:hidden}
+.lbtn.lclr.off{opacity:.35}
+.cropguides{margin:10px 0 4px}
+.cropguides>summary{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;font-size:14px;font-weight:650;background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer;list-style:none}
+.cropguides>summary::-webkit-details-marker{display:none}
+.cropguides[open]>summary{background:var(--yellowpale)}
+.guideset{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin:10px 0 4px}
+.guideset label{font-size:14.5px;font-weight:600}
+.guideset small{display:block;font-size:12.5px;font-weight:400;color:var(--ink2)}
+.guideset input{width:86px;padding:6px 8px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
 .edpage{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--c,#fff);box-shadow:0 0 0 2.5px var(--ink),8px 10px 0 rgba(61,43,86,.22);border-radius:3px}
 .edpage .art{position:absolute;inset:0;display:flex;overflow:hidden}
 .edpage .art .half{position:relative;flex:1;min-width:0;overflow:hidden}
@@ -789,7 +807,7 @@ span.linkchain{cursor:default}
   .edside .edtool{min-width:0;padding:6px 4px 5px}
   .edside .edopts{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;min-height:0;margin-top:0}
   .edside .edopts:empty{display:none}
-  .edright{width:204px;border-right:0;border-left:var(--b);overflow:hidden}
+  .edright{width:240px;border-right:0;border-left:var(--b);overflow:hidden}
   .edright .edopts2{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:-4px -6px 0;padding:4px 6px 4px}
   .edright .edbox{flex:none;margin-top:auto}
   .edside .wmodes{grid-template-columns:repeat(2,1fr)}
@@ -1164,6 +1182,15 @@ const normLinks = l => { const seen = new Set(); return (Array.isArray(l) ? l : 
 const normBin = l => (Array.isArray(l) ? l : []).filter(x => x && x.it && typeof x.it === 'object').slice(0, 40).map(x => ({ it: normItems([x.it])[0], at: Math.max(0, Math.round(+x.at || 0)), t: +x.t || 0 })).filter(x => x.it);
 // A board shows one layout. Its other layouts wait in lays, each with its own pages, order and stars. The crops,
 // colors and switches belong to the whole board.
+// Guides for Sketch & Edit, in inches from the trim (the page's edge): the safe area inside it and the bleed outside
+// it. A board with none set uses these.
+const GUIDES = { safe: 0.25, bleed: 0.125 }, UNITS_PER_IN = 1000 / 6.625;
+function normGuides(g) {
+  if (!g || typeof g !== 'object') return undefined;
+  const n = (v, hi) => (typeof v === 'number' && isFinite(v) && v >= 0 && v <= hi ? Math.round(v * 1000) / 1000 : null), safe = n(g.safe, 2), bleed = n(g.bleed, 1);
+  return safe == null && bleed == null ? undefined : { safe: safe == null ? GUIDES.safe : safe, bleed: bleed == null ? GUIDES.bleed : bleed };
+}
+const guidesNow = () => Object.assign({}, GUIDES, (B && B.guides) || {});
 function normBoard(b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.items)) return null;
   const cr = b.crops && typeof b.crops === 'object' ? b.crops : {}, box = c => { const k = okCrop(c); return k && k !== 'all' ? k : null; };
@@ -1175,7 +1202,7 @@ function normBoard(b) {
     lids.add(id);
     return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed), sid: okId(l.sid) || '' };
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), bigMoved: b.bigMoved ? 1 : 0, lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), bigMoved: b.bigMoved ? 1 : 0, lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, guides: normGuides(b.guides), showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 // The tracker took in a send: new tracker pages get their board pages, and each page remembers what it sent. The
@@ -2078,6 +2105,13 @@ function renderCrop() {
         <button class="btn small" data-a="crop-center" title="${esc(cropAxis === 'x' ? 'Put the box back in the middle, side to side. It stays at the same height.' : cropAxis === 'y' ? 'Put the box back in the middle, up and down. It stays where it is side to side.' : 'Put the box back in the middle of the picture')}">${ICON.target}${cropAxis === 'x' ? 'Center it side to side' : cropAxis === 'y' ? 'Center it up and down' : 'Center it'}</button></div>
       <p class="fine">${esc(uses)} The box keeps the shape of ${spreadArt ? 'two trimmed pages side by side' : 'your trimmed page'}. Drag it onto the crop line, and use the round handle or the slider to size it. Holding Shift while you drag keeps it to one way.</p>
       ${own && own !== 'all' && shared ? `<div class="btnrow center"><button class="btn ghost small" data-a="crop-shared" title="${esc(`Take ${low}'s own crop off, so it uses the crop every ${kind} shares again`)}">Go back to the crop every ${esc(kind)} shares</button></div>` : ''}
+      <details class="cropguides"><summary title="Set how big the guides in Sketch &amp; Edit are: the safe area inside the trim and the bleed outside it">Guides for Sketch &amp; Edit</summary>
+        <div class="guideset">
+          <label for="g-safe">Safe area<small>Inches inside the trim. Keep words and faces in here.</small></label><input id="g-safe" type="number" inputmode="decimal" min="0" max="2" step="0.0625" value="${guidesNow().safe}" data-f="guide-safe" title="How far inside the trim the safe area starts, in inches. Sketch &amp; Edit shows it in blue.">
+          <label for="g-bleed">Bleed<small>Inches past the trim that print and get cut off.</small></label><input id="g-bleed" type="number" inputmode="decimal" min="0" max="1" step="0.0625" value="${guidesNow().bleed}" data-f="guide-bleed" title="How far past the trim the bleed goes, in inches. Sketch &amp; Edit shows it in pink.">
+        </div>
+        <p class="fine">The page's edge is the trim. Every page on this board shares these sizes. Turn the guides on and off with the guides button by the zoom buttons in Sketch &amp; Edit. A spread also gets a line where its two pages meet.</p>
+      </details>
       <div class="cropapply">
         <div class="cropuse"><span>Use this crop on</span><div class="seg" role="radiogroup" aria-label="Which pages get this crop">
           <button role="radio" data-a="crop-mode" data-v="all" class="${cr.mode === 'all' ? 'on' : ''}" aria-checked="${cr.mode === 'all'}" title="${esc(`Every ${kind} on the board shares one crop. Changing it here changes all of them${ownOthers ? `, except the ${ownOthers} ${plural(ownOthers, 'page')} with ${ownOthers === 1 ? 'its' : 'their'} own crop` : ''}.`)}">Every ${esc(kind)}</button>
@@ -3754,7 +3788,7 @@ function renderSet() {
       </section>
       <section class="card"><h3>Colors</h3>
         <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="Use the ${name.toLowerCase()} colors for ThumbThumb's top bar and buttons on this device"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
-        <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${id === 'plain' ? 'No pattern behind the board or around the page in the editor, on this device' : `Put ${name.toLowerCase()} behind the board and around the page in the editor, on this device`}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${id === 'dots' ? '8px 8px' : id === 'grid' ? '7px 7px' : 'auto'}"></i>${name}</button>`).join('')}</div>
+        <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${id === 'white' ? 'Plain white behind the board and around the page in Sketch & Edit, with no pattern or color, on this device. A marked page keeps its colored frame in Sketch & Edit.' : id === 'plain' ? 'No pattern behind the board or around the page in the editor, on this device' : `Put ${name.toLowerCase()} behind the board and around the page in the editor, on this device`}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${id === 'dots' ? '8px 8px' : id === 'grid' ? '7px 7px' : 'auto'}${id === 'plain' ? ';background-color:var(--bg-c)' : ''}"></i>${name}</button>`).join('')}</div>
         <p class="fine">The editor uses the same background around the page.</p>
       </section>
       ${syncSetHTML()}
@@ -4009,8 +4043,8 @@ function closeOver() {
 }
 let filePics = true;
 const LOOKS = [['blue', 'Blue', '#8fd6ff'], ['mint', 'Mint', '#8fe3bb'], ['lilac', 'Lilac', '#c9b6f2'], ['pink', 'Pink', '#ff8fc1'], ['yellow', 'Yellow', '#ffe55c']];
-const PATS = [['lines', 'Diagonal lines'], ['dots', 'Dots'], ['grid', 'Graph paper'], ['plain', 'Plain']];
-const PAT_PREVIEW = { lines: 'repeating-linear-gradient(135deg,#3d2b56 0 1.5px,transparent 1.5px 5px)', dots: 'radial-gradient(#3d2b56 1.2px,transparent 1.6px)', grid: 'linear-gradient(#3d2b56 1px,transparent 1px),linear-gradient(90deg,#3d2b56 1px,transparent 1px)', plain: 'none' };
+const PATS = [['lines', 'Diagonal lines'], ['dots', 'Dots'], ['grid', 'Graph paper'], ['plain', 'Plain'], ['white', 'White']];
+const PAT_PREVIEW = { lines: 'repeating-linear-gradient(135deg,#3d2b56 0 1.5px,transparent 1.5px 5px)', dots: 'radial-gradient(#3d2b56 1.2px,transparent 1.6px)', grid: 'linear-gradient(#3d2b56 1px,transparent 1px),linear-gradient(90deg,#3d2b56 1px,transparent 1px)', plain: 'none', white: 'none' };
 const look = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('thumbthumb-look') || '{}') || {}; } catch (e) {} return { look: LOOKS.some(l => l[0] === o.look) ? o.look : 'blue', pat: PATS.some(x => x[0] === o.pat) ? o.pat : 'lines' }; })();
 function saveLook() { try { localStorage.setItem('thumbthumb-look', JSON.stringify(look)); } catch (e) {} applyLook(); render(); }
 function applyLook() {
@@ -4375,7 +4409,7 @@ async function fileOpen(file) {
   }
   const before = snapFull();
   B.items = b.items; B.cut = b.cut; B.crops = b.crops; B.turns = b.turns; B.links = b.links; B.bin = b.bin; B.fixed = b.fixed || {}; B.lays = b.lays; B.ln = b.ln; B.lid = b.lid;
-  B.showCover = b.showCover; B.showInserts = b.showInserts; B.opens = b.opens; B.showExtras = b.showExtras; B.zoom = b.zoom;
+  B.showCover = b.showCover; B.showInserts = b.showInserts; B.opens = b.opens; B.showExtras = b.showExtras; B.zoom = b.zoom; B.guides = b.guides;
   histBy.clear();
   hist.undo.push(before);
   if (hist.undo.length > 100) hist.undo.shift();
@@ -4619,6 +4653,8 @@ const edIcon = {
   move: svg(`<path d="M13 8l22 14-10 2 6 12-5 2-6-12-7 7Z" fill="#fff" ${SW}/>`),
   hand: svg(`<path d="M16 26V12a3 3 0 0 1 6 0v10V9a3 3 0 0 1 6 0v13V11a3 3 0 0 1 6 0v15c0 9-5 14-12 14-5 0-8-2-11-7l-5-8a3 3 0 0 1 5-3l5 6" fill="#fff" ${sw(2.4)}/>`),
   fit: line('M9 17V9h8M31 9h8v8M39 31v8h-8M17 39H9v-8'),
+  trash: svg(`<path d="M15 16h18l-2 22H17Z" fill="#fff" ${sw(2.8)}/><path d="M11 16h26M20 16v-4h8v4" fill="none" ${sw(2.8)}/><path d="M21 21v12M27 21v12" ${sw(2.4)}/>`),
+  guides: svg(`<rect x="8" y="6" width="32" height="36" rx="2" fill="#fff" ${SW}/><rect x="14" y="12" width="20" height="24" fill="none" stroke="#2f86e8" stroke-width="2.6" stroke-dasharray="4 3"/>`),
   sel: svg(`<rect x="8" y="10" width="32" height="28" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-dasharray="5 4"/>`),
   lasso: svg(`<path d="M10 14 30 8l10 14-8 16-20-4Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="5 4"/><circle cx="10" cy="14" r="3" fill="#ff5ca8" ${sw(2)}/><circle cx="30" cy="8" r="3" fill="#ff5ca8" ${sw(2)}/><circle cx="40" cy="22" r="3" fill="#ff5ca8" ${sw(2)}/>`),
   cut: svg(`<circle cx="14" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><circle cx="34" cy="34" r="5.5" fill="#fff" ${sw(2.6)}/><path d="M18 30 34 9M30 30 14 9" ${sw(2.6)}/>`),
@@ -4685,8 +4721,9 @@ function edBuild() {
     <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
       <div class="edwords" hidden role="dialog" aria-label="The words"></div>
+      <div class="edhidden" hidden role="status"></div>
       <button class="eddesel" data-a="ed-unselect" hidden title="${esc(`Deselect (Escape${keysSay('desel') ? `, or ${keysSay('desel')}` : ''}): let go of what's picked. Anything you moved stays where it is.`)}">${ICON.close}Deselect</button>
-      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${inKeys('zout')}. Pinching with two fingers works too.`)}">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${inKeys('zin')}. Pinching with two fingers works too.`)}">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}`)}">${edIcon.fit}</button></div></div>
+      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${inKeys('zout')}. Pinching with two fingers works too.`)}">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${inKeys('zin')}. Pinching with two fingers works too.`)}">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}`)}">${edIcon.fit}</button>${edGuidesBtn()}</div></div>
     ${right}</div>
     <div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
@@ -4815,6 +4852,13 @@ function edLayers() {
   const el = ed.els && ed.els.layers, it = edItem();
   document.querySelectorAll('#ed [data-a="ed-layers"]').forEach(b => { b.classList.toggle('on', !!ed.layersOpen); b.setAttribute('aria-pressed', !!ed.layersOpen); const d = b.querySelector('.ldot'); if (d) d.hidden = !(edLay.lock.size || edLay.hide.size); });
   if (ed.els) ed.els.stage.classList.toggle('nopic', edLay.hide.has('pic'));
+  // Hidden layers stay hidden on every page, so the page says which ones are, with a way to show them again.
+  const hb = ed.els && ed.els.stage.querySelector('.edhidden');
+  if (hb) {
+    const names = LAYERS.filter(l => edLay.hide.has(l[0])).map(l => l[1].toLowerCase());
+    hb.hidden = !names.length;
+    hb.innerHTML = names.length ? `<span>Hidden on every page: ${esc(andJoin(names))}</span><button class="tbtn" data-a="ed-lay-showall" title="${esc(`Show ${andJoin(names)} again, on every page. Layers can hide ${names.length > 1 ? 'them' : 'it'} again.`)}">Show ${names.length > 1 ? 'them' : 'it'}</button>` : '';
+  }
   const list = ed.els && ed.els.laylist;
   if (!it || (!el && !list)) return;
   if (!list) { el.hidden = !ed.layersOpen; if (!ed.layersOpen) { el.innerHTML = ''; return; } }
@@ -4824,14 +4868,20 @@ function edLayers() {
   const hasPic = !!(it.pic || it.pic2);
   const rows = LAYERS.map(([k, name, what]) => {
     const hid = edLay.hide.has(k), lk = edLay.lock.has(k), count = list ? (k === 'pic' ? (hasPic ? 'On this page' : 'No picture') : n[k] ? `${n[k]} on the page` : 'None yet') : k === 'pic' ? (hasPic ? 'On this page' : 'No picture on this page') : n[k] ? `${n[k]} on this page` : 'None on this page';
+    const why = k === 'pic' ? '' : edClearWhy(k, n[k] || 0), lower = name.toLowerCase();
     return `<li class="${hid ? 'hid' : ''}${lk ? ' locked' : ''}"><span class="lname"><b>${name}</b><small>${count}</small></span>
       <button class="lbtn${hid ? ' on' : ''}" data-a="ed-lay-hide" data-v="${k}" aria-pressed="${hid}" aria-label="${hid ? 'Show' : 'Hide'} ${esc(name.toLowerCase())}" title="${esc(hid ? `${name} is hidden here. Tap to show it again.` : `Hide ${what} while you work here. The board and the tracker still show them.`)}">${hid ? edIcon.eyeoff : edIcon.eye}</button>
-      <button class="lbtn${lk ? ' on' : ''}" data-a="ed-lay-lock" data-v="${k}" aria-pressed="${lk}" aria-label="${lk ? 'Unlock' : 'Lock'} ${esc(name.toLowerCase())}" title="${esc(lk ? `${name} is locked. Tap to unlock it.` : k === 'pic' ? 'Lock the picture, so moving a shape you picked leaves the picture where it is.' : `Lock ${what}, so they can't be picked, moved or rubbed out, and new ones can't be added until you unlock them.`)}">${lk ? edIcon.lock : edIcon.unlock}</button></li>`;
+      <button class="lbtn${lk ? ' on' : ''}" data-a="ed-lay-lock" data-v="${k}" aria-pressed="${lk}" aria-label="${lk ? 'Unlock' : 'Lock'} ${esc(name.toLowerCase())}" title="${esc(lk ? `${name} is locked. Tap to unlock it.` : k === 'pic' ? 'Lock the picture, so moving a shape you picked leaves the picture where it is.' : `Lock ${what}, so they can't be picked, moved or rubbed out, and new ones can't be added until you unlock them.`)}">${lk ? edIcon.lock : edIcon.unlock}</button>${k === 'pic' ? '<span class="lbtn lgap" aria-hidden="true"></span>' : `<button class="lbtn lclr${why ? ' off' : ''}" data-a="ed-lay-clear" data-v="${k}"${why ? ' aria-disabled="true"' : ''} aria-label="Clear ${esc(lower)} off this page" title="${esc(why ? `Clear ${lower} takes all ${what} off this page at once. ${why}` : `Clear ${lower}: takes all ${what} off this page at once, ${n[k]} ${n[k] === 1 ? 'mark' : 'marks'} in all. Undo brings ${n[k] === 1 ? 'it' : 'them'} back.`)}">${edIcon.trash}</button>`}</li>`;
   }).join('');
   if (list) { list.innerHTML = rows; return; }
   el.innerHTML = `<div class="edlhead"><b>Layers</b><button class="x" data-a="ed-layers" aria-label="Close the layers" title="Close the layers. What you locked or hid stays that way.">${ICON.close}</button></div>
     <p class="fine">A lock keeps a kind of mark from being picked, moved or rubbed out. Hide takes it out of view here only. These are kinds of marks, not a stack: To the front and To the back change what sits on top.</p>
     <ul>${rows}</ul>`;
+}
+// Why Clear can't take a kind of mark off the page right now, or nothing when it can.
+function edClearWhy(k, n) {
+  const name = layerName(k), what = (LAYERS.find(l => l[0] === k) || [])[2] || 'marks';
+  return !n ? `There are no ${what} on this page.` : edLay.hide.has(k) ? `${name} is hidden. Show it first, so you can see what goes.` : edLay.lock.has(k) ? `${name} is locked. Unlock it first to clear it.` : '';
 }
 // Adding a mark of a kind that's locked doesn't happen. Adding one that's hidden shows that kind again first.
 function edCanAdd(k) {
@@ -4899,6 +4949,20 @@ function edHandles(e) {
   if (e.t === 'pen' || e.t === 'wb' || e.t === 'wpoly') { const b = edBounds(e); return [{ k: 'br', x: b.x + b.w, y: b.y + b.h }, { k: 'tl', x: b.x, y: b.y }]; }
   return [];
 }
+// The guides: the safe area inside the trim in blue, the bleed outside it in pink, and on a spread a purple line where
+// the two pages meet. Each device turns them on for itself.
+const edGuidesOn = () => lsGet('thumbthumb-guides') === '1';
+const edGuidesTip = on => (on ? 'Hide the guides. They show the safe area inside the trim in blue, the bleed outside it in pink, and on a spread the line where the two pages meet.' : 'Show the guides: the safe area inside the trim in blue, the bleed outside it in pink, and on a spread the line where the two pages meet. Set how big they are in Crop.');
+const edGuidesBtn = () => { const on = edGuidesOn(); return `<button class="tbtn icon" data-a="ed-guides" aria-pressed="${on}" aria-label="${on ? 'Hide' : 'Show'} the guides" title="${esc(edGuidesTip(on))}">${edIcon.guides}</button>`; };
+function edGuidesSVG(it) {
+  if (!edGuidesOn()) return '';
+  const g = guidesNow(), W = edW(it), sf = g.safe * UNITS_PER_IN, bl = g.bleed * UNITS_PER_IN, ve = 'vector-effect="non-scaling-stroke" fill="none"';
+  let out = '';
+  if (bl > 0) out += `<rect x="${-bl}" y="${-bl}" width="${W + bl * 2}" height="${PAGE_H + bl * 2}" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="8 6" ${ve}/>`;
+  if (sf > 0) (it.span === 2 ? [0, PAGE_W] : [0]).forEach(x0 => { out += `<rect x="${x0 + sf}" y="${sf}" width="${Math.max(0, PAGE_W - sf * 2)}" height="${Math.max(0, PAGE_H - sf * 2)}" stroke="#2f86e8" stroke-width="1.5" stroke-dasharray="8 6" ${ve}/>`; });
+  if (it.span === 2) out += `<line x1="${PAGE_W}" y1="${-bl}" x2="${PAGE_W}" y2="${PAGE_H + bl}" stroke="#8a4fd8" stroke-width="2" ${ve}/>`;
+  return `<g class="guides" pointer-events="none">${out}</g>`;
+}
 function edInk(preview) {
   const it = edItem();
   if (!it || !ed.els) return;
@@ -4912,7 +4976,10 @@ function edInk(preview) {
     } else extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
     extra += hs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="${h.rot ? '#fff' : '#ff4fa3'}" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
   }
-  ed.els.ink.innerHTML = list.filter(e => !markHidden(e)).map(e => edSVG(e, true)).join('') + (preview || '') + extra + edAreaSVG();
+  // Marks show in full on the page. Whatever hangs off its edge fades to gray, since it won't print.
+  const W = edW(it), shown = list.filter(e => !markHidden(e)), off = shown.filter(e => { const b = edBounds(e); return b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > PAGE_H; });
+  const defs = `<defs><clipPath id="edon"><rect x="0" y="0" width="${W}" height="${PAGE_H}"/></clipPath>${off.length ? `<clipPath id="edoff"><path clip-rule="evenodd" d="M-9000 -9000H${W + 9000}V${PAGE_H + 9000}H-9000Z M0 0V${PAGE_H}H${W}V0Z"/></clipPath><filter id="edgray"><feColorMatrix type="saturate" values="0"/></filter>` : ''}</defs>`;
+  ed.els.ink.innerHTML = defs + (off.length ? `<g class="offpage" clip-path="url(#edoff)" filter="url(#edgray)" opacity=".35">${off.map(e => edSVG(e, true)).join('')}</g>` : '') + `<g clip-path="url(#edon)">${shown.map(e => edSVG(e, true)).join('')}</g>` + edGuidesSVG(it) + (preview || '') + extra + edAreaSVG();
 }
 function edSave() { save(); if (ed.layersOpen || (ed.els && ed.els.laylist)) edLayers(); }
 // One step back in the editor: the page's whole list before the change.
@@ -5807,7 +5874,7 @@ function edPenWins() {
   }
 }
 function edDown(e) {
-  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers, .eddesel, .edwords')) return;
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers, .eddesel, .edwords, .edhidden')) return;
   e.preventDefault();
   const touch = e.pointerType === 'touch';
   if (touch && [...ed.ptrs.values()].some(p => p.type === 'pen')) { ed.palm.add(e.pointerId); return; }
@@ -6151,6 +6218,25 @@ const A = {
     edLayers(); edInk(); edTools();
     toast(on ? `${layerName(k)} is hidden here. The board still shows it.` : `${layerName(k)} shows again.`);
   },
+  'ed-lay-showall': () => { edLay.hide.clear(); edLaySave(); edLayers(); edInk(); edTools(); toast('Every layer shows again.'); },
+  'ed-lay-clear': el => {
+    const k = el.dataset.v, it = edItem();
+    if (!it || k === 'pic' || !LAYERS.some(l => l[0] === k)) return;
+    const list = it.ed || [], keep = list.filter(m => layerOf(m) !== k), n = list.length - keep.length, why = edClearWhy(k, n);
+    if (why) { toast(why); return; }
+    if (k === 'words' && ed.words) edWordsDone();
+    edEndAct(true); edPush(it);
+    if (keep.length) it.ed = keep; else delete it.ed;
+    ed.sel = null; ed.area = null;
+    edSave(); edLayers(); edInk(); edTools();
+    toast(`Cleared ${layerName(k).toLowerCase()} off this page: ${n} ${n === 1 ? 'mark' : 'marks'}. Undo brings ${n === 1 ? 'it' : 'them'} back.`);
+  },
+  'ed-guides': () => {
+    const on = !edGuidesOn();
+    lsSet('thumbthumb-guides', on ? '1' : '0');
+    document.querySelectorAll('#ed [data-a="ed-guides"]').forEach(b => { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${on ? 'Hide' : 'Show'} the guides`); b.title = edGuidesTip(on); });
+    edInk(); toast(on ? 'Guides are showing. Set how big they are in Crop.' : 'Guides are hidden.');
+  },
   'ed-lay-lock': el => {
     const k = el.dataset.v;
     if (!LAYERS.some(l => l[0] === k)) return;
@@ -6240,6 +6326,13 @@ document.addEventListener('input', e => {
   if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
   if (el.dataset && el.dataset.f === 'cmp-size') { setCmpSize(+el.value / 100, true); return; }
   if (el.dataset && el.dataset.f === 'ed-words' && ed.words) { edWordsTake(el); return; }
+  if (el.dataset && (el.dataset.f === 'guide-safe' || el.dataset.f === 'guide-bleed') && B) {
+    const v = parseFloat(el.value), k = el.dataset.f === 'guide-safe' ? 'safe' : 'bleed';
+    if (!isFinite(v) || v < 0 || v > (k === 'safe' ? 2 : 1)) return;
+    B.guides = Object.assign(guidesNow(), { [k]: Math.round(v * 1000) / 1000 });
+    save();
+    return;
+  }
   if (el.dataset && el.dataset.f === 'cropsize' && ui.crop) {
     const o = cropPic();
     if (!o || !picReady(o.p)) return;
