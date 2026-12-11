@@ -459,11 +459,11 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .tg[disabled]{opacity:.55;cursor:default}
 /* Deselect floats at the bottom middle of the page area whenever something is picked. */
-.eddesel{position:absolute;left:50%;bottom:calc(16px + var(--safe-b));z-index:6;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:9px 18px 9px 13px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:0 4px 0 rgba(61,43,86,.18);cursor:pointer}
+.eddesel{position:absolute;left:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:6px;padding:9px 18px 9px 13px;font:inherit;font-size:15.5px;font-weight:700;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:0 4px 0 rgba(61,43,86,.18);cursor:pointer}
 .eddesel svg{width:18px;height:18px}
 .eddesel[hidden]{display:none}
 .edspread{white-space:nowrap}
-@media (max-width:699px){.eddesel{bottom:calc(var(--edbarh,150px) + 12px)}.edspread span,.edmark .mkas{display:none}}
+@media (max-width:699px){.edspread span,.edmark .mkas{display:none}}
 /* The bar's Sketch & Edit button is the biggest one there. */
 #bar .barbody .act.draw{padding:11px 20px 11px 15px;font-size:17px;font-weight:750;border-width:3px}
 #bar .barbody .act.draw svg{width:26px;height:26px}
@@ -789,6 +789,7 @@ span.linkchain{cursor:default}
   .edundo{position:sticky;top:-12px;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;margin:-12px -10px 0;padding:12px 10px 4px;background:#fff}
   .edundo .tbtn{justify-content:center;gap:5px;min-width:0;padding:8px 6px;font-size:14.5px}
   .edundo .tbtn svg{width:20px;height:20px;flex:none}
+  .edundo .tbtn.blue:disabled{background:#fff}
 }
 .edtools{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .edtools::-webkit-scrollbar{display:none}
@@ -1991,7 +1992,7 @@ async function unusedPics() {
   hist.undo.concat(hist.redo).forEach(fromSnap);
   histBy.forEach(h => h.undo.concat(h.redo).forEach(fromSnap));
   ed.hist.concat(ed.redo).forEach(h => { try { itemPics(h.item ? JSON.parse(h.item) : { ed: JSON.parse(h.ed) }, used); } catch (e) {} });
-  if (edClip) used.add(edClip.pic);
+  if (edClip) { if (edClip.pic) used.add(edClip.pic); (edClip.marks || []).forEach(m => { if (m.pic) used.add(m.pic); }); }
   return s.keys.filter(k => !used.has(k));
 }
 const mb = n => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(0.1, n / 1e6).toFixed(1) + ' MB');
@@ -4331,6 +4332,7 @@ const edIcon = {
   lock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#ffe55c" ${sw(2.8)}/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" ${sw(2.8)}/>`),
   unlock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#fff" ${sw(2.8)}/><path d="M17 21v-5a7 7 0 0 1 13.5-2.5" fill="none" ${sw(2.8)}/>`),
   front: svg(`<rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/><rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/>`),
+  dup: svg(`<rect x="7" y="7" width="22" height="22" rx="3" fill="#fff" ${sw(2.4)}/><rect x="17" y="17" width="24" height="24" rx="3" fill="#8fe3bb" ${sw(2.6)}/><path d="M29 23v12M23 29h12" ${sw(2.6)}/>`),
   back: svg(`<rect x="19" y="19" width="22" height="22" rx="2" fill="#ff8fc1" ${sw(2.6)}/><rect x="7" y="7" width="22" height="22" rx="2" fill="#fff" ${sw(2.4)}/>`)
 };
 const edWide = () => matchMedia('(min-width: 700px)').matches;
@@ -4341,7 +4343,10 @@ const edHandOK = () => !(window.matchMedia && matchMedia('(pointer: coarse)').ma
 const edFingers = () => navigator.maxTouchPoints > 0;
 const edUndoTip = () => `Undo (Ctrl or Cmd + Z): takes back the last thing you did, and if that happened on another page, takes you there.${edFingers() ? ' Tapping the page with two fingers works too.' : ''}`;
 const edRedoTip = () => `Redo (Ctrl or Cmd + Shift + Z): puts back what you just undid.${edFingers() ? ' Tapping the page with three fingers works too.' : ''}`;
-const edUndoHTML = () => `<div class="edundo" role="group" aria-label="Undo and redo"><button class="tbtn" data-a="ed-undo" title="${esc(edUndoTip())}">${ICON.undo}<span>Undo</span></button><button class="tbtn" data-a="ed-redo" title="${esc(edRedoTip())}">${ICON.redo}<span>Redo</span></button></div>`;
+const edCopyTip = 'Copy (Ctrl or Cmd + C): copies what you picked, to paste on this page or any other. A stroke, balloon or pasted piece picked with Move copies as itself. A Box select or Point lasso shape copies what you can see inside it. Pick something first.';
+const edPasteTip = 'Paste (Ctrl or Cmd + V): puts what you copied on this page, in the same spot, or a little down and to the right on the page it came from. It comes in picked, ready to drag or size.';
+const edDupTip = 'Duplicate: makes a copy of what you picked a little down and to the right, and picks the copy so you can drag it into place. What Copy is holding stays the same.';
+const edUndoHTML = () => `<div class="edundo" role="group" aria-label="Undo, redo, copy and paste"><button class="tbtn" data-a="ed-undo" title="${esc(edUndoTip())}">${ICON.undo}<span>Undo</span></button><button class="tbtn" data-a="ed-redo" title="${esc(edRedoTip())}">${ICON.redo}<span>Redo</span></button><button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip)}">${ICON.copy}<span>Copy</span></button><button class="tbtn" data-a="ed-paste" title="${esc(edPasteTip)}">${edIcon.paste}<span>Paste</span></button></div>`;
 const edGroupHTML = ([g, name, color, all, tip]) => {
   // A touch screen has no Hand tool, so Pick and move says nothing about moving around the page there.
   const ids = all.filter(id => id !== 'hand' || edHandOK());
@@ -4380,9 +4385,9 @@ function edBuild() {
     </div>
     <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
+      <button class="eddesel" data-a="ed-unselect" hidden title="Deselect (Escape, or Ctrl or Cmd + D): let go of what's picked. Anything you moved stays where it is.">${ICON.close}Deselect</button>
       <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
     ${right}</div>
-    <button class="eddesel" data-a="ed-unselect" hidden title="Deselect: let go of what's picked. Anything you moved stays where it is (Escape).">${ICON.close}Deselect</button>
     <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
@@ -4441,20 +4446,26 @@ function edTools() {
   if (ed.tool === 'pen') html += `<div class="opacs" role="group" aria-label="How see-through the pen is">${OPACS.map(([v, n, t], i) => `<button class="opbtn${ed.opac === i ? ' on' : ''}" data-a="ed-opac" data-v="${i}" aria-pressed="${ed.opac === i}" title="${esc(t)}"><i><b style="background:${ed.color};opacity:${v}"></b></i><span>${n}</span></button>`).join('')}</div>`;
   if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]}. The [ and ] keys change the size too."><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color};opacity:${OPACS[ed.opac][0]}` : ''}"></i></button>`).join('')}</div>`;
   const areaIn = ed.area && ed.area.closed;
-  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
-    : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${edOrderBtns()}<button class="tbtn ghost" hidden data-a="ed-unselect" title="Let go of the shape. Anything you moved stays where it is.">${ICON.close}Let go of the shape</button>` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
+  const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip)}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
+  const copyBtn = ed.wide ? '' : `<button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip)}"${ed.copying ? ' disabled' : ''}>${ICON.copy}Copy</button>`;
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
+    : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${dupBtn}${copyBtn}${edOrderBtns()}` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
   if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
   if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
   if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
-    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span><button class="tbtn" data-a="ed-copy" title="Copy what's inside the shape, picture and drawing both, so you can paste it on this page or any other (Ctrl or Cmd + C)">${ICON.copy}Copy</button><button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button>${edOrderBtns()}<button class="tbtn ghost" hidden data-a="ed-unselect" title="Let go of the shape without changing anything">${ICON.close}Clear</button>`;
+    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span>${copyBtn}<button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button>${dupBtn}${edOrderBtns()}`;
     else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
-  if (edClip && ['sel', 'lasso', 'move'].includes(ed.tool)) html += `<button class="tbtn blue" data-a="ed-paste" title="Paste the piece you copied or cut onto this page. You can move it, size it and turn it after (Ctrl or Cmd + V).">${edIcon.paste}Paste</button>`;
+  // On a phone Paste joins whatever tool is picked. An iPad or a computer has it at the top of the left column.
+  if (edClip && !ed.wide) html += `<button class="tbtn blue" data-a="ed-paste" title="${esc(edPasteTip)}">${edIcon.paste}Paste</button>`;
   const desel = $('#ed .eddesel');
-  if (desel) desel.hidden = !(ed.sel || (ed.area && (ed.area.closed || ed.area.p.length > 2)));
+  if (desel) desel.hidden = !(ed.sel || (ed.area && ed.area.closed));
+  const canCopy = edCanCopy() && !ed.copying;
+  document.querySelectorAll('#ed .edundo [data-a="ed-copy"]').forEach(b => { b.disabled = !canCopy; });
+  document.querySelectorAll('#ed .edundo [data-a="ed-paste"]').forEach(b => { b.disabled = !edClip; b.classList.toggle('blue', !!edClip); });
   const onRight = !!ed.els.opts2 && ['sel', 'lasso', 'move', 'hand'].includes(ed.tool);
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
@@ -4543,9 +4554,11 @@ function edHandles(e) {
   if (e.t === 'line') return [{ k: 'a', x: e.p[0], y: e.p[1] }, { k: 'b', x: e.p[2], y: e.p[3] }];
   if (e.t === 'img') {
     const c = imgCorners(e), top = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 }, a = (e.r || 0) * Math.PI / 180, off = 46 / ed.view.z;
-    return [{ k: 'scale', x: c[2].x, y: c[2].y }, { k: 'rot', x: top.x + Math.sin(a) * off, y: top.y - Math.cos(a) * off, rot: true }];
+    return [{ k: 'scale', x: c[2].x, y: c[2].y }, { k: 'tl', x: c[0].x, y: c[0].y }, { k: 'rot', x: top.x + Math.sin(a) * off, y: top.y - Math.cos(a) * off, rot: true }];
   }
   if (e.t === 'wr' || e.t === 'box' || e.t === 'text') return [{ k: 'br', x: e.x + e.w, y: e.y + e.h }, { k: 'tl', x: e.x, y: e.y }];
+  // Strokes and white shapes size from either corner of the box around them.
+  if (e.t === 'pen' || e.t === 'wb' || e.t === 'wpoly') { const b = edBounds(e); return [{ k: 'br', x: b.x + b.w, y: b.y + b.h }, { k: 'tl', x: b.x, y: b.y }]; }
   return [];
 }
 function edInk(preview) {
@@ -4916,9 +4929,22 @@ function edResize(o, h, x, y, shift) {
       e.r = r(deg);
       return e;
     }
-    // Sizing keeps the piece's shape and its middle.
-    const l = imgLocal(o, x, y), k = Math.max(0.05, Math.max(Math.abs(l.x) / (o.w / 2), Math.abs(l.y) / (o.h / 2)));
-    e.w = r(Math.max(8, o.w * k)); e.h = r(Math.max(8, o.h * k)); e.x = r(cx - e.w / 2); e.y = r(cy - e.h / 2);
+    // Sizing keeps the piece's shape, and the corner across from the one you hold stays where it is.
+    const c = imgCorners(o), sg = h === 'tl' ? -1 : 1, A = h === 'tl' ? c[2] : c[0], an = (o.r || 0) * Math.PI / 180, co = Math.cos(an), si = Math.sin(an);
+    const vx = x - A.x, vy = y - A.y, lx = vx * co + vy * si, ly = -vx * si + vy * co;
+    const k = Math.max(8 / Math.min(o.w, o.h), (lx * sg * o.w + ly * sg * o.h) / (o.w * o.w + o.h * o.h));
+    e.w = r(o.w * k); e.h = r(o.h * k);
+    const hx = sg * e.w / 2, hy = sg * e.h / 2, ncx = A.x + hx * co - hy * si, ncy = A.y + hx * si + hy * co;
+    e.x = r(ncx - e.w / 2); e.y = r(ncy - e.h / 2);
+    return e;
+  }
+  if (e.t === 'pen' || e.t === 'wb' || e.t === 'wpoly') {
+    // A drawing keeps its shape and grows from the corner across from the one you hold. Its lines grow with it.
+    const b = edBounds(o), sg = h === 'tl' ? -1 : 1, ax = h === 'tl' ? b.x + b.w : b.x, ay = h === 'tl' ? b.y + b.h : b.y;
+    const w = Math.max(1, b.w), hh = Math.max(1, b.h);
+    const k = Math.max(10 / Math.max(w, hh), ((x - ax) * sg * w + (y - ay) * sg * hh) / (w * w + hh * hh));
+    e.p = o.p.map((v, i) => r(i % 2 ? ay + (v - ay) * k : ax + (v - ax) * k));
+    if (e.t !== 'wpoly') e.s = r(clamp(o.s * k, 1, 400));
     return e;
   }
   if (e.t === 'line') { if (h === 'a') { e.p[0] = r(x); e.p[1] = r(y); } else { e.p[2] = r(x); e.p[3] = r(y); } return e; }
@@ -5024,7 +5050,11 @@ function edUnselect() { ed.area = null; ed.sel = null; edInk(); edTools(); }
 let edClip = (() => {
   try {
     const c = JSON.parse(sessionStorage.getItem('thumbthumb-clip') || 'null'), n = v => typeof v === 'number' && isFinite(v);
-    return c && okPic(c.pic) && [c.x, c.y, c.w, c.h].every(n) && c.w > 0 && c.h > 0 ? { pic: c.pic, x: c.x, y: c.y, w: c.w, h: c.h, from: String(c.from || '') } : null;
+    if (!c || ![c.x, c.y, c.w, c.h].every(n) || !(c.w > 0) || !(c.h > 0)) return null;
+    const base = { x: c.x, y: c.y, w: c.w, h: c.h, from: String(c.from || '') };
+    // Marks copied with Move paste as themselves. A shape copies the part of the page inside it, as a piece.
+    if (Array.isArray(c.marks)) { const marks = normEdits(c.marks); return marks.length ? Object.assign(base, { marks }) : null; }
+    return okPic(c.pic) ? Object.assign(base, { pic: c.pic }) : null;
   } catch (e) { return null; }
 })();
 const imgCache = new Map();
@@ -5041,7 +5071,8 @@ async function picNow(id) {
 // just the picture, for moving a shape you picked, and 'all' draws every mark, hidden or not, for screenshots.
 async function drawPageInto(g, it, picOnly) {
   const W = edW(it), L = picLayout(it);
-  if (L) {
+  // 'seen' draws the page the way Sketch & Edit shows it, so a hidden picture stays out.
+  if (L && !(picOnly === 'seen' && edLay.hide.has('pic'))) {
     const parts = L.two ? [[it.pic, 1, 0, W / 2], [it.pic2, 2, W / 2, W / 2]] : [[it.pic, 1, 0, W]];
     for (const [id, which, x0, fw] of parts) {
       const p = id ? await picNow(id) : null;
@@ -5089,34 +5120,100 @@ async function drawMark(g, e) {
   g.restore();
 }
 const pngBlob = c => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'));
-async function edCopy(cut) {
-  const it = edItem(), a = ed.area;
-  if (!it || !a || !a.closed || ed.copying) return;
+// The part of the page inside a shape, as it looks here, saved as a piece on this device.
+async function edPieceOf(it, a) {
   const W = edW(it), raw = polyBounds(a.p);
   const bb = { x: clamp(raw.x, 0, W), y: clamp(raw.y, 0, PAGE_H) };
   bb.w = clamp(raw.x + raw.w, 0, W) - bb.x; bb.h = clamp(raw.y + raw.h, 0, PAGE_H) - bb.y;
-  if (bb.w < 4 || bb.h < 4) { toast('Pick a part that is on the page'); return; }
-  ed.copying = true;
+  if (bb.w < 4 || bb.h < 4) return null;
+  const S = 1.6, c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bb.w * S)); c.height = Math.max(1, Math.round(bb.h * S));
+  const g = c.getContext('2d');
+  g.scale(S, S); g.translate(-bb.x, -bb.y);
+  g.beginPath(); g.moveTo(a.p[0], a.p[1]); for (let i = 2; i < a.p.length; i += 2) g.lineTo(a.p[i], a.p[i + 1]); g.closePath(); g.clip();
+  await drawPageInto(g, it, 'seen');
+  const blob = await pngBlob(c), id = 'pc' + uid() + uid();
+  const rec = { id, w: c.width, h: c.height, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() };
+  c.width = c.height = 0;
+  await picPut(rec);
+  picCache.set(id, picEntry(rec));
+  return { id, bb };
+}
+const edPicked = () => { const it = edItem(); return ed.sel && it ? (it.ed || []).find(x => x.id === ed.sel) || null : null; };
+const edCanCopy = () => !!(edPicked() || (ed.area && ed.area.closed));
+function edKeepClip() { try { sessionStorage.setItem('thumbthumb-clip', JSON.stringify(edClip)); } catch (e) {} }
+async function edCopy(cut) {
+  const it = edItem(), m = edPicked();
+  if (!it || ed.copying) return;
+  if (m) {
+    // A mark picked with Move copies as itself, so a balloon pastes as a balloon you can still type in.
+    const b = edBounds(m);
+    edClip = { marks: [JSON.parse(JSON.stringify(m))], x: b.x, y: b.y, w: Math.max(1, b.w), h: Math.max(1, b.h), from: it.id, inPlace: !!cut };
+    edKeepClip();
+    if (cut) { edDelete(); toast('Cut. Paste puts it back here or on any other page.'); }
+    else toast('Copied. Paste puts it on this page or any other.');
+    edTools();
+    return;
+  }
+  const a = ed.area;
+  if (!a || !a.closed) return;
+  ed.copying = true; edTools();
   try {
-    const S = 1.6, c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(bb.w * S)); c.height = Math.max(1, Math.round(bb.h * S));
-    const g = c.getContext('2d');
-    g.scale(S, S); g.translate(-bb.x, -bb.y);
-    g.beginPath(); g.moveTo(a.p[0], a.p[1]); for (let i = 2; i < a.p.length; i += 2) g.lineTo(a.p[i], a.p[i + 1]); g.closePath(); g.clip();
-    await drawPageInto(g, it);
-    const blob = await pngBlob(c), id = 'pc' + uid() + uid();
-    const rec = { id, w: c.width, h: c.height, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() };
-    c.width = c.height = 0;
-    await picPut(rec);
-    picCache.set(id, picEntry(rec));
-    edClip = { pic: id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, from: it.id, inPlace: !!cut };
-    try { sessionStorage.setItem('thumbthumb-clip', JSON.stringify(edClip)); } catch (e) {}
+    const pc = await edPieceOf(it, a);
+    if (!pc) { toast('Pick a part that is on the page'); return; }
+    const bb = pc.bb;
+    edClip = { pic: pc.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, from: it.id, inPlace: !!cut };
+    edKeepClip();
     if (cut && edLay.lock.has('white')) toast("Copied. Whiteout is locked, so the part you picked stays on the page. Paste puts the copy on this page or any other.");
     else { if (cut) edWhiteout(true); toast(cut ? 'Cut. Paste puts it on this page or any other.' : 'Copied. Paste puts it on this page or any other.'); }
   } catch (e) {
     toast("That part couldn't be copied");
   } finally { ed.copying = false; }
   edTools();
+}
+// Several marks in one step, so one Undo takes them all back.
+function edAddAll(it, marks) {
+  edPush(it);
+  const clean = normEdits(marks);
+  if (!clean.length) { ed.hist.pop(); edHist(); return []; }
+  it.ed = (it.ed || []).concat(clean);
+  edSave();
+  return clean;
+}
+// How far a copy moves so it lands a little down and to the right, with at least half of it on the page.
+function edNudge(it, b, dx, dy) {
+  const W = edW(it);
+  return { dx: clamp(b.x + dx, -b.w / 2, W - b.w / 2) - b.x, dy: clamp(b.y + dy, -b.h / 2, PAGE_H - b.h / 2) - b.y };
+}
+// Duplicate makes a copy of what's picked a little down and to the right, without touching what Copy holds.
+async function edDuplicate() {
+  const it = edItem(), m = edPicked();
+  if (!it || ed.copying) return;
+  if (m) {
+    if (!edCanAdd(layerOf(m))) return;
+    const d = edNudge(it, edBounds(m), 40, 40), got = edAdd(it, Object.assign(edShift(m, d.dx, d.dy), { id: undefined }));
+    if (!got) return;
+    // While the Pencil is still dragging the first one, it keeps going, and the copy stays behind.
+    const dragging = ed.act && ed.act.kind === 'drag' && ed.act.id === m.id;
+    if (!dragging) ed.sel = got.id;
+    edInk(); edTools();
+    toast(dragging ? 'Duplicated. The copy stays here while you keep moving the first one.' : 'Duplicated. The copy is picked, so you can drag it into place.');
+    return;
+  }
+  const a = ed.area;
+  if (!a || !a.closed || !edCanAdd('img')) return;
+  ed.copying = true; edTools();
+  try {
+    const pc = await edPieceOf(it, a);
+    if (!pc) { toast('Pick a part that is on the page'); return; }
+    const d = edNudge(it, pc.bb, 40, 40), got = edAdd(it, { t: 'img', pic: pc.id, x: pc.bb.x + d.dx, y: pc.bb.y + d.dy, w: pc.bb.w, h: pc.bb.h, r: 0 });
+    if (!got) return;
+    ed.area = null; ed.tool = 'move'; ed.sel = got.id;
+    edPrefs(); edInk();
+    toast('Duplicated as a pasted piece. It is picked, so you can drag it into place.');
+  } catch (e) {
+    toast("That part couldn't be duplicated");
+  } finally { ed.copying = false; edTools(); }
 }
 // White it out covers the selected part of the page, picture and drawing alike. Undo takes it off.
 function edWhiteout(keepMsg) {
@@ -5132,17 +5229,16 @@ function edWhiteout(keepMsg) {
 function edPaste() {
   const it = edItem(), c = edClip;
   if (!it || !c) return;
-  if (!edCanAdd('img')) return;
-  const W = edW(it);
-  let x = c.x, y = c.y;
-  if (c.from === it.id && !c.inPlace) { x += 40; y += 40; }
-  c.inPlace = false;
-  x = clamp(x, -c.w / 2, W - c.w / 2); y = clamp(y, -c.h / 2, PAGE_H - c.h / 2);
-  const got = edAdd(it, { t: 'img', pic: c.pic, x, y, w: c.w, h: c.h, r: 0 });
+  if (c.marks ? !c.marks.every(m => edCanAdd(layerOf(m))) : !edCanAdd('img')) return;
+  // On the page it came from, a paste lands a little down and to the right, except the first paste after a cut.
+  const d = c.from === it.id && !c.inPlace ? edNudge(it, c, 40, 40) : edNudge(it, c, 0, 0);
+  const got = c.marks ? edAddAll(it, c.marks.map(m => Object.assign(edShift(m, d.dx, d.dy), { id: undefined })))[0]
+    : edAdd(it, { t: 'img', pic: c.pic, x: c.x + d.dx, y: c.y + d.dy, w: c.w, h: c.h, r: 0 });
   if (!got) return;
+  c.inPlace = false;
   ed.area = null; ed.tool = 'move'; ed.sel = got.id;
   edPrefs(); edInk(); edTools();
-  toast('Pasted. Drag it, size it with the pink handle, or turn it with the white one.');
+  toast(got.t === 'img' ? 'Pasted. Drag it, size it from a pink corner, or turn it with the white handle.' : 'Pasted. Drag it into place, or size it from a pink corner.');
 }
 // The words for a text box or balloon. Typing shows on the page right away.
 function edWords(id, fresh) {
@@ -5203,7 +5299,7 @@ function edPenWins() {
   }
 }
 function edDown(e) {
-  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers')) return;
+  if (!ui.ed || !ed.els || !e.target.closest('#edstage') || e.target.closest('.edzoom, .edlayers, .eddesel')) return;
   e.preventDefault();
   const touch = e.pointerType === 'touch';
   if (touch && [...ed.ptrs.values()].some(p => p.type === 'pen')) { ed.palm.add(e.pointerId); return; }
@@ -5295,8 +5391,8 @@ function edKey(e) {
   if (mod && (k === '=' || k === '+')) { e.preventDefault(); edZoom(1.25); return; }
   if (mod && (k === '-' || k === '_')) { e.preventDefault(); edZoom(0.8); return; }
   if (mod && k === '0') { e.preventDefault(); edFit(); return; }
-  if (mod && (k === 'c' || k === 'C')) { if (ed.area && ed.area.closed) { e.preventDefault(); edCopy(false); } return; }
-  if (mod && (k === 'x' || k === 'X')) { if (ed.area && ed.area.closed) { e.preventDefault(); edCopy(true); } return; }
+  if (mod && (k === 'c' || k === 'C')) { if (edCanCopy()) { e.preventDefault(); edCopy(false); } return; }
+  if (mod && (k === 'x' || k === 'X')) { if (edCanCopy()) { e.preventDefault(); edCopy(true); } return; }
   if (mod && (k === 'v' || k === 'V')) { if (edClip) { e.preventDefault(); edPaste(); } return; }
   if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); edUnselect(); return; }
   if (mod) return;
@@ -5319,6 +5415,15 @@ function edKey(e) {
   if (e.shiftKey && lk === 't') { e.preventDefault(); edSetTool('balloon'); return; }
   if (map[lk] && !e.altKey) { e.preventDefault(); edSetTool(map[lk]); }
 }
+// Some keyboards on the iPad send Copy, Cut and Paste as the browser's own commands rather than keys.
+['copy', 'cut'].forEach(t => document.addEventListener(t, e => {
+  if (!ui.ed || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edCanCopy()) return;
+  e.preventDefault(); edCopy(t === 'cut');
+}));
+document.addEventListener('paste', e => {
+  if (!ui.ed || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edClip) return;
+  e.preventDefault(); edPaste();
+});
 document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space) { ed.space = false; if (ed.els) ed.els.stage.classList.remove('panning'); } });
 
 /* ================= taps ================= */
@@ -5556,6 +5661,7 @@ const A = {
   'ed-layfold': () => { const shut = lsGet('thumbthumb-layfold') !== '1'; lsSet('thumbthumb-layfold', shut ? '1' : '0'); const box = $('#ed .edright .edbox'), list = $('#ed .edlaylist'), h = $('#ed .edright [data-a="ed-layfold"]'); if (box) box.classList.toggle('shut', shut); if (list) list.hidden = shut; if (h) h.setAttribute('aria-expanded', String(!shut)); },
   'ed-close-lasso': () => edCloseLasso(),
   'ed-paste': () => edPaste(),
+  'ed-dup': () => edDuplicate(),
   // ---- pictures ----
   'pics-add': () => { ui.addMenu = false; const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
   'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
