@@ -86,7 +86,7 @@ async function drag(page, a, b, steps = 8) {
   const words = m.filter(x => x.t === 'text');
   ok('text boxes and balloons keep their words', words.length === 2 && words[0].v === 'Hymni wakes up' && words[0].b === 0 && words[1].v === 'Hello?' && words[1].b === 1);
   ok('a tap makes a balloon of a usual size', words[1].w === 320 && words[1].h === 200);
-  ok('the words show on the page', (await page.locator('#ed .edink text tspan').allTextContents()).join(' ').includes('Hymni wakes up'));
+  ok('the words show on the page', (await page.locator('#ed .edink text tspan').allTextContents()).join(' ').toUpperCase().replace(/I/g, 'L').includes('HYMNL WAKES UP'));
   // the eraser takes strokes, and since round six panel lines and borders too
   const before = (await marks(page)).length;
   await page.keyboard.press('e'); await drag(page, [0.35, 0.15], [0.35, 0.3]);

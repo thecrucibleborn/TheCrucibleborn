@@ -55,8 +55,10 @@ const svgOf = (page, id) => page.evaluate(id => {
   // The ink layer draws marks in order, and each text mark is a shape plus a <text>. This finds the text for a mark
   // by its words.
   const m = window.__thumbthumb.board.items[0].ed.find(x => x.id === id);
-  const t = [...document.querySelectorAll('#ed .edink text')].find(x => x.textContent.replace(/\s+/g, '') === m.v.replace(/\s+/g, ''));
-  return t ? { html: t.outerHTML, prev: t.previousElementSibling ? t.previousElementSibling.tagName : '', lines: t.querySelectorAll(':scope > tspan').length, fill: t.getAttribute('fill') } : null;
+  // Words show in capitals, and Comic Neue shows an I inside a word as its l, so both sides are put the same way first.
+  const norm = v => v.replace(/\s+/g, '').toUpperCase().replace(/I/g, 'L');
+  const t = [...document.querySelectorAll('#ed .edink text')].find(x => norm(x.textContent) === norm(m.v));
+  return t ? { html: t.outerHTML, prev: t.previousElementSibling ? t.previousElementSibling.tagName : '', lines: new Set([...t.querySelectorAll('tspan')].map(x => x.getAttribute('y'))).size, fill: t.getAttribute('fill') } : null;
 }, id);
 
 // ================= the iPad held sideways =================
@@ -102,7 +104,7 @@ const svgOf = (page, id) => page.evaluate(id => {
   m = await mark(page, e.sel);
   ok('B makes the selected word bold', JSON.stringify(m.rt) === JSON.stringify([['Run\n', 0], ['now', 1]]), m.rt);
   ok('and the B button shows it', await page.locator('#ed .edwords [data-a="ed-wbold"]').getAttribute('aria-pressed') === 'true');
-  ok('the balloon draws it bold', /font-weight="700"[^>]*>now</.test((await svgOf(page, e.sel)).html));
+  ok('the balloon draws it bold, with a stroke around the letters', /stroke-width="[^"]+"[^>]*>NOW</.test((await svgOf(page, e.sel)).html));
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   await page.keyboard.down('Shift'); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft'); await page.keyboard.up('Shift');
   await page.locator('#ed .edwords [data-a="ed-witalic"]').click(); await W(page, 200);
@@ -116,7 +118,7 @@ const svgOf = (page, id) => page.evaluate(id => {
 
   // words stay whole
   let L = await lay(page, (await mark(page, 'b1')));
-  ok('a small balloon keeps "still!" whole instead of leaving the ! alone', L.whole && L.lines.every(l => l.map(x => x[0]).join('').trim().length > 1) && L.lines.map(l => l.map(x => x[0]).join('')).join(' ') === 'Hold still!', L);
+  ok('a small balloon keeps "still!" whole instead of leaving the ! alone', L.whole && L.lines.every(l => l.map(x => x[0]).join('').trim().length > 1) && L.lines.map(l => l.map(x => x[0]).join('')).join(' ') === 'HOLD STlLL!', L);
   L = await lay(page, { t: 'text', x: 0, y: 0, w: 120, h: 300, v: 'Antidisestablishmentarianism', b: 1 });
   ok('a word too long even at the smallest size splits, as a last resort', !L.whole && L.fs === 12 && L.lines.length > 1, L);
   L = await lay(page, (await mark(page, 'b2')));

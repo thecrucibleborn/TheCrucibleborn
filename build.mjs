@@ -16,7 +16,10 @@ fs.writeFileSync(path.join(dist, 'index.html'), html);
 // ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
 const ttDist = path.join(dist, 'thumbthumb');
 fs.mkdirSync(ttDist, { recursive: true });
-fs.writeFileSync(path.join(ttDist, 'index.html'), fs.readFileSync(path.join(root, 'thumbthumb/app.html'), 'utf8').replace('__FONT__', font));
+// It also carries the lettering fonts for words on the pages (all under the SIL Open Font License, in fonts/).
+let ttHtml = fs.readFileSync(path.join(root, 'thumbthumb/app.html'), 'utf8');
+for (const [k, f] of [['__FONT_CN__', 'comic-neue-latin-700-normal.woff2'], ['__FONT_CNI__', 'comic-neue-latin-700-italic.woff2'], ['__FONT_AD__', 'architects-daughter-latin-400-normal.woff2'], ['__FONT_GH__', 'gochi-hand-latin-400-normal.woff2']]) ttHtml = ttHtml.replace(k, fs.readFileSync(path.join(root, 'fonts', f)).toString('base64'));
+fs.writeFileSync(path.join(ttDist, 'index.html'), ttHtml.replace('__FONT__', font));
 // It used to be Thumby, at thumby/. That address now forwards to the new one (with the issue in the link) and clears
 // the old offline copy, so a bookmark or a home-screen icon still works.
 const oldDist = path.join(dist, 'thumby');

@@ -15,6 +15,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='9' y='5' width='30' height='38' rx='5' fill='%23fff' stroke='%233d2b56' stroke-width='3'/%3E%3Crect x='13.5' y='9.5' width='9.5' height='8.5' rx='2' fill='%23bfe8ff' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='25' y='9.5' width='9.5' height='8.5' rx='2' fill='%23ffe55c' stroke='%233d2b56' stroke-width='2'/%3E%3Crect x='13.5' y='20' width='21' height='6.5' rx='2' fill='%23ffc2de' stroke='%233d2b56' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Fredoka";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Comic Neue";src:url(data:font/woff2;base64,__FONT_CN__) format("woff2");font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:"Comic Neue";src:url(data:font/woff2;base64,__FONT_CNI__) format("woff2");font-weight:700;font-style:italic;font-display:block}
+@font-face{font-family:"Architects Daughter";src:url(data:font/woff2;base64,__FONT_AD__) format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"Gochi Hand";src:url(data:font/woff2;base64,__FONT_GH__) format("woff2");font-weight:400;font-style:normal;font-display:block}
 :root{
   --ink:#3d2b56;--ink2:#6b5a85;
   --pink:#ff8fc1;--hot:#ff5ca8;--pinkpale:#ffe1ef;
@@ -852,6 +856,8 @@ span.linkchain{cursor:default}
 .tstyle[open]>summary{background:var(--yellowpale)}
 .tstylein{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px}
 .tsizes .opbtn{padding:4px 9px}
+.tfonts{display:flex;flex-direction:column;gap:4px;flex:1 1 100%}
+.tfonts .opbtn{justify-content:center;padding:2px 10px;font-size:15px;line-height:1.15;border-radius:12px}
 @media (min-width:700px){.edside .tsizes{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.edside .tsizes .opbtn{flex-direction:row;justify-content:center;padding:6px 2px;font-size:13px}}
 .act.draw{background:var(--yellowpale)}
 @media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edtop{gap:6px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
@@ -1559,10 +1565,12 @@ function normEdits(list) {
       if (e.t === 'text') {
         o.v = String(e.v == null ? '' : e.v).slice(0, 400); o.b = e.b ? 1 : 0;
         // fs: a size for the words (no fs fits them to the box). c: their color. nw: no white behind them.
+        // ff: a lettering font other than Comic Neue.
         // rt: the words in runs, [text, 1 for bold + 2 for italic], kept only while they spell out v.
         const tf = num(e.fs, 8, 200); if (tf) o.fs = tf;
         if (PENS.includes(e.c) && e.c !== PENS[0]) o.c = e.c;
         if (e.nw) o.nw = 1;
+        if (e.ff === 'arch' || e.ff === 'gochi') o.ff = e.ff;
         if (Array.isArray(e.rt)) {
           const rt = e.rt.slice(0, 200).filter(r => Array.isArray(r) && typeof r[0] === 'string' && r[0]).map(r => [r[0], [0, 1, 2, 3].includes(r[1]) ? r[1] : 0]);
           if (rt.some(r => r[1]) && rt.map(r => r[0]).join('') === o.v) o.rt = rt;
@@ -1686,27 +1694,60 @@ const INKC = '#3d2b56';
 // Words are laid out with the font itself, so a line breaks between words, never inside one. With no size of their
 // own, they shrink until every word fits whole, and split a word only if it won't fit even at the smallest size.
 const PT_PER_UNIT = 6.625 * 72 / 1000, TEXT_PTS = [8, 10, 12, 16, 24], WORDS_MAX = 40, WORDS_MIN = 12;
-const wordFont = (f, fs) => `${f & 2 ? 'italic ' : ''}${f & 1 ? 700 : 500} ${fs}px Fredoka, system-ui, sans-serif`;
+// Lettering. Comic Neue sets the words unless a balloon or box picks another font. Architects Daughter and Gochi Hand
+// are there for sound effects and the like. Words show in capitals, with the comic crossbar rule: the word I (and I'M,
+// I'LL, I'D, I'VE) has crossbars, and an I inside a word is a plain stroke. Comic Neue's own I has bars, so inside a
+// word it shows its l, which is exactly as tall. The other two get bars drawn on, with room on each side so the bars
+// clear the letters next to them. cap, sw and mid are the font's I height, its stroke width and the middle of its
+// capitals, in ems.
+const LETTERS = {
+  neue: { name: 'Comic Neue', fam: '"Comic Neue"', w: 700, cap: 0.672, sw: 0.1, mid: 0.344, swap: true, note: 'the classic comic look, bold and round. This is the main lettering' },
+  arch: { name: 'Architects Daughter', fam: '"Architects Daughter"', w: 400, cap: 0.578, sw: 0.075, mid: 0.36, note: 'light and sketchy, like pencil roughs. Handy for sound effects' },
+  gochi: { name: 'Gochi Hand', fam: '"Gochi Hand"', w: 400, cap: 0.5, sw: 0.102, mid: 0.282, note: 'loose marker lettering that leans forward. Handy for sound effects' }
+};
+const letterOf = e => LETTERS[e && e.ff] || LETTERS.neue;
+// Bold words get a stroke around each letter, this many ems wide, since Comic Neue is already at its boldest.
+const BOLD_W = 0.06;
+const wordFont = (f, fs, F) => { F = F || LETTERS.neue; return `${f & 2 ? 'italic ' : ''}${F.w} ${fs}px ${F.fam}, Fredoka, system-ui, sans-serif`; };
+// The bars on a word I: how far they reach from its middle, how thick they are, and the room the I needs each side.
+const barGeo = (F, fs, f, iw) => { const cap = F.cap * fs, sw = (F.sw + (f & 1 ? BOLD_W : 0)) * fs, half = Math.max(cap * 0.26, sw * 1.7); return { cap, sw, half, pad: Math.max(0, half + sw / 2 - iw / 2) }; };
+// A piece's width. Flag 4 marks a word I with drawn bars, and counts its room on both sides.
+const segW = (g, t, f, fs, F) => { g.font = wordFont(f, fs, F); const w = g.measureText(t).width; return f & 4 ? w + barGeo(F, fs, f, w).pad * 2 : w; };
+const PRONOUN = /^[^A-Z0-9]*I(['’](M|LL|D|VE))?[^A-Z0-9]*$/;
+function letterWord(word, F) {
+  const text = word.map(x => x[0]).join(''), pron = PRONOUN.test(text);
+  if (!pron) return F.swap ? word.map(([t, f]) => [t.replace(/I/g, 'l'), f]) : word;
+  if (F.swap) return word;
+  const at = text.indexOf('I'), out = [];
+  let pos = 0;
+  for (const [t, f] of word) {
+    const k = at - pos;
+    if (k >= 0 && k < t.length) { if (k) out.push([t.slice(0, k), f]); out.push(['I', f | 4]); if (k + 1 < t.length) out.push([t.slice(k + 1), f]); }
+    else out.push([t, f]);
+    pos += t.length;
+  }
+  return out;
+}
 let wordG = null;
 const wordCache = new Map();
 function runsOf(e) { const v = String(e.v || ''); return Array.isArray(e.rt) && e.rt.map(r => r[0]).join('') === v ? e.rt : [[v, 0]]; }
 // The room for the words: inside a balloon's oval, inside a box's border, or the whole box with no white behind.
 const wordRoom = e => (e.b && !e.nw ? { w: Math.max(10, e.w * 0.72), h: Math.max(10, e.h * 0.66) } : { w: Math.max(10, e.w - 24), h: Math.max(10, e.h - 18) });
 function layWords(e, fsIn) {
-  const room = wordRoom(e), key = JSON.stringify([runsOf(e), room.w, room.h, fsIn || 0]);
+  const room = wordRoom(e), F = letterOf(e), key = JSON.stringify([runsOf(e), room.w, room.h, fsIn || 0, e.ff || '']);
   if (wordCache.has(key)) return wordCache.get(key);
   if (!wordG) wordG = document.createElement('canvas').getContext('2d');
   const g = wordG, paras = [[]];
   let word = [];
-  const flush = () => { if (word.length) { paras[paras.length - 1].push(word); word = []; } };
+  const flush = () => { if (word.length) { paras[paras.length - 1].push(letterWord(word, F)); word = []; } };
   for (const [t, f] of runsOf(e)) for (const ch of t) {
     if (ch === '\n') { flush(); paras.push([]); } else if (/\s/.test(ch)) flush();
-    else { const last = word[word.length - 1]; if (last && last[1] === f) last[0] += ch; else word.push([ch, f]); }
+    else { const up = ch.toUpperCase(), last = word[word.length - 1]; if (last && last[1] === f) last[0] += up; else word.push([up, f]); }
   }
   flush();
-  const width = (segs, fs) => segs.reduce((n, [t, f]) => { g.font = wordFont(f, fs); return n + g.measureText(t).width; }, 0);
+  const width = (segs, fs) => segs.reduce((n, [t, f]) => n + segW(g, t, f, fs, F), 0);
   const tryAt = (fs, split) => {
-    g.font = wordFont(0, fs);
+    g.font = wordFont(0, fs, F);
     const sp = g.measureText(' ').width, lines = [];
     let whole = true;
     for (const words of paras) {
@@ -1724,8 +1765,7 @@ function layWords(e, fsIn) {
         // The last resort: a word too long for the room breaks letter by letter.
         let piece = [], pw = 0;
         for (const [t, f] of wd) for (const ch of t) {
-          g.font = wordFont(f, fs);
-          const cw = g.measureText(ch).width;
+          const cw = segW(g, ch, f, fs, F);
           if (piece.length && pw + cw > room.w) { put(piece, pw); lines.push(cur); cur = []; curW = 0; piece = []; pw = 0; }
           const last = piece[piece.length - 1];
           if (last && last[1] === f) last[0] += ch; else piece.push([ch, f]);
@@ -1749,8 +1789,8 @@ function layWords(e, fsIn) {
   wordCache.set(key, res);
   return res;
 }
-// The font is in the page itself, but words laid out before it's ready would measure with another font.
-if (document.fonts && document.fonts.load) document.fonts.load('500 40px Fredoka').then(() => { wordCache.clear(); if (typeof render === 'function' && B) render(); if (ui.ed && ed.els) edInk(); }).catch(() => {});
+// The fonts are in the page itself, but words laid out before they're ready would measure with another font.
+const lettersReady = document.fonts && document.fonts.load ? Promise.all(['500 40px Fredoka', '700 40px "Comic Neue"', 'italic 700 40px "Comic Neue"', '400 40px "Architects Daughter"', '400 40px "Gochi Hand"'].map(f => document.fonts.load(f))).then(() => { wordCache.clear(); if (typeof render === 'function' && B) render(); if (ui.ed && ed.els) edInk(); }).catch(() => {}) : Promise.resolve();
 // A fixed size can need more room than the box has, so the box grows before any word splits: a balloon from its
 // middle, a box downward (and wider for a word that won't fit across).
 function edWordsFit(m) {
@@ -1764,8 +1804,28 @@ function edWordsFit(m) {
     else { if (!L.whole) m.w = r1(m.w * 1.06); else m.h = r1(m.h * 1.06); }
   }
 }
-// One line of laid out words as SVG pieces.
-const wordsTspans = ln => (ln.length ? ln.map(([t, f]) => (f ? `<tspan${f & 1 ? ' font-weight="700"' : ''}${f & 2 ? ' font-style="italic"' : ''}>${esc(t)}</tspan>` : esc(t))).join('') : '&#160;');
+// Where each piece of the words sits, for the page as SVG and on a canvas alike, so both draw the same thing: the
+// left end and baseline of each piece, and the bars for each word I that needs them.
+const r2 = v => Math.round(v * 100) / 100;
+function wordsPlaced(e) {
+  const t = layWords(e, e.fs), F = letterOf(e), lh = t.fs * 1.18, g = wordG || (wordG = document.createElement('canvas').getContext('2d'));
+  const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * lh / 2 + t.fs * F.mid, pieces = [], bars = [];
+  t.lines.forEach((l, i) => {
+    const y = top + i * lh, ws = l.map(([x, f]) => segW(g, x, f, t.fs, F));
+    let x0 = cx - ws.reduce((a, b) => a + b, 0) / 2;
+    l.forEach(([x, f], k) => {
+      if (f & 4) {
+        g.font = wordFont(f, t.fs, F);
+        // A slanted I (italic, made by leaning the letter) takes its top bar along with it.
+        const iw = g.measureText('I').width, b = barGeo(F, t.fs, f, iw), sk = f & 2 ? 0.25 : 0;
+        pieces.push({ t: 'I', f, x: x0 + b.pad, y });
+        bars.push({ mid: x0 + b.pad + iw / 2, half: b.half, sw: b.sw, y1: y - b.cap + b.sw / 2, y2: y - b.sw / 2, s1: sk * (b.cap - b.sw / 2), s2: sk * b.sw / 2 });
+      } else if (x.trim()) pieces.push({ t: x, f, x: x0, y });
+      x0 += ws[k];
+    });
+  });
+  return { fs: t.fs, F, pieces, bars };
+}
 function edSVG(e, big) {
   const pts = a => { let d = `M${a[0]} ${a[1]}`; if (a.length === 2) return d + 'l0.1 0'; for (let i = 2; i < a.length; i += 2) d += `L${a[i]} ${a[i + 1]}`; return d; };
   if (e.t === 'pen' || e.t === 'wb') return `<path d="${pts(e.p)}" fill="none" stroke="${e.t === 'wb' ? '#fff' : e.c}"${e.o ? ` stroke-opacity="${e.o}"` : ''} stroke-width="${e.s}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1783,10 +1843,11 @@ function edSVG(e, big) {
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
   if (e.t === 'text') {
-    const t = layWords(e, e.fs), lh = t.fs * 1.18;
-    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * lh / 2 + t.fs * 0.35;
+    const P = wordsPlaced(e), c = e.c || INKC, cx = e.x + e.w / 2;
     const shape = e.nw ? '' : e.b ? `<ellipse cx="${cx}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
-    return `${shape}<text x="${cx}" y="${top}" font-size="${t.fs}" text-anchor="middle" fill="${e.c || INKC}" font-family="Fredoka, system-ui, sans-serif" font-weight="500">${t.lines.map((l, i) => `<tspan x="${cx}" dy="${i ? lh : 0}">${wordsTspans(l)}</tspan>`).join('')}</text>`;
+    const words = P.pieces.map(p => `<tspan x="${r2(p.x)}" y="${r2(p.y)}"${p.f & 2 ? ' font-style="italic"' : ''}${p.f & 1 ? ` stroke="${c}" stroke-width="${r2(P.fs * BOLD_W)}" stroke-linejoin="round"` : ''}>${esc(p.t)}</tspan>`).join('');
+    const bars = P.bars.map(b => `<path d="M${r2(b.mid - b.half + b.s1)} ${r2(b.y1)}H${r2(b.mid + b.half + b.s1)}M${r2(b.mid - b.half + b.s2)} ${r2(b.y2)}H${r2(b.mid + b.half + b.s2)}" fill="none" stroke="${c}" stroke-width="${r2(b.sw)}" stroke-linecap="round"/>`).join('');
+    return `${shape}${words ? `<text font-size="${P.fs}" fill="${c}" font-family="${esc(P.F.fam)}, Fredoka, system-ui, sans-serif" font-weight="${P.F.w}" xml:space="preserve">${words}</text>` : ''}${bars}`;
   }
   return '';
 }
@@ -4482,10 +4543,10 @@ const ed = (() => {
   try { o = JSON.parse(localStorage.getItem(EDK) || '{}') || {}; } catch (e) {}
   const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
   if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, layersOpen: false, sheet: '',
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0 })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -4727,13 +4788,14 @@ function edTools() {
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
 }
-// Size, color and white behind the words, for a picked balloon or box, or for the next one when none is picked.
+// Size, font, color and white behind the words, for a picked balloon or box, or for the next one when none is picked.
 function edTextOpts(m) {
-  const fs = m ? m.fs || 0 : ed.tfs, c = (m ? m.c : ed.tc) || PENS[0], nw = m ? !!m.nw : ed.tnw, whom = m ? (m.b ? 'this balloon' : 'this box') : 'the next balloon or box';
+  const fs = m ? m.fs || 0 : ed.tfs, c = (m ? m.c : ed.tc) || PENS[0], nw = m ? !!m.nw : ed.tnw, ff = (m ? m.ff : ed.tff) || 'neue', whom = m ? (m.b ? 'this balloon' : 'this box') : 'the next balloon or box';
   const pt = fs ? Math.round(fs * PT_PER_UNIT) : 0;
   // A phone's bar is short on room, so the words' choices fold up there.
-  const fold = h => (ed.wide ? h : `<details class="tstyle"><summary title="Show or hide the size, color and white behind the words">Size and color</summary><div class="tstylein">${h}</div></details>`);
+  const fold = h => (ed.wide ? h : `<details class="tstyle"><summary title="Show or hide the size, font, color and white behind the words">Size, font and color</summary><div class="tstylein">${h}</div></details>`);
   return fold(`<div class="tsizes" role="group" aria-label="Size of the words">${[0].concat(TEXT_PTS).map(v => `<button class="opbtn tsz${v === pt ? ' on' : ''}" data-a="ed-tsize" data-v="${v}" aria-pressed="${v === pt}" title="${esc(v ? `Words at ${v} point in ${whom}. The ${m && m.b ? 'balloon' : 'box'} grows if they need more room.` : `Fit: the words in ${whom} shrink or grow to fill it, and never split a word.`)}">${v ? v + ' pt' : 'Fit'}</button>`).join('')}</div>
+    <div class="tfonts" role="group" aria-label="Lettering font">${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`${F.name} for the words in ${whom}: ${F.note}.`)}">${F.name}</button>`; }).join('')}</div>
     <div class="swatches" role="group" aria-label="Color of the words">${PENS.map((x, i) => `<button class="swatch${c === x ? ' on' : ''}" style="--sc:${x}" data-a="ed-tcolor" data-v="${x}" aria-label="${COLOR_NAMES[i]} words" aria-pressed="${c === x}" title="${esc(`${COLOR_NAMES[i]} words in ${whom}`)}"></button>`).join('')}</div>
     ${tg('ed-twhite', !nw, 'White behind the words', 'Off, the words sit right on the page with no balloon or box around them.', `This is for ${whom}.`)}`);
 }
@@ -4743,7 +4805,7 @@ function edTextSet(k, v) {
     edPush(it);
     if (v) m[k] = k === 'nw' ? 1 : v; else delete m[k];
     edWordsFit(m); edSave(); edInk();
-  } else { if (k === 'fs') ed.tfs = v; else if (k === 'c') ed.tc = v; else ed.tnw = !!v; edPrefs(); }
+  } else { if (k === 'fs') ed.tfs = v; else if (k === 'c') ed.tc = v; else if (k === 'ff') ed.tff = v || ''; else ed.tnw = !!v; edPrefs(); }
   edTools(); if (ed.words) edWordsPlace();
 }
 const edOrderBtns = () => `<button class="tbtn" data-a="ed-front" title="Bring what's picked in front of everything else on the page. Picking something brings it to the front already, so this is for after To the back.">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send what's picked behind everything else on the page. The picture always stays underneath.">${edIcon.back}To the back</button>`;
@@ -5331,7 +5393,7 @@ function edEndAct(cancel) {
       // A tap makes a box of a usual size, centred where it landed.
       w = a.tool === 'balloon' ? 320 : 300; h = a.tool === 'balloon' ? 200 : 150; x = a.x0 - w / 2; y = a.y0 - h / 2;
     }
-    const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box') } : Object.assign({ t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 }, ed.tfs ? { fs: ed.tfs } : {}, ed.tc ? { c: ed.tc } : {}, ed.tnw ? { nw: 1 } : {});
+    const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box') } : Object.assign({ t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 }, ed.tfs ? { fs: ed.tfs } : {}, ed.tc ? { c: ed.tc } : {}, ed.tnw ? { nw: 1 } : {}, ed.tff ? { ff: ed.tff } : {});
     const got = edAdd(it, mark);
     edInk();
     if (got && words) { ed.sel = got.id; edInk(); edWords(got.id, true); }
@@ -5441,18 +5503,16 @@ async function drawMark(g, e) {
   else if (e.t === 'box') { g.strokeStyle = INKC; g.lineWidth = e.s; g.strokeRect(e.x, e.y, e.w, e.h); }
   else if (e.t === 'line') { g.strokeStyle = INKC; g.lineWidth = e.s; g.beginPath(); g.moveTo(e.p[0], e.p[1]); g.lineTo(e.p[2], e.p[3]); g.stroke(); }
   else if (e.t === 'text') {
+    await lettersReady;
     g.fillStyle = '#fff'; g.strokeStyle = INKC;
     if (e.nw) { /* the words sit right on the page */ }
     else if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
     else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
-    const t = layWords(e, e.fs), lh = t.fs * 1.18;
-    const cx = e.x + e.w / 2, top = e.y + e.h / 2 - (t.lines.length - 1) * lh / 2 + t.fs * 0.35;
-    g.fillStyle = e.c || INKC; g.textAlign = 'left';
-    t.lines.forEach((l, i) => {
-      const ws = l.map(([x, f]) => { g.font = wordFont(f, t.fs); return g.measureText(x).width; });
-      let x0 = cx - ws.reduce((a, b) => a + b, 0) / 2;
-      l.forEach(([x, f], k) => { g.font = wordFont(f, t.fs); g.fillText(x, x0, top + i * lh); x0 += ws[k]; });
-    });
+    const P = wordsPlaced(e), c = e.c || INKC;
+    g.save(); g.fillStyle = c; g.strokeStyle = c; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineCap = 'round';
+    P.pieces.forEach(p => { g.font = wordFont(p.f, P.fs, P.F); if (p.f & 1) { g.lineWidth = P.fs * BOLD_W; g.strokeText(p.t, p.x, p.y); } g.fillText(p.t, p.x, p.y); });
+    P.bars.forEach(b => { g.lineWidth = b.sw; g.beginPath(); g.moveTo(b.mid - b.half + b.s1, b.y1); g.lineTo(b.mid + b.half + b.s1, b.y1); g.moveTo(b.mid - b.half + b.s2, b.y2); g.lineTo(b.mid + b.half + b.s2, b.y2); g.stroke(); });
+    g.restore();
   } else if (e.t === 'img') {
     const p = await picNow(e.pic);
     if (picReady(p)) {
@@ -6113,6 +6173,7 @@ const A = {
   'ed-witalic': () => edWordsStyle('italic'),
   'ed-tsize': el => edTextSet('fs', +el.dataset.v ? Math.round(+el.dataset.v / PT_PER_UNIT * 10) / 10 : 0),
   'ed-tcolor': el => edTextSet('c', el.dataset.v === PENS[0] ? '' : el.dataset.v),
+  'ed-tfont': el => { if (LETTERS[el.dataset.v]) edTextSet('ff', el.dataset.v === 'neue' ? 0 : el.dataset.v); },
   'ed-twhite': () => { const m = edPicked(); edTextSet('nw', m && m.t === 'text' ? !m.nw : !ed.tnw); },
   'ed-del': () => edDelete(),
   'ed-copy': () => edCopy(false),
@@ -6422,7 +6483,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>

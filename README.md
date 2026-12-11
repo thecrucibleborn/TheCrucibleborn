@@ -736,6 +736,30 @@ as:
   - On a phone the words' size and color fold up under one button.
   - `test51.mjs` covers this part. `test32.mjs` finishes its words with Escape
     now, since Enter makes a new line.
+- Phase 3, part B (lettering):
+  - She picked Comic Neue on December 10 as the main lettering, in its bold
+    weight, the one she saw in the comparison. Architects Daughter and Gochi
+    Hand are picks for a balloon or box, for sound effects and the like. All
+    three are under the SIL Open Font License, with their licenses in `fonts/`,
+    and `build.mjs` builds them into ThumbThumb (`__FONT_CN__`,
+    `__FONT_CNI__`, `__FONT_AD__`, `__FONT_GH__`).
+  - `LETTERS` holds each font's family, weight, the height and stroke width of
+    its I, and the middle of its capitals (measured in Chrome at 400 px). A
+    text mark's `ff` names a font other than Comic Neue (`arch` or `gochi`).
+    New ones take the font picked with nothing picked (`ed.tff`).
+  - Words show in capitals, with the comic crossbar rule (`letterWord`): the
+    word I, and I'M, I'LL, I'D and I'VE (with either apostrophe), keeps
+    crossbars, and every other I is a plain stroke. Comic Neue's own I has
+    bars, so inside a word it shows its l, which is exactly as tall. The other
+    two fonts draw bars on the word I (flag 4 in a run), with room on each side
+    so the bars clear their neighbors, and an italic I leans its top bar.
+  - Bold draws a stroke around the letters (`BOLD_W`), since Comic Neue's bold
+    is already its heaviest weight.
+  - `wordsPlaced` works out every piece's spot once, so the page's SVG and a
+    canvas (copies, sends, cards) draw the same words. `drawMark` waits for the
+    fonts (`lettersReady`) before it measures.
+  - `test52.mjs` covers this part. `test32.mjs` and `test51.mjs` read words in
+    capitals now.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -762,44 +786,46 @@ The tracker grew over a long chat. To carry on somewhere fresh:
 - Never publish scripts or data snapshots to this branch. The GitHub key
   stays in the browser's localStorage only.
 - ThumbThumb (renamed from Thumby): phase 1, the board, came out with version
-  18. Phases 2 (pictures), 3 (drawing) and 4 (looks, outlines, stars,
-  page versions, layouts, Settings at the top, tabs in the bar, the left
-  tool column, selection with copy and paste) are out too, and so are the
-  audit round (links, the picker, the status line and Key, Off the board)
-  and round two (maybe marks, sides, Sketch & Edit, layers, covers).
-  Phase 5 is out: Send to the tracker (version 20), round three, board
-  sync and printing, and so is round four (Big moment removed, hold a
-  button to see what it does, the Send and sync dots, her Sketch & Edit
-  notes), round five (explanations on every tracker control, pacing
-  cards that match her Issue 1 card sheets, and a `.gitignore` for the
-  private files), and the first part of round six's phase 1 (device names,
-  the layout showing stays on each device, a note and Undo for sync, sync
-  history, and the GitHub key in ThumbThumb's Settings) and part two
-  (ThumbThumb as its own Home Screen app with its own icon, sharing pages and
-  sends with the tracker through GitHub), and the first part of phase 2 (the
-  Pencil always wins, finger taps for undo and redo, Undo and Redo at the top
-  of the left column, and no Hand on touch screens), the second (Copy and
-  Paste in the left column, copies of picked marks, Duplicate, corners to
-  size drawings, and one Deselect), the third (every tool on the left with
-  Layers pinned on the right, one Whiteout, a hint for every tool, Snap
-  straight, 15 degree turns, and an eraser that rubs out bits of pasted
-  pieces) and the fourth (keys that start like Clip Studio Paint's and change
-  in Settings), and the first part of phase 3 (words: picking with the words
-  tools, a words box next to the balloon with bold and italic, words that
-  never split, sizes, colors and no white). The lettering font for row 33
-  waits on her pick from four free fonts. Phase 4 is next. Each audit round is a table in her Claude doc "ThumbThumb
-  audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
-  newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
-  tracker info following a moved page: tiles already carry their tracker
-  page by id, and sending the order rewrites the tracker's page order so the
-  notes, stages and touch-ups move for real. All the phases are planned in her
-  Claude doc "Next up: the pacing board and small
-  tracker fixes" (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her
-  answers: she works on an iPad with a pencil and a computer (and sometimes
-  her phone), keys should follow Clip Studio Paint with P to draw, pictures
-  sync through a separate GitHub repo, tiles show the tracker's stage
-  progress, no beat titles (just page numbers), and yes to a one-way "Send
-  this order to the tracker" with a preview.
+  18. Phases 2 (pictures), 3 (drawing) and 4 (looks, outlines, stars, page
+  versions, layouts, Settings at the top, tabs in the bar, the left tool column,
+  selection with copy and paste) are out too, and so are the audit round (links,
+  the picker, the status line and Key, Off the board) and round two (maybe
+  marks, sides, Sketch & Edit, layers, covers). Phase 5 is out: Send to the
+  tracker (version 20), round three, board sync and printing, and so is round
+  four (Big moment removed, hold a button to see what it does, the Send and sync
+  dots, her Sketch & Edit notes), round five (explanations on every tracker
+  control, pacing cards that match her Issue 1 card sheets, and a `.gitignore`
+  for the private files), and the first part of round six's phase 1 (device
+  names, the layout showing stays on each device, a note and Undo for sync, sync
+  history, and the GitHub key in ThumbThumb's Settings) and part two (ThumbThumb
+  as its own Home Screen app with its own icon, sharing pages and sends with the
+  tracker through GitHub), and the first part of phase 2 (the Pencil always
+  wins, finger taps for undo and redo, Undo and Redo at the top of the left
+  column, and no Hand on touch screens), the second (Copy and Paste in the left
+  column, copies of picked marks, Duplicate, corners to size drawings, and one
+  Deselect), the third (every tool on the left with Layers pinned on the right,
+  one Whiteout, a hint for every tool, Snap straight, 15 degree turns, and an
+  eraser that rubs out bits of pasted pieces) and the fourth (keys that start
+  like Clip Studio Paint's and change in Settings), and the first part of phase
+  3 (words: picking with the words tools, a words box next to the balloon with
+  bold and italic, words that never split, sizes, colors and no white) and the
+  second (lettering in Comic Neue, with Architects Daughter and Gochi Hand as
+  picks, in capitals with the crossbar rule). She asked for a break after each
+  phase, so wait for her go-ahead before phase 4. Her December 10 notes on the
+  Home Screen apps and the icons went into phase 9. Each audit round is a table
+  in her Claude doc "ThumbThumb audit and cleanup plan"
+  (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
+  where she answers Yes, No or Later per row. "Send this order" is the remedy
+  for her question about tracker info following a moved page: tiles already
+  carry their tracker page by id, and sending the order rewrites the tracker's
+  page order so the notes, stages and touch-ups move for real. All the phases
+  are planned in her Claude doc "Next up: the pacing board and small tracker
+  fixes" (https://claude.ai/artifact/Xx6GT2sZSvUx86Q4bXPRgv). Her answers: she
+  works on an iPad with a pencil and a computer (and sometimes her phone), keys
+  should follow Clip Studio Paint with P to draw, pictures sync through a
+  separate GitHub repo, tiles show the tracker's stage progress, no beat titles
+  (just page numbers), and yes to a one-way "Send this order to the tracker"
+  with a preview.
 - Version 19 did the reorganization she said yes to (issue Notes stay on the
   Checklist tab, the Page turns view is gone) and the Google Doc link.
 - She'll name the tracker app herself later. App Store versions of both apps
