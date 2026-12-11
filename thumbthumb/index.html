@@ -334,6 +334,23 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .statbtn.none{color:var(--ink2);background:#fff;border-color:rgba(61,43,86,.3)}
 .statbtn.warn{background:#ffd7d7;border-color:#c22a30}
 .keycard{padding:12px 16px 10px}
+.keyfold>summary{cursor:pointer;font-weight:650;margin:8px 0 4px}
+.kkeys{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px}
+.kkeys li{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border-bottom:1px dashed var(--lilac)}
+.kkeys li b{font-weight:650;text-align:right}
+.keyrows{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px}
+.keyrows li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:4px 6px 4px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px}
+.keyrows li.cap{background:var(--yellowpale)}
+.keyrows .kname{flex:1 1 130px;font-weight:650;font-size:14.5px}
+.keyrows .kchips{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px}
+.kchip{display:inline-flex;align-items:center;background:var(--lilac);border:2px solid var(--ink);border-radius:99px}
+.kchip .kk{padding:3px 2px 3px 9px;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);background:none;border:0;cursor:pointer}
+.kchip .kx{display:grid;place-items:center;width:26px;height:26px;padding:0;color:var(--ink);background:none;border:0;border-radius:50%;cursor:pointer}
+.kchip .kx svg{width:14px;height:14px}
+.kadd{display:grid;place-items:center;width:30px;height:30px;padding:0;font:inherit;font-size:19px;font-weight:700;line-height:1;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
+.kwait,.knone{font-size:13.5px;color:var(--ink2)}
+.kwait{font-style:normal;font-weight:650;color:var(--ink)}
+.keynote{flex:1 1 100%;margin:2px 0;padding:5px 9px;font-size:13.5px;background:var(--yellowpale);border:2px solid var(--ink);border-radius:10px}
 .keyhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .keyhead h3{margin:0;font-size:18px}
 .keyhead .fine{flex:1;margin:0}
@@ -586,6 +603,12 @@ button.tile.fixed{cursor:pointer}
 .opbtn i{display:block;width:20px;height:20px;flex:none;overflow:hidden;background:#fff;border:2px solid var(--ink);border-radius:50%}
 .opbtn i b{display:block;width:100%;height:100%}
 .opbtn.on{background:var(--yellowpale);outline:3px solid var(--hot);outline-offset:1px}
+.wmodes .opbtn svg{width:20px;height:20px;flex:none}
+.edopts .tg{width:auto;flex:1 1 220px;padding:2px 0;font-size:14.5px}
+.edopts .tg .track{width:46px;height:27px}
+.edopts .tg .track::after{width:18px;height:18px}
+.edopts .tg.on .track::after{left:21px}
+@media (max-width:699px){.edopts .tg .tgt small{display:none}}
 .pagetool{position:relative}
 .pagetool:disabled{opacity:.5;cursor:default}
 .pagetool .ldot{position:absolute;top:3px;right:3px;width:11px;height:11px;background:var(--hot);border:2px solid var(--ink);border-radius:50%}
@@ -762,7 +785,13 @@ span.linkchain{cursor:default}
   .edside .edtool{min-width:0;padding:6px 4px 5px}
   .edside .edopts{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;min-height:0;margin-top:0}
   .edside .edopts:empty{display:none}
-  .edright{width:204px;border-right:0;border-left:var(--b)}
+  .edright{width:204px;border-right:0;border-left:var(--b);overflow:hidden}
+  .edright .edopts2{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;margin:-4px -6px 0;padding:4px 6px 4px}
+  .edright .edbox{flex:none;margin-top:auto}
+  .edside .wmodes{grid-template-columns:repeat(2,1fr)}
+  .edside .wmodes .opbtn svg{width:24px;height:24px}
+  .edside .edopts .tg{flex:none;padding:2px 0;font-size:14px;gap:8px}
+  .edside .edopts .tg .tgt small{font-size:12px}
   .edbox{padding:5px 6px 6px;background:color-mix(in srgb,var(--gc) 30%,#fff);border:2px solid var(--ink);border-radius:14px}
   .edboxhead{display:flex;align-items:center;gap:6px;padding:2px 3px 5px;font-size:13.5px}
   .edboxhead b{font-weight:750}
@@ -1527,7 +1556,18 @@ function normEdits(list) {
     } else if (e.t === 'img') {
       const pc = okPic(e.pic), x = num(e.x, -2400, 4800), y = num(e.y, -2400, 4800), w = num(e.w, 4, 6000), h = num(e.h, 4, 6000);
       if (!pc || [x, y, w, h].includes(null)) continue;
-      out.push({ id, t: 'img', pic: pc, x, y, w, h, r: num(e.r, -360, 360) || 0 });
+      const o = { id, t: 'img', pic: pc, x, y, w, h, r: num(e.r, -360, 360) || 0 };
+      // er: what the eraser rubbed out, as strokes across the piece from 0 to 1, with widths a share of its width.
+      if (Array.isArray(e.er)) {
+        const er = e.er.slice(0, 300).map(q => {
+          const p = (Array.isArray(q && q.p) ? q.p : []).slice(0, 4000).map(v => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, -1, 2) * 1e4) / 1e4 : null)).filter(v => v != null);
+          if (p.length % 2) p.pop();
+          const sw = q && typeof q.w === 'number' && isFinite(q.w) ? Math.round(clamp(q.w, 0.001, 2) * 1e4) / 1e4 : null;
+          return p.length >= 2 && sw ? { w: sw, p } : null;
+        }).filter(Boolean);
+        if (er.length) o.er = er;
+      }
+      out.push(o);
     }
   }
   return out;
@@ -1643,7 +1683,10 @@ function edSVG(e, big) {
     const p = pic(e.pic), tf = e.r ? ` transform="rotate(${e.r} ${e.x + e.w / 2} ${e.y + e.h / 2})"` : '';
     if (p === 'loading') return '';
     if (!picReady(p)) return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="3" stroke-dasharray="10 8"${tf}/>`;
-    return `<image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none"${tf}/>`;
+    if (!e.er) return `<image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none"${tf}/>`;
+    const mid = 'er' + (edSVG.n = (edSVG.n || 0) + 1), at = (u, v) => `${Math.round((e.x + u * e.w) * 10) / 10} ${Math.round((e.y + v * e.h) * 10) / 10}`;
+    const rubs = e.er.map(q => { let d = 'M' + at(q.p[0], q.p[1]); if (q.p.length === 2) d += 'l0.1 0'; for (let i = 2; i < q.p.length; i += 2) d += 'L' + at(q.p[i], q.p[i + 1]); return `<path d="${d}" fill="none" stroke="#000" stroke-width="${Math.round(q.w * e.w * 10) / 10}" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+    return `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}"><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="#fff"/>${rubs}</mask><image href="${big ? p.full : p.thumb}" x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" preserveAspectRatio="none" mask="url(#${mid})"${tf}/>`;
   }
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${INKC}" stroke-width="${e.s}" stroke-linejoin="round"/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${INKC}" stroke-width="${e.s}" stroke-linecap="round"/>`;
@@ -3501,6 +3544,10 @@ function statusHTML(L, c) {
   bits.push(`<button class="statbtn keychip${keyOn ? ' on' : ''}" data-a="key-toggle" aria-pressed="${keyOn}" title="${keyOn ? 'Hide the key, and the explanations under each mark' : 'Show a key that explains every ring, star, heart, link and tag on the board, plus an explanation under each mark'}">${ICON.key}<span>${keyOn ? 'Hide what the signs mean' : 'What the signs mean'}</span></button>`);
   return `<div class="status">${bits.join('')}</div>`;
 }
+// The board's own keys, for the Key.
+const BOARD_KEYS = [['Undo', ['Mod+Z']], ['Redo', ['Mod+Shift+Z', 'Mod+Y']], ['Copy the picked page', ['Mod+C']], ['Cut the picked page', ['Mod+X']], ['Paste after the picked page', ['Mod+V']],
+  ['Take the picked page off the board', ['Delete']], ['Pick the next page or the one before', ['ArrowRight', 'ArrowLeft']], ['Move the picked page', ['Shift+ArrowRight', 'Shift+ArrowLeft']],
+  ['Pages bigger or smaller', ['Mod+=', 'Mod+-']], ['Let go of the picked page', ['Escape']]];
 // The key explains everything on the board. It shows under the status line until you turn it off.
 function keyHTML() {
   const marks = Object.keys(MARKS).map(m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])} Its maybe: ${esc(MARKS[m].maybe)}.</span></li>`).join('');
@@ -3527,6 +3574,13 @@ function keyHTML() {
       </ul></div>
     </div>
     <p class="fine">Tap a page to pick it, then drag it somewhere else or use the bar that comes up. With a finger or the pencil, hold a page for a moment before you drag. Pinch with two fingers, or use the size control on the right, to make the pages bigger or smaller.</p>
+    <details class="keyfold keykeys"><summary title="Show or hide the keyboard keys for the board and for Sketch &amp; Edit">Keyboard keys</summary>
+      <div class="keycols">
+        <div><h4>In Sketch &amp; Edit</h4><ul class="kkeys">${ED_KEYS.map(([id, name]) => `<li><span>${esc(name)}</span><b>${esc(keysAll(id) || 'No key')}</b></li>`).join('')}</ul>
+          <p class="fine">Hold Space to move around the page with any tool. Escape lets go of what's picked, and closes Sketch &amp; Edit when nothing is. Change these keys in Settings, under Keys in Sketch &amp; Edit.</p></div>
+        <div><h4>On the board</h4><ul class="kkeys">${BOARD_KEYS.map(([name, ks]) => `<li><span>${esc(name)}</span><b>${esc(ks.map(keyName).join(' or '))}</b></li>`).join('')}</ul></div>
+      </div>
+    </details>
   </section>`;
 }
 // Settings, from the button at the top: what shows on the board, the colors, the project file and the pictures here.
@@ -3551,6 +3605,7 @@ function renderSet() {
         <p class="fine">The editor uses the same background around the page.</p>
       </section>
       ${syncSetHTML()}
+      ${keysSetHTML()}
       <section class="card"><h3>Backup and storage</h3>
         <h4 class="seth">Project file</h4>
         <p class="fine" style="margin-top:0">The board saves on this device as you go. The project file backs it up or moves it to another device, with every layout.</p>
@@ -3568,13 +3623,54 @@ function renderSet() {
     </div>`;
   el.scrollTop = top;
 }
+// The keys in Sketch & Edit, in Settings. Change waits for the next key press, and that key moves over from anything
+// else that used it.
+let keyCap = null, keyNote = null;
+function keysSetHTML() {
+  const open = keyCap || keysUI.open, said = id => (keyNote && keyNote.id === id ? `<p class="keynote" role="status">${esc(keyNote.text)}</p>` : '');
+  const rows = ED_KEYS.map(([id, name]) => {
+    const ks = edKeyMap[id] || [], cap = keyCap && keyCap.id === id;
+    const chips = ks.length ? ks.map(c => `<span class="kchip"><button class="kk" data-a="key-set" data-v="${id}" data-k="${esc(c)}" title="${esc(`${name} uses ${keyName(c)}. Tap here, then press the key you want in its place, on a keyboard or a key pad.`)}">${esc(keyName(c))}</button><button class="kx" data-a="key-del" data-v="${id}" data-k="${esc(c)}" aria-label="${esc(`Take ${keyName(c)} off ${name}`)}" title="${esc(`Take ${keyName(c)} off ${name}. Nothing else gets it.`)}">${ICON.close}</button></span>`).join('') : '<i class="knone">No key</i>';
+    const add = ks.length < 4 ? `<button class="kadd" data-a="key-add" data-v="${id}" aria-label="${esc(`Add a key for ${name}`)}" title="${esc(`Give ${name} ${ks.length ? 'one more key' : 'a key'}. Tap here, then press the key on a keyboard or a key pad.`)}">+</button>` : '';
+    return `<li class="${cap ? 'cap' : ''}"><span class="kname">${esc(name)}</span><span class="kchips">${cap ? `<i class="kwait">${keyCap.old ? 'Press the new key now' : 'Press the key you want now'}</i><button class="btn ghost small" data-a="key-stop" title="${esc(`Stop waiting for a key, and keep what ${name} had`)}">Stop</button>` : chips + add}</span>${said(id)}</li>`;
+  }).join('');
+  return `<section class="card keyset"><h3>Keys in Sketch &amp; Edit</h3>
+    <p class="fine" style="margin-top:0">They start out like Clip Studio Paint's, with P for the pen. Each device keeps its own, so a keyboard or a key pad on the iPad can have its own set. Tap a key to change it, or the + to add one. Escape, Enter and holding Space for the hand stay as they are.</p>
+    <details class="keyfold"${open ? ' open' : ''}><summary data-a="keys-fold" title="Show or hide the list of keys, where you can change them">Every key</summary>
+      <ul class="keyrows">${rows}</ul>
+      <div class="btnrow"><button class="btn ghost small" data-a="key-reset" title="Put back the keys ThumbThumb started with, like Clip Studio Paint's with P for the pen. It asks first.">Put back the starting keys</button></div>${said('reset')}
+    </details>
+  </section>`;
+}
+const keysUI = { open: false };
+function keyCapture(e) {
+  if (!keyCap || ui.over !== 'set') { keyCap = null; return; }
+  const c = comboOf(e);
+  if (!c) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const name = (ED_KEYS.find(x => x[0] === keyCap.id) || [])[1] || '';
+  const id = keyCap.id;
+  if (c === 'Escape') { keyCap = null; keyNote = null; renderSet(); return; }
+  if (FIXED_KEYS.includes(c.split('+').pop()) && !/^Mod\+/.test(c)) { keyNote = { id, text: `${keyName(c)} stays as it is. Press another key for ${name}, or Escape to stop.` }; renderSet(); return; }
+  const was = edKeyAct.get(c), old = keyCap.old;
+  if (was && was !== id) edKeyMap[was] = edKeyMap[was].filter(x => x !== c);
+  const mine = edKeyMap[id].filter(x => x !== c), at = old ? mine.indexOf(old) : -1;
+  if (at >= 0) mine.splice(at, 1, c); else mine.push(c);
+  edKeyMap[id] = mine;
+  edKeysSave();
+  const other = was && was !== id ? (ED_KEYS.find(x => x[0] === was) || [])[1] : '';
+  keyNote = { id, text: `${name} is ${keysAll(id)} now.${other ? ` ${keyName(c)} was ${other}'s, so ${other} has ${keysAll(was) || 'no key'} now.` : ''}` };
+  keyCap = null; renderSet();
+}
+document.addEventListener('keydown', keyCapture, true);
 // Versions of a page: a menu that switches between them, makes a new one, renames or deletes one.
 function verPick(it, where) {
   const n = 1 + (it.vers ? it.vers.length : 0), name = it.vn || 'Version 1';
   return `<button class="verpick ${where}" data-a="pick-open" data-v="ver"${where === 'ed' ? ' data-ed="1"' : ''} aria-haspopup="dialog" aria-label="${esc(`Versions of this page: showing ${name}`)}" title="${esc(`Versions of this page. Showing ${name}${n > 1 ? `, one of ${n} versions` : ''}. A version is another try at the page's picture and drawing. Open this to switch versions, make a new one, rename or delete one, or compare two side by side.`)}">${ICON.layers}<span class="pkname">${esc(name)}</span>${n > 1 ? `<i class="pkn vb">${esc(verShort(it))}</i>` : ''}${ICON.caret}</button>`;
 }
-function tg(action, on, label, sub) {
-  return `<button class="tg${on ? ' on' : ''}" data-a="${action}" role="switch" aria-checked="${on}" title="${esc(`${label}. ${sub ? sub + ' ' : ''}${on ? 'It is on now. Tap to turn it off.' : 'It is off now. Tap to turn it on.'}`)}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
+// more goes only in the explanation you see on hover or hold, after the line under the switch.
+function tg(action, on, label, sub, more) {
+  return `<button class="tg${on ? ' on' : ''}" data-a="${action}" role="switch" aria-checked="${on}" title="${esc(`${label}. ${sub ? sub + ' ' : ''}${more ? more + ' ' : ''}${on ? 'It is on now. Tap to turn it off.' : 'It is off now. Tap to turn it on.'}`)}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
 }
 // The bar for a picked page has three tabs: moving pages around, the page's art, and its outline. It remembers the
 // last one.
@@ -4195,15 +4291,15 @@ const TOOLS = [
 ];
 // The tools come in four color-coded groups. Each group can fold up, and they all start open.
 const TOOL_GROUPS = [
-  ['draw', 'Draw', '#ff8fc1', ['pen', 'eraser', 'wb', 'wr'], 'Draw on the page, rub out strokes, and paint white over the picture'],
+  ['draw', 'Draw', '#ff8fc1', ['pen', 'eraser', 'wb'], 'Draw on the page, rub out what you drew, and cover parts of the picture with white'],
   ['panels', 'Panels', '#8fd6ff', ['box', 'line'], 'Panel borders: boxes and straight lines'],
   ['words', 'Words', '#ffe55c', ['text', 'balloon'], 'Text boxes and word balloons'],
   ['pick', 'Pick and move', '#8fe3bb', ['sel', 'lasso', 'move', 'hand'], 'Pick part of the page to copy, cut or white out, move what you drew, and move around the page']
 ];
 const TOOL_TIPS = {
-  pen: 'Draw with the color and size you choose under the tools.',
-  eraser: 'Rub out whole pen and whiteout strokes. It never touches the picture, boxes or words.',
-  wb: 'Paint white over part of the picture, like correction fluid. The picture underneath stays safe.',
+  pen: 'Draw with the color, see-through and size you pick.',
+  eraser: 'Rubs out what you drew or pasted, never the picture. What you start on decides what it takes until you lift: strokes, lines and panel borders, or white boxes, white shapes and balloons, or bits of a pasted piece. Locked layers stay safe.',
+  wb: 'Cover parts of the picture or drawing with white, like correction fluid. Pick Brush to paint it or Box to drag out a white box. The picture underneath stays safe.',
   wr: 'Drag out a white box to cover part of the picture.',
   box: 'Drag out a panel border.',
   line: 'Drag a straight panel line, like a gutter between two panels.',
@@ -4240,15 +4336,64 @@ const markHidden = e => edLay.hide.has(layerOf(e));
 // A mark that can be picked, moved and rubbed out: its kind isn't locked or hidden.
 const markFree = e => !edLay.lock.has(layerOf(e)) && !edLay.hide.has(layerOf(e));
 const EDK = 'thumbthumb-editor';
+// Sketch & Edit's keys start out like Clip Studio Paint's, with P for the pen, and each device can change them in
+// Settings. Mod is Cmd on an Apple keyboard and Ctrl on others. Escape, Enter and holding Space stay as they are.
+const ED_KEYS = [
+  ['pen', 'Pen', ['P', 'B']], ['eraser', 'Eraser', ['E']], ['wb', 'Whiteout brush', ['W']], ['wr', 'White box', ['Shift+W']],
+  ['box', 'Panel box', ['U']], ['line', 'Panel line', ['L']], ['text', 'Text box', ['T']], ['balloon', 'Balloon', ['Shift+T']],
+  ['sel', 'Box select', ['M']], ['lasso', 'Point lasso', ['Shift+M']], ['move', 'Move', ['O', 'V']], ['hand', 'Hand', ['H']],
+  ['undo', 'Undo', ['Mod+Z']], ['redo', 'Redo', ['Mod+Shift+Z', 'Mod+Y']], ['copy', 'Copy', ['Mod+C']], ['cut', 'Cut', ['Mod+X']],
+  ['paste', 'Paste', ['Mod+V']], ['dup', 'Duplicate', []], ['desel', 'Deselect', ['Mod+D']], ['del', "Delete or white out what's picked", ['Delete', 'Backspace']],
+  ['smaller', 'Smaller size', ['[']], ['bigger', 'Bigger size', [']']], ['zin', 'Zoom in', ['Mod+=']], ['zout', 'Zoom out', ['Mod+-']],
+  ['fit', 'Fit the page', ['Mod+0']], ['next', 'Next page', ['PageDown', 'Alt+ArrowRight']], ['prev', 'Page before', ['PageUp', 'Alt+ArrowLeft']]
+];
+const KEYS_KEY = 'thumbthumb-keys', FIXED_KEYS = ['Escape', 'Enter', 'Space', 'Tab'];
+const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|iPhone|iPad/.test(navigator.userAgent || '');
+let edKeyMap = {}, edKeyAct = new Map();
+// Only the keys that differ from the starting ones are saved.
+function edKeysLoad() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEYS_KEY) || '{}') || {}; } catch (e) {}
+  edKeyMap = {}; edKeyAct = new Map();
+  for (const [id, , def] of ED_KEYS) {
+    const mine = Array.isArray(o[id]) ? o[id].filter(c => typeof c === 'string' && c && c.length < 40).slice(0, 4) : null;
+    edKeyMap[id] = (mine || def).filter(c => !edKeyAct.has(c));
+    edKeyMap[id].forEach(c => edKeyAct.set(c, id));
+  }
+}
+function edKeysSave() {
+  const o = {};
+  for (const [id, , def] of ED_KEYS) if (JSON.stringify(edKeyMap[id]) !== JSON.stringify(def)) o[id] = edKeyMap[id];
+  try { if (Object.keys(o).length) localStorage.setItem(KEYS_KEY, JSON.stringify(o)); else localStorage.removeItem(KEYS_KEY); } catch (e) {}
+  edKeysLoad();
+}
+edKeysLoad();
+// A key press as one name, like Mod+Shift+Z. A shifted symbol keeps its key's own name, so Shift + = is Shift+=.
+const SHIFTED = { '+': '=', '_': '-', '{': '[', '}': ']', ')': '0', '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/', '~': '`', '|': '\\' };
+function comboOf(e) {
+  let k = e.key;
+  if (!k || k === 'Unidentified' || k === 'Dead' || ['Shift', 'Control', 'Meta', 'Alt', 'AltGraph', 'CapsLock', 'OS', 'Fn'].includes(k)) return '';
+  if (e.altKey && /^Key[A-Z]$/.test(e.code || '')) k = e.code.slice(3);
+  else if (e.altKey && /^Digit\d$/.test(e.code || '')) k = e.code.slice(5);
+  else if (k === ' ') k = 'Space';
+  else if (k.length === 1) k = SHIFTED[k] || k.toUpperCase();
+  return [(e.metaKey || e.ctrlKey) && 'Mod', e.altKey && 'Alt', e.shiftKey && 'Shift', k].filter(Boolean).join('+');
+}
+const KEY_WORDS = { Mod: APPLE ? 'Cmd' : 'Ctrl', Alt: APPLE ? 'Option' : 'Alt', ArrowRight: 'Right arrow', ArrowLeft: 'Left arrow', ArrowUp: 'Up arrow', ArrowDown: 'Down arrow', PageDown: 'Page Down', PageUp: 'Page Up', '=': '=', '-': '-' };
+const keyName = c => c.split('+').map(p => KEY_WORDS[p] || p).join(' + ').replace(/ \+ \+$/, ' + Plus');
+// The first key for something, for its explanation, or every key for the lists.
+const keysSay = id => ((edKeyMap[id] || [])[0] ? keyName(edKeyMap[id][0]) : '');
+const keysAll = id => (edKeyMap[id] || []).map(keyName).join(' or ');
+const inKeys = id => (keysSay(id) ? ` (${keysSay(id)})` : '');
 const ed = (() => {
   let o = {};
   try { o = JSON.parse(localStorage.getItem(EDK) || '{}') || {}; } catch (e) {}
   const sizes = { pen: 1, eraser: 1, wb: 1, box: 1, line: 1 };
   if (o.sizes) Object.keys(sizes).forEach(k => { if ([0, 1, 2].includes(o.sizes[k])) sizes[k] = o.sizes[k]; });
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, layersOpen: false, sheet: '',
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, opac: [0, 1, 2].includes(o.opac) ? o.opac : 0, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0 })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -4341,29 +4486,30 @@ const edWide = () => matchMedia('(min-width: 700px)').matches;
 const edHandOK = () => !(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 // Undo and Redo step through everything done since Sketch & Edit opened, on any page.
 const edFingers = () => navigator.maxTouchPoints > 0;
-const edUndoTip = () => `Undo (Ctrl or Cmd + Z): takes back the last thing you did, and if that happened on another page, takes you there.${edFingers() ? ' Tapping the page with two fingers works too.' : ''}`;
-const edRedoTip = () => `Redo (Ctrl or Cmd + Shift + Z): puts back what you just undid.${edFingers() ? ' Tapping the page with three fingers works too.' : ''}`;
-const edCopyTip = 'Copy (Ctrl or Cmd + C): copies what you picked, to paste on this page or any other. A stroke, balloon or pasted piece picked with Move copies as itself. A Box select or Point lasso shape copies what you can see inside it. Pick something first.';
-const edPasteTip = 'Paste (Ctrl or Cmd + V): puts what you copied on this page, in the same spot, or a little down and to the right on the page it came from. It comes in picked, ready to drag or size.';
-const edDupTip = 'Duplicate: makes a copy of what you picked a little down and to the right, and picks the copy so you can drag it into place. What Copy is holding stays the same.';
-const edUndoHTML = () => `<div class="edundo" role="group" aria-label="Undo, redo, copy and paste"><button class="tbtn" data-a="ed-undo" title="${esc(edUndoTip())}">${ICON.undo}<span>Undo</span></button><button class="tbtn" data-a="ed-redo" title="${esc(edRedoTip())}">${ICON.redo}<span>Redo</span></button><button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip)}">${ICON.copy}<span>Copy</span></button><button class="tbtn" data-a="ed-paste" title="${esc(edPasteTip)}">${edIcon.paste}<span>Paste</span></button></div>`;
+const edUndoTip = () => `Undo${inKeys('undo')}: takes back the last thing you did, and if that happened on another page, takes you there.${edFingers() ? ' Tapping the page with two fingers works too.' : ''}`;
+const edRedoTip = () => `Redo${inKeys('redo')}: puts back what you just undid.${edFingers() ? ' Tapping the page with three fingers works too.' : ''}`;
+const edCopyTip = () => `Copy${inKeys('copy')}: copies what you picked, to paste on this page or any other. A stroke, balloon or pasted piece picked with Move copies as itself. A Box select or Point lasso shape copies what you can see inside it. Pick something first.`;
+const edPasteTip = () => `Paste${inKeys('paste')}: puts what you copied on this page, in the same spot, or a little down and to the right on the page it came from. It comes in picked, ready to drag or size.`;
+const edDupTip = () => `Duplicate${inKeys('dup')}: makes a copy of what you picked a little down and to the right, and picks the copy so you can drag it into place. What Copy is holding stays the same.`;
+const edUndoHTML = () => `<div class="edundo" role="group" aria-label="Undo, redo, copy and paste"><button class="tbtn" data-a="ed-undo" title="${esc(edUndoTip())}">${ICON.undo}<span>Undo</span></button><button class="tbtn" data-a="ed-redo" title="${esc(edRedoTip())}">${ICON.redo}<span>Redo</span></button><button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip())}">${ICON.copy}<span>Copy</span></button><button class="tbtn" data-a="ed-paste" title="${esc(edPasteTip())}">${edIcon.paste}<span>Paste</span></button></div>`;
 const edGroupHTML = ([g, name, color, all, tip]) => {
   // A touch screen has no Hand tool, so Pick and move says nothing about moving around the page there.
   const ids = all.filter(id => id !== 'hand' || edHandOK());
   if (g === 'pick' && !edHandOK()) tip = 'Pick part of the page to copy, cut or white out, and move what you drew';
   return `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
       <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(`${tip}. Tap to fold these tools up or open them again.`)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
-      <div class="edgtools">${ids.map(id => { const [, label, key] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label} (${key}): ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`;
+      <div class="edgtools">${ids.map(id => { const [, label] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(`${label}${inKeys(id)}: ${TOOL_TIPS[id]}`)}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`;
 };
 function edBuild() {
   const it = edItem();
   if (!it) { closeEditor(); return; }
   const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I), fixed = edFixed();
   const paper = !fixed || !e || e.t === 'extra' || e.part === 'open' ? col.story : e.part === 'insert' ? col.insert : col.cover;
-  // On an iPad or a computer, Pick and move, Layers and Make it a spread stand in a column on the right.
+  // On an iPad or a computer, every tool stands in the left column, and the right column holds the picked tool's
+  // choices above Layers, which stays put at the bottom.
   const wide = ed.wide = edWide();
   if (ed.tool === 'hand' && !edHandOK()) ed.tool = 'pen';
-  const tools = TOOL_GROUPS.filter(t => !(wide && t[0] === 'pick')).map(edGroupHTML).join('');
+  const tools = TOOL_GROUPS.map(edGroupHTML).join('');
   const mk = MARKS[it.st];
   const layFold = lsGet('thumbthumb-layfold') === '1';
   const spreadBtn = `<button class="tbtn edspread" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
@@ -4371,22 +4517,22 @@ function edBuild() {
       <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="The page itself: lock or hide kinds of marks, and make the page a spread. Tap to fold these up or open them again."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
       <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}</div></div>`;
   const right = !wide ? '' : `<div class="edbar edside edright">
-      <div class="edtools">${edGroupHTML(TOOL_GROUPS.find(t => t[0] === 'pick'))}</div><div class="edopts edopts2"></div>
+      <div class="edopts edopts2"></div>
       <section class="edbox${layFold ? ' shut' : ''}" style="--gc:#c9b8ff" aria-label="Layers"><button class="edboxhead" data-a="ed-layfold" aria-expanded="${!layFold}" title="Layers: lock a kind of mark so it can't be picked, moved or rubbed out by accident, or hide it here while you work on the rest. The board still shows everything. These are kinds of marks, not a stack: To the front and To the back change what sits on top. Tap to fold Layers up or open them again."><i class="gdot"></i><b>Layers</b><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i>${ICON.caret}</button><ul class="edlaylist"${layFold ? ' hidden' : ''}></ul></section>
     </div>`;
   $('#ed').innerHTML = `<div class="edtop">
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
-      <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="Go to the page before this one, still in Sketch &amp; Edit (Page Up)">${ICON.left}</button>
+      <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
-      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="Go to the page after this one, still in Sketch &amp; Edit (Page Down)">${ICON.right}</button>
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>
       <span class="edgap"></span>${mk ? `<span class="edmark${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} The space around the page takes on the mark's color. Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span><small class="mkas">Marked as: </small>${esc(markName(it.st, it.may))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}${wide ? spreadBtn : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
     <div class="edmain"><div class="edbar edside">${wide ? edUndoHTML() : ''}<div class="edtools">${tools}${pageTools}</div><div class="edopts"></div></div>
     <div class="edstage${mk ? ' marked' : ''}${mk && it.may ? ' maybe' : ''}${edLay.hide.has('pic') ? ' nopic' : ''}" id="edstage"${mk ? ` style="--mk:${mk.color}"` : ''}>${mk ? `<span class="edmark onstage${it.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${markName(it.st, it.may)}: ${markDesc(it.st, it.may)} Change the mark in the Marks tab on the board.`)}"><i>${MARK_SIGN[mk.sign]}</i><span>${esc(markName(it.st, it.may))}</span></span>` : ''}<div class="edpage" style="width:${W}px;height:${PAGE_H}px;--c:${paper}">${edArtHTML(it)}<svg class="edink" viewBox="0 0 ${W} ${PAGE_H}" width="${W}" height="${PAGE_H}"></svg></div><canvas class="edlive"></canvas><div class="edlayers" hidden></div>
-      <button class="eddesel" data-a="ed-unselect" hidden title="Deselect (Escape, or Ctrl or Cmd + D): let go of what's picked. Anything you moved stays where it is.">${ICON.close}Deselect</button>
-      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="Zoom out to see more of the page (Ctrl or Cmd + minus). Pinching with two fingers works too.">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="Zoom in for detail (Ctrl or Cmd + plus). Pinching with two fingers works too.">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="Fit the whole page on the screen again (Ctrl or Cmd + 0)">${edIcon.fit}</button></div></div>
+      <button class="eddesel" data-a="ed-unselect" hidden title="${esc(`Deselect (Escape${keysSay('desel') ? `, or ${keysSay('desel')}` : ''}): let go of what's picked. Anything you moved stays where it is.`)}">${ICON.close}Deselect</button>
+      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${inKeys('zout')}. Pinching with two fingers works too.`)}">${edIcon.zout}</button><span class="edpct" title="How big the page is, compared with fitting the whole page on the screen"></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${inKeys('zin')}. Pinching with two fingers works too.`)}">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}`)}">${edIcon.fit}</button></div></div>
     ${right}</div>
     <div class="edwords" hidden></div><div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
@@ -4439,34 +4585,48 @@ const edToPage = (sx, sy) => ({ x: (sx - ed.view.tx) / ed.view.z, y: (sy - ed.vi
 function edLocal(e) { const r = ed.els.stage.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
 function edTools() {
   if (!ed.els) return;
-  document.querySelectorAll('#ed .edtool[data-a="ed-tool"]').forEach(b => { const on = b.dataset.v === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#ed .edtool[data-a="ed-tool"]').forEach(b => { const on = b.dataset.v === ed.tool || (b.dataset.v === 'wb' && ed.tool === 'wr'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const it = edItem(), s = ed.sel && it && it.ed ? it.ed.find(x => x.id === ed.sel) : null;
   let html = '';
+  const HINTS = {
+    pen: 'Draws in the color and size you pick.',
+    eraser: 'Rubs out what you start on, never the picture. Starting on a pasted piece rubs out just that part of it.',
+    wb: 'Paints white over the picture and the drawing.',
+    wr: 'Drag a box to cover a spot with white.',
+    box: 'Drag to draw a panel border.',
+    line: 'Drag to draw a straight panel line.',
+    text: 'Drag out a box, then type the words.',
+    balloon: 'Drag out a balloon, then type the words.',
+    hand: 'Drag to move around. Space does it too.'
+  };
+  // A phone's bar is short on room, so it keeps only the hints a tool's buttons don't already make plain.
+  const PHONE_HINTS = { eraser: 'Rubs out what you start on, never the picture.', text: HINTS.text, balloon: HINTS.balloon };
+  const hint = (ed.wide ? HINTS : PHONE_HINTS)[ed.tool];
+  if (hint) html += `<span class="edhint">${hint}</span>`;
+  if (ed.tool === 'wb' || ed.tool === 'wr') html += `<div class="opacs wmodes" role="group" aria-label="Whiteout as a brush or a box"><button class="opbtn${ed.tool === 'wb' ? ' on' : ''}" data-a="ed-wmode" data-v="wb" aria-pressed="${ed.tool === 'wb'}" title="${esc(`Brush${inKeys('wb')}: paint white where you drag, in the size you pick below.`)}">${edIcon.wb}<span>Brush</span></button><button class="opbtn${ed.tool === 'wr' ? ' on' : ''}" data-a="ed-wmode" data-v="wr" aria-pressed="${ed.tool === 'wr'}" title="${esc(`Box${inKeys('wr')}: drag out a box of white to cover a spot.`)}">${edIcon.wr}<span>Box</span></button></div>`;
+  if (ed.tool === 'line') html += tg('ed-snap', ed.snap, 'Snap straight', 'Lines close to level or upright come out straight.', 'Holding Shift on a keyboard does the opposite while you draw.');
   if (ed.tool === 'pen') html += `<div class="swatches" role="group" aria-label="Pen color">${PENS.map((c, i) => `<button class="swatch${ed.color === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-color" data-v="${c}" aria-label="${COLOR_NAMES[i]}" aria-pressed="${ed.color === c}" title="Draw in ${COLOR_NAMES[i].toLowerCase()}"></button>`).join('')}</div>`;
   if (ed.tool === 'pen') html += `<div class="opacs" role="group" aria-label="How see-through the pen is">${OPACS.map(([v, n, t], i) => `<button class="opbtn${ed.opac === i ? ' on' : ''}" data-a="ed-opac" data-v="${i}" aria-pressed="${ed.opac === i}" title="${esc(t)}"><i><b style="background:${ed.color};opacity:${v}"></b></i><span>${n}</span></button>`).join('')}</div>`;
-  if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${['Thin', 'Medium', 'Thick'][i]}. The [ and ] keys change the size too."><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color};opacity:${OPACS[ed.opac][0]}` : ''}"></i></button>`).join('')}</div>`;
+  if (SIZES[ed.tool]) html += `<div class="sizes" role="group" aria-label="Size">${SIZES[ed.tool].map((v, i) => `<button class="sizebtn${ed.sizes[ed.tool] === i ? ' on' : ''}" data-a="ed-size" data-v="${i}" aria-label="${['Thin', 'Medium', 'Thick'][i]}" aria-pressed="${ed.sizes[ed.tool] === i}" title="${esc(`${['Thin', 'Medium', 'Thick'][i]}.${keysSay('smaller') && keysSay('bigger') ? ` The ${keysSay('smaller')} and ${keysSay('bigger')} keys change the size too.` : ''}`)}"><i style="width:${[6, 11, 18][i]}px;height:${[6, 11, 18][i]}px;${ed.tool === 'pen' ? `background:${ed.color};opacity:${OPACS[ed.opac][0]}` : ''}"></i></button>`).join('')}</div>`;
   const areaIn = ed.area && ed.area.closed;
-  const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip)}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
-  const copyBtn = ed.wide ? '' : `<button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip)}"${ed.copying ? ' disabled' : ''}>${ICON.copy}Copy</button>`;
-  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
+  const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
+  const copyBtn = ed.wide ? '' : `<button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip())}"${ed.copying ? ' disabled' : ''}>${ICON.copy}Copy</button>`;
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' : ''}${s.t === 'img' ? tg('ed-turn15', ed.turn15, 'Turn in 15° steps', 'The white handle snaps every 15 degrees.', 'With it off, turning snaps only close to level or upright. Holding Shift on a keyboard does the opposite while you turn.') : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The picture always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
     : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${dupBtn}${copyBtn}${edOrderBtns()}` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
-  if (ed.tool === 'eraser') html += '<span class="edhint">Takes whole strokes, never the picture.</span>';
-  if (ed.tool === 'text' || ed.tool === 'balloon') html += `<span class="edhint">Drag out a box, then type the words.</span>`;
-  if (ed.tool === 'hand') html += '<span class="edhint">Drag to move around. Space does it too.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
-    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span>${copyBtn}<button class="tbtn" data-a="ed-cut" title="Copy what's inside the shape, then cover it with white on this page (Ctrl or Cmd + X)">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button>${dupBtn}${edOrderBtns()}`;
+    if (a && a.closed) html += `<span class="edhint">Drag inside the shape to move what's in it.</span>${copyBtn}<button class="tbtn" data-a="ed-cut" title="${esc(`Copy what's inside the shape, then cover it with white on this page${inKeys('cut')}`)}">${edIcon.cut}Cut</button><button class="tbtn" data-a="ed-whiteout" title="Cover what's inside the shape with white, without copying it">${edIcon.wr}White it out</button>${dupBtn}${edOrderBtns()}`;
     else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
   // On a phone Paste joins whatever tool is picked. An iPad or a computer has it at the top of the left column.
-  if (edClip && !ed.wide) html += `<button class="tbtn blue" data-a="ed-paste" title="${esc(edPasteTip)}">${edIcon.paste}Paste</button>`;
+  if (edClip && !ed.wide) html += `<button class="tbtn blue" data-a="ed-paste" title="${esc(edPasteTip())}">${edIcon.paste}Paste</button>`;
   const desel = $('#ed .eddesel');
   if (desel) desel.hidden = !(ed.sel || (ed.area && ed.area.closed));
   const canCopy = edCanCopy() && !ed.copying;
   document.querySelectorAll('#ed .edundo [data-a="ed-copy"]').forEach(b => { b.disabled = !canCopy; });
   document.querySelectorAll('#ed .edundo [data-a="ed-paste"]').forEach(b => { b.disabled = !edClip; b.classList.toggle('blue', !!edClip); });
-  const onRight = !!ed.els.opts2 && ['sel', 'lasso', 'move', 'hand'].includes(ed.tool);
+  const onRight = !!ed.els.opts2;
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
 }
@@ -4824,7 +4984,15 @@ function edStartAct(e, tool) {
     g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.01, sy); g.stroke();
     return;
   }
-  if (tool === 'eraser') { ed.act = { kind: 'erase', pid: e.pointerId, before: JSON.stringify(it.ed || []), hit: 0 }; edErase(it, p.x, p.y, sx, sy); return; }
+  if (tool === 'eraser') {
+    // What the eraser starts on decides what it takes until it lifts, so rubbing out a stroke never takes the pasted
+    // piece or the white box under it.
+    const list = it.ed || [], r = edSize('eraser') / 2, top = [...list].reverse().find(m => edEraseHit(m, p.x, p.y, r));
+    const mode = !top || ERASE_LINES.has(top.t) ? 'lines' : top.t === 'img' ? 'piece' : 'solid';
+    ed.act = { kind: 'erase', pid: e.pointerId, before: JSON.stringify(list), orig: list.slice(), mode, hit: 0, rubs: new Map() };
+    edErase(it, p.x, p.y, sx, sy);
+    return;
+  }
   if (tool === 'wr' || tool === 'box' || tool === 'text' || tool === 'balloon') { ed.act = { kind: 'rect', pid: e.pointerId, tool, x0: p.x, y0: p.y, x1: p.x, y1: p.y }; return; }
   if (tool === 'line') { ed.act = { kind: 'line', pid: e.pointerId, p: [p.x, p.y, p.x, p.y] }; return; }
   if (tool === 'sel') { ed.area = { kind: 'rect', p: [p.x, p.y, p.x, p.y], closed: false }; ed.act = { kind: 'area', pid: e.pointerId }; edInk(); edTools(); return; }
@@ -4852,10 +5020,51 @@ function edStartAct(e, tool) {
     if (hit) ed.act = { kind: 'drag', pid: e.pointerId, id: hit.id, orig: JSON.parse(JSON.stringify(hit)), x: p.x, y: p.y, pushed: false, t0: Date.now() };
   }
 }
+// Strokes, lines and panel borders go by their lines. Everything else goes by its shape.
+const ERASE_LINES = new Set(['pen', 'wb', 'line', 'box']);
+function edEraseHit(e, x, y, r) {
+  if (!markFree(e)) return false;
+  if (e.t === 'pen' || e.t === 'wb') return strokeDist(e, x, y) <= r + e.s / 2;
+  if (e.t === 'line') return segDist(x, y, e.p[0], e.p[1], e.p[2], e.p[3]) <= r + e.s / 2;
+  if (e.t === 'box') {
+    const x1 = e.x + e.w, y1 = e.y + e.h, inside = x > e.x && x < x1 && y > e.y && y < y1;
+    const d = inside ? Math.min(x - e.x, x1 - x, y - e.y, y1 - y) : Math.hypot(Math.max(e.x - x, 0, x - x1), Math.max(e.y - y, 0, y - y1));
+    return d <= r + e.s / 2;
+  }
+  if (e.t === 'text' && e.b) { const rx = e.w / 2 + r, ry = e.h / 2 + r, dx = x - e.x - e.w / 2, dy = y - e.y - e.h / 2; return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1; }
+  if (e.t === 'wr' || e.t === 'text') return x >= e.x - r && x <= e.x + e.w + r && y >= e.y - r && y <= e.y + e.h + r;
+  if (e.t === 'wpoly') {
+    if (pointInPoly(x, y, e.p)) return true;
+    for (let i = 0, j = e.p.length - 2; i < e.p.length; j = i, i += 2) if (segDist(x, y, e.p[j], e.p[j + 1], e.p[i], e.p[i + 1]) <= r) return true;
+    return false;
+  }
+  if (e.t === 'img') { const l = imgLocal(e, x, y); return Math.abs(l.x) <= e.w / 2 + r && Math.abs(l.y) <= e.h / 2 + r; }
+  return false;
+}
 function edErase(it, x, y, sx, sy) {
-  const r = edSize('eraser') / 2, list = it.ed || [];
-  const keep = list.filter(e => !((e.t === 'pen' || e.t === 'wb') && markFree(e) && strokeDist(e, x, y) <= r + e.s / 2));
-  if (keep.length !== list.length) { ed.act.hit += list.length - keep.length; if (keep.length) it.ed = keep; else delete it.ed; edInk(); }
+  const a = ed.act, r = edSize('eraser') / 2, list = it.ed || [];
+  if (a.mode === 'lines') {
+    const keep = list.filter(e => !(ERASE_LINES.has(e.t) && edEraseHit(e, x, y, r)));
+    if (keep.length !== list.length) { a.hit += list.length - keep.length; if (keep.length) it.ed = keep; else delete it.ed; edInk(); }
+  } else {
+    // Only the thing on top where the eraser is, as the page was when it touched down, so it never digs through to
+    // what's underneath.
+    const top = [...a.orig].reverse().find(m => !ERASE_LINES.has(m.t) && edEraseHit(m, x, y, r));
+    const k = top && (a.mode === 'piece') === (top.t === 'img') ? list.findIndex(m => m.id === top.id) : -1;
+    // Leaving a piece ends its stroke, so coming back in doesn't rub a line across the part in between.
+    if (a.mode === 'piece') for (const id of [...a.rubs.keys()]) if (k < 0 || id !== top.id) a.rubs.delete(id);
+    if (k >= 0 && a.mode === 'solid') { list.splice(k, 1); a.hit++; if (!list.length) delete it.ed; edInk(); }
+    else if (k >= 0) {
+      // A pasted piece rubs out where the eraser goes, as strokes across the piece that move and size with it.
+      const pc = list[k], l = imgLocal(pc, x, y), u = Math.round((l.x / pc.w + 0.5) * 1e4) / 1e4, v = Math.round((l.y / pc.h + 0.5) * 1e4) / 1e4;
+      let q = a.rubs.get(pc.id);
+      if (!q) { q = { w: Math.round(r * 2 / pc.w * 1e4) / 1e4, p: [u, v] }; a.rubs.set(pc.id, q); list[k] = Object.assign({}, pc, { er: (pc.er || []).concat([q]) }); a.hit++; edInk(); }
+      else {
+        const n = q.p.length, du = (u - q.p[n - 2]) * pc.w, dv = (v - q.p[n - 1]) * pc.h;
+        if (Math.hypot(du, dv) >= r / 3 && q.p.length < 3998) { q.p.push(u, v); edInk(); }
+      }
+    }
+  }
   edClearLive();
   const g = edLiveCtx();
   g.beginPath(); g.arc(sx, sy, r * ed.view.z, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#ff4fa3'; g.stroke();
@@ -4891,10 +5100,10 @@ function edMoveAct(e) {
       continue;
     }
     if (a.kind === 'line') {
-      // Close to level or upright, a panel line snaps straight. Shift keeps it as drawn.
+      // Close to level or upright, a panel line snaps straight, unless Snap straight is off. Shift does the opposite.
       let x = p.x, y = p.y;
       const dx = x - a.p[0], dy = y - a.p[1], ang = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
-      if (!e.shiftKey) { if (ang < 7 || ang > 173) y = a.p[1]; else if (Math.abs(ang - 90) < 7) x = a.p[0]; }
+      if (ed.snap !== !!e.shiftKey) { if (ang < 7 || ang > 173) y = a.p[1]; else if (Math.abs(ang - 90) < 7) x = a.p[0]; }
       a.p[2] = x; a.p[3] = y;
       edInk(`<line x1="${a.p[0]}" y1="${a.p[1]}" x2="${x}" y2="${y}" stroke="${INKC}" stroke-width="${edSize('line')}" stroke-linecap="round" opacity=".8"/>`);
       continue;
@@ -4921,11 +5130,11 @@ function edResize(o, h, x, y, shift) {
   if (e.t === 'img') {
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
     if (h === 'rot') {
-      // Turning snaps to level and upright when it's close. Shift snaps to every 15 degrees.
+      // Turning snaps to level and upright when it's close. Turn in 15° steps, or Shift, snaps to every 15 degrees.
       let deg = Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90;
       deg = ((deg + 540) % 360) - 180;
-      const step = shift ? 15 : 90, near = Math.round(deg / step) * step;
-      if (shift || Math.abs(deg - near) < 5) deg = near;
+      const steps = ed.turn15 !== !!shift, step = steps ? 15 : 90, near = Math.round(deg / step) * step;
+      if (steps || Math.abs(deg - near) < 5) deg = near;
       e.r = r(deg);
       return e;
     }
@@ -5040,8 +5249,8 @@ function edAreaSVG() {
   const ve = 'vector-effect="non-scaling-stroke"';
   if (a.closed) return `<polygon class="antsw" points="${pts.join(' ')}" fill="rgba(71,178,240,.12)" ${ve}/><polygon class="ants" points="${pts.join(' ')}" fill="none" ${ve}/>`;
   return `<polyline class="antsw" points="${pts.join(' ')}" fill="none" ${ve}/><polyline class="ants" points="${pts.join(' ')}" fill="none" ${ve}/>` +
-    `<circle cx="${a.p[0]}" cy="${a.p[1]}" r="${12 / z}" fill="#ff5ca8" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` +
-    (a.p.length > 2 ? `<circle cx="${a.p[a.p.length - 2]}" cy="${a.p[a.p.length - 1]}" r="${6 / z}" fill="#fff" stroke="${INKC}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : '');
+    `<circle cx="${a.p[0]}" cy="${a.p[1]}" r="${12 / z}" fill="#ff5ca8" fill-opacity=".3" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` +
+    (a.p.length > 2 ? `<circle cx="${a.p[a.p.length - 2]}" cy="${a.p[a.p.length - 1]}" r="${6 / z}" fill="#fff" fill-opacity=".3" stroke="${INKC}" stroke-width="2" vector-effect="non-scaling-stroke"/>` : '');
 }
 function edCloseLasso() { const a = ed.area; if (!a || a.kind !== 'poly' || a.p.length < 6) return; a.closed = true; ed.act = null; edAreaReady(); edInk(); edTools(); }
 function edUnselect() { ed.area = null; ed.sel = null; edInk(); edTools(); }
@@ -5114,7 +5323,24 @@ async function drawMark(g, e) {
     const p = await picNow(e.pic);
     if (picReady(p)) {
       const im = await imgFrom(p.full).catch(() => null);
-      if (im) { g.translate(e.x + e.w / 2, e.y + e.h / 2); g.rotate((e.r || 0) * Math.PI / 180); g.drawImage(im, -e.w / 2, -e.h / 2, e.w, e.h); }
+      if (im) {
+        g.translate(e.x + e.w / 2, e.y + e.h / 2); g.rotate((e.r || 0) * Math.PI / 180);
+        if (e.er) {
+          const W = Math.max(1, im.naturalWidth || im.width), H = Math.max(1, im.naturalHeight || im.height), oc = document.createElement('canvas');
+          oc.width = W; oc.height = H;
+          const o = oc.getContext('2d');
+          o.drawImage(im, 0, 0, W, H);
+          o.globalCompositeOperation = 'destination-out'; o.lineCap = 'round'; o.lineJoin = 'round'; o.strokeStyle = '#000';
+          for (const q of e.er) {
+            o.lineWidth = q.w * W; o.beginPath(); o.moveTo(q.p[0] * W, q.p[1] * H);
+            if (q.p.length === 2) o.lineTo(q.p[0] * W + 0.1, q.p[1] * H);
+            for (let i = 2; i < q.p.length; i += 2) o.lineTo(q.p[i] * W, q.p[i + 1] * H);
+            o.stroke();
+          }
+          g.drawImage(oc, -e.w / 2, -e.h / 2, e.w, e.h);
+          oc.width = oc.height = 0;
+        } else g.drawImage(im, -e.w / 2, -e.h / 2, e.w, e.h);
+      }
     }
   }
   g.restore();
@@ -5271,6 +5497,7 @@ function edSetTool(t) {
   const areaTool = x => x === 'sel' || x === 'lasso' || x === 'move';
   if (ed.area && (ed.area.closed ? !areaTool(t) : t !== ed.tool)) ed.area = null;
   ed.tool = t;
+  if (t === 'wb' || t === 'wr') ed.wbox = t === 'wr';
   if (t !== 'move') ed.sel = null;
   edPrefs(); edInk(); edTools();
 }
@@ -5383,37 +5610,30 @@ document.addEventListener('wheel', e => {
 // Safari's own pinch gestures stay off the editor.
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (ui.ed) e.preventDefault(); }, { passive: false }));
 window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; if (edWide() !== ed.wide) { edBuild(); return; } edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
+// What each thing in the key list does. It says false when there's nothing for it to do, so the key does its usual
+// job in the browser.
+function edRun(id) {
+  if (TOOLS.some(t => t[0] === id)) { if (id === 'hand' && !edHandOK()) return false; edSetTool(id); return true; }
+  if (id === 'undo' || id === 'redo') { edUndoRedo(id === 'undo'); return true; }
+  if (id === 'copy' || id === 'cut' || id === 'dup') { if (!edCanCopy()) return false; if (id === 'dup') edDuplicate(); else edCopy(id === 'cut'); return true; }
+  if (id === 'paste') { if (!edClip) return false; edPaste(); return true; }
+  if (id === 'desel') { edUnselect(); return true; }
+  if (id === 'del') { if (ed.area && ed.area.closed) { edWhiteout(); return true; } if (ed.sel) { edDelete(); return true; } return false; }
+  if (id === 'smaller' || id === 'bigger') { if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(ed.sizes[ed.tool] + (id === 'bigger' ? 1 : -1), 0, 2); edPrefs(); edTools(); } return true; }
+  if (id === 'zin' || id === 'zout') { edZoom(id === 'zin' ? 1.25 : 0.8); return true; }
+  if (id === 'fit') { edFit(); return true; }
+  if (id === 'next' || id === 'prev') { edGo(id === 'next' ? 1 : -1); return true; }
+  return false;
+}
 function edKey(e) {
   const k = e.key, mod = e.metaKey || e.ctrlKey, typing = e.target && e.target.closest && e.target.closest('textarea, input, select');
   if (typing) { if (k === 'Escape' || (k === 'Enter' && !e.shiftKey && e.target.dataset.f === 'ed-words')) { e.preventDefault(); edWordsDone(); } return; }
-  if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); edUndoRedo(!e.shiftKey); return; }
-  if (mod && (k === 'y' || k === 'Y')) { e.preventDefault(); edUndoRedo(false); return; }
-  if (mod && (k === '=' || k === '+')) { e.preventDefault(); edZoom(1.25); return; }
-  if (mod && (k === '-' || k === '_')) { e.preventDefault(); edZoom(0.8); return; }
-  if (mod && k === '0') { e.preventDefault(); edFit(); return; }
-  if (mod && (k === 'c' || k === 'C')) { if (edCanCopy()) { e.preventDefault(); edCopy(false); } return; }
-  if (mod && (k === 'x' || k === 'X')) { if (edCanCopy()) { e.preventDefault(); edCopy(true); } return; }
-  if (mod && (k === 'v' || k === 'V')) { if (edClip) { e.preventDefault(); edPaste(); } return; }
-  if (mod && (k === 'd' || k === 'D')) { e.preventDefault(); edUnselect(); return; }
-  if (mod) return;
-  if (k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
-  if ((k === 'Delete' || k === 'Backspace') && ed.area && ed.area.closed) { e.preventDefault(); edWhiteout(); return; }
-  if (k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
-  if (k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
-  if ((k === 'Delete' || k === 'Backspace') && ed.sel) { e.preventDefault(); edDelete(); return; }
-  if (k === 'PageDown' || (e.altKey && k === 'ArrowRight')) { e.preventDefault(); edGo(1); return; }
-  if (k === 'PageUp' || (e.altKey && k === 'ArrowLeft')) { e.preventDefault(); edGo(-1); return; }
-  if (k === '[' || k === ']') {
-    e.preventDefault();
-    if (SIZES[ed.tool]) { ed.sizes[ed.tool] = clamp(ed.sizes[ed.tool] + (k === ']' ? 1 : -1), 0, 2); edPrefs(); edTools(); }
-    return;
-  }
-  const map = { p: 'pen', b: 'pen', e: 'eraser', w: 'wb', u: 'box', l: 'line', t: 'text', m: 'sel', o: 'move', v: 'move', h: 'hand' };
-  const lk = k.toLowerCase();
-  if (e.shiftKey && lk === 'w') { e.preventDefault(); edSetTool('wr'); return; }
-  if (e.shiftKey && lk === 'm') { e.preventDefault(); edSetTool('lasso'); return; }
-  if (e.shiftKey && lk === 't') { e.preventDefault(); edSetTool('balloon'); return; }
-  if (map[lk] && !e.altKey) { e.preventDefault(); edSetTool(map[lk]); }
+  if (!mod && k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
+  if (!mod && k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
+  if (!mod && k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
+  // A key with Shift that nothing uses works like the key without it, the way it always has.
+  const c = comboOf(e), id = edKeyAct.get(c) || (e.shiftKey ? edKeyAct.get(c.replace(/(^|\+)Shift\+/, '$1')) : '');
+  if (id && edRun(id)) e.preventDefault();
 }
 // Some keyboards on the iPad send Copy, Cut and Paste as the browser's own commands rather than keys.
 ['copy', 'cut'].forEach(t => document.addEventListener(t, e => {
@@ -5442,7 +5662,13 @@ const A = {
   'show-was': () => toggleShow('was'),
   'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
-  'set-close': () => closeOver(),
+  'set-close': () => { keyCap = null; keyNote = null; closeOver(); },
+  'key-set': el => { keyCap = { id: el.dataset.v, old: el.dataset.k || '' }; keyNote = null; keysUI.open = true; renderSet(); },
+  'key-add': el => { keyCap = { id: el.dataset.v, old: '' }; keyNote = null; keysUI.open = true; renderSet(); },
+  'key-stop': () => { keyCap = null; keyNote = null; renderSet(); },
+  'key-del': el => { const id = el.dataset.v, c = el.dataset.k; if (!edKeyMap[id]) return; edKeyMap[id] = edKeyMap[id].filter(x => x !== c); edKeysSave(); const n = (ED_KEYS.find(x => x[0] === id) || [])[1]; keyNote = { id, text: `${keyName(c)} is off ${n}. ${n} has ${keysAll(id) || 'no key'} now.` }; renderSet(); },
+  'key-reset': () => { if (!confirm('Put back the starting keys? Every key you changed on this device goes back to how ThumbThumb started.')) return; try { localStorage.removeItem(KEYS_KEY); } catch (e) {} edKeysLoad(); keyCap = null; keyNote = { id: 'reset', text: 'The keys are back to how they started.' }; renderSet(); },
+  'keys-fold': el => { keysUI.open = !keysUI.open; const d = el.closest('details'); if (d) d.open = keysUI.open; },
   'send-open': () => openSend(),
   'sync-toggle': () => { if (!lsGet(TOKEN_KEY)) return; const on = lsGet(SYNC_ON) !== '1'; lsSet(SYNC_ON, on ? '1' : '0'); syncErr = ''; renderSet(); syncDot(); if (on) syncNow(); toast(on ? 'Sync is on for this device' : 'Sync is off for this device. Your boards stay here.'); },
   'sync-now': () => syncNow(),
@@ -5611,7 +5837,11 @@ const A = {
   'ed-zin': () => edZoom(1.25),
   'ed-zout': () => edZoom(0.8),
   'ed-fit': () => edFit(),
-  'ed-tool': el => edSetTool(el.dataset.v),
+  // The Whiteout tool comes back the way it was last used, as a brush or a box.
+  'ed-tool': el => edSetTool(el.dataset.v === 'wb' && ed.wbox ? 'wr' : el.dataset.v),
+  'ed-wmode': el => { if (el.dataset.v === 'wb' || el.dataset.v === 'wr') edSetTool(el.dataset.v); },
+  'ed-snap': () => { ed.snap = !ed.snap; edPrefs(); edTools(); },
+  'ed-turn15': () => { ed.turn15 = !ed.turn15; edPrefs(); edTools(); },
   'ed-group': el => {
     const g = el.dataset.v, box = el.closest('.edgroup');
     if (!box) return;
