@@ -37,7 +37,7 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   if (await page.locator('[data-sec="s-home"].closed').count()) { await sec.locator('[data-a="sec-toggle"]').click(); await W(page, 300); }
   const text = (await sec.textContent()).replace(/\s+/g, ' ');
   ok('with steps for adding each app', /thecrucibleborn\.com\/progress/.test(text) && /thecrucibleborn\.com\/thumbthumb/.test(text) && (await sec.locator('ol.steps').count()) === 3 && /Add to Home Screen/.test(text));
-  ok('and for adding one again after a new icon, saying what to save first', /Remove App/.test(text) && /GitHub key/.test(text) && /pictures stay only on the device/.test(text));
+  ok('and for adding one again after a new icon, saying what to save first', /Remove App/.test(text) && /GitHub key/.test(text) && /web app link/.test(text) && /pictures stay only on the device/.test(text));
   ok('no new icon note in a browser tab', !/I added it again/.test(text));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 800);
   const link = page.locator('a[href^="../thumbthumb/"]').first();

@@ -2691,7 +2691,7 @@ function homeCard() {
     <h4 class="homeh">Add ThumbThumb</h4><ol class="steps">${add('ThumbThumb', 'thecrucibleborn.com/thumbthumb')}</ol>
     <h4 class="homeh">When an app gets a new icon</h4>
     <p class="fine" style="margin-top:0">The Home Screen keeps the old icon until you delete the app and add it again. Deleting it also clears what that app kept on this device, so do these first.</p>
-    <ol class="steps"><li>Check that Sync says everything is saved, so your progress is on GitHub.</li><li>Copy your GitHub key from where you keep it. You'll paste it again.</li><li>Touch and hold the app's icon, tap Remove App, then Delete App.</li><li>Add it again with the steps above, open it, and paste your GitHub key under Sync. Your progress comes back from GitHub.</li></ol>
+    <ol class="steps"><li>Check that Sync says everything is saved, so your progress is on GitHub.</li><li>Copy your GitHub key from where you keep it, and your Google Doc's web app link if you linked one. You'll paste them again.</li><li>Touch and hold the app's icon, tap Remove App, then Delete App.</li><li>Add it again with the steps above, open it, and paste your GitHub key under Sync. Your progress comes back from GitHub. Then paste the web app link under Google Doc, in any issue's Script tab.</li></ol>
     <p class="fine">ThumbThumb's pictures stay only on the device that brought them in, so before you delete ThumbThumb, turn on its sync or download its project file with the pictures in it.</p>
     ${iconNew() ? '<div class="btnrow"><button class="btn small" data-a="icon-seen">I added it again</button></div>' : ''}`, { open: iconNew(), badge: iconNew() ? 'New icon' : '' });
 }
