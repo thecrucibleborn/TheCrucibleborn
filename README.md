@@ -760,6 +760,31 @@ as:
     fonts (`lettersReady`) before it measures.
   - `test52.mjs` covers this part. `test32.mjs` and `test51.mjs` read words in
     capitals now.
+- Phase 4 (layers and the look of Sketch & Edit):
+  - A hidden layer stays hidden on every page, so a line at the top of the
+    page names what's hidden (`.edhidden`, filled in by `edLayers`), with
+    Show it or Show them (`ed-lay-showall`). On a phone it sits just above the
+    zoom buttons.
+  - Every Layers row but Picture has Clear (`ed-lay-clear`), which takes all
+    marks of that kind off the page as one undo step. It's grayed when the
+    kind is hidden, locked or has none, using `aria-disabled` so its hover text
+    and the hold still work, and a tap then says why (`edClearWhy`). The right
+    column is 240 px wide now, so "Pasted pieces" fits beside three buttons. On
+    a sideways iPad the page is limited by its height, so it doesn't shrink.
+  - Settings > Background has White: no pattern, and white behind the board
+    and around the page in Sketch & Edit. A marked page keeps its colored
+    frame. Plain's swatch shows the look's own color now, so the two differ.
+  - Marks hanging off the page draw in full color clipped to the page, plus a
+    gray copy at 35% outside it (clip paths `edon` and `edoff`, filter
+    `edgray`, in `edInk`).
+  - Guides: `B.guides` holds the safe area and bleed in inches (`normGuides`,
+    0.25 and 0.125 when unset) and syncs with the board. They're set in Crop,
+    under "Guides for Sketch & Edit", and the guides button by the zoom buttons
+    turns them on for this device (`thumbthumb-guides`). The safe area is blue,
+    the bleed pink, and a spread gets a purple line where its pages meet. The
+    lines keep their width at any zoom. Bringing back a backup brings back its
+    guides too.
+  - `test53.mjs` covers this phase.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -810,10 +835,12 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   3 (words: picking with the words tools, a words box next to the balloon with
   bold and italic, words that never split, sizes, colors and no white) and the
   second (lettering in Comic Neue, with Architects Daughter and Gochi Hand as
-  picks, in capitals with the crossbar rule). She asked for a break after each
-  phase, so wait for her go-ahead before phase 4. Her December 10 notes on the
-  Home Screen apps and the icons went into phase 9. Each audit round is a table
-  in her Claude doc "ThumbThumb audit and cleanup plan"
+  picks, in capitals with the crossbar rule), and phase 4 (a line naming hidden
+  layers, Clear for each layer, a white background, gray for what hangs off the
+  page, and guides). She asked for a break after each phase, so wait for her
+  go-ahead before phase 5. Her December 10 notes on the Home Screen apps, the
+  icons and a dropdown for the fonts went into phase 9. Each audit round is a
+  table in her Claude doc "ThumbThumb audit and cleanup plan"
   (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
   where she answers Yes, No or Later per row. "Send this order" is the remedy
   for her question about tracker info following a moved page: tiles already

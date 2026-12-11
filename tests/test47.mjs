@@ -115,7 +115,7 @@ const next = () => ++pid;
   const q1 = next(), q2 = next(), pen3 = next();
   await send(page, [['pointerdown', q1, 'touch', 0.6, 0.8], ['pointerdown', q2, 'touch', 0.8, 0.8], ['pointermove', q1, 'touch', 0.5, 0.8], ['pointermove', q2, 'touch', 0.9, 0.8]]);
   const pinched = await view(page);
-  await send(page, stroke(pen3, 0.2, 0.6, 0.45, 0.62).concat([['pointermove', q1, 'touch', 0.3, 0.8], ['pointermove', q2, 'touch', 0.99, 0.8], ['pointerup', q1, 'touch', 0.3, 0.8], ['pointerup', q2, 'touch', 0.99, 0.8]]));
+  await send(page, stroke(pen3, 0.35, 0.6, 0.5, 0.62).concat([['pointermove', q1, 'touch', 0.3, 0.8], ['pointermove', q2, 'touch', 0.99, 0.8], ['pointerup', q1, 'touch', 0.3, 0.8], ['pointerup', q2, 'touch', 0.99, 0.8]]));
   await W(page, 150);
   ok('a pinch from the palm stops when the Pencil lands, and the page goes back', !sameView(v0, pinched) && sameView(v0, await view(page)) && await count(page) === n + 1, { v0, pinched, now: await view(page) });
 

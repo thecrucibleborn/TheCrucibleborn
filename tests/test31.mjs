@@ -126,7 +126,7 @@ async function waitDone(page, n) {
   await page.locator('#board .tile.story[data-k="1"]').click(); await W(page);
   await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 400);
-  ok('the crop box says the page uses the crop every single page shares', (await page.locator('#crop .fine').textContent()).startsWith('Page 2 uses the crop every single page shares.'), await page.locator('#crop .fine').textContent());
+  ok('the crop box says the page uses the crop every single page shares', (await page.locator('#crop .cropbody > .fine').textContent()).startsWith('Page 2 uses the crop every single page shares.'), await page.locator('#crop .cropbody > .fine').textContent());
   await page.locator('#crop input[data-f="cropsize"]').fill('600'); await page.locator('#crop input[data-f="cropsize"]').dispatchEvent('input'); await W(page);
   await page.locator('#crop [data-a="crop-mode"][data-v="one"]').click(); await W(page, 200);
   await page.locator('#crop [data-a="crop-save"]').click(); await W(page, 300);
