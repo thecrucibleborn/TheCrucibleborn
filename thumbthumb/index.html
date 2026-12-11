@@ -1052,12 +1052,57 @@ span.linkchain{cursor:default}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* The iPad held upright: slimmer columns in Sketch & Edit, with the tools one to a row, so the page gets more room. */
+/* Rearrange's steps stand in the left column in place of the tools. */
+.edrrbtn.on{background:var(--yellow)}
+.rrpanel{display:flex;flex-direction:column;gap:8px;padding:6px 7px 8px;background:color-mix(in srgb,#8fe3bb 30%,#fff);border:2px solid var(--ink);border-radius:14px}
+.rrhead{display:flex;align-items:center;gap:6px;min-height:30px;padding:0 2px;font-size:15px}
+.rrhead b{flex:1;font-weight:800}
+.rrhead .rrstop{padding:4px 10px;font-size:13px}
+.rrsteps{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.rrsteps li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 1px 3px;font-size:11.5px;font-weight:700;color:var(--ink2);background:#fff;border:2px solid var(--ink);border-radius:10px;opacity:.6}
+.rrsteps li i{display:grid;place-items:center;width:20px;height:20px;font-style:normal;font-size:12px;font-weight:800;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.rrsteps li.on{opacity:1;color:var(--ink);background:var(--yellow)}
+.rrsteps li.done{opacity:1}
+.rrsteps li.done i{background:#8fe3bb}
+.rrnav{display:flex;gap:6px}
+.rrnav .tbtn{flex:1;justify-content:center;min-width:0;gap:4px}
+.rrnav .tbtn svg{width:18px;height:18px;flex:none}
+.rrpanel .rrtools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rrpanel .edtool{min-width:0}
+.rrpanel .edtool.on{background:#8fe3bb;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--ink)}
+.rrlist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rrlist li{display:flex;align-items:center;gap:7px;padding:3px 3px 3px 6px;background:#fff;border:2px solid var(--ink);border-radius:10px}
+.rrlist li i{display:grid;place-items:center;width:23px;height:23px;flex:none;font-style:normal;font-size:12.5px;font-weight:800;color:#fff;background:var(--pc);border:2px solid var(--ink);border-radius:50%}
+.rrlist li span{flex:1;font-size:13.5px;font-weight:650}
+.rrlist .tbtn.icon{width:30px;height:30px;padding:0}
+.rrlist .tbtn.icon svg{width:16px;height:16px}
+.rrnone{margin:0;font-size:13px;color:var(--ink2)}
+@media (max-width:699px){
+  .edrrbtn span{display:none}
+  .edrrbtn{width:42px;padding:0;justify-content:center}
+  .edrrbtn svg{width:24px;height:24px}
+  .rrpanel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px}
+  .rrhead{flex:1 1 100%}
+  .rrsteps{flex:1 1 100%}
+  .rrsteps li{flex-direction:row;justify-content:center;gap:4px;padding:2px}
+  .rrnav{flex:1 1 auto}
+  .rrpanel .rrtools{display:flex;flex:1 1 auto}
+}
 @media (min-width:700px) and (max-width:1000px) and (orientation:portrait){
   .edside{width:150px;padding-left:8px;padding-right:8px}
   .edside .edgtools{grid-template-columns:1fr;gap:5px}
   .edside .edtool{flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 8px;text-align:left}
   .edside .edtool svg{flex:none}
   .edright{width:214px}
+  .rrpanel{padding:5px 5px 7px;gap:7px}
+  .rrhead{flex-wrap:wrap;gap:4px;font-size:13.5px}
+  .rrhead .rrstop{padding:3px 8px;font-size:12px}
+  .rrsteps{gap:3px}
+  .rrsteps li{padding:3px 0 2px;font-size:10px}
+  .rrsteps li i{width:18px;height:18px;font-size:11px}
+  .rrnav{flex-direction:column;gap:5px}
+  .rrpanel .rrtools{grid-template-columns:1fr}
+  .rrpanel .edtool{flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 8px;text-align:left}
   .edundo{margin:-12px -8px 0;padding:12px 8px 4px;gap:5px}
   .edundo .tbtn{gap:3px;padding:7px 3px;font-size:13px}
   .edundo .tbtn svg{width:17px;height:17px}
@@ -1300,7 +1345,7 @@ const MARK_DESC = {
   move: 'This page should move somewhere else in the issue.',
   cut: 'This page should come out of the issue.',
   split: 'There is too much on this page. It wants to become two pages.',
-  spread: 'This moment wants more room, across two pages that face each other.',
+  spread: 'This part needs more room: two pages that face each other.',
   squeeze: 'There is not quite enough here for a whole page. It could fold into the page next to it.',
   script: "The thumbnail and the script don't match yet. Check one against the other.",
   crowd: 'There is too much on this page: too many panels or too many words.',
@@ -1315,12 +1360,12 @@ const MARK_MAYBE_DESC = {
   move: "You're thinking about moving this page somewhere else in the issue.",
   cut: "You're thinking about cutting this page from the issue.",
   split: 'There might be too much on this page for one page.',
-  spread: 'This moment might want more room, across two pages that face each other.',
+  spread: 'This part might need more room: two pages that face each other.',
   squeeze: 'This page might be thin enough to fold into the page next to it.',
-  script: "The thumbnail and the script might not match. It's worth a look.",
+  script: 'The thumbnail and the script might not match. Check one against the other.',
   crowd: 'There might be too much on this page.',
   follow: 'The reading order or the action might not read clearly.',
-  cont: "Something here might not match the pages around it. It's worth a check.",
+  cont: 'Something here might not match the pages around it, like a costume, a prop or the time of day.',
   redraw: "You're thinking about drawing this page again from the start.",
   show: 'This page might be worth showing someone.'
 };
@@ -1329,7 +1374,7 @@ const markName = (st, may) => (MARKS[st] ? (may ? MARKS[st].maybe : MARKS[st].na
 const marksOf = it => (it ? [['sit', it.st, !!it.may], ['page', it.wk, !!it.wmay]].filter(x => MARKS[x[1]] && MARKS[x[1]].kind === x[0]).map(([kind, m, may]) => ({ kind, m, may, mk: MARKS[m], name: markName(m, may) })) : []);
 const markNamesOf = it => marksOf(it).map(x => x.name);
 // One short line per mark for the Marks tab, so every mark fits. The Key and each mark's hover text say it in full.
-const MARK_SHORT = { keep: ["Done. It can't move.", 'Might be done.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'], crowd: ['Too many panels or words.', 'Might be too busy.'], follow: ["Doesn't read clearly.", 'Might not read clearly.'], cont: ['Things match page to page.', 'Things might not match.'], redraw: ['Start the page over.', 'Might start over.'], show: ['Get a second opinion.', 'Worth a second look.'] };
+const MARK_SHORT = { keep: ["Done. It can't move.", 'Might be done.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'], crowd: ['Too many panels or words.', 'Might be too busy.'], follow: ["Doesn't read clearly.", 'Might not read clearly.'], cont: ['Continuity is off.', 'Continuity might be off.'], redraw: ['Start the page over.', 'Might start over.'], show: ['Get a second opinion.', 'Might want a second opinion.'] };
 const markShort = (st, may) => (MARK_SHORT[st] ? MARK_SHORT[st][may ? 1 : 0] : '');
 const markDesc = (st, may) => (MARKS[st] ? (may ? MARK_MAYBE_DESC[st] : MARK_DESC[st]) : '');
 function normItems(list) {
@@ -1938,9 +1983,9 @@ const PT_PER_UNIT = 6.625 * 72 / 1000, TEXT_PTS = [8, 10, 12, 16, 24], WORDS_MAX
 // clear the letters next to them. cap, sw and mid are the font's I height, its stroke width and the middle of its
 // capitals, in ems.
 const LETTERS = {
-  neue: { name: 'Comic Neue', fam: '"Comic Neue"', w: 700, cap: 0.672, sw: 0.1, mid: 0.344, swap: true, note: 'the classic comic look, bold and round. This is the main lettering' },
-  arch: { name: 'Architects Daughter', fam: '"Architects Daughter"', w: 400, cap: 0.578, sw: 0.075, mid: 0.36, note: 'light and sketchy, like pencil roughs. Handy for sound effects' },
-  gochi: { name: 'Gochi Hand', fam: '"Gochi Hand"', w: 400, cap: 0.5, sw: 0.102, mid: 0.282, note: 'loose marker lettering that leans forward. Handy for sound effects' }
+  neue: { name: 'Comic Neue', fam: '"Comic Neue"', w: 700, cap: 0.672, sw: 0.1, mid: 0.344, swap: true },
+  arch: { name: 'Architects Daughter', fam: '"Architects Daughter"', w: 400, cap: 0.578, sw: 0.075, mid: 0.36 },
+  gochi: { name: 'Gochi Hand', fam: '"Gochi Hand"', w: 400, cap: 0.5, sw: 0.102, mid: 0.282 }
 };
 const letterOf = e => LETTERS[e && e.ff] || LETTERS.neue;
 // Bold words get a stroke around each letter, this many ems wide, since Comic Neue is already at its boldest.
@@ -2741,7 +2786,7 @@ function tile(e, big) {
   const mkName = andJoin(ms.map(x => x.name));
   const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(`Showing ${it.vn || 'Version 1'} of ${it.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(it))}</span>` : '';
   const wn = linked.map(x => x.i + 1).join(' & ');
-  const was = linked.length && movedNow.has(it.id) ? `<span class="was" title="${esc(`Moved: this page left its neighbors in the tracker's order. It still carries tracker page ${wn}'s stages, notes and touch-ups.`)}">${ICON.link}<b>was ${wn}</b></span>` : '';
+  const was = linked.length && movedNow.has(it.id) ? `<span class="was" title="${esc(`This page moved out of the tracker's order. It still carries tracker page ${wn}'s stages, notes and touch-ups.`)}">${ICON.link}<b>was ${wn}</b></span>` : '';
   const lb = linksNow.brokenBy.get(it.id), broke = lb ? `<span class="linkbroke" title="${esc(lb)}">${ICON.chainbroke}</span>` : '';
   // The top right holds the mark and the side the page wants. The bottom holds the stage dots and
   // how far along the page is, which stays gray until the page is picked.
@@ -3697,7 +3742,7 @@ function cardList(o) {
     } else if (e.t === 'ghost') out.push({ kind: 'ghost', num: e.num, big: o.cnums ? `p. ${e.num}` : '', line1: 'page needed here', line2: 'so the spread after it starts on the left' });
     else if (e === facing || ((e.t === 'wrap' || e.t === 'extra') && shown(e) && printShows(e, o, true))) out.push(fixedCard(e, e === facing));
   });
-  if (o.cblanks) for (let k = 0; k < 6; k++) out.push({ kind: 'blank', big: 'new page', line1: 'goes after p. ____', line2: 'splash? breathing room? chart?' });
+  if (o.cblanks) for (let k = 0; k < 6; k++) out.push({ kind: 'blank', big: 'new page', line1: 'goes after p. ____', line2: '' });
   return out;
 }
 const cardHasArt = a => !!(a && (a.pic || a.pic2 || (a.ed && a.ed.length)));
@@ -4068,7 +4113,7 @@ function renderPrint() {
       <section class="sendsec"><h4>On each card</h4>
         ${sw('cnums', 'Page numbers', o.cbig ? 'The page number at the top of the back, like p. 5.' : 'The page number in the bottom left corner, like p. 5.')}
         ${sw('cmarks', 'Marks', o.cbig ? "The page's marks, on the back." : "The page's mark, in the bottom right corner.")}
-        ${sw('cturns', 'Page turns and sides', 'Good page turn on a page that a starred page turn opens onto, the page it reads well across with when a heart sits between them, and the side it wants.')}
+        ${sw('cturns', 'Page turns and sides', 'Whether a good page turn opens onto the page (a star), which page it reads well across with (a heart), and the side it wants.')}
         ${sw('cdrawn', 'Drawings', 'What you drew in Sketch & Edit, on top of the picture. Off prints just the picture.')}
         ${o.cbig ? '' : sw('lines', 'Lines for notes', 'Four lines under the page, for notes while you shuffle the cards. Off makes the page bigger.')}
         ${sw('cblanks', 'Blank cards for new pages', 'Six blank cards at the end, to try out a splash page or an added page. Each one says goes after p. ____.')}
@@ -4497,7 +4542,7 @@ function keyHTML() {
       <h4>On a page</h4><ul class="keylist">
         <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side from the one it's on. Pick its side in the Marks tab: left for a reveal, right for a cliffhanger, or either.</span></li>
         <li><i class="kic"><b class="sidedemo">${ICON.right}</b></i><span><b>Wants a side</b>You picked a side for this page, and it's there now. The arrow points to the side it wants. If the page lands on the other side, the arrow turns into a !.</span></li>
-        <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved away from its neighbors in the tracker's order. It still carries tracker page 4's stages, notes and touch-ups. Pages that only shifted because pages came in or went out in front of them don't get this tag.</span></li>
+        <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved out of the tracker's order. It still carries tracker page 4's stages, notes and touch-ups. Pages that only shifted because pages came in or went out in front of them don't get this tag.</span></li>
         <li><i class="kic"><b class="verdemo">v2</b></i><span><b>Version</b>Which version of the page is showing, in the bottom left corner. Switch versions in the Art tab.</span></li>
         <li><i class="kic"><b class="pctdemo">62%</b></i><span><b>Percent done</b>How far along the page is in the tracker, at the bottom of the page. It stays gray until you pick the page, then turns pink. Tap it on a picked page to open the page in the tracker.</span></li>
         <li><i class="kic"><span class="dotdemo"><i class="on"></i><i class="part"></i><i></i></span></i><span><b>Stage dots</b>One dot for each stage in the tracker: filled when it's done, half filled when it's started.</span></li>
@@ -4755,7 +4800,7 @@ function barHTML(L) {
       ${clip ? `<button class="act" data-a="paste-page" title="${esc(clip.cut ? `Put the page you cut right after ${lab}` : `Put a new copy of the page you copied right after ${lab}`)} (Ctrl or Cmd + V)">${edIcon.paste}Paste after</button>` : ''}
       </div><div class="bset"><button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>
     </div></div>
-    ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved away from its neighbors in the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back between its neighbors from the tracker">${ICON.undo}Put it back</button></div>` : ''}
+    ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved out of the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back between its neighbors from the tracker">${ICON.undo}Put it back</button></div>` : ''}
     ${isNew ? `<div class="kinds"><span title="A note for yourself about what this new page is for">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${esc(`Label this new page as ${PLANS[p].toLowerCase()}. Tap again to clear it.`)}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 // One line under the Art tab's buttons: what this page has now.
@@ -4812,7 +4857,7 @@ const SHOWS = [
   ['bar', 'Percent done', 'How far along each page is in the tracker, at the bottom of the page. It stays gray until you pick the page. Then tap it to open the page in the tracker.'],
   ['dots', 'Stage dots', 'One dot for each stage in the tracker, on every page, with a picture or without. When the pages are small, the dots show only on the picked page and the page you point at.'],
   ['vers', 'Version tags', 'The small v2 tag on a page that has more than one version.'],
-  ['was', 'Moved tags', 'The was 4 tag on a page that moved away from its neighbors in the tracker\'s order.']
+  ['was', 'Moved tags', 'The was 4 tag on a page that moved out of the tracker\'s order.']
 ];
 const show = (() => { const d = { bar: true, dots: true, big: true, vers: true, was: true }; try { const o = JSON.parse(lsGet('thumbthumb-show') || '{}'); Object.keys(d).forEach(k => { if (typeof o[k] === 'boolean') d[k] = o[k]; }); } catch (e) {} return d; })();
 function applyShow() { SHOWS.forEach(([k]) => document.documentElement.classList.toggle('no-' + k, !show[k])); }
@@ -5025,7 +5070,7 @@ function takeArt(it) { const a = {}; ART_KEYS.forEach(k => { if (it[k] !== undef
 function putArt(it, a) { ART_KEYS.forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); }
 function verAction(it, v, inEditor) {
   const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
-  const run = (fn, msg) => { if (inEditor) { fn(); save(); ed.hist = []; ed.redo = []; ed.sel = null; edBuild(); render(); toast(msg); } else change(fn, msg); };
+  const run = (fn, msg) => { if (inEditor) { rrDrop(); fn(); save(); ed.hist = []; ed.redo = []; ed.sel = null; edBuild(); render(); toast(msg); } else change(fn, msg); };
   if (v === 'new' || v === 'blank') {
     if (names.length >= 12) { toast('A page can keep up to 12 versions'); return false; }
     let n = names.length + 1;
@@ -5253,7 +5298,7 @@ function renderFlip(dir) {
   const title = es.length ? es.map(itemLabel).join(' and ') : op.o === 0 ? 'The front cover' : [op.l, op.r].filter(shown).map(e => e.lab || 'Page').join(' and ');
   const prev = ops[k - 1], inKey = prev ? pairKey(prev.wide || prev.r, op.wide || op.l) : null, inOn = inKey && B.turns.includes(inKey), gk = gutKey(op);
   const inLinked = inKey && linksNow.ok.some(l => l.k === inKey && l.t === 'turn'), gutLinked = gk && linksNow.ok.some(l => l.k === gk && l.t === 'face');
-  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Marked as a good page turn. Tap to take the star off.' : 'Was that a good page turn? Tap to mark it as one.'}" title="${inOn ? 'Marked as a good page turn: the moment a reader turns the page into these pages works. Tap to take the star off.' : 'Was turning the page into these pages a good page turn? Tap the star to mark it as one. The star shows on the board too.'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Was that a good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
+  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Marked as a good page turn. Tap to take the star off.' : 'Was that a good page turn? Tap to mark it as one.'}" title="${inOn ? 'Marked as a good page turn. Tap to take the star off.' : 'Was turning to the next page a good page turn? Tap the star to mark it as one. The star shows on the board too.'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Was that a good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
   const fu = `<button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo the last change, like a page turn star you just put on or took off (Ctrl or Cmd + Z)">${ICON.undo}</button><button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>`;
   $('#flip').innerHTML = `<div class="fliphead"><b>${esc(title)}</b><small title="Which spread this is, counting the covers">${k + 1} of ${ops.length}</small>${fu}<button class="x" data-a="flip-close" aria-label="Close" title="Stop flipping through and go back to the board (Escape)">${ICON.close}</button></div>
     <div class="flipstage"><div class="flipturnrow" style="--tw:${tw}px">${turn}${inLinked ? `<span class="fliplink" title="${esc(`${capFirst(linkWords(B.links.find(l => l.k === inKey), linksNow.m))} are linked as a page turn, so they stay a page turn when pages move.`)}">${ICON.chain}Linked page turn</span>` : ''}</div><div class="flipbook${dir ? ' turn-' + dir : ''}" style="--tw:${tw}px">${op.wide ? tile(op.wide, true) : tile(op.l, true) + tile(op.r, true)}${gk ? starBtn(gk, true) : ''}${gutLinked ? chainBtn(gk, true, 'span') : ''}</div></div>
@@ -5287,8 +5332,8 @@ const TOOL_GROUPS = [
 ];
 const TOOL_TIPS = {
   pen: 'Draw with the color, opacity and size you pick.',
-  eraser: 'Rubs out what you drew or pasted, never the picture. What you start on decides what it takes until you lift: strokes, lines and panel borders, or white boxes, white shapes and balloons, or bits of a pasted piece. Locked layers stay safe.',
-  wb: 'Cover parts of the picture or drawing with white, like correction fluid. Pick Brush to paint it or Box to drag out a white box. The picture underneath stays safe.',
+  eraser: 'Rubs out what you drew or pasted, never the picture. What you start on decides what it takes until you lift: strokes, lines and panel borders, or white boxes, white shapes and balloons, or bits of a pasted piece. It skips locked layers.',
+  wb: "Cover parts of the picture or drawing with white, like correction fluid. Pick Brush to paint it or Box to drag out a white box. The picture underneath doesn't change.",
   wr: 'Drag out a white box to cover part of the picture.',
   box: 'Drag out a panel border.',
   line: 'Drag a straight panel line, like a gutter between two panels.',
@@ -5419,7 +5464,7 @@ const ed = (() => {
   return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, px, op: frac(o.op) || [1, 0.6, 0.3][opac], wop: frac(o.wop) || 1, pc: PENS.includes(o.pc) ? o.pc : PENS[0], opac, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.rr ? ed.rr.prevTool : ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -5452,6 +5497,7 @@ let lastTap = null;
 function dblTap(k) { const now = Date.now(), two = !!lastTap && lastTap.k === k && now - lastTap.t < 420; lastTap = two ? null : { k, t: now }; return two; }
 function openEditor(id) {
   if (id.startsWith('f:') ? !edStory().some(e => e.it.id === id) : !B.items.some(i => i.id === id)) return;
+  rrDrop();
   ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = []; ed.area = null;
   ed.ptrs.clear(); ed.palm.clear(); edPinch = null; edTouch = null;
   ed.session = snapItems();
@@ -5465,6 +5511,7 @@ function openEditor(id) {
 function closeEditor() {
   if (!ui.ed) return;
   edEndAct(true);
+  rrDrop();
   ed.words = null;
   dropEmptyFixed();
   const now = snapItems();
@@ -5481,6 +5528,7 @@ function edGo(d) {
   const list = edStory(), k = list.findIndex(e => e.it.id === ed.id), nx = list[k + d];
   if (!nx) return;
   edEndAct(true);
+  rrDrop();
   ed.id = nx.it.id; ed.sel = null; ed.words = null; ed.area = null;
   sel = ed.id.startsWith('f:') ? { kind: 'fixed', key: ed.id.slice(2) } : { kind: 'item', id: ed.id };
   ed.view.fit = true;
@@ -5550,13 +5598,13 @@ function edBuild() {
   // choices above Layers, which stays put at the bottom.
   const wide = ed.wide = edWide();
   if (ed.tool === 'hand' && !edHandOK()) ed.tool = 'pen';
-  const tools = TOOL_GROUPS.map(edGroupHTML).join('');
+  const tools = ed.rr ? rrPanelHTML() : TOOL_GROUPS.map(edGroupHTML).join('');
   const ms = marksOf(it), ring = ms[0] || null, mk = ring ? ring.mk : null;
   const layFold = lsGet('thumbthumb-layfold') === '1';
-  const spreadBtn = `<button class="tbtn edspread" data-a="ed-spread" ${it.span === 2 || fixed ? 'disabled' : ''} title="${fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
-  const pageTools = wide ? '' : `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
+  const spreadBtn = `<button class="tbtn edspread" data-a="ed-spread" ${it.span === 2 || fixed || ed.rr ? 'disabled' : ''} title="${ed.rr ? 'Finish rearranging first. Make it a spread works again once you leave Rearrange.' : fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread across two pages.' : 'Make this page a spread across two facing pages. It asks which side this page goes on, and the other side starts blank.'}">${ICON.spread}<span>Make it a spread</span></button>`;
+  const pageTools = wide || ed.rr ? '' : `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
       <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="The page itself: lock or hide kinds of marks, and make the page a spread. Tap to fold these up or open them again."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
-      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}</div></div>`;
+      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Layers: lock a kind of mark, like the drawing or the whiteout, so it can't be picked, moved or rubbed out by accident. Or hide it here while you work on the rest. The board still shows everything.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}${rrBtnHTML().replace('class="tbtn edrrbtn', 'class="edtool pagetool edrrbtn')}</div></div>`;
   const right = !wide ? '' : `<div class="edbar edside edright">
       <div class="edopts edopts2"></div>
       <section class="edbox${layFold ? ' shut' : ''}" style="--gc:#c9b8ff" aria-label="Layers"><button class="edboxhead" data-a="ed-layfold" aria-expanded="${!layFold}" title="Layers: lock a kind of mark so it can't be picked, moved or rubbed out by accident, or hide it here while you work on the rest. The board still shows everything. These are kinds of marks, not a stack: To the front and To the back change what sits on top. Tap to fold Layers up or open them again."><i class="gdot"></i><b>Layers</b><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i>${ICON.caret}</button><ul class="edlaylist"${layFold ? ' hidden' : ''}></ul></section>
@@ -5565,7 +5613,7 @@ function edBuild() {
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
-      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn : ''}
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn + rrBtnHTML() : ''}
       <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keyboard keys.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
@@ -5630,6 +5678,8 @@ function edLocal(e) { const r = ed.els.stage.getBoundingClientRect(); return { s
 function edTools() {
   if (!ed.els) return;
   document.querySelectorAll('#ed .edtool[data-a="ed-tool"]').forEach(b => { const on = b.dataset.v === ed.tool || (b.dataset.v === 'wb' && ed.tool === 'wr'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#ed .edtool[data-a="rr-tool"]').forEach(b => { const on = b.dataset.v === ed.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('#ed [data-a="rr-next"]').forEach(b => { b.disabled = !!(ed.rr && ed.rr.busy); });
   const it = edItem(), s = ed.sel && it && it.ed ? it.ed.find(x => x.id === ed.sel) : null;
   let html = '';
   const HINTS = {
@@ -5668,13 +5718,15 @@ function edTools() {
     else if (a && a.kind === 'poly') html += `<span class="edhint">Keep tapping points. Tap the first one to close the shape. Dragging draws a free line.</span>${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
     else html += `<span class="edhint">${ed.tool === 'sel' ? 'Drag a box around the part you want.' : 'Tap points around the part you want.'} Then copy it to paste on any page.</span>`;
   }
+  // Rearrange has its own choices in Pick and Move. In Clear, the step's hint comes first.
+  if (ed.rr) html = ed.rr.step === 'clear' ? `<span class="edhint">White out anything that shouldn't move with the panels, like a balloon across a gutter. Or skip this with Next.</span>${html}` : rrOptsHTML();
   // On a phone Paste joins whatever tool is picked. An iPad or a computer has it at the top of the left column.
-  if (edClip && !ed.wide) html += `<button class="tbtn blue" data-a="ed-paste" title="${esc(edPasteTip())}">${edIcon.paste}Paste</button>`;
+  if (edClip && !ed.wide && !ed.rr) html += `<button class="tbtn blue" data-a="ed-paste" title="${esc(edPasteTip())}">${edIcon.paste}Paste</button>`;
   const desel = $('#ed .eddesel');
   if (desel) desel.hidden = !(ed.sel || (ed.area && ed.area.closed));
-  const canCopy = edCanCopy() && !ed.copying;
+  const canCopy = edCanCopy() && !ed.copying && !ed.rr;
   document.querySelectorAll('#ed .edundo [data-a="ed-copy"]').forEach(b => { b.disabled = !canCopy; });
-  document.querySelectorAll('#ed .edundo [data-a="ed-paste"]').forEach(b => { b.disabled = !edClip; b.classList.toggle('blue', !!edClip); });
+  document.querySelectorAll('#ed .edundo [data-a="ed-paste"]').forEach(b => { b.disabled = !edClip || !!ed.rr; b.classList.toggle('blue', !!edClip && !ed.rr); });
   const onRight = !!ed.els.opts2;
   ed.els.opts.innerHTML = onRight ? '' : html;
   if (ed.els.opts2) ed.els.opts2.innerHTML = onRight ? html : '';
@@ -5707,7 +5759,7 @@ function edTextOpts(m) {
   const tslide = `<label class="slide tslide" title="${esc(`How big the words are in ${whom}, in points. Slide for an exact size. The ${m && m.b ? 'balloon' : 'box'} grows if the words need more room.`)}"><input type="range" data-f="ed-tpt" min="6" max="48" step="1" value="${tv}" aria-label="Size of the words in points"><output>${pt ? tv + ' pt' : 'Fit'}</output></label>`;
   return fold(`<div class="tsizes" role="group" aria-label="Size of the words"><button class="opbtn tsz${pt ? '' : ' on'}" data-a="ed-tsize" data-v="0" aria-pressed="${!pt}" title="${esc(`Fit: the words in ${whom} shrink or grow to fill it, and never split a word.`)}">Fit</button>${tslide}</div>
     <div class="tfonts fontpick${ed.fontOpen ? ' open' : ''}" role="group" aria-label="Lettering font"><button class="fontnow" data-a="ed-fontmenu" aria-expanded="${!!ed.fontOpen}" aria-haspopup="listbox" style="font-family:${LETTERS[ff].fam.replace(/"/g, "'")},sans-serif;font-weight:${LETTERS[ff].w}" title="${esc(`The lettering for the words in ${whom} is ${LETTERS[ff].name}. Tap to pick another font from the list, where each name shows in its own lettering.`)}"><span>${LETTERS[ff].name}</span>${ICON.caret}</button>
-      <div class="fontlist" role="listbox" aria-label="Lettering fonts"${ed.fontOpen ? '' : ' hidden'}>${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" role="option" aria-selected="${ff === k}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`${F.name} for the words in ${whom}: ${F.note}.`)}">${F.name}</button>`; }).join('')}</div></div>
+      <div class="fontlist" role="listbox" aria-label="Lettering fonts"${ed.fontOpen ? '' : ' hidden'}>${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" role="option" aria-selected="${ff === k}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`Letter the words in ${whom} in ${F.name}.`)}">${F.name}</button>`; }).join('')}</div></div>
     <div class="swatches" role="group" aria-label="Color of the words">${PENS.map((x, i) => `<button class="swatch${c === x ? ' on' : ''}" style="--sc:${x}" data-a="ed-tcolor" data-v="${x}" aria-label="${COLOR_NAMES[i]} words" aria-pressed="${c === x}" title="${esc(`${COLOR_NAMES[i]} words in ${whom}`)}"></button>`).join('')}</div>
     ${tg('ed-twhite', !nw, 'White behind the words', 'Off, the words sit right on the page with no balloon or box around them.', `This is for ${whom}.`)}`);
 }
@@ -5782,7 +5834,7 @@ function edSheet() {
 const ED_KEY_GROUPS = [['Tools', ['pen', 'eraser', 'wb', 'wr', 'box', 'line', 'text', 'balloon', 'sel', 'lasso', 'move', 'hand']], ['Changes', ['undo', 'redo', 'copy', 'cut', 'paste', 'dup', 'desel', 'del']], ['Size, zoom and pages', ['smaller', 'bigger', 'zin', 'zout', 'fit', 'next', 'prev']]];
 function edKeysSheetHTML() {
   const li = (name, keys, say) => `<li><span class="kn"><b>${esc(name)}</b><small>${esc(say)}</small></span><span class="kk2">${keys ? esc(keys) : '<i>No key</i>'}</span></li>`;
-  const groups = ED_KEY_GROUPS.map(([g, ids]) => `<section><h4>${esc(g)}</h4><ul>${ids.map(id => { const k = ED_KEYS.find(x => x[0] === id); return k ? li(k[1], keysAll(id), keySay(id)) : ''; }).join('')}${g === 'Tools' ? li('Move around', 'Hold Space', 'Hold Space and drag to move around the page with any tool.') : g === 'Changes' ? li('Let go', 'Escape', "Let go of what's picked. With nothing picked, Escape closes Sketch & Edit.") + li('Close the lasso', 'Enter', 'Finish a point lasso shape without tapping its first point.') : ''}</ul></section>`).join('');
+  const groups = ED_KEY_GROUPS.map(([g, ids]) => `<section><h4>${esc(g)}</h4><ul>${ids.map(id => { const k = ED_KEYS.find(x => x[0] === id); return k ? li(k[1], keysAll(id), keySay(id)) : ''; }).join('')}${g === 'Tools' ? li('Move around', 'Hold Space', 'Hold Space and drag to move around the page with any tool.') : g === 'Changes' ? li('Let go', 'Escape', "Let go of what's picked. With nothing picked, Escape closes Sketch & Edit, or leaves Rearrange if you're in it.") + li('Close the lasso', 'Enter', 'Finish a point lasso shape without tapping its first point.') : ''}</ul></section>`).join('');
   return `<div class="edsheetin wide" role="dialog" aria-label="Keys in Sketch &amp; Edit"><div class="kshead"><b>Keys in Sketch &amp; Edit</b><button class="x" data-a="ed-sheet-close" aria-label="Close the keys" title="Close the list of keys and go back to the page (Escape)">${ICON.close}</button></div>
     <div class="kgrid">${groups}</div>
     <p class="fine">These are this device's keys. Change them in Settings, under Keyboard keys.</p></div>`;
@@ -5881,7 +5933,7 @@ function edInk(preview) {
   // Marks show in full on the page. Whatever hangs off its edge fades to gray, since it won't print.
   const W = edW(it), shown = list.filter(e => !markHidden(e)), off = shown.filter(e => { const b = edBounds(e); return b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > PAGE_H; });
   const defs = `<defs><clipPath id="edon"><rect x="0" y="0" width="${W}" height="${PAGE_H}"/></clipPath>${off.length ? `<clipPath id="edoff"><path clip-rule="evenodd" d="M-9000 -9000H${W + 9000}V${PAGE_H + 9000}H-9000Z M0 0V${PAGE_H}H${W}V0Z"/></clipPath><filter id="edgray"><feColorMatrix type="saturate" values="0"/></filter>` : ''}</defs>`;
-  ed.els.ink.innerHTML = defs + (off.length ? `<g class="offpage" clip-path="url(#edoff)" filter="url(#edgray)" opacity=".35">${off.map(e => edSVG(e, true)).join('')}</g>` : '') + `<g clip-path="url(#edon)">${shown.map(e => edSVG(e, true)).join('')}</g>` + edGuidesSVG(it) + (preview || '') + extra + edAreaSVG();
+  ed.els.ink.innerHTML = defs + (off.length ? `<g class="offpage" clip-path="url(#edoff)" filter="url(#edgray)" opacity=".35">${off.map(e => edSVG(e, true)).join('')}</g>` : '') + `<g clip-path="url(#edon)">${shown.map(e => edSVG(e, true)).join('')}</g>` + edGuidesSVG(it) + (preview || '') + rrSVG(it) + extra + edAreaSVG();
 }
 function edSave() { save(); if (ed.layersOpen || (ed.els && ed.els.laylist)) edLayers(); }
 // One step back in the editor: the page's whole list before the change.
@@ -5911,6 +5963,7 @@ function edUndoRedo(back) {
   if (ed.sel && !(it.ed || []).some(x => x.id === ed.sel)) ed.sel = null;
   edSave();
   if (it.id !== ed.id) { ed.id = it.id; edBuild(); } else { edInk(); edTools(); }
+  rrSync(it);
   edHist();
 }
 const PAGE_KEYS = ['span', 'ref', 'ref2', 'pic', 'pic2', 'crop', 'crop2', 'ed', 'vers'];
@@ -5988,6 +6041,8 @@ function edAreaBox(it, a) {
   return bb;
 }
 function edAreaReady() {
+  // In Rearrange's Pick, a finished shape picks a panel.
+  if (ed.rr && ed.rr.step === 'pick') { if (ed.area && ed.area.closed) rrTakeArea(); return; }
   { const it = edItem(), a = ed.area; if (it && a && a.closed && !a.fronted) { a.fronted = true; edPickFront(it, edPickedIds(it)); } }
   const it = edItem(), a = ed.area;
   if (!it || !a || !a.closed || a.prep) return;
@@ -6125,6 +6180,7 @@ function edStartAct(e, tool) {
   const it = edItem(), { sx, sy } = edLocal(e), p = edToPage(sx, sy);
   if (!it) return;
   if (tool === 'hand') { ed.act = { kind: 'pan', pid: e.pointerId, sx, sy, tx: ed.view.tx, ty: ed.view.ty }; return; }
+  if (ed.rr && rrStartAct(e, tool, it, p, sx, sy)) return;
   // Inside a shape you picked, the shape's tools and the move tool move what's in it.
   if ((tool === 'sel' || tool === 'lasso' || tool === 'move') && ed.area && ed.area.closed && pointInPoly(p.x, p.y, ed.area.p)) {
     ed.act = { kind: 'lift', pid: e.pointerId, x: p.x, y: p.y, started: false };
@@ -6247,6 +6303,7 @@ function edMoveAct(e) {
   for (const ev of evs.length ? evs : [e]) {
     const { sx, sy } = edLocal(ev), p = edToPage(sx, sy);
     if (a.kind === 'pan') { ed.view.tx = a.tx + sx - a.sx; ed.view.ty = a.ty + sy - a.sy; ed.view.fit = false; edView(); continue; }
+    if (a.kind === 'rrtap') { if (Math.hypot(sx - a.sx, sy - a.sy) > 10) a.moved = true; continue; }
     if (a.kind === 'stroke') {
       const n = a.pts.length, lx = a.pts[n - 2], ly = a.pts[n - 1];
       if (Math.hypot(p.x - lx, p.y - ly) < 1.6 / ed.view.z || n >= 8000) continue;
@@ -6285,6 +6342,7 @@ function edMoveAct(e) {
       const dx = p.x - a.x, dy = p.y - a.y;
       if (!a.pushed) { if (Math.hypot(dx, dy) * ed.view.z < 3) continue; edPushRaw(it, JSON.stringify(list.map(x => (x.id === a.id ? a.orig : x)))); a.pushed = true; }
       list[k] = a.kind === 'drag' ? edShift(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y, e.shiftKey);
+      if (a.rr) list[k] = rrSnap(it, list[k], a.kind === 'drag' ? 'drag' : a.h, e.shiftKey);
       edInk();
     }
   }
@@ -6344,6 +6402,7 @@ function edEndAct(cancel) {
   const a = ed.act, it = edItem();
   ed.act = null;
   if (!a || !it) { edClearLive(); return; }
+  if (a.kind === 'rrtap') { if (!cancel && !a.moved) rrTapAt(it, a.x, a.y); return; }
   if (a.kind === 'stroke') {
     edClearLive();
     if (ed.els && ed.els.live) ed.els.live.style.opacity = '';
@@ -6398,6 +6457,7 @@ function edEndAct(cancel) {
     return;
   }
   if (a.kind === 'drag' || a.kind === 'resize') {
+    if (ed.rr) ed.rr.lines = null;
     if (a.pushed) edSave();
     // A quick second tap on text opens its words.
     const s = (it.ed || []).find(x => x.id === a.id);
@@ -6641,6 +6701,434 @@ function edPaste() {
   edPrefs(); edInk(); edTools();
   toast(got.t === 'img' ? 'Pasted. Drag it, size it from a pink corner, or turn it with the white handle.' : 'Pasted. Drag it into place, or size it from a pink corner.');
 }
+// Rearrange: a mode in Sketch & Edit for moving panels around, in three steps. It starts on a new version, a copy of
+// the page, so the page as it was stays in the version list. Clear whites out what shouldn't move with the panels,
+// Pick finds each panel you tap, and Move cuts the picked panels out as pasted pieces that snap to each other and to
+// the margins. Swap trades two panels' places. Done leaves them as pasted pieces, so Move can still shift them.
+const RR_COLORS = ['#ff4fa3', '#2f86e8', '#12a19a', '#ff8a1f', '#8a4fd8', '#7cb518', '#d6338a', '#e0a800', '#3f51b5', '#00a3c4', '#8d5a2b', '#c2185b'];
+const RR_STEPS = [['clear', 'Clear'], ['pick', 'Pick'], ['move', 'Move']];
+const RR_TOOLS = { clear: ['wb', 'wr', 'eraser'], pick: ['rrtap', 'sel', 'lasso'], move: ['move', 'swap'] };
+const RR_NAMES = { wb: 'Whiteout', wr: 'White box', eraser: 'Eraser', rrtap: 'Tap a panel', sel: 'Box', lasso: 'Lasso', move: 'Move', swap: 'Swap' };
+const RR_TIPS = {
+  wb: "paint white over anything that shouldn't move with the panels, like a balloon that crosses a gutter.",
+  wr: 'drag out a box of white to cover a spot.',
+  eraser: 'rub out what you drew or pasted. It never touches the picture.',
+  rrtap: "tap inside a panel to pick it. ThumbThumb finds the panel's border on its own when the border is drawn closed. Tap a picked panel again to let it go.",
+  sel: "drag a box around a panel ThumbThumb can't find on its own, and it gets picked.",
+  lasso: "tap points around a panel ThumbThumb can't find on its own, then tap the first point again to close the shape, and it gets picked.",
+  move: "drag a panel to move it, or drag a pink corner to size it. Panels snap to each other's edges and to the margins, so the gutters stay even. Only the panels you picked can move. The rest of the page stays put.",
+  swap: "tap two panels and they trade places, each sized to fit the other's spot."
+};
+const RR_NEXT = {
+  clear: 'Next (Enter): go on to Pick, where you tap each panel you want to move. Skipping Clear is fine.',
+  pick: 'Next (Enter): cut the picked panels out as pasted pieces, so you can move them. Their old spots turn white.'
+};
+const RR_BACK = {
+  pick: 'Back to Clear, to white out something else. The panels you picked stay picked.',
+  move: 'Back to Pick. The panels go back where they started, and you can pick again.'
+};
+const rrIcon = {
+  rearr: svg(`<rect x="5" y="6" width="17" height="15" rx="2" fill="#fff" ${sw(2.6)}/><rect x="26" y="6" width="17" height="15" rx="2" fill="#8fd6ff" ${sw(2.6)}/><rect x="5" y="27" width="17" height="15" rx="2" fill="#ff8fc1" ${sw(2.6)}/><rect x="26" y="27" width="17" height="15" rx="2" fill="#fff" ${sw(2.6)}/><path d="M16 34h17M28 29l5 5-5 5" fill="none" ${sw(2.6)}/>`),
+  rrtap: svg(`<rect x="6" y="6" width="36" height="36" rx="2" fill="#fff" ${SW}/><circle cx="24" cy="24" r="12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-dasharray="3.5 3.5"/><circle cx="24" cy="24" r="5.5" fill="#ff8fc1" ${sw(2.4)}/>`),
+  swap: svg(`<rect x="5" y="6" width="16" height="15" rx="2" fill="#8fd6ff" ${sw(2.4)}/><rect x="27" y="27" width="16" height="15" rx="2" fill="#ff8fc1" ${sw(2.4)}/><path d="M26 13h8a4 4 0 0 1 4 4v5M34 19l4 4 4-4M22 35h-8a4 4 0 0 1-4-4v-5M14 29l-4-4-4 4" fill="none" ${sw(2.4)}/>`)
+};
+const rrToolIcon = id => rrIcon[id] || edIcon[id];
+const rrBtnHTML = () => `<button class="tbtn edrrbtn${ed.rr ? ' on' : ''}" data-a="ed-rr" aria-pressed="${!!ed.rr}" title="${esc(ed.rr ? 'Leave Rearrange. Panels you moved stay where they are, as pasted pieces that Move can still shift.' : "Rearrange: move panels around in three steps. Clear whites out what you don't need, Pick finds the panels you tap, and Move lets you drag them while the rest of the page stays put. It copies this page into a new version first, so the page as it is now stays in the version list.")}">${rrIcon.rearr}<span>Rearrange</span></button>`;
+// Leaving Rearrange puts back the tool you had before it.
+function rrDrop() { if (!ed.rr) return; ed.tool = ed.rr.prevTool || 'pen'; ed.rr = null; }
+function rrStart() {
+  const it = edItem();
+  if (!it || ed.rr) return;
+  if (!(it.pic || it.pic2 || (it.ed && it.ed.length))) { toast('This page has nothing on it to rearrange yet. Put a picture on it first, or draw some panels.'); return; }
+  const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
+  if (names.length >= 12) { toast('A page can keep up to 12 versions, so Rearrange has no room for its copy. Delete a version first.'); return; }
+  let nm = 'Rearranged', n = 2;
+  while (names.includes(nm)) nm = 'Rearranged ' + n++;
+  edEndAct(true); edWordsDone();
+  const was = it.vn || 'Version 1', copy = artOf(it);
+  it.vers = (it.vers || []).concat(Object.assign({ id: 'v' + uid(), name: was }, takeArt(it)));
+  putArt(it, copy);
+  it.vn = nm;
+  save();
+  ed.hist = []; ed.redo = []; ed.sel = null; ed.area = null;
+  ed.rr = { step: 'clear', picks: [], pieces: [], prevTool: ed.tool, snap: true, swapFirst: null, was, gut: 0, busy: false, lines: null };
+  ed.tool = ed.wbox ? 'wr' : 'wb';
+  // The picture has to show, or Pick couldn't see the panels in it.
+  if (edLay.hide.has('pic')) { edLay.hide.delete('pic'); edLaySave(); }
+  edBuild(); render();
+  toast(`Made ${nm}, a copy of ${was}, to rearrange. ${was} is still in the version list.`);
+}
+function rrSetTool(t) {
+  const r = ed.rr;
+  if (!r || !RR_TOOLS[r.step].includes(t)) return;
+  edEndAct(true);
+  if (ed.area && !(t === 'lasso' && ed.area.kind === 'poly' && !ed.area.closed)) ed.area = null;
+  ed.tool = t; r.swapFirst = null;
+  if (t === 'wb' || t === 'wr') ed.wbox = t === 'wr';
+  if (t !== 'move') ed.sel = null;
+  edInk(); edTools();
+}
+function rrNext() {
+  const r = ed.rr;
+  if (!r || r.busy) return;
+  if (r.step === 'clear') { edEndAct(true); r.step = 'pick'; ed.tool = 'rrtap'; ed.area = null; ed.sel = null; edBuild(); return; }
+  if (r.step === 'pick') {
+    if (!r.picks.length) { toast('Pick at least one panel first. Tap inside a panel, or drag a Box or a Lasso around it.'); return; }
+    rrCut();
+  }
+}
+function rrBack() {
+  const r = ed.rr, it = edItem();
+  if (!r || !it || r.busy) return;
+  edEndAct(true);
+  if (r.step === 'pick') { r.step = 'clear'; ed.tool = ed.wbox ? 'wr' : 'wb'; ed.area = null; edBuild(); return; }
+  if (r.step !== 'move') return;
+  const list = it.ed || [], moved = r.pieces.some(q => { const m = list.find(x => x.id === q.id); return m && (m.x !== q.x0 || m.y !== q.y0 || m.w !== q.w0 || (m.r || 0) !== 0); });
+  if (moved && !confirm('Go back to Pick? The panels go back where they started, and you can pick again.')) return;
+  edPushRaw(it, JSON.stringify(list));
+  const was = JSON.parse(r.before || '[]');
+  if (was.length) it.ed = was; else delete it.ed;
+  edSave();
+  r.step = 'pick'; r.swapFirst = null; r.lines = null;
+  ed.tool = 'rrtap'; ed.sel = null;
+  edBuild();
+}
+function rrDone() {
+  const r = ed.rr, it = edItem();
+  if (!r) return;
+  const cut = r.step === 'move' && !!it && r.pieces.some(q => (it.ed || []).some(m => m.id === q.id));
+  edEndAct(true);
+  rrDrop();
+  ed.sel = null; ed.area = null;
+  edPrefs(); edBuild();
+  toast(cut ? `Done. Each panel is a pasted piece now, so Move can still shift it. ${r.was}, the page as it was, is still in the version list.` : `Left Rearrange. ${r.was}, the page as it was, is still in the version list.`);
+}
+// Undo and Redo can take the cut away or bring it back, so the step follows.
+function rrSync(it) {
+  const r = ed.rr;
+  if (!r || !it) return;
+  const has = id => (it.ed || []).some(m => m.id === id);
+  if (r.step === 'move' && r.pieces.length && !r.pieces.some(q => has(q.id))) { r.step = 'pick'; r.swapFirst = null; r.lines = null; ed.tool = 'rrtap'; ed.sel = null; edBuild(); }
+  else if (r.step === 'pick' && r.pieces.length && r.pieces.every(q => has(q.id))) { r.step = 'move'; ed.tool = 'move'; ed.area = null; edBuild(); }
+}
+// A shape drawn with Box or Lasso in Pick becomes a picked panel.
+function rrTakeArea() {
+  const a = ed.area, it = edItem();
+  ed.area = null;
+  if (!a || !it) return;
+  const W = edW(it), poly = a.p.map((v, i) => Math.round(clamp(v, 0, i % 2 ? PAGE_H : W) * 10) / 10), b = polyBounds(poly);
+  if (b.w < 12 || b.h < 12) { toast('That shape is too small for a panel.'); edInk(); edTools(); return; }
+  rrAddPick(poly);
+}
+function rrAddPick(poly) {
+  const r = ed.rr, b = polyBounds(poly);
+  if (!r) return;
+  if (r.picks.some(q => pointInPoly(b.x + b.w / 2, b.y + b.h / 2, q.poly))) { toast('That panel is already picked.'); edInk(); edTools(); return; }
+  if (r.picks.length >= 24) { toast('Rearrange can move up to 24 panels at once.'); return; }
+  // Each panel gets the smallest number not in use, and that number's color.
+  let n = 1;
+  while (r.picks.some(q => q.n === n)) n++;
+  r.picks.push({ n, c: RR_COLORS[(n - 1) % RR_COLORS.length], poly });
+  r.picks.sort((x, y) => x.n - y.n);
+  edInk(); edTools();
+}
+function rrUnpick(k) {
+  const r = ed.rr;
+  if (!r || r.step !== 'pick' || !r.picks[k]) return;
+  r.picks.splice(k, 1);
+  edInk(); edTools();
+}
+async function rrTapAt(it, x, y) {
+  const r = ed.rr;
+  if (!r || r.step !== 'pick') return;
+  const k = r.picks.findIndex(q => pointInPoly(x, y, q.poly));
+  if (k >= 0) { rrUnpick(k); return; }
+  if (r.busy) return;
+  r.busy = true; edTools();
+  try {
+    const got = await rrFind(it, x, y);
+    if (ed.rr !== r || edItem() !== it || r.step !== 'pick') return;
+    if (got.err) toast(got.err); else rrAddPick(got.poly);
+  } catch (e) {
+    toast("Couldn't look for a panel there. Drag a Box or a Lasso around it instead.");
+  } finally {
+    r.busy = false;
+    if (ed.rr === r) edTools();
+  }
+}
+// Finding a panel: the page is drawn small, everything dark counts as ink, and small gaps in hand-drawn borders close
+// up. The gutters are whatever light space joins the edge of the page. A panel is everything the gutters can't reach,
+// joined to the spot you tapped, and its outline becomes the shape that gets picked.
+async function rrFind(it, x, y) {
+  const W = edW(it), S = 0.5, w = Math.max(1, Math.round(W * S)), h = Math.max(1, Math.round(PAGE_H * S)), n = w * h;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.scale(S, S);
+  await drawPageInto(g, it, 'seen');
+  const px = g.getImageData(0, 0, w, h).data;
+  c.width = c.height = 0;
+  const lum = new Uint8Array(n), hist = new Uint32Array(256);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const l = (px[j] * 299 + px[j + 1] * 587 + px[j + 2] * 114) / 1000 | 0; lum[i] = l; hist[l]++; }
+  // The paper's own lightness, so a cream or gray page still works.
+  let acc = 0, paper = 255;
+  for (let l = 255; l >= 0; l--) { acc += hist[l]; if (acc >= n * 0.3) { paper = l; break; } }
+  const cut = Math.min(215, paper - 35), ink = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (lum[i] < cut) ink[i] = 1;
+  const thick = rrGrow(ink, w, h, 2), out = new Uint8Array(n), q = new Int32Array(n);
+  let qh = 0, qt = 0;
+  const seed = i => { if (!thick[i] && !out[i]) { out[i] = 1; q[qt++] = i; } };
+  for (let X = 0; X < w; X++) { seed(X); seed((h - 1) * w + X); }
+  for (let Y = 0; Y < h; Y++) { seed(Y * w); seed(Y * w + w - 1); }
+  while (qh < qt) { const i = q[qh++], X = i % w; if (X > 0) seed(i - 1); if (X < w - 1) seed(i + 1); if (i >= w) seed(i - w); if (i < n - w) seed(i + w); }
+  const open = "That spot isn't inside a closed border. For a panel without one, drag a Box or a Lasso around it.";
+  const tx = clamp(Math.round(x * S), 0, w - 1), ty = clamp(Math.round(y * S), 0, h - 1), t = ty * w + tx;
+  if (out[t]) return { err: open };
+  const m = new Uint8Array(n);
+  let area = 0;
+  qh = qt = 0; m[t] = 1; q[qt++] = t;
+  while (qh < qt) {
+    const i = q[qh++], X = i % w;
+    area++;
+    if (X > 0 && !out[i - 1] && !m[i - 1]) { m[i - 1] = 1; q[qt++] = i - 1; }
+    if (X < w - 1 && !out[i + 1] && !m[i + 1]) { m[i + 1] = 1; q[qt++] = i + 1; }
+    if (i >= w && !out[i - w] && !m[i - w]) { m[i - w] = 1; q[qt++] = i - w; }
+    if (i < n - w && !out[i + w] && !m[i + w]) { m[i + w] = 1; q[qt++] = i + w; }
+  }
+  if (area > n * 0.8) return { err: open };
+  if (area < n * 0.003) return { err: "That's too small to be a panel. For a small panel, drag a Box or a Lasso around it." };
+  const pts = rrSimplify(rrTrace(m, w, h), 1.1);
+  if (pts.length < 3) return { err: open };
+  return { poly: pts.flatMap(([X, Y]) => [Math.round(clamp((X + 0.5) / S, 0, W) * 10) / 10, Math.round(clamp((Y + 0.5) / S, 0, PAGE_H) * 10) / 10]) };
+}
+// Thickens the ink by R pixels each way, across and then down.
+function rrGrow(a, w, h, R) {
+  const t = new Uint8Array(a.length), o = new Uint8Array(a.length);
+  for (let y = 0; y < h; y++) for (let x = 0, r = y * w; x < w; x++) { if (!a[r + x]) continue; for (let k = Math.max(0, x - R); k <= Math.min(w - 1, x + R); k++) t[r + k] = 1; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!t[y * w + x]) continue; for (let k = Math.max(0, y - R); k <= Math.min(h - 1, y + R); k++) o[k * w + x] = 1; }
+  return o;
+}
+// Walks around the outside of the picked spot, clockwise, one edge pixel at a time.
+function rrTrace(m, w, h) {
+  let s = -1;
+  for (let i = 0; i < m.length; i++) if (m[i]) { s = i; break; }
+  if (s < 0) return [];
+  const DX = [-1, -1, 0, 1, 1, 1, 0, -1], DY = [0, -1, -1, -1, 0, 1, 1, 1], at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
+  const IDX = { '-1,0': 0, '-1,-1': 1, '0,-1': 2, '1,-1': 3, '1,0': 4, '1,1': 5, '0,1': 6, '-1,1': 7 };
+  const sx = s % w, sy = (s / w) | 0, out = [[sx, sy]];
+  let cx = sx, cy = sy, back = 0;
+  for (let steps = 0; steps < m.length * 4; steps++) {
+    let moved = false;
+    for (let k = 1; k <= 8; k++) {
+      const d = (back + k) % 8, nx = cx + DX[d], ny = cy + DY[d];
+      if (!at(nx, ny)) continue;
+      const pd = (d + 7) % 8, bx = cx + DX[pd], by = cy + DY[pd];
+      cx = nx; cy = ny;
+      back = IDX[(bx - cx) + ',' + (by - cy)];
+      moved = true;
+      break;
+    }
+    if (!moved || (cx === sx && cy === sy)) break;
+    out.push([cx, cy]);
+  }
+  return out;
+}
+// Keeps only the corners of the outline that matter, so a straight border becomes one line.
+function rrSimplify(pts, eps) {
+  if (pts.length < 4) return pts;
+  let far = 0, fd = -1;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[0][0], pts[i][1] - pts[0][1]); if (d > fd) { fd = d; far = i; } }
+  const dp = list => {
+    const keep = new Uint8Array(list.length);
+    keep[0] = keep[list.length - 1] = 1;
+    const stack = [[0, list.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop();
+      let best = -1, bd = eps;
+      for (let i = a + 1; i < b; i++) { const d = segDist(list[i][0], list[i][1], list[a][0], list[a][1], list[b][0], list[b][1]); if (d > bd) { bd = d; best = i; } }
+      if (best > 0) { keep[best] = 1; stack.push([a, best], [best, b]); }
+    }
+    return list.filter((p, i) => keep[i]);
+  };
+  const one = dp(pts.slice(0, far + 1)), two = dp(pts.slice(far).concat([pts[0]]));
+  return one.concat(two.slice(1, -1));
+}
+// The usual gutter between the picked panels, so moved panels can keep the same space between them.
+function rrGutter(bbs) {
+  const gaps = [];
+  for (const a of bbs) for (const b of bbs) {
+    if (a === b) continue;
+    if (a.y < b.y + b.h && b.y < a.y + a.h) { const gx = b.x - (a.x + a.w); if (gx > 1 && gx < 160) gaps.push(gx); }
+    if (a.x < b.x + b.w && b.x < a.x + a.w) { const gy = b.y - (a.y + a.h); if (gy > 1 && gy < 160) gaps.push(gy); }
+  }
+  if (!gaps.length) return Math.round(0.125 * UNITS_PER_IN * 10) / 10;
+  gaps.sort((x, y) => x - y);
+  return Math.round(gaps[gaps.length >> 1] * 10) / 10;
+}
+// Move: each picked panel becomes a pasted piece of the page as it looks, over a white cover where it was, all in
+// one step, so one Undo takes it back.
+async function rrCut() {
+  const it = edItem(), r = ed.rr;
+  if (!it || !r || r.busy || r.step !== 'pick') return;
+  if (!edCanAdd('white') || !edCanAdd('img')) return;
+  r.busy = true; edTools();
+  try {
+    const made = [];
+    for (const q of r.picks) { const pc = await edPieceOf(it, { p: q.poly }); if (pc) made.push({ q, pc }); }
+    if (ed.rr !== r || edItem() !== it) return;
+    if (!made.length) { toast("Those panels couldn't be cut out. Try picking them again."); return; }
+    r.before = JSON.stringify(it.ed || []);
+    const got = edAddAll(it, made.map(({ q }) => ({ t: 'wpoly', p: q.poly })).concat(made.map(({ pc }) => ({ t: 'img', pic: pc.id, x: pc.bb.x, y: pc.bb.y, w: pc.bb.w, h: pc.bb.h, r: 0 }))));
+    const pieces = got.filter(m => m.t === 'img');
+    if (pieces.length !== made.length) { toast("Those panels couldn't be cut out. Try picking them again."); return; }
+    r.pieces = pieces.map((m, i) => ({ id: m.id, n: made[i].q.n, c: made[i].q.c, x0: m.x, y0: m.y, w0: m.w }));
+    r.gut = rrGutter(made.map(({ pc }) => pc.bb));
+    r.step = 'move'; r.swapFirst = null; r.lines = null;
+    ed.tool = 'move'; ed.sel = null; ed.area = null;
+    edBuild();
+    toast(`Cut out ${made.length} ${made.length === 1 ? 'panel' : 'panels'}. Drag them around, or size them from a pink corner. Undo puts them back.`);
+  } catch (e) {
+    toast("Those panels couldn't be cut out. Try again.");
+  } finally {
+    r.busy = false;
+    if (ed.rr === r) edTools();
+  }
+}
+// What a pointer does in Rearrange, where it differs from the usual tools. In Pick, Tap a panel looks for the panel
+// under it. In Move, only the picked panels can move, and Swap trades two of them.
+function rrStartAct(e, tool, it, p, sx, sy) {
+  const r = ed.rr;
+  if (r.step === 'pick' && tool === 'rrtap') { ed.act = { kind: 'rrtap', pid: e.pointerId, x: p.x, y: p.y, sx, sy, moved: false }; return true; }
+  if (r.step !== 'move') return false;
+  if (r.busy) return true;
+  const ids = new Set(r.pieces.map(q => q.id)), list = (it.ed || []).filter(m => ids.has(m.id) && markFree(m)), sl = 10 / ed.view.z;
+  const hitP = [...list].reverse().find(m => { const l = imgLocal(m, p.x, p.y); return Math.abs(l.x) <= m.w / 2 + sl && Math.abs(l.y) <= m.h / 2 + sl; }) || null;
+  if (tool === 'swap') { rrSwapTap(it, hitP); return true; }
+  if (tool !== 'move') return true;
+  const s = ed.sel ? list.find(m => m.id === ed.sel) : null;
+  if (s) {
+    const h = edHandles(s).find(q => Math.hypot(q.x - p.x, q.y - p.y) <= 18 / ed.view.z);
+    if (h) { ed.act = { kind: 'resize', pid: e.pointerId, id: s.id, h: h.k, orig: JSON.parse(JSON.stringify(s)), x: p.x, y: p.y, pushed: false, rr: true }; return true; }
+  }
+  ed.sel = hitP ? hitP.id : null;
+  if (hitP) edPickFront(it, [hitP.id]);
+  edInk(); edTools();
+  if (hitP) ed.act = { kind: 'drag', pid: e.pointerId, id: hitP.id, orig: JSON.parse(JSON.stringify(hitP)), x: p.x, y: p.y, pushed: false, t0: Date.now(), rr: true };
+  return true;
+}
+const rrNum = id => { const q = ed.rr && ed.rr.pieces.find(x => x.id === id); return q ? q.n : ''; };
+function rrSwapTap(it, hit) {
+  const r = ed.rr;
+  if (!hit) { toast('Tap one of the numbered panels.'); return; }
+  if (!r.swapFirst || r.swapFirst === hit.id) { r.swapFirst = r.swapFirst === hit.id ? null : hit.id; edInk(); edTools(); return; }
+  const list = it.ed || [], ka = list.findIndex(m => m.id === r.swapFirst), kb = list.findIndex(m => m.id === hit.id);
+  if (ka < 0 || kb < 0) { r.swapFirst = null; edInk(); edTools(); return; }
+  const A = list[ka], Bm = list[kb], bA = edBounds(A), bB = edBounds(Bm), rd = v => Math.round(v * 10) / 10;
+  // Each one fits inside the other's spot, keeping its own shape, in the middle of it.
+  const fit = (m, box) => { const k = Math.min(box.w / m.w, box.h / m.h), w = m.w * k, h = m.h * k; return Object.assign({}, m, { w: rd(w), h: rd(h), x: rd(box.x + (box.w - w) / 2), y: rd(box.y + (box.h - h) / 2) }); };
+  edPush(it);
+  list[ka] = fit(A, bB); list[kb] = fit(Bm, bA);
+  edSave();
+  const na = rrNum(A.id), nb = rrNum(Bm.id);
+  r.swapFirst = null;
+  edInk(); edTools();
+  toast(`Swapped panels ${na} and ${nb}. Undo swaps them back.`);
+}
+// While a panel moves or grows, its edges snap to the margins, to the other panels' edges, and to one gutter away
+// from them. Snap to edges turns it off, and Shift does the opposite while you drag.
+function rrSnap(it, e, mode, shift) {
+  const r = ed.rr;
+  if (!r) return e;
+  r.lines = [];
+  if (r.snap === !!shift || (e.r || 0) !== 0) return e;
+  const W = edW(it), T = 12 / ed.view.z, g = r.gut, sf = guidesNow().safe * UNITS_PER_IN, rd = v => Math.round(v * 10) / 10;
+  const xs = [0, W], ys = [0, PAGE_H];
+  if (sf > 0) { (it.span === 2 ? [0, PAGE_W] : [0]).forEach(x0 => xs.push(x0 + sf, x0 + PAGE_W - sf)); ys.push(sf, PAGE_H - sf); }
+  if (it.span === 2) xs.push(PAGE_W);
+  const ids = new Set(r.pieces.map(q => q.id)), others = (it.ed || []).filter(m => ids.has(m.id) && m.id !== e.id).map(edBounds);
+  const L = xs.slice(), R = xs.slice(), Tp = ys.slice(), Bt = ys.slice();
+  for (const o of others) { L.push(o.x, o.x + o.w + g); R.push(o.x + o.w, o.x - g); Tp.push(o.y, o.y + o.h + g); Bt.push(o.y + o.h, o.y - g); }
+  const near = (v, ts) => { let best = null; for (const t of ts) { const d = t - v; if (Math.abs(d) <= T && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, t }; } return best; };
+  const first = list => list.filter(Boolean).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+  if (mode === 'drag') {
+    const sx = first([near(e.x, L), near(e.x + e.w, R)]), sy = first([near(e.y, Tp), near(e.y + e.h, Bt)]), o = Object.assign({}, e);
+    if (sx) { o.x = rd(e.x + sx.d); r.lines.push({ x: sx.t }); }
+    if (sy) { o.y = rd(e.y + sy.d); r.lines.push({ y: sy.t }); }
+    return o;
+  }
+  if (mode !== 'scale' && mode !== 'tl') return e;
+  // Sizing keeps the panel's shape, so only the closer of its two moving edges snaps.
+  const br = mode === 'scale', ax = br ? e.x : e.x + e.w, ay = br ? e.y : e.y + e.h;
+  const ex = near(br ? e.x + e.w : e.x, br ? R : L), ey = near(br ? e.y + e.h : e.y, br ? Bt : Tp);
+  const s = first([ex && Object.assign({ k: 'x' }, ex), ey && Object.assign({ k: 'y' }, ey)]);
+  if (!s) return e;
+  const k = s.k === 'x' ? Math.abs(s.t - ax) / e.w : Math.abs(s.t - ay) / e.h;
+  if (!(k > 0.05)) return e;
+  const w = e.w * k, h = e.h * k;
+  r.lines.push(s.k === 'x' ? { x: s.t } : { y: s.t });
+  return Object.assign({}, e, { w: rd(w), h: rd(h), x: rd(br ? ax : ax - w), y: rd(br ? ay : ay - h) });
+}
+// The picked panels on the page: each outlined in its color with its number, and the snap lines while one moves.
+function rrSVG(it) {
+  const r = ed.rr;
+  if (!r) return '';
+  const z = ed.view.z, ve = 'vector-effect="non-scaling-stroke"', out = [];
+  const badge = (x, y, n, c) => `<circle cx="${x}" cy="${y}" r="${15 / z}" fill="${c}" stroke="#fff" stroke-width="2.5" ${ve}/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="${17 / z}" font-weight="800" fill="#fff" font-family="system-ui, sans-serif">${n}</text>`;
+  if (r.step === 'pick') r.picks.forEach(q => {
+    const pts = [];
+    for (let i = 0; i < q.poly.length; i += 2) pts.push(`${q.poly[i]},${q.poly[i + 1]}`);
+    const b = polyBounds(q.poly);
+    out.push(`<polygon points="${pts.join(' ')}" fill="${q.c}" fill-opacity=".16" stroke="${q.c}" stroke-width="3" stroke-linejoin="round" ${ve}/>`, badge(b.x + 24 / z, b.y + 24 / z, q.n, q.c));
+  });
+  if (r.step === 'move') {
+    r.pieces.forEach(q => {
+      const m = (it.ed || []).find(x => x.id === q.id);
+      if (!m) return;
+      const c = imgCorners(m);
+      out.push(`<polygon points="${c.map(v => `${v.x},${v.y}`).join(' ')}" fill="${r.swapFirst === q.id ? q.c : 'none'}" fill-opacity=".22" stroke="${q.c}" stroke-width="${r.swapFirst === q.id ? 5 : 2.5}" ${ve}/>`, badge(c[0].x + 24 / z, c[0].y + 24 / z, q.n, q.c));
+    });
+    (r.lines || []).forEach(l => out.push(l.x != null ? `<line x1="${l.x}" y1="-60" x2="${l.x}" y2="${PAGE_H + 60}" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="6 4" ${ve}/>` : `<line x1="-60" y1="${l.y}" x2="${edW(it) + 60}" y2="${l.y}" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="6 4" ${ve}/>`));
+  }
+  return `<g class="rrmarks" pointer-events="none">${out.join('')}</g>`;
+}
+// The left column in Rearrange: the three steps, Back and Next (or Done) at the top, and the step's tools.
+function rrPanelHTML() {
+  const r = ed.rr, k = RR_STEPS.findIndex(x => x[0] === r.step);
+  const steps = RR_STEPS.map(([, name], i) => `<li class="${i === k ? 'on' : i < k ? 'done' : ''}"${i === k ? ' aria-current="step"' : ''}><i>${i + 1}</i><span>${name}</span></li>`).join('');
+  const back = k > 0 ? `<button class="tbtn" data-a="rr-back" title="${esc(RR_BACK[r.step])}">${ICON.left}<span>Back</span></button>` : '';
+  const next = r.step === 'move' ? `<button class="tbtn blue" data-a="rr-done" title="Done: leave Rearrange. Each panel stays a pasted piece, so Move can still shift it later.">${ICON.check || ''}<span>Done</span></button>`
+    : `<button class="tbtn blue" data-a="rr-next" title="${esc(RR_NEXT[r.step])}"${r.busy ? ' disabled' : ''}><span>Next</span>${ICON.right}</button>`;
+  const stop = r.step === 'move' ? '' : `<button class="tbtn ghost small rrstop" data-a="rr-done" title="${esc(`Stop rearranging without moving any panels. Anything you whited out stays, on this version. ${r.was}, the page as it was, is still in the version list.`)}">Stop</button>`;
+  const tools = RR_TOOLS[r.step].map(id => `<button class="edtool" data-a="rr-tool" data-v="${id}" aria-pressed="${ed.tool === id}" title="${esc(`${RR_NAMES[id]}${TOOLS.some(t => t[0] === id) ? inKeys(id) : ''}: ${RR_TIPS[id]}`)}">${rrToolIcon(id)}<span>${RR_NAMES[id]}</span></button>`).join('');
+  return `<section class="rrpanel" aria-label="Rearrange">
+      <div class="rrhead"><b>Rearrange</b>${stop}</div>
+      <ol class="rrsteps" title="${esc(`Step ${k + 1} of 3. Clear whites out what you don't need, Pick finds the panels you tap, and Move lets you drag them.`)}">${steps}</ol>
+      <div class="rrnav">${back}${next}</div>
+      <div class="edgtools rrtools">${tools}</div>
+    </section>`;
+}
+// The right column in Pick and Move.
+function rrOptsHTML() {
+  const r = ed.rr;
+  let h = '';
+  if (r.step === 'pick') {
+    const a = ed.area, lassoOpen = ed.tool === 'lasso' && a && a.kind === 'poly' && !a.closed;
+    h += `<span class="edhint">${r.busy ? 'Looking for the panel…' : ed.tool === 'rrtap' ? 'Tap inside each panel you want to move. Tap a picked panel again to let it go.' : ed.tool === 'sel' ? 'Drag a box around a panel, and it gets picked.' : lassoOpen ? 'Keep tapping points. Tap the first one to close the shape, and the panel gets picked.' : 'Tap points around a panel. Tap the first point again to close the shape, and it gets picked.'}</span>`;
+    if (lassoOpen) h += `${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape, and the panel gets picked">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
+    h += r.picks.length ? `<ul class="rrlist" aria-label="Picked panels">${r.picks.map((q, i) => `<li style="--pc:${q.c}"><i>${q.n}</i><span>Panel ${q.n}</span><button class="tbtn icon" data-a="rr-unpick" data-v="${i}" aria-label="Let go of panel ${q.n}" title="${esc(`Let go of panel ${q.n}, so it stays where it is.`)}">${ICON.close}</button></li>`).join('')}</ul>`
+      : '<p class="rrnone">No panels picked yet.</p>';
+    return h;
+  }
+  const s = edPicked(), q = s && r.pieces.find(x => x.id === s.id);
+  if (ed.tool === 'swap') {
+    h += `<span class="edhint">${r.swapFirst ? `Now tap the panel to swap with panel ${rrNum(r.swapFirst)}.` : 'Tap the first of the two panels to swap.'}</span>`;
+    if (r.swapFirst) h += `<button class="tbtn ghost" data-a="rr-swapx" title="Let go of panel ${rrNum(r.swapFirst)} without swapping anything">${ICON.close}Cancel</button>`;
+  } else h += `<span class="edhint">${q ? `Panel ${q.n} picked. Drag it, or size it from a pink corner.` : 'Drag a panel to move it, or a pink corner to size it.'}</span>`;
+  h += tg('rr-snap', r.snap, 'Snap to edges', "Panels line up with each other's edges and the margins, and the gutters stay even.", 'Holding Shift on a keyboard does the opposite while you drag.');
+  h += '<span class="edhint">Done keeps each panel as a pasted piece, so Move can still shift it later.</span>';
+  return h;
+}
 // The words for a text box or balloon. Typing shows on the page right away.
 // Runs of words as the words box shows them, bold and italic included.
 function runsHTML(runs) {
@@ -6754,6 +7242,7 @@ function edDelete() {
   edWordsDone(); edInk(); edTools();
 }
 function edSetTool(t) {
+  if (ed.rr) { rrSetTool(t); return; }
   if (!TOOLS.some(x => x[0] === t) || (t === 'hand' && !edHandOK())) return;
   edEndAct(true);
   const areaTool = x => x === 'sel' || x === 'lasso' || x === 'move';
@@ -6875,8 +7364,14 @@ window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; if (edW
 // What each thing in the key list does. It says false when there's nothing for it to do, so the key does its usual
 // job in the browser.
 function edRun(id) {
-  if (TOOLS.some(t => t[0] === id)) { if (id === 'hand' && !edHandOK()) return false; edSetTool(id); return true; }
+  if (TOOLS.some(t => t[0] === id)) {
+    if (id === 'hand' && !edHandOK()) return false;
+    // In Rearrange only the step's own tools answer their keys.
+    if (ed.rr) { if (!RR_TOOLS[ed.rr.step].includes(id)) return false; rrSetTool(id); return true; }
+    edSetTool(id); return true;
+  }
   if (id === 'undo' || id === 'redo') { edUndoRedo(id === 'undo'); return true; }
+  if (ed.rr && (id === 'copy' || id === 'cut' || id === 'dup' || id === 'paste')) return false;
   if (id === 'copy' || id === 'cut' || id === 'dup') { if (!edCanCopy()) return false; if (id === 'dup') edDuplicate(); else edCopy(id === 'cut'); return true; }
   if (id === 'paste') { if (!edClip) return false; edPaste(); return true; }
   if (id === 'desel') { edUnselect(); return true; }
@@ -6896,8 +7391,9 @@ function edKey(e) {
     return;
   }
   if (!mod && k === 'Enter' && ed.area && ed.area.kind === 'poly' && !ed.area.closed) { e.preventDefault(); edCloseLasso(); return; }
+  if (!mod && k === 'Enter' && ed.rr && ed.rr.step !== 'move') { e.preventDefault(); rrNext(); return; }
   if (!mod && k === ' ') { e.preventDefault(); if (!ed.space) { ed.space = true; ed.els.stage.classList.add('panning'); } return; }
-  if (!mod && k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else closeEditor(); return; }
+  if (!mod && k === 'Escape') { e.preventDefault(); if (ed.sheet) { ed.sheet = ''; edSheet(); } else if (ed.rr && ed.rr.swapFirst) { ed.rr.swapFirst = null; edInk(); edTools(); } else if (ed.words) edWordsDone(); else if (ed.layersOpen) { ed.layersOpen = false; edLayers(); } else if (ed.area) edUnselect(); else if (ed.sel) { ed.sel = null; edInk(); edTools(); } else if (ed.rr) rrDone(); else closeEditor(); return; }
   // A key with Shift that nothing uses works like the key without it, the way it always has.
   const c = comboOf(e);
   let id = edKeyAct.get(c) || (e.shiftKey ? edKeyAct.get(c.replace(/(^|\+)Shift\+/, '$1')) : '');
@@ -6908,11 +7404,11 @@ function edKey(e) {
 }
 // Some keyboards on the iPad send Copy, Cut and Paste as the browser's own commands rather than keys.
 ['copy', 'cut'].forEach(t => document.addEventListener(t, e => {
-  if (!ui.ed || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edCanCopy()) return;
+  if (!ui.ed || ed.rr || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edCanCopy()) return;
   e.preventDefault(); edCopy(t === 'cut');
 }));
 document.addEventListener('paste', e => {
-  if (!ui.ed || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edClip) return;
+  if (!ui.ed || ed.rr || (e.target && e.target.closest && e.target.closest('textarea, input')) || !edClip) return;
   e.preventDefault(); edPaste();
 });
 document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space) { ed.space = false; if (ed.els) ed.els.stage.classList.remove('panning'); } });
@@ -7176,6 +7672,14 @@ const A = {
   'ed-spread-go': el => edMakeSpread(el.dataset.v),
   'ed-sheet-close': () => { ed.sheet = ''; edSheet(); },
   'ed-keys': () => { ed.sheet = ed.sheet === 'keys' ? '' : 'keys'; edSheet(); },
+  'ed-rr': () => { if (ed.rr) rrDone(); else rrStart(); },
+  'rr-tool': el => rrSetTool(el.dataset.v),
+  'rr-next': () => rrNext(),
+  'rr-back': () => rrBack(),
+  'rr-done': () => rrDone(),
+  'rr-unpick': el => rrUnpick(+el.dataset.v),
+  'rr-snap': () => { if (!ed.rr) return; ed.rr.snap = !ed.rr.snap; edTools(); },
+  'rr-swapx': () => { if (!ed.rr) return; ed.rr.swapFirst = null; edInk(); edTools(); },
   'ed-front': () => edOrder(true),
   'ed-back': () => edOrder(false),
   'ed-words': () => { if (ed.sel) edWords(ed.sel); },
