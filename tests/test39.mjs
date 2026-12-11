@@ -79,8 +79,8 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   ok(`${tag}: every tool group on the left, none on the right`, JSON.stringify(await page.locator('#ed .edside:not(.edright) .edghead span').allTextContents()) === '["Draw","Panels","Words","Pick and move"]' && await page.locator('#ed .edright .edghead').count() === 0);
   ok(`${tag}: Layers are open on the right, and Make it a spread is up by the version`, await page.locator('#ed .edright .edlaylist li').count() === 6 && await page.locator('#ed .edtop [data-a="ed-spread"]').isVisible() && await page.locator('#ed [data-a="ed-layers"]').count() === 0);
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
-  ok(`${tag}: the left column fits every tool without scrolling, and the pen's sizes show on the right`, await page.evaluate(() => { const c = document.querySelector('#ed .edside'); return c.scrollHeight <= c.clientHeight + 1; }) && await page.locator('#ed .edright [data-a="ed-size"]').last().isVisible());
-  const sizeBox = await box(page, '#ed .edright [data-a="ed-size"]'), opBox = await box(page, '#ed .edright [data-a="ed-opac"]');
+  ok(`${tag}: the left column fits every tool without scrolling, and the pen's sizes show on the right`, await page.evaluate(() => { const c = document.querySelector('#ed .edside'); return c.scrollHeight <= c.clientHeight + 1; }) && await page.locator('#ed .edright input[data-f="ed-px"]').isVisible());
+  const sizeBox = await box(page, '#ed .edright .slide:has(input[data-f="ed-px"])'), opBox = await box(page, '#ed .edright .slide:has(input[data-f="ed-op"])');
   ok(`${tag}: the pen's options sit inside the right column`, sizeBox.x >= right.x && sizeBox.x + sizeBox.width <= right.x + right.width && opBox.x >= right.x && opBox.x + opBox.width <= right.x + right.width, { sizeBox, opBox, right });
   await click(page, '#ed [data-a="ed-tool"][data-v="sel"]'); await W(page);
   ok(`${tag}: Pick and move's options show on the right`, /Drag a box around/.test(await page.locator('#ed .edright .edopts').textContent()) && (await page.locator('#ed .edside:not(.edright) .edopts').textContent()).trim() === '');

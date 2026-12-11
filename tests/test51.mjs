@@ -69,7 +69,7 @@ const svgOf = (page, id) => page.evaluate(id => {
   await tool(page, 'balloon');
   await clickU(page, 600, 315);
   ok('the Balloon tool picks a balloon you tap', (await E(page)).sel === 'b1' && (await marks(page)).length === 3);
-  ok('and shows its choices: words, size, color and white behind', /Balloon picked/.test(await opts(page).textContent()) && await opts(page).locator('[data-a="ed-words"]').count() === 1 && await opts(page).locator('[data-a="ed-tsize"]').count() === 6 && await opts(page).locator('[data-a="ed-tcolor"]').count() === 8 && await opts(page).locator('[data-a="ed-twhite"]').count() === 1 && await opts(page).locator('[data-a="ed-del"]').count() === 1);
+  ok('and shows its choices: words, size, color and white behind', /Balloon picked/.test(await opts(page).textContent()) && await opts(page).locator('[data-a="ed-words"]').count() === 1 && await opts(page).locator('[data-a="ed-tsize"]').count() === 1 && await opts(page).locator('input[data-f="ed-tpt"]').count() === 1 && await opts(page).locator('[data-a="ed-tcolor"]').count() === 8 && await opts(page).locator('[data-a="ed-twhite"]').count() === 1 && await opts(page).locator('[data-a="ed-del"]').count() === 1);
   await dragU(page, [600, 315], [650, 365]);
   let b1 = await mark(page, 'b1');
   ok('dragging it with the Balloon tool moves it, and adds no new balloon', Math.abs(b1.x - 550) < 1 && Math.abs(b1.y - 300) < 1 && (await marks(page)).length === 3, b1);
@@ -127,9 +127,9 @@ const svgOf = (page, id) => page.evaluate(id => {
   // size, color and white behind
   await tool(page, 'move');
   await clickU(page, 710, 1070);
-  ok('Move shows the words choices for a picked balloon', (await E(page)).sel === 'b2' && await opts(page).locator('[data-a="ed-tsize"]').count() === 6);
+  ok('Move shows the words choices for a picked balloon', (await E(page)).sel === 'b2' && await opts(page).locator('[data-a="ed-tsize"]').count() === 1 && await opts(page).locator('input[data-f="ed-tpt"]').count() === 1);
   const b2a = await mark(page, 'b2');
-  await opts(page).locator('[data-a="ed-tsize"][data-v="24"]').click(); await W(page, 200);
+  await opts(page).locator('input[data-f="ed-tpt"]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, 24); await W(page, 200);
   const b2b = await mark(page, 'b2');
   ok('24 pt sets the size, and the balloon grows from its middle to fit', Math.abs(b2b.fs * 6.625 * 72 / 1000 - 24) < 0.1 && b2b.w > b2a.w && Math.abs((b2b.x + b2b.w / 2) - (b2a.x + b2a.w / 2)) < 1 && Math.abs((b2b.y + b2b.h / 2) - (b2a.y + b2a.h / 2)) < 1, { b2a, b2b });
   L = await lay(page, b2b);
@@ -145,15 +145,15 @@ const svgOf = (page, id) => page.evaluate(id => {
   // a fixed size in a text box grows it downward
   await clickU(page, 300, 760);
   const c1a = await mark(page, 'c1');
-  await opts(page).locator('[data-a="ed-tsize"][data-v="24"]').click(); await W(page, 200);
+  await opts(page).locator('input[data-f="ed-tpt"]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, 24); await W(page, 200);
   const c1b = await mark(page, 'c1');
   ok('a text box at a bigger size grows downward and keeps its top', c1b.y === c1a.y && c1b.x === c1a.x && c1b.h > c1a.h, { c1a, c1b });
   await page.keyboard.press('Escape'); await W(page, 100);
 
   // the next balloon takes the choices made with nothing picked
   await tool(page, 'balloon');
-  ok('with nothing picked, the Balloon tool offers the choices for the next one', /Drag out a balloon/.test(await opts(page).textContent()) && await opts(page).locator('[data-a="ed-tsize"]').count() === 6);
-  await opts(page).locator('[data-a="ed-tsize"][data-v="12"]').click(); await W(page, 100);
+  ok('with nothing picked, the Balloon tool offers the choices for the next one', /Drag out a balloon/.test(await opts(page).textContent()) && await opts(page).locator('[data-a="ed-tsize"]').count() === 1 && await opts(page).locator('input[data-f="ed-tpt"]').count() === 1);
+  await opts(page).locator('input[data-f="ed-tpt"]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, 12); await W(page, 100);
   await opts(page).locator('[data-a="ed-tcolor"][data-v="#2fb45a"]').click(); await W(page, 100);
   await opts(page).locator('[data-a="ed-twhite"]').click(); await W(page, 100);
   const n0 = (await marks(page)).length;

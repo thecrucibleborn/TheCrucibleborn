@@ -104,7 +104,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   const wt = await page.locator('#ed [data-a="ed-tool"][data-v="wb"]').getAttribute('title');
   ok('the Whiteout tool explains Brush and Box', /Brush/.test(wt) && /Box/.test(wt) && /^Whiteout \(W\)/.test(wt), wt);
   await tool(page, 'wb');
-  ok('Whiteout starts as a brush, with Brush and Box under it', (await E(page)).tool === 'wb' && await opts(page).locator('[data-a="ed-wmode"]').count() === 2 && await opts(page).locator('[data-a="ed-wmode"][data-v="wb"].on').count() === 1 && await opts(page).locator('[data-a="ed-size"]').count() === 3);
+  ok('Whiteout starts as a brush, with Brush and Box under it', (await E(page)).tool === 'wb' && await opts(page).locator('[data-a="ed-wmode"]').count() === 2 && await opts(page).locator('[data-a="ed-wmode"][data-v="wb"].on').count() === 1 && await opts(page).locator('input[data-f="ed-px"]').count() === 1 && await opts(page).locator('input[data-f="ed-wop"]').count() === 1);
   await opts(page).locator('[data-a="ed-wmode"][data-v="wr"]').click(); await W(page, 120);
   ok('Box turns it into the white box, and Whiteout stays lit', (await E(page)).tool === 'wr' && await page.locator('#ed .edtool.on[data-v="wb"]').count() === 1 && await opts(page).locator('[data-a="ed-size"]').count() === 0);
   const mb = (await marks(page)).length;

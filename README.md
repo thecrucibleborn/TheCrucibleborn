@@ -953,6 +953,17 @@ as:
   same lines on hover. Pressing a tool's key again switches to its other kind
   (`TOOL_PAIR`: W, T and M); a key with Shift goes straight to its tool.
   `test63.mjs` checks the keys against what they do.
+- Phase 9, part C (sliders and colors): size is a slider for the pen, eraser,
+  whiteout and panels (`ed.px`, `SIZE_RANGE`, `edSlideHTML`, `edSlide`), with
+  a small window that shows the size at the current zoom while you slide
+  (`edSizeWin`). [ and ] still step through the three sizes (`edStepSize`),
+  and `ed.sizes` keeps the nearest one. Opacity is a slider for the pen
+  (`ed.op`, from the old `opac`), the whiteout brush and box (`ed.wop`, saved
+  as `o` on `wb`, `wr` and `wpoly`) and a picked pasted piece (`o` on `img`,
+  one undo step per slide). Panel boxes and lines take the pen colors
+  (`ed.pc`, saved as `c`). Words get Fit and a size slider in points on one
+  line. The eraser has no opacity, since it takes marks off whole.
+  `test64.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

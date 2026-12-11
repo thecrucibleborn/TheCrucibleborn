@@ -156,11 +156,12 @@ async function addPictures(page, files) {
   ok('the editor says Sketch & Edit over the page name', (await page.locator('#ed .edname').textContent()) === 'Sketch & Edit');
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
   await click(page, '#ed [data-a="ed-color"][data-v="#ff5ca8"]'); await W(page);
-  await click(page, '#ed [data-a="ed-opac"][data-v="2"]'); await W(page);
+  const opSlide = v => page.locator('#ed input[data-f="ed-op"]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  await opSlide(30); await W(page);
   await drag([[200, 300], [500, 320], [700, 420]]);
   let m = await marks();
   ok('a pink pen, faint', m.length === 1 && m[0].c === '#ff5ca8' && m[0].o === 0.3 && await page.locator('#ed .edink path[stroke-opacity="0.3"]').count() === 1, m);
-  await click(page, '#ed [data-a="ed-opac"][data-v="0"]'); await W(page);
+  await opSlide(100); await W(page);
   await click(page, '#ed [data-a="ed-color"][data-v="#3d2b56"]'); await W(page);
   await drag([[200, 700], [600, 720]]);
   ok('a solid stroke saves no see-through value', (await marks())[1].o === undefined);
