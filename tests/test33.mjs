@@ -158,7 +158,8 @@ let fileJSON = null;
   await drag(page, [0.2, 0.2], [0.4, 0.3]); await drag(page, [0.4, 0.2], [0.2, 0.3]);
   await page.keyboard.press('m');
   await drag(page, [0.15, 0.15], [0.45, 0.35]);
-  ok('a box drag selects an area', await page.locator('#ed .edopts [data-a="ed-copy"]').count() === 1 && await page.locator('#ed .edink .ants').count() >= 1);
+  // Copy sits at the top of the left column on an iPad since round six, and lights up once something is picked.
+  ok('a box drag selects an area', await page.locator('#ed .edundo [data-a="ed-copy"]:not([disabled])').count() === 1 && await page.locator('#ed .edink .ants').count() >= 1);
   const keys0 = await page.evaluate(() => window.__thumbthumb.picKeys());
   await page.keyboard.press('Control+c');
   ok('Ctrl + C copies it', await until(page, () => !!window.__thumbthumb.clip));
@@ -193,7 +194,8 @@ let fileJSON = null;
   ok('a picked piece has a pink handle and a white one', !!pink && !!white);
   await dragPx(page, pink, { x: pink.x + 60, y: pink.y + 20 });
   m = await marks(page, 1);
-  ok('the pink handle sizes it and keeps its shape', m[0].w > p0.w + 40 && Math.abs(m[0].w / m[0].h - p0.w / p0.h) < 0.02 && Math.abs((m[0].x + m[0].w / 2) - (p0.x + p0.w / 2)) < 1, m[0]);
+  // Since round six the corner across from the one you hold stays put, instead of the middle.
+  ok('the pink handle sizes it and keeps its shape, and the far corner stays put', m[0].w > p0.w + 20 && Math.abs(m[0].w / m[0].h - p0.w / p0.h) < 0.02 && Math.abs(m[0].x - p0.x) < 1 && Math.abs(m[0].y - p0.y) < 1, { now: m[0], was: p0 });
   // turn it with the white one: to the right of the middle is a quarter turn
   p0 = m[0];
   hs = await handles(page);
@@ -219,12 +221,12 @@ let fileJSON = null;
   m = await marks(page, 0);
   const wr = m.find(x => x.t === 'wr');
   ok('and whites out the spot it came from', m.length === 3 && !!wr && Math.abs(wr.w - 120) < 4, m.map(x => x.t));
-  await page.locator('#ed .edopts [data-a="ed-paste"]').click(); await W(page, 300);
+  await page.locator('#ed .edundo [data-a="ed-paste"]').click(); await W(page, 300);
   m = await marks(page, 0);
   const pc = m.find(x => x.t === 'img');
   ok('pasting a cut on the same page puts it back in place', !!pc && Math.abs(pc.x - wr.x) < 1 && Math.abs(pc.y - wr.y) < 1);
   await page.locator('#ed .edtool[data-v="sel"]').click(); await W(page, 60);
-  await page.locator('#ed .edopts [data-a="ed-paste"]').click(); await W(page, 300);
+  await page.locator('#ed .edundo [data-a="ed-paste"]').click(); await W(page, 300);
   const pcs = (await marks(page, 0)).filter(x => x.t === 'img');
   ok('the next paste lands a little down and over, so it shows', pcs.length === 2 && pcs[1].x > pcs[0].x + 30);
   await page.keyboard.press('Control+z'); await W(page, 100);
@@ -235,7 +237,7 @@ let fileJSON = null;
   for (const [x, y] of pts) { const q = await at(page, x, y); await page.mouse.click(q.x, q.y); await W(page, 60); }
   ok('tapping points draws an open shape', await page.locator('#ed .edopts [data-a="ed-close-lasso"]').count() === 1 && await page.locator('#ed .edink polyline.ants').count() === 1);
   { const q = await at(page, ...pts[0]); await page.mouse.click(q.x, q.y); await W(page, 100); }
-  ok('tapping the first point closes it', await page.locator('#ed .edopts [data-a="ed-copy"]').count() === 1 && await page.locator('#ed .edink polygon.ants').count() === 1);
+  ok('tapping the first point closes it', await page.locator('#ed .edundo [data-a="ed-copy"]:not([disabled])').count() === 1 && await page.locator('#ed .edink polygon.ants').count() === 1);
   const n0 = (await marks(page, 0)).length;
   await page.keyboard.press('Delete'); await W(page, 150);
   m = await marks(page, 0);
@@ -246,7 +248,7 @@ let fileJSON = null;
   { const c = await at(page, 0.5, 0.5), r = 90; await page.mouse.move(c.x + r, c.y); await page.mouse.down();
     for (let i = 1; i <= 24; i++) { const a = i / 24 * Math.PI * 2 * 0.97; await page.mouse.move(c.x + r * Math.cos(a), c.y + r * Math.sin(a)); }
     await page.mouse.up(); await W(page, 120); }
-  ok('a free-drawn loop closes by itself', await page.locator('#ed .edopts [data-a="ed-copy"]').count() === 1);
+  ok('a free-drawn loop closes by itself', await page.locator('#ed .edundo [data-a="ed-copy"]:not([disabled])').count() === 1);
   await page.keyboard.press('Escape'); await W(page, 100);
   ok('Escape clears the selection and keeps the editor open', await page.locator('#ed .edink .ants').count() === 0 && await page.locator('#ed').isVisible());
 

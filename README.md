@@ -646,6 +646,33 @@ as:
     turns into the pen. A computer keeps Hand.
   - `test47.mjs` covers this part, with pointer events the way an iPad sends
     them and real touches through Chrome.
+- Phase 2, part B (copying, pasting and sizing in Sketch & Edit):
+  - On an iPad or a computer, Copy and Paste sit under Undo and Redo at the
+    top of the left column (`edUndoHTML`), greyed out until something is
+    picked or copied. A phone shows Copy with a picked mark or shape, and
+    Paste with any tool once something is copied.
+  - A mark picked with Move copies as itself (`edClip.marks`), so a balloon
+    pastes as a balloon with its words, and a pasted piece pastes as the same
+    piece. A Box select or Point lasso shape still copies as a piece of the
+    page (`edPieceOf`), now drawn the way the page shows (`drawPageInto` with
+    `'seen'`), so a hidden picture stays out. Ctrl or Cmd + C, X and V work
+    from any tool, and so do the browser's own copy, cut and paste commands.
+    `unusedPics` keeps the pieces that copied marks point to.
+  - Duplicate (`edDuplicate`), with a mark or a shape picked, adds a copy 40
+    down and 40 to the right and picks it, and leaves Copy alone. A shape
+    duplicates as a pasted piece. If the Pencil is still dragging the mark,
+    the copy stays behind and the drag goes on.
+  - Pen strokes, whiteout strokes and white shapes get two pink corners
+    (`edHandles`), and sizing keeps their shape from the opposite corner, with
+    the line width growing too. Pasted pieces get a second pink corner, and
+    both keep the far corner still, turned or not (`edResize`).
+  - One Deselect. Clear and Let go of the shape are gone (their `hidden`
+    attribute never hid them, since `.tbtn` sets `display`). The Deselect pill
+    sits in the bottom left corner of the page area (`.eddesel`), clear of the
+    zoom buttons, and shows only with a mark or a closed shape picked. An open
+    lasso keeps its Cancel button.
+  - `test48.mjs` covers this part. `test33.mjs` and `test42.mjs` now look for
+    Copy, Paste and Deselect in their new places.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -688,8 +715,9 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   (ThumbThumb as its own Home Screen app with its own icon, sharing pages and
   sends with the tracker through GitHub), and the first part of phase 2 (the
   Pencil always wins, finger taps for undo and redo, Undo and Redo at the top
-  of the left column, and no Hand on touch screens). The rest of phase 2 is
-  next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
+  of the left column, and no Hand on touch screens) and the second (Copy and
+  Paste in the left column, copies of picked marks, Duplicate, corners to
+  size drawings, and one Deselect). The rest of phase 2 is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

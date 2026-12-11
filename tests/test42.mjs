@@ -95,7 +95,8 @@ async function hold(page, sel, ms) {
   await page.locator('#ed [data-a="ed-tool"][data-v="move"]').click(); await W(page);
   const a = await at(150, 300); await page.mouse.click(a.x, a.y); await W(page, 200);
   ok('picking a mark brings it to the front', await marks() === 'm1,m2,m0');
-  ok('Deselect shows at the bottom middle while something is picked', await page.locator('#ed .eddesel').isVisible() && await (async () => { const b = await page.locator('#ed .eddesel').boundingBox(), v = page.viewportSize(); return Math.abs(b.x + b.width / 2 - v.width / 2) < 4 && b.y > v.height - 90; })());
+  // Since round six Deselect sits in the bottom left corner of the page area, clear of the zoom buttons.
+  ok('Deselect shows in the bottom left of the page area while something is picked', await page.locator('#ed .eddesel').isVisible() && await (async () => { const b = await page.locator('#ed .eddesel').boundingBox(), st = await page.locator('#edstage').boundingBox(), z = await page.locator('#ed .edzoom').boundingBox(); return b.x - st.x < 20 && st.y + st.height - (b.y + b.height) < 20 && b.x + b.width < z.x; })());
   await page.locator('#ed [data-a="ed-undo"]').click(); await W(page, 200);
   ok('Undo puts the order back', await marks() === 'm0,m1,m2');
   await page.locator('#ed .eddesel').click(); await W(page, 200);
