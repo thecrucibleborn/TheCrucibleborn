@@ -970,6 +970,15 @@ as:
   Settings come in six groups with plain names (`SET_GROUPS`, `setFolds` over
   the cards' old titles). Each folds shut from its name and the device keeps
   which are shut (`thumbthumb-setfold`). They start open. `test65.mjs`.
+- Phase 9, part E (red graph paper): each app has three red graph paper
+  backgrounds of its own, listed first, and starts on one. ThumbThumb's are
+  `redfine` (cream, small squares, a darker line every five), `redbig` and
+  `redpink`, CSS on `html[data-pat]` with their own `--bg-c`. The tracker's are
+  `redgrid` (white, the default), `redsmall` and `redmargin`, from `patArt`
+  with a `paper` color that wins over the color set's. A device still on the
+  old first background (diagonal lines, or hearts and stars) moves to red
+  graph paper once (`lv: 2` in the saved look). The tracker's previews halve
+  each layer's size (`half` handles comma lists). `test66.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

@@ -62,9 +62,9 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   const { ctx, page } = await context({ viewport: { width: 1200, height: 860 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   const lookNow = () => page.evaluate(() => [document.documentElement.dataset.look, document.documentElement.dataset.pat]);
-  ok('the colors start blue, with diagonal lines behind', JSON.stringify(await lookNow()) === '["blue","lines"]', await lookNow());
+  ok('the colors start blue, on red graph paper', JSON.stringify(await lookNow()) === '["blue","redfine"]' && /214, 48, 49/.test(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)), await lookNow());
   const hdr = await page.evaluate(() => getComputedStyle(document.querySelector('#hdr')).backgroundImage);
-  ok('the header has the lines too', /linear-gradient/.test(hdr));
+  ok('the header has a grid too', /linear-gradient/.test(hdr));
   await openSet(page);
   await page.locator('#set [data-a="look"][data-v="mint"]').click(); await W(page);
   await page.locator('#set [data-a="pat"][data-v="dots"]').click(); await W(page);

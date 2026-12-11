@@ -1394,8 +1394,10 @@ const LOOKS = [
   ['teal', 'Teal', { hdr: '#7fd6cc', bg: '#f4fffc', a: '#bfece5', b: '#ffd3e6' }],
   ['grape', 'Grape', { hdr: '#c6a8ff', bg: '#fbf9ff', a: '#e2d4ff', b: '#ffe6a0' }]
 ];
-const PATS = [['hearts', 'Hearts and stars'], ['checks', 'Checks'], ['waves', 'Waves'], ['confetti', 'Confetti'], ['plain', 'Plain']];
-const look = (() => { let o = {}; try { o = JSON.parse(lsGet(LOOK_KEY) || '{}') || {}; } catch (e) {} return { c: LOOKS.some(l => l[0] === o.c) ? o.c : 'pink', p: PATS.some(x => x[0] === o.p) ? o.p : 'hearts' }; })();
+// Red graph paper comes first, in three styles of the tracker's own, different from ThumbThumb's. A device still on
+// the old first pick, hearts and stars, moves to red graph paper once.
+const PATS = [['redgrid', 'Red graph'], ['redsmall', 'Small red squares'], ['redmargin', 'Red margin'], ['hearts', 'Hearts and stars'], ['checks', 'Checks'], ['waves', 'Waves'], ['confetti', 'Confetti'], ['plain', 'Plain']];
+const look = (() => { let o = {}; try { o = JSON.parse(lsGet(LOOK_KEY) || '{}') || {}; } catch (e) {} const p = !o.lv && o.p === 'hearts' ? 'redgrid' : PATS.some(x => x[0] === o.p) ? o.p : 'redgrid'; return { c: LOOKS.some(l => l[0] === o.c) ? o.c : 'pink', p, lv: 2 }; })();
 const lookColors = () => (LOOKS.find(l => l[0] === look.c) || LOOKS[0])[2];
 const svgUrl = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
 const hexA = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
@@ -1418,11 +1420,17 @@ function patArt(id, L) {
     const art = (px, c1, c2, op) => svgOf(px, px, '0 0 56 56', `<g fill-opacity='${op}'><rect x='5' y='8' width='11' height='4.4' rx='2.2' fill='${c1}' transform='rotate(25 10.5 10.2)'/><rect x='33' y='5' width='11' height='4.4' rx='2.2' fill='${c2}' transform='rotate(-35 38.5 7.2)'/><circle cx='25' cy='25' r='2.8' fill='${c1}'/><rect x='39' y='31' width='11' height='4.4' rx='2.2' fill='${c1}' transform='rotate(62 44.5 33.2)'/><rect x='7' y='39' width='11' height='4.4' rx='2.2' fill='${c2}' transform='rotate(-15 12.5 41.2)'/><circle cx='48' cy='50' r='2.4' fill='${c2}'/><circle cx='27' cy='48' r='2.1' fill='${c1}'/></g>`);
     return { bg: svgUrl(art(56, L.a, L.b, 1)), bgSize: '56px 56px', hdr: svgUrl(art(34, '#fff', '#fff', 0.42)), hdrSize: '34px 34px' };
   }
+  // Red graph paper brings its own paper color, so it looks the same whatever color is picked for the top.
+  const red = a => `rgba(214,48,49,${a})`, grid = (a, w) => `linear-gradient(${red(a)} ${w}px,transparent ${w}px),linear-gradient(90deg,${red(a)} ${w}px,transparent ${w}px)`;
+  const hdrGrid = { hdr: 'linear-gradient(rgba(255,255,255,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.45) 1px,transparent 1px)', hdrSize: '18px 18px' };
+  if (id === 'redgrid') return Object.assign({ bg: `${grid('.4', 1.5)},${grid('.16', 1)}`, bgSize: '110px 110px,110px 110px,22px 22px,22px 22px', paper: '#ffffff' }, hdrGrid);
+  if (id === 'redsmall') return Object.assign({ bg: grid('.22', 1), bgSize: '11px 11px', paper: '#fffbf0' }, hdrGrid);
+  if (id === 'redmargin') return Object.assign({ bg: `linear-gradient(90deg,transparent 64px,${red('.6')} 64px,${red('.6')} 66.5px,transparent 66.5px),${grid('.24', 1)}`, bgSize: '100% 100%,24px 24px,24px 24px', paper: '#fffef8' }, hdrGrid);
   return { bg: 'none', bgSize: 'auto', hdr: 'none', hdrSize: 'auto' };
 }
 function applyLook() {
   const L = lookColors(), a = patArt(look.p, L), st = document.documentElement.style;
-  [['--hdr-c', L.hdr], ['--bg-c', L.bg], ['--bg-img', a.bg], ['--bg-size', a.bgSize], ['--hdr-img', a.hdr], ['--hdr-size', a.hdrSize]].forEach(([k, v]) => st.setProperty(k, v));
+  [['--hdr-c', L.hdr], ['--bg-c', a.paper || L.bg], ['--bg-img', a.bg], ['--bg-size', a.bgSize], ['--hdr-img', a.hdr], ['--hdr-size', a.hdrSize]].forEach(([k, v]) => st.setProperty(k, v));
   document.documentElement.dataset.look = look.c;
   document.documentElement.dataset.pat = look.p;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -2676,9 +2684,9 @@ function viewSettings() {
 }
 // Colors and background for the tracker on this device. Each background shows in the picked colors.
 function lookCard() {
-  const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(' ').map(x => parseFloat(x) / 2 + 'px').join(' '));
+  const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(',').map(part => part.trim().split(' ').map(x => (/%$/.test(x) ? x : parseFloat(x) / 2 + 'px')).join(' ')).join(','));
   const cs = LOOKS.map(([id, name, c]) => `<button data-a="look-c" data-v="${id}" class="${look.c === id ? 'on' : ''}" aria-pressed="${look.c === id}"><i class="sw" style="--swc:${c.hdr}"></i>${name}</button>`).join('');
-  const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
+  const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${a.paper || L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
   return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">For the tracker on this device. ThumbThumb has its own set, under its Settings.</p>
     <div class="looks"><span>Colors</span>${cs}</div>
     <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
