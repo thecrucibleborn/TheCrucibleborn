@@ -268,6 +268,23 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .bartab svg{width:19px;height:19px;flex:none}
 .bartab.on{background:#fff;box-shadow:0 0 0 2px var(--ink)}
 .bartab .tabdot{width:11px;height:11px;flex:none;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
+.bartab .tshort{display:none}
+@media (max-width:700px){.bartab.hasshort .tlong{display:none}.bartab.hasshort .tshort{display:inline}}
+.tnotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 18px}
+.tnhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tnhead b{font-size:14.5px}
+.tnhead span{font-size:13px;font-weight:650;color:var(--ink2)}
+.tstages{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:3px 11px;font-size:12.5px;font-weight:650}
+.tstages li{display:inline-flex;align-items:center;gap:5px;color:var(--ink2)}
+.tstages li i{width:11px;height:11px;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.tstages li.done{color:var(--ink)}
+.tstages li.done i{background:var(--ink)}
+.tstages li.part i{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
+.tfx{margin:0 0 6px}
+.tnlab{display:block;margin:0 0 3px;font-size:13px;font-weight:700}
+.tnote textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;max-height:120px;resize:vertical;padding:6px 9px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
+.tnote textarea:focus{outline:3px solid var(--ink);outline-offset:2px}
+.tnsay{margin:3px 0 0}
 .outkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:6px;margin-top:9px}
 .outkey button{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 9px 6px 6px;font:inherit;font-size:14px;font-weight:600;line-height:1.15;text-align:left;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
 .outkey button i{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
@@ -1026,6 +1043,7 @@ const ICON = {
   fold: line('M14 20l10 10 10-10'),
   unfold: line('M14 28l10-10 10 10'),
   go: line('M18 12l12 12-12 12'),
+  note: svg(`<rect x="10" y="6" width="28" height="36" rx="4" fill="#fffbea" ${SW}/><path d="M16 16h16M16 23h16M16 30h10" ${sw(2.6)}/>`),
   board: svg(`<rect x="6" y="9" width="16" height="13" rx="2.5" fill="#fff" ${SW}/><rect x="26" y="9" width="16" height="13" rx="2.5" fill="#ffe55c" ${SW}/><rect x="6" y="26" width="16" height="13" rx="2.5" fill="#dff3ff" ${SW}/><rect x="26" y="26" width="16" height="13" rx="2.5" fill="#fff" ${SW}/>`),
   target: svg(`<circle cx="24" cy="24" r="10" fill="#fff" ${sw(3)}/><path d="M24 5v9M24 34v9M5 24h9M34 24h9" fill="none" ${sw(3.4)}/><circle cx="24" cy="24" r="2.6" fill="${INK}"/>`),
   ring: svg(`<rect x="9" y="6" width="30" height="36" rx="4" fill="#fff" stroke="#8a4fd8" stroke-width="4.5"/><rect x="15.5" y="12.5" width="17" height="23" rx="2" fill="#dff3ff" ${sw(2.2)}/>`)
@@ -2301,6 +2319,7 @@ function useData(d) {
   I = list.find(is => is && is.n === r.n) || list.find(is => is && +is.pages > 0) || list[0] || null;
   pages = I ? storyPages(I) : [];
   byId = new Map(pages.map(x => [x.id, x]));
+  notesTidy();
 }
 async function openBoard() {
   if (!P || !I) { B = null; boardKey = ''; render(); return; }
@@ -2325,6 +2344,7 @@ async function load() {
   if (remote && (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0))) { useData(remote); await openBoard(); }
   remoteAt = Date.now();
   goToPg();
+  notesSoon(2500);
 }
 // Coming back to ThumbThumb checks GitHub for newer pages, at most twice a minute. That's how a Home Screen app hears
 // that the tracker took in a send.
@@ -2337,14 +2357,14 @@ async function refreshRemote() {
   keepCopy(remote);
   if (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0)) { useData(remote); await openBoard(); }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshRemote(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { refreshRemote(); notesSoon(1500); } });
 function refreshLocal() {
   const d = readLocal();
   if (!d || !T || (+d.updatedAt || 0) <= (+T.updatedAt || 0)) return;
   useData(d);
   openBoard();
 }
-window.addEventListener('storage', e => { if (e.key === KEY) refreshLocal(); });
+window.addEventListener('storage', e => { if (e.key === KEY) refreshLocal(); if (e.key === NOTES_KEY) { if (notesTidy()) render(); else noteSayAll(); } });
 window.addEventListener('hashchange', async () => {
   const r = route();
   if (T && (!I || r.n !== I.n || (r.pid && r.pid !== P.id))) { useData(T); await openBoard(); window.scrollTo(0, 0); }
@@ -2701,6 +2721,136 @@ async function keepOldShots(it, olds, day) {
   return 1;
 }
 const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Sync with your other devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+/* ---- notes that go both ways with the tracker ---- */
+// A note written here waits in this browser's storage, under a key the tracker looks at, so a tracker in this browser
+// takes it in. With a GitHub key it also goes next to the sends on GitHub, so a tracker anywhere else gets it too.
+// Each note keeps the tracker's note it started from and the versions it already handed over, so the tracker can tell
+// an edit from a clash. The tracker marks the ones it took from this browser's storage, and takes the ones on GitHub
+// out of the file.
+const NOTES_KEY = 'thumbthumb-notes';
+function notesBox() {
+  let b = null;
+  try { b = JSON.parse(lsGet(NOTES_KEY) || 'null'); } catch (e) {}
+  if (!b || b.v !== 1 || !b.notes || typeof b.notes !== 'object') b = { v: 1, notes: {} };
+  if (!b.dirty || typeof b.dirty !== 'object') b.dirty = {};
+  return b;
+}
+function notesSave(b) {
+  Object.keys(b.notes).forEach(k => { if (!b.notes[k] || !Object.keys(b.notes[k]).length) delete b.notes[k]; });
+  if (Object.keys(b.notes).length || Object.keys(b.dirty).length) lsSet(NOTES_KEY, JSON.stringify(b));
+  else try { localStorage.removeItem(NOTES_KEY); } catch (e) {}
+}
+const issKey = () => (P && I ? `${P.id}:${I.id}` : '');
+const notePending = id => { const k = issKey(); return (k && (notesBox().notes[k] || {})[id]) || null; };
+const noteKey = () => !!lsGet(TOKEN_KEY);
+let noteT = 0, noteBusy = false, noteErr = '';
+const notesSoon = ms => { clearTimeout(noteT); noteT = setTimeout(notesSync, ms); };
+// A note is done waiting once the tracker's note shows it: the same words, the words kept after "From ThumbThumb:", or,
+// for a version the tracker took, words it already had. A dropped page ends it too. Until the tracker's note shows up
+// here, the text box keeps what you wrote. When the tracker kept both, the box shows the two, so nothing gets typed
+// over them.
+function notesTidy() {
+  const k = issKey(), b = notesBox(), all = k && b.notes[k];
+  if (!all || !pages.length) return false;
+  let changed = false;
+  Object.keys(all).forEach(id => {
+    const x = byId.get(id), e = all[id] || {}, t = String(e.text || ''), cur = x ? String(x.p.note || '') : null;
+    const both = !!(t && cur && cur.includes('From ThumbThumb: ' + t)), taken = (e.took && e.took === e.at) || (e.gone && e.sent === e.at);
+    if (!(cur === null || cur === t || both || (taken && cur !== String(e.was || '') && cur.includes(t)))) return;
+    delete all[id]; changed = true;
+    if (noteKey()) b.dirty[`${k}|${id}`] = Date.now();
+    const ta = both && [...document.querySelectorAll('#bar textarea[data-f="tnote"]')].find(n => n.dataset.p === id);
+    if (ta && ta.value !== cur) { const focused = document.activeElement === ta; ta.value = cur; if (focused) try { ta.setSelectionRange(cur.length, cur.length); } catch (er) {} }
+  });
+  if (changed) { notesSave(b); if (noteKey()) notesSoon(1500); }
+  return changed;
+}
+function noteEdit(id, text) {
+  const x = byId.get(id), k = issKey();
+  if (!x || !k) return;
+  const b = notesBox(), all = b.notes[k] || (b.notes[k] = {}), cur = all[id], tracker = String(x.p.note || '');
+  if (text === tracker && !(cur && cur.prior && cur.prior.length)) delete all[id];
+  else all[id] = { text: text.slice(0, 20000), was: cur ? cur.was : tracker, prior: cur && Array.isArray(cur.prior) ? cur.prior : [], at: Date.now(), dev: deviceName() };
+  noteErr = '';
+  if (noteKey()) { b.dirty[`${k}|${id}`] = Date.now(); notesSoon(3000); }
+  notesSave(b);
+  noteSayAll();
+}
+async function notesSync() {
+  if (!noteKey()) return;
+  if (noteBusy) { notesSoon(1500); return; }
+  noteBusy = true; noteSayAll();
+  try { await notesPush(); await notesCheck(); noteErr = ''; } catch (e) { noteErr = syncSay(e); }
+  noteBusy = false; noteSayAll();
+}
+// Puts the notes that changed in the thumbthumb repo's sends/pending.json, where the tracker looks, and takes out the
+// ones that aren't waiting anymore.
+async function notesPush() {
+  const b = notesBox(), want = Object.assign({}, b.dirty);
+  Object.keys(b.notes).forEach(k => Object.keys(b.notes[k]).forEach(id => { const e = b.notes[k][id]; if (e && e.sent !== e.at && e.took !== e.at && !(`${k}|${id}` in want)) want[`${k}|${id}`] = 0; }));
+  const kids = Object.keys(want);
+  if (!kids.length) return;
+  for (let tries = 0; ; tries++) {
+    const cur = await syncFetch(`contents/${SEND_PATH}`);
+    let sha = null, box = null;
+    if (cur.ok) { const j = await cur.json(); sha = j.sha; try { box = JSON.parse(b64text(j.content || '')); } catch (e) { box = null; } }
+    else if (cur.status !== 404) throw ghFail(cur.status);
+    if (!box || box.v !== 1) box = { v: 1, packs: {} };
+    if (!box.packs || typeof box.packs !== 'object') box.packs = {};
+    if (!box.notes || typeof box.notes !== 'object') box.notes = {};
+    const before = JSON.stringify(box.notes);
+    kids.forEach(kid => {
+      const [k, id] = kid.split('|'), e = b.notes[k] && b.notes[k][id], there = box.notes[k] || (box.notes[k] = {});
+      if (e && e.took !== e.at) there[id] = { text: e.text, was: e.was, prior: e.prior || [], at: e.at, dev: e.dev };
+      else delete there[id];
+      if (!Object.keys(there).length) delete box.notes[k];
+    });
+    if (!Object.keys(box.notes).length) delete box.notes;
+    if (JSON.stringify(box.notes || {}) === before) break;
+    const r = await syncFetch(`contents/${SEND_PATH}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb's page notes, from ${deviceName()}`, content: textB64(JSON.stringify(box)) }, sha ? { sha } : {})) });
+    if (r.ok) break;
+    if ((r.status !== 409 && r.status !== 422) || tries >= 2) throw ghFail(r.status);
+  }
+  // What went up can be in the tracker now, so later versions count it as a starting point too.
+  const nb = notesBox();
+  kids.forEach(kid => {
+    const [k, id] = kid.split('|'), e = b.notes[k] && b.notes[k][id], le = nb.notes[k] && nb.notes[k][id];
+    if (kid in b.dirty && nb.dirty[kid] === b.dirty[kid]) delete nb.dirty[kid];
+    if (!e || !le || e.took === e.at) return;
+    le.prior = [...new Set([...(le.prior || []), e.text])].slice(-6);
+    if (le.at === e.at) { const x = issKey() === k ? byId.get(id) : null; le.sent = e.at; le.seen = x ? String(x.p.note || '') : null; }
+  });
+  notesSave(nb);
+}
+// A note that went up is done once the tracker took it out of the file.
+async function notesCheck() {
+  const b = notesBox(), wait = [];
+  Object.keys(b.notes).forEach(k => Object.keys(b.notes[k]).forEach(id => { const e = b.notes[k][id]; if (e && e.sent && e.sent === e.at && !e.gone) wait.push([k, id, e.at]); }));
+  if (!wait.length) return;
+  const r = await syncFetch(`contents/${SEND_PATH}`);
+  let box = {};
+  if (r.ok) { const j = await r.json(); try { box = JSON.parse(b64text(j.content || '')) || {}; } catch (e) { return; } }
+  else if (r.status !== 404) throw ghFail(r.status);
+  const notes = box.notes && typeof box.notes === 'object' ? box.notes : {}, nb = notesBox();
+  let changed = false;
+  wait.forEach(([k, id, at]) => { const there = notes[k] && notes[k][id], le = nb.notes[k] && nb.notes[k][id]; if (le && le.at === at && (!there || there.at !== at)) { le.gone = 1; changed = true; } });
+  if (changed) { notesSave(nb); if (notesTidy()) render(); }
+}
+function noteSay(id) {
+  const pend = notePending(id), key = noteKey();
+  if (isHomeApp() && !key) return "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Sync with your other devices.";
+  if (!pend) return 'Same as in the tracker. What you write here goes there too.';
+  if ((pend.took && pend.took === pend.at) || (pend.gone && pend.sent === pend.at)) return 'The tracker took it in.';
+  const x = byId.get(id), cur = x ? String(x.p.note || '') : '', t = String(pend.text || '');
+  const both = [String(pend.was || '')].concat(pend.prior || []).includes(cur) || !cur.trim() || t.includes(cur) || cur.includes(t) ? '' : " The tracker's note changed since you started this one, so the tracker will keep both.";
+  if (!key) return 'Saved in this browser. The tracker takes it in the next time you open it in this browser. To reach the tracker anywhere else, add your GitHub key in Settings.' + both;
+  if (noteErr) return noteErr + both;
+  if (pend.sent === pend.at) return 'Sent. The tracker takes it in the next time it opens.' + both;
+  return (noteBusy ? 'Sending it to the tracker through GitHub…' : 'Saved. It goes to the tracker through GitHub in a few seconds.') + both;
+}
+function noteSayAll() { document.querySelectorAll('#bar [data-say]').forEach(el => { el.textContent = noteSay(el.dataset.say); }); }
+document.addEventListener('focusout', e => { const t = e.target; if (t && t.dataset && t.dataset.f === 'tnote' && noteKey() && Object.keys(notesBox().dirty).length) notesSoon(300); });
+window.addEventListener('online', () => { if (noteKey()) notesSoon(1000); });
 // A Home Screen app can't hand the tracker a package in this browser's storage, so it leaves the package in the
 // thumbthumb repo, in sends/pending.json, one per issue. The tracker takes it in the next time it opens.
 const SEND_PATH = 'sends/pending.json';
@@ -2710,7 +2860,8 @@ async function sendPut(pkg) {
     let sha = null, box = null;
     if (cur.ok) { const j = await cur.json(); sha = j.sha; try { box = JSON.parse(b64text(j.content || '')); } catch (e) { box = null; } }
     else if (cur.status !== 404) throw ghFail(cur.status);
-    if (!box || box.v !== 1 || !box.packs || typeof box.packs !== 'object') box = { v: 1, packs: {} };
+    if (!box || box.v !== 1) box = { v: 1, packs: {} };
+    if (!box.packs || typeof box.packs !== 'object') box.packs = {};
     box.packs[`${pkg.pid}:${pkg.iid}`] = pkg;
     const r = await syncFetch(`contents/${SEND_PATH}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb sends Issue ${pkg.n} to the tracker, from ${deviceName()}`, content: textB64(JSON.stringify(box)) }, sha ? { sha } : {})) });
     if (r.ok) return;
@@ -3922,7 +4073,7 @@ function setCmpSize(v, keep) {
   if (!keep && ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick();
 }
 let barFold = lsGet('thumbthumb-barfold') === '1';
-const BAR_TABS = [['layout', 'Layout', 'spread', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with a colored ring that says where it stands']];
+const BAR_TABS = [['layout', 'Layout', 'spread', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with colored rings and signs, one for where it sits and one for the page itself'], ['notes', 'Tracker & Notes', 'note', 'See how far this page is in the tracker, and read or write its notes. Notes go both ways between ThumbThumb and the tracker.', 'Notes']];
 let barTab = (() => { const t = lsGet('thumbthumb-bartab'); return BAR_TABS.some(x => x[0] === t) ? t : 'layout'; })();
 // The links a page can make, and any broken ones, for the Marks tab.
 function linkRowsHTML(L, e) {
@@ -3968,11 +4119,27 @@ function barHTML(L) {
   if (linked.length) info.push(`tracker page ${linked.map(x => x.i + 1).join(' & ')}`, `${fmtPct(linked.reduce((s, x) => s + pageFrac(x.p), 0) / (it.span === 2 ? 2 : linked.length))} done`);
   else if (isNew) info.push('new page');
   else info.push('not in the tracker anymore');
-  const tabs = BAR_TABS.map(([id, name, ic, tip]) => `<button role="tab" class="bartab${barTab === id ? ' on' : ''}" data-a="bartab" data-v="${id}" aria-selected="${barTab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span>${name}</span>${id === 'outlines' && MARKS[it.st] ? `<i class="tabdot${it.may ? ' maybe' : ''}" style="--mk:${MARKS[it.st].color}" title="${esc('Marked ' + markName(it.st, it.may))}"></i>` : ''}</button>`).join('');
+  const ring = marksOf(it)[0];
+  const tabs = BAR_TABS.map(([id, name, ic, tip, short]) => `<button role="tab" class="bartab${barTab === id ? ' on' : ''}${short ? ' hasshort' : ''}" data-a="bartab" data-v="${id}" aria-selected="${barTab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span class="tlong">${esc(name)}</span>${short ? `<span class="tshort">${esc(short)}</span>` : ''}${id === 'outlines' && ring ? `<i class="tabdot${ring.may ? ' maybe' : ''}" style="--mk:${ring.mk.color}" title="${esc('Marked ' + andJoin(markNamesOf(it)))}"></i>` : ''}</button>`).join('');
   const lab = itemLabel(e).toLowerCase();
   const go = linked.length ? `<a class="tbtn golink" href="${esc(trackerPageHref(linked[0]))}" title="${esc(`Opens tracker page ${linked[0].i + 1} in the progress tracker, where its stages, notes and touch-ups live`)}">${ICON.go}<span>Open in the tracker</span></a>` : '';
   const head = `<div class="barhead"><div><b>${itemLabel(e)}</b><small>${esc(info.join(' · '))}</small></div>${go}<button class="x fold" data-a="bar-fold" aria-expanded="${!barFold}" aria-label="${barFold ? 'Unfold the bar' : 'Fold the bar'}" title="${barFold ? 'Unfold the bar to see its buttons again' : 'Fold the bar down to its tabs, so you can see more of the board. The page stays picked.'}">${barFold ? ICON.unfold : ICON.fold}</button><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div><div class="bartabs" role="tablist" aria-label="What to change">${tabs}</div>`;
   if (barFold) return `<div class="in folded">${head}</div>`;
+  if (barTab === 'notes') {
+    const st = stagesOn();
+    const block = x => {
+      const p = x.p, pend = notePending(x.id), val = pend ? pend.text : String(p.note || '');
+      const fx = (p.fx || []).filter(f => f && !f.done && String(f.text || '').trim()).map(f => String(f.text).trim());
+      const stages = st.length ? `<ul class="tstages" aria-label="Stages in the tracker">${st.map(s => { const f = sFrac(p, s), sk = skipped(p, s); return `<li class="${f >= 1 ? 'done' : f > 0 ? 'part' : ''}" title="${esc(`${s.name}: ${sk ? 'skipped on this page' : f >= 1 ? 'done' : f > 0 ? `started, ${fmtPct(f)} done` : 'not started yet'}`)}"><i></i>${esc(s.name)}</li>`; }).join('')}</ul>` : '';
+      // The bar's top line already names a single page and how far along it is. A spread shows each of its two.
+      return `<section class="tnote" aria-label="Tracker page ${x.i + 1}">${linked.length > 1 ? `<div class="tnhead"><b>Tracker page ${x.i + 1}</b><span>${fmtPct(pageFrac(p))} done</span></div>` : ''}${stages}${fx.length ? `<p class="fine tfx">${esc(`${plural(fx.length, 'Touch-up', 'Touch-ups')} to do: ${andJoin(fx)}`)}</p>` : ''}
+        <label class="tnlab" for="tn-${esc(x.id)}">Notes</label><textarea id="tn-${esc(x.id)}" data-f="tnote" data-p="${esc(x.id)}" rows="2" placeholder="Notes for this page. The tracker shows them too." title="${esc(`Tracker page ${x.i + 1}'s notes. What you write here goes to the tracker, and notes written in the tracker show up here.`)}">${esc(val)}</textarea>
+        <p class="fine tnsay" data-say="${esc(x.id)}" aria-live="polite">${esc(noteSay(x.id))}</p></section>`;
+    };
+    const half = it.span === 2 && linked.length === 1 ? `<p class="fine">The other page of this spread is new here. Send puts it in the tracker.</p>` : '';
+    const body = linked.length ? linked.map(block).join('') + half : `<p class="fine">${it.span === 2 ? 'This spread is' : 'This page is'} new here, so the tracker doesn't have it yet. Once Send puts it there, its stages show here and its notes go both ways.</p>`;
+    return `<div class="in">${head}<div class="barbody"><div class="tnotes">${body}</div></div></div>`;
+  }
   if (barTab === 'art') return `<div class="in">${head}<div class="barbody">
     <div class="bbtns"><div class="bset">${verPick(it, 'bar')}</div><div class="bset"><button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button></div><div class="bset">${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>
     <p class="fine barnote">${esc(artNote(it))}</p></div></div>`;
@@ -4040,7 +4207,8 @@ function render() {
   sendDotSoon();
   $('#main').innerHTML = body();
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
-  bar.innerHTML = html; bar.hidden = !html;
+  const ae = document.activeElement, typing = !!(ae && ae.dataset && ae.dataset.f === 'tnote' && bar.contains(ae) && html.includes(`data-f="tnote" data-p="${esc(ae.dataset.p)}"`));
+  if (!typing) { bar.innerHTML = html; bar.hidden = !html; } else noteSayAll();
   document.body.classList.toggle('hasbar', !!html);
   // The page keeps room at the bottom for the bar, however tall it is, so nothing hides behind it.
   document.documentElement.style.setProperty('--barh', (html ? bar.offsetHeight : 110) + 'px');
@@ -6383,6 +6551,7 @@ document.addEventListener('input', e => {
   if (el.dataset && el.dataset.f === 'zoom') setZoom(+el.value / 100);
   if (el.dataset && el.dataset.f === 'cmp-size') { setCmpSize(+el.value / 100, true); return; }
   if (el.dataset && el.dataset.f === 'ed-words' && ed.words) { edWordsTake(el); return; }
+  if (el.dataset && el.dataset.f === 'tnote') { noteEdit(el.dataset.p, el.value); return; }
   if (el.dataset && (el.dataset.f === 'guide-safe' || el.dataset.f === 'guide-bleed') && B) {
     const v = parseFloat(el.value), k = el.dataset.f === 'guide-safe' ? 'safe' : 'bleed';
     if (!isFinite(v) || v < 0 || v > (k === 'safe' ? 2 : 1)) return;
@@ -6640,7 +6809,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>

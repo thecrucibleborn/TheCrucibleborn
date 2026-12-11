@@ -3566,6 +3566,7 @@ async function ttApply(pkg) {
 }
 // Runs once the first pull is done, when ThumbThumb opened the tracker to send. Then it looks for sends left on GitHub.
 function ttStart() {
+  ttNotesLocal();
   if (!ttWanted || sync.viewOnly) { ttRemote(); return; }
   ttWanted = false;
   const pkg = ttPending();
@@ -3575,6 +3576,62 @@ function ttStart() {
 // private thumbthumb repo, in sends/pending.json, one per issue. The tracker takes each one in once, then takes it out
 // of the file. The ids it took in are kept here too, in case taking one out of the file didn't work.
 const TT_REMOTE = 'https://api.github.com/repos/thecrucibleborn/thumbthumb/contents/sends/pending.json', TT_DONE = 'thumbthumb-sends-done';
+// Notes ThumbThumb wrote for the tracker's pages: in this browser's storage when both apps run in the same browser, and
+// on GitHub next to the sends when ThumbThumb has a GitHub key. Each one goes in once. A note sets the page's note when
+// nothing written here would be lost, and stays out when the page already has its words. When the page's note changed
+// here too, the page keeps both, with the new words after "From ThumbThumb:".
+const TT_NOTES = 'thumbthumb-notes';
+function ttNoteMerge(pg, e) {
+  const cur = String(pg.note || ''), text = String(e.text).slice(0, 20000), bases = [String(e.was || '')].concat(Array.isArray(e.prior) ? e.prior.map(String) : []);
+  if (cur === text) return 0;
+  if (!cur.trim() || bases.includes(cur) || text.includes(cur)) { pg.note = text; return 1; }
+  if (cur.includes(text)) return 0;
+  pg.note = `${cur}\n\nFrom ThumbThumb: ${text}`;
+  return 2;
+}
+function ttNotesTake(notes, local) {
+  const r = { taken: [], n: 0, both: 0, where: [] };
+  Object.keys(notes || {}).forEach(k => {
+    const all = notes[k] && typeof notes[k] === 'object' ? notes[k] : {}, [pid, iid] = k.split(':');
+    const proj = state.projects.find(p => p.id === pid), iss = proj && proj.issues.find(x => x.id === iid);
+    Object.keys(all).forEach(id => {
+      const e = all[id];
+      if (local && e && e.took && e.took === e.at) return;
+      r.taken.push([k, id, e && e.at]);
+      const i = iss ? iss.pg.findIndex(p => p.id === id) : -1;
+      if (i < 0 || !e || typeof e.text !== 'string') return;
+      const m = ttNoteMerge(iss.pg[i], e);
+      if (!m) return;
+      r.n++; if (m === 2) r.both++;
+      r.where.push(`Issue ${iss.n}, page ${i + 1}`);
+    });
+  });
+  return r;
+}
+function ttNotesSay(r) {
+  const one = r.n === 1;
+  const both = !r.both ? '' : one ? ' Its note here had changed too, so the page keeps both.' : r.both === 1 ? ' One of them had changed here too, so that page keeps both.' : ` ${r.both} of them had changed here too, so those pages keep both.`;
+  return `${one ? `Took in ThumbThumb's note for ${r.where[0]}.` : `Took in ${r.n} notes from ThumbThumb.`}${both} Undo takes ${one ? 'it' : 'them'} back.`;
+}
+// From ThumbThumb in this browser. The ones that went in get marked, so they go in once, and ThumbThumb clears them
+// when it sees the tracker has them.
+let ttNotesT = 0;
+function ttNotesLocal() {
+  clearTimeout(ttNotesT);
+  if (sync.viewOnly || sync.status === 'conflict') return;
+  let box = null;
+  try { box = JSON.parse(lsGet(TT_NOTES) || 'null'); } catch (e) { box = null; }
+  if (!box || box.v !== 1 || !box.notes || typeof box.notes !== 'object') return;
+  const r = ttNotesTake(box.notes, true);
+  if (!r.taken.length) return;
+  if (r.n) { undo.hint = 'type:ttnotes'; commit(); if (pendingSave) saveNow(); toast(ttNotesSay(r), 3); }
+  // ThumbThumb may have written more in the meantime, so only the versions that went in get marked.
+  let now = null;
+  try { now = JSON.parse(lsGet(TT_NOTES) || 'null'); } catch (e) { now = null; }
+  if (!now || !now.notes) return;
+  r.taken.forEach(([k, id, at]) => { const e = now.notes[k] && now.notes[k][id]; if (e && e.at === at) { e.took = at; e.prior = [...new Set([].concat(Array.isArray(e.prior) ? e.prior : [], e.text))].slice(-6); } });
+  lsSet(TT_NOTES, JSON.stringify(now));
+}
 let ttRemoteAt = 0;
 const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 async function ttRemote() {
@@ -3582,7 +3639,7 @@ async function ttRemote() {
   ttRemoteAt = Date.now();
   let j, box;
   try { const r = await ghFetch(TT_REMOTE, { headers: ghHeaders(), cache: 'no-store' }); if (!r.ok) return; j = await r.json(); box = JSON.parse(b64dec(j.content || '')); } catch (e) { return; }
-  const packs = box && box.v === 1 && box.packs && typeof box.packs === 'object' ? box.packs : {};
+  const packs = box && box.v === 1 && box.packs && typeof box.packs === 'object' ? box.packs : {}, notes = box && box.v === 1 && box.notes && typeof box.notes === 'object' ? box.notes : {};
   let done = [];
   try { done = JSON.parse(lsGet(TT_DONE) || '[]'); } catch (e) { done = []; }
   if (!Array.isArray(done)) done = [];
@@ -3596,11 +3653,20 @@ async function ttRemote() {
     await ttApply(pkg);
     if (!had || (issOf(pkg) && issOf(pkg).ttSent === pkg.id)) { lsSet(TT_DONE, JSON.stringify(done.concat(pkg.id).slice(-50))); stale.push(key); }
   }
-  if (!stale.length) return;
+  // Notes from ThumbThumb go in too, and come out of the file with the sends. A send's own message comes first.
+  const took = Object.keys(notes).length ? ttNotesTake(notes, false) : null;
+  if (took && took.taken.length) {
+    took.taken.forEach(([k, id]) => { if (notes[k]) { delete notes[k][id]; if (!Object.keys(notes[k]).length) delete notes[k]; } });
+    if (took.n) { undo.hint = 'type:ttnotes'; commit(); if (!key) toast(ttNotesSay(took), 3); }
+  }
+  if (!stale.length && !(took && took.taken.length)) return;
   stale.forEach(k => delete packs[k]);
-  try { await ghFetch(TT_REMOTE, { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message: 'The tracker took in a send from ThumbThumb', content: b64enc(JSON.stringify({ v: 1, packs })), sha: j.sha }) }); } catch (e) {}
+  const out = Object.keys(notes).length ? { v: 1, packs, notes } : { v: 1, packs };
+  try { await ghFetch(TT_REMOTE, { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message: stale.length ? 'The tracker took in a send from ThumbThumb' : 'The tracker took in notes from ThumbThumb', content: b64enc(JSON.stringify(out)), sha: j.sha }) }); } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ttRemote(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ttNotesLocal(); ttRemote(); } });
+// ThumbThumb open in another tab: its notes go in a moment after the typing stops.
+window.addEventListener('storage', e => { if (e.key === TT_NOTES && e.newValue) { clearTimeout(ttNotesT); ttNotesT = setTimeout(ttNotesLocal, 2500); } });
 function sheetTTSend(iss) {
   const t = ui.tt;
   if (!t || !iss) return '';
