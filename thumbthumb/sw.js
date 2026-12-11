@@ -1,5 +1,5 @@
 // Keeps ThumbThumb opening without signal.
-const CACHE = 'cb-thumbthumb-mxj0wgop';
+const CACHE = 'cb-thumbthumb-mxj7qa65';
 const FILES = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./pdfjs/pdf.min.js","./pdfjs/pdf.worker.min.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
