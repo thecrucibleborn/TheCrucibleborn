@@ -785,6 +785,24 @@ as:
     lines keep their width at any zoom. Bringing back a backup brings back its
     guides too.
   - `test53.mjs` covers this phase.
+- Phase 5, part A (the board's quick wins):
+  - On a screen 1160 px wide or more, like an iPad held sideways or a
+    computer, the tools sit in the header's one row, between the name and
+    Settings. Narrower, they wrap to a second row as before (`.hrow > .tools`).
+  - The version button is a real dropdown laid over the old button
+    (`select.versel`, `data-f="ver-pick"`), on the board and in Sketch & Edit.
+    Picking a version shows it with `verAction`, and the last choice opens the
+    versions panel for making, renaming, deleting or comparing.
+  - Flip through has a solid background, and its pages leave off the mark and
+    its ring, the green lines, the stage dots, the percent done, the version
+    and the tags. Its star has a full explanation now.
+  - Two taps on the same page within 420 ms open it in Sketch & Edit
+    (`dblTap`), cover and extras pages too.
+  - Page before and Page after in the Layout tab are New page before and New
+    page after.
+  - The count of new pages above the board counts each half of a spread, the
+    way Send does.
+  - `test54.mjs` covers this part.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

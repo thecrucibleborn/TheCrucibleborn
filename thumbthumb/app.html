@@ -55,7 +55,7 @@ button,a,input,select{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
 svg{display:block}
 #hdr{position:sticky;top:0;z-index:20;padding:calc(var(--safe-t) + 8px) 12px 10px;background-color:var(--hdr-c);background-image:var(--hdr-img);background-size:var(--hdr-size);border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
-.hrow{display:flex;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
 .logo{width:42px;height:42px;flex:none;display:grid;place-items:center}
 .logo svg{width:40px;height:40px}
 .htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
@@ -65,6 +65,9 @@ svg{display:block}
 .hlink{flex:none;display:inline-flex;align-items:center;gap:5px;padding:8px 12px 8px 9px;font-size:15px;font-weight:650;color:var(--ink);text-decoration:none;background:#fff;border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
 .hlink svg{width:16px;height:16px}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:1180px;margin:9px auto 0}
+.hrow>.tools{order:9;flex:1 1 100%;margin:0}
+/* Wide enough, the tools sit between the name and Settings, so the header is one row. */
+@media (min-width:1160px){.hrow{flex-wrap:nowrap}.htitle{flex:none}.hrow>.tools{order:0;flex:0 1 auto;min-width:0;flex-wrap:nowrap;gap:7px}.hrow>.setbtn{margin-left:auto}.tools .laypick{min-width:0}}
 .tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
 .tbtn svg{width:18px;height:18px}
 .tbtn:active{transform:translate(2px,2px);box-shadow:none}
@@ -209,7 +212,7 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .kinds{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;font-size:14px;font-weight:600}
 .kinds button{padding:5px 11px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
 .kinds button.on{background:var(--yellow)}
-#flip{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:rgba(255,251,234,.97);padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b) + 12px)}
+#flip{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg-c);padding:calc(var(--safe-t) + 10px) 14px calc(var(--safe-b) + 12px)}
 #flip[hidden]{display:none}
 .fliphead{display:flex;align-items:center;gap:10px;max-width:1000px;width:100%;margin:0 auto}
 .fliphead b{flex:1;font-size:19px;font-weight:650}
@@ -223,6 +226,11 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 @media (prefers-reduced-motion:reduce){.flipbook.turn-next,.flipbook.turn-prev{animation:none}}
 .flipnav{display:flex;justify-content:center;gap:14px;max-width:1000px;width:100%;margin:0 auto}
 .flipbook .tile{cursor:default}
+html[data-pat="white"] #flip{background:#fff}
+/* Flip through is for reading, so its pages leave off the marks, the green lines and how far along they are. */
+.flipbook .tile.marked,.flipbook .tile.marked.maybe{box-shadow:2px 2px 0 var(--ink)}
+.flipbook .tile.perfect::after{display:none}
+.flipbook .tile .rcol,.flipbook .tile .was,.flipbook .tile .linkbroke,.flipbook .tile .verpill,.flipbook .tile .dots,.flipbook .tile .pct,.flipbook .tile .pbar,.flipbook .tile .lab,.flipbook .tile .sub{display:none}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
@@ -303,8 +311,9 @@ body.editing #toast.show{transform:translate(-50%,0)}
 @keyframes starpop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.45) rotate(8deg)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.flipturn.pop svg{animation:none}}
 .flipbook .turnstar.gut{width:34px;height:34px}
-.verpick{display:inline-flex;align-items:center;gap:5px;max-width:260px;padding:6px 9px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.verpick{position:relative;display:inline-flex;align-items:center;gap:5px;max-width:260px;padding:6px 9px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px;cursor:pointer}
 .verpick svg{width:18px;height:18px;flex:none}
+.versel{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;font-size:16px;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .verpick.ed{background:#fff;box-shadow:2px 2px 0 var(--ink)}
 /* the page editor */
 #ed{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#efe8d8}
@@ -2449,7 +2458,7 @@ function header() {
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print pacing cards (3 by 5 inches, four to a sheet, with cut lines) or a contact sheet of the whole layout. You pick what shows on them, and it makes a PDF.">${ICON.print}<span>Print</span></button>
     </div>` : '';
-  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="${isHomeApp() ? 'Look at this issue in the progress tracker, in a view-only window. To change things there, open the tracker app from your Home Screen.' : 'Go back to this issue in the progress tracker'}">${ICON.back}Tracker</a></div>${tools}`;
+  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${tools}${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="${isHomeApp() ? 'Look at this issue in the progress tracker, in a view-only window. To change things there, open the tracker app from your Home Screen.' : 'Go back to this issue in the progress tracker'}">${ICON.back}Tracker</a></div>`;
 }
 /* ================= sending to the tracker =================
    Send puts this layout into the tracker: its page order (new pages, and pages off the board kept with a Cut flag or
@@ -3704,7 +3713,8 @@ function body() {
   if (!T || !P) return isHomeApp() ? `<div class="card empty"><p>ThumbThumb gets your pages from the tracker through GitHub, and this copy hasn't got them yet. Check that the iPad is online, then close ThumbThumb and open it again.</p></div>` : `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/" title="Open the progress tracker on this device, so ThumbThumb can get your pages from it">Open the tracker</a></div>`;
   if (!I) return `<div class="card empty"><p>This comic has no issues yet.</p></div>`;
   const L = layout(), inTracker = B.items.filter(it => (it.ref && byId.has(it.ref)) || (it.ref2 && byId.has(it.ref2))).length;
-  const fresh = B.items.filter(it => !it.ref && !it.ref2), gone = B.items.filter(it => (it.ref && !byId.has(it.ref)) || (it.ref2 && !byId.has(it.ref2))).length;
+  // Each half of a spread counts as a page, the way Send counts them.
+  const fresh = B.items.reduce((n, it) => n + (it.span === 2 ? [it.ref, it.ref2] : [it.ref]).filter(r => !r).length, 0), gone = B.items.filter(it => (it.ref && !byId.has(it.ref)) || (it.ref2 && !byId.has(it.ref2))).length;
   const ghosts = L.slots.filter(e => e.t === 'ghost').length;
   const empty = !B.items.length ? `<div class="card empty"><p>Issue ${I.n} has no story pages yet. Add pages here, or set the page count on the tracker's Print tab. Pictures you add become pages too.</p><button class="btn blue" data-a="pics-add" title="Bring in a PDF from Clip Studio, or PNG and JPEG files. Each picture becomes a page.">${ICON.image}Add pictures</button></div>` : '';
   const anyPic = B.items.some(it => it.pic);
@@ -3712,7 +3722,7 @@ function body() {
   movedNow = movedSet();
   linksScan();
   return `${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
-    ${statusHTML(L, { fresh: fresh.length, gone, ghosts, inTracker })}${keyOn ? keyHTML() : ''}
+    ${statusHTML(L, { fresh, gone, ghosts, inTracker })}${keyOn ? keyHTML() : ''}
     ${syncCardHTML()}${empty}${hello}${boardHTML(L)}`;
 }
 // One line under the top that counts the pages, and opens the tray of pages taken off the board.
@@ -3720,7 +3730,7 @@ function statusHTML(L, c) {
   const tray = trayList().length, bits = [];
   const same = L.total === pages.length && !c.fresh && !c.gone;
   bits.push(`<span title="${esc(same ? `${L.total} story ${plural(L.total, 'page')} on the board, the same pages the tracker has.` : `${L.total} story ${plural(L.total, 'page')} on the board. The tracker has ${pages.length}. The chips next to this say what's different.`)}">${same ? `${L.total} ${plural(L.total, 'page')}` : `${L.total} ${plural(L.total, 'page')} · the tracker has ${pages.length}`}</span>`);
-  if (c.fresh) bits.push(`<span title="New pages here that aren't in the tracker yet. Send puts them there.">${c.fresh} new</span>`);
+  if (c.fresh) bits.push(`<span title="New pages here that aren't in the tracker yet, counting each half of a spread as a page. Send puts them there.">${c.fresh} new</span>`);
   if (c.gone) bits.push(`<span title="Pages on the board whose tracker page is gone, deleted in the tracker. Take them off the board, or keep them as new pages.">${c.gone} gone from the tracker</span>`);
   if (c.ghosts) bits.push(`<span title="A spread can't start on a right-hand page, so the spot in front of it needs a page. Tap the dashed spot to add one or move the spread.">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
   const nb = linksNow.broken.length;
@@ -3850,10 +3860,13 @@ function keyCapture(e) {
   keyCap = null; renderSet();
 }
 document.addEventListener('keydown', keyCapture, true);
-// Versions of a page: a menu that switches between them, makes a new one, renames or deletes one.
+// Versions of a page: a dropdown that switches between them on its own. Its last choice opens the panel for making a
+// new version, renaming or deleting one, or comparing two side by side. The real dropdown sits over the button, so a
+// tap anywhere on it opens the list.
 function verPick(it, where) {
-  const n = 1 + (it.vers ? it.vers.length : 0), name = it.vn || 'Version 1';
-  return `<button class="verpick ${where}" data-a="pick-open" data-v="ver"${where === 'ed' ? ' data-ed="1"' : ''} aria-haspopup="dialog" aria-label="${esc(`Versions of this page: showing ${name}`)}" title="${esc(`Versions of this page. Showing ${name}${n > 1 ? `, one of ${n} versions` : ''}. A version is another try at the page's picture and drawing. Open this to switch versions, make a new one, rename or delete one, or compare two side by side.`)}">${ICON.layers}<span class="pkname">${esc(name)}</span>${n > 1 ? `<i class="pkn vb">${esc(verShort(it))}</i>` : ''}${ICON.caret}</button>`;
+  const vs = [{ id: 'cur', name: it.vn || 'Version 1' }].concat((it.vers || []).map(v => ({ id: v.id, name: v.name }))), n = vs.length, name = vs[0].name;
+  const tip = `Versions of this page. Showing ${name}${n > 1 ? `, one of ${n} versions. Pick another one in the list to show it` : ''}. A version is another try at the page's picture and drawing. The last choice in the list opens the panel to make a new version, rename or delete one, or compare two side by side.`;
+  return `<label class="verpick ${where}" title="${esc(tip)}">${ICON.layers}<span class="pkname">${esc(name)}</span>${n > 1 ? `<i class="pkn vb">${esc(verShort(it))}</i>` : ''}${ICON.caret}<select class="versel" data-f="ver-pick"${where === 'ed' ? ' data-ed="1"' : ''} aria-label="${esc(`Versions of this page: showing ${name}`)}">${vs.map(v => `<option value="${esc(v.id)}"${v.id === 'cur' ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}<option value="__more">New version, rename or compare…</option></select></label>`;
 }
 // more goes only in the explanation you see on hover or hold, after the line under the switch.
 function tg(action, on, label, sub, more) {
@@ -3954,8 +3967,8 @@ function barHTML(L) {
     <div class="bbtns"><div class="bset">
       <button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place earlier.' + grpNote + tops)}">${ICON.left}Earlier</button>
       <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place later.' + grpNote + tops)}">${ICON.right}Later</button></div><div class="bset">
-      <button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}Page before</button>
-      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}Page after</button></div><div class="bset">${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`}
+      <button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}New page before</button>
+      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}New page after</button></div><div class="bset">${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`}
 </div></div>
     <div class="bbtns"><div class="bset">
       <button class="act" data-a="dup" title="Add a copy of this page, with its picture and drawing, right after it. The copy is a new page that isn't in the tracker.">${ICON.copy}Duplicate page</button>
@@ -4451,7 +4464,7 @@ function renderFlip(dir) {
   const title = es.length ? es.map(itemLabel).join(' and ') : op.o === 0 ? 'The front cover' : [op.l, op.r].filter(shown).map(e => e.lab || 'Page').join(' and ');
   const prev = ops[k - 1], inKey = prev ? pairKey(prev.wide || prev.r, op.wide || op.l) : null, inOn = inKey && B.turns.includes(inKey), gk = gutKey(op);
   const inLinked = inKey && linksNow.ok.some(l => l.k === inKey && l.t === 'turn'), gutLinked = gk && linksNow.ok.some(l => l.k === gk && l.t === 'face');
-  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Good page turn into these pages. Tap to take the star off.' : 'Mark the page turn into these pages as a good one'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
+  const turn = inKey ? `<button class="flipturn${inOn ? ' on' : ''}${inOn && dir === 'next' ? ' pop' : ''}" data-a="turn" data-v="${inKey}" aria-pressed="${!!inOn}" aria-label="${inOn ? 'Good page turn into these pages. Tap to take the star off.' : 'Mark the page turn into these pages as a good one'}" title="${inOn ? 'This is marked as a good page turn: the moment a reader turns the page into these pages works. Tap to take the star off.' : 'Mark the page turn into these pages as a good one, where the moment a reader turns the page works. The star shows on the board too.'}">${ICON.star}<span>${inOn ? 'Good page turn' : 'Good page turn?'}</span></button>` : '<span class="flipturn none"></span>';
   const fu = `<button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo the last change, like a page turn star you just put on or took off (Ctrl or Cmd + Z)">${ICON.undo}</button><button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo what you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>`;
   $('#flip').innerHTML = `<div class="fliphead"><b>${esc(title)}</b><small title="Which spread this is, counting the covers">${k + 1} of ${ops.length}</small>${fu}<button class="x" data-a="flip-close" aria-label="Close" title="Stop flipping through and go back to the board (Escape)">${ICON.close}</button></div>
     <div class="flipstage"><div class="flipturnrow">${turn}${inLinked ? `<span class="fliplink" title="${esc(`${capFirst(linkWords(B.links.find(l => l.k === inKey), linksNow.m))} are linked as a page turn, so they stay a page turn when pages move.`)}">${ICON.chain}Linked page turn</span>` : ''}</div><div class="flipbook${dir ? ' turn-' + dir : ''}" style="--tw:${tw}px">${op.wide ? tile(op.wide, true) : tile(op.l, true) + tile(op.r, true)}${gk ? starBtn(gk, true) : ''}${gutLinked ? chainBtn(gk, true, 'span') : ''}</div></div>
@@ -4598,6 +4611,9 @@ const edSize = tool => SIZES[tool][ed.sizes[tool]];
 // The pages Sketch & Edit steps through: every page showing on the board, covers and extras included.
 function edStory() { return layout().slots.filter(e => e.t === 'story' || ((e.t === 'wrap' || e.t === 'extra') && shown(e))).map(e => (e.t === 'story' ? e : Object.assign({}, e, { it: { id: 'f:' + fixKey(e) } }))); }
 const edLabel = e => (!e ? 'Page' : e.t === 'story' ? itemLabel(e) : e.lab);
+// Two taps on the same page in a row, close together, open it in Sketch & Edit.
+let lastTap = null;
+function dblTap(k) { const now = Date.now(), two = !!lastTap && lastTap.k === k && now - lastTap.t < 420; lastTap = two ? null : { k, t: now }; return two; }
 function openEditor(id) {
   if (id.startsWith('f:') ? !edStory().some(e => e.it.id === id) : !B.items.some(i => i.id === id)) return;
   ed.id = id; ed.sel = null; ed.words = null; ed.act = null; ed.hist = []; ed.redo = []; ed.area = null;
@@ -6001,7 +6017,7 @@ document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space
 
 /* ================= taps ================= */
 const A = {
-  'sel': el => { const id = el.dataset.id; sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
+  'sel': el => { const id = el.dataset.id; if (dblTap('i:' + id)) { sel = { kind: 'item', id }; openEditor(id); return; } sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
   'sel-ghost': el => { const at = +el.dataset.k; sel = sel && sel.kind === 'ghost' && sel.at === at ? null : { kind: 'ghost', at }; render(); },
   'desel': () => { sel = null; render(); },
   'key-toggle': () => { keyOn = !keyOn; lsSet('thumbthumb-key', keyOn ? '1' : '0'); render(); toast(keyOn ? 'The key is on, with explanations under each mark' : 'The key and the explanations are off. What the signs mean, above the board, brings them back.'); },
@@ -6180,7 +6196,7 @@ const A = {
   'pat': el => { look.pat = el.dataset.v; saveLook(); },
   // ---- the page editor ----
   'draw': () => { const it = selItem(); if (it) openEditor(it.id); else if (sel && sel.kind === 'fixed') openEditor('f:' + sel.key); },
-  'sel-fixed': el => { const key = el.dataset.k; sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
+  'sel-fixed': el => { const key = el.dataset.k; if (dblTap('f:' + key)) { sel = { kind: 'fixed', key }; openEditor('f:' + key); return; } sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
   'fixed-clear': () => { if (!sel || sel.kind !== 'fixed' || !fixedArt(sel.key)) return; const key = sel.key; change(() => { delete B.fixed[key]; }, 'Took the drawing off. Undo puts it back.'); },
   'ed-done': () => closeEditor(),
   'ed-prev': () => edGo(-1),
@@ -6355,6 +6371,13 @@ document.addEventListener('change', e => {
   if (el.name === 'impmode') { imp.mode = el.value; const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
   if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
+  if (el.dataset && el.dataset.f === 'ver-pick') {
+    const inEd = !!el.dataset.ed, it = inEd ? edItem() : selItem(), v = el.value;
+    if (!it) return;
+    if (v === '__more') { el.value = 'cur'; openPick('ver', inEd); return; }
+    if (v !== 'cur' && !verAction(it, 'v:' + v, inEd)) { el.value = 'cur'; render(); }
+    return;
+  }
   if (el.dataset && el.dataset.f === 'lay') {
     const v = el.value;
     if (v !== 'cur' && !layAction(v)) { el.value = 'cur'; render(); }

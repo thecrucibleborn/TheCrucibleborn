@@ -50,7 +50,9 @@ async function context(dev) {
 }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
 // The picker took the place of the layout and version menus: open it from where the button is, then pick an action.
-const pickDo = async (page, where, a, v) => { await page.locator(`${where} [data-a="pick-open"]`).first().click(); await page.waitForTimeout(250); await page.locator(`#pick [data-a="${a}"][data-v="${v}"]`).click(); await page.waitForTimeout(300); if (await page.locator('#pick').isVisible()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
+// The versions button is a dropdown now; its last choice opens the panel. The layouts button still opens it.
+const openPicker = async (page, where) => { const s = page.locator(`${where} select[data-f="ver-pick"]`); if (await s.count()) await s.first().selectOption('__more'); else await page.locator(`${where} [data-a="pick-open"]`).first().click(); };
+const pickDo = async (page, where, a, v) => { await openPicker(page, where); await page.waitForTimeout(250); await page.locator(`#pick [data-a="${a}"][data-v="${v}"]`).click(); await page.waitForTimeout(300); if (await page.locator('#pick').isVisible()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 const B = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
 const refs = b => b.items.map(it => it.ref || 'new').join(',');
 const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); await (tap ? b.tap() : b.click()); await W(page, 120); };
@@ -82,7 +84,7 @@ let savedFile = null;
   ok('a picked page gets three tabs, starting on Layout', await page.locator('#bar .bartab').count() === 3 && await page.locator('#bar .bartab.on[data-v="layout"]').count() === 1);
   ok('Layout has the page moves and not the art', await page.locator('#bar [data-a="move"]').count() === 2 && await page.locator('#bar [data-a="dup"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 0);
   await tab(page, 'art');
-  ok('Art has the versions button, Sketch & Edit and Add a picture', await page.locator('#bar .verpick[data-a="pick-open"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && await page.locator('#bar [data-a="pic-new"]').count() === 1 && await page.locator('#bar [data-a="move"]').count() === 0);
+  ok('Art has the versions button, Sketch & Edit and Add a picture', await page.locator('#bar .verpick select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && await page.locator('#bar [data-a="pic-new"]').count() === 1 && await page.locator('#bar [data-a="move"]').count() === 0);
   await tab(page, 'outlines');
   const keyText = await page.locator('#bar .outkey').textContent();
   ok('Outlines is the key, with all eight', await page.locator('#bar .outkey [data-a="mark"]').count() === 8 && ['Perfect, don\'t move', 'Needs work', 'Move it', 'Cut it', 'Split it up', 'Make it a spread', 'Squeeze it', 'Check the script'].every(t => keyText.includes(t)));
