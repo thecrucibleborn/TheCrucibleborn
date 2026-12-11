@@ -71,7 +71,7 @@ async function turnOn(page) {
 // ---- the iPad: sync on, a board with pictures, marks and a drawing ----
 const A = await device({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 }, true);
 await click(A.page, '#hdr [data-a="set-open"]'); await W(A.page, 300);
-ok('Settings has a sync section, off to start', /Sync with your other devices/.test(await A.page.locator('#set').textContent()) && await A.page.locator('#set [data-a="sync-toggle"]').getAttribute('aria-checked') === 'false' && /Off on this device/.test(await A.page.locator('#set .syncstat').textContent()));
+ok('Settings has a sync section, off to start', /Syncing your devices/.test(await A.page.locator('#set').textContent()) && await A.page.locator('#set [data-a="sync-toggle"]').getAttribute('aria-checked') === 'false' && /Off on this device/.test(await A.page.locator('#set .syncstat').textContent()));
 await click(A.page, '#set [data-a="sync-check"]'); await W(A.page, 800);
 ok('Check access saves a tiny file and says sync is ready', /can read and save to the thumbthumb repo/.test(await A.page.locator('#set .synccheck').textContent()) && repo.has('sync-check.txt'));
 await click(A.page, '#set [data-a="set-close"]'); await W(A.page);

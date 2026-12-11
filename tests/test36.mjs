@@ -234,7 +234,7 @@ await page.locator('[data-a="set-open"]').click(); await W(page, 300);
 await page.locator('#set [data-a="show-dots"]').click(); await W(page);
 ok('Settings can hide the stage dots', await page.evaluate(() => document.documentElement.classList.contains('no-dots')));
 await page.locator('#set [data-a="show-dots"]').click(); await W(page);
-ok('Settings has Backup and storage, and Start over', /Backup and storage/.test(await page.locator('#set').textContent()) && await page.locator('#set [data-a="restart-all"]').count() === 1);
+ok('Settings has Backups and pictures, and Start over', /Backups and pictures/.test(await page.locator('#set').textContent()) && await page.locator('#set [data-a="restart-all"]').count() === 1);
 await page.locator('#set [data-a="restart-all"]').click(); await W(page, 400);
 b = await Bd(page);
 ok('Start the whole board over brings back the tracker\'s order with no links', refs(b) === Array.from({ length: 12 }, (_, i) => 'g' + (i + 1)).join(',') && b.links.length === 0 && b.lays.length === 0);

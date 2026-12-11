@@ -120,6 +120,7 @@ const placedOf = (page, id) => page.evaluate(id => { const m = window.__thumbthu
   ok('each font button explains itself in full', titles.every(t => t.length > 60 && /\.$/.test(t)) && /main lettering/.test(titles[0]) && titles.slice(1).every(t => /sound effects/.test(t)), titles);
   ok('each button shows its name in its own font', (await fb.evaluateAll(bs => bs.map(b => getComputedStyle(b).fontFamily))).every((f, i) => f.includes(['Comic Neue', 'Architects Daughter', 'Gochi Hand'][i])));
   ok('the main font is the one on for this balloon', await opts(page).locator('.tfonts .on').textContent() === 'Comic Neue');
+  await opts(page).locator('.fontnow').click(); await W(page, 100);
   await opts(page).locator('.tfonts [data-v="gochi"]').click(); await W(page, 150);
   ok('picking Gochi Hand changes this balloon', (await mark(page, 'b1')).ff === 'gochi' && await opts(page).locator('.tfonts .on').textContent() === 'Gochi Hand');
   await page.keyboard.press('Control+z'); await W(page, 150);
@@ -127,6 +128,7 @@ const placedOf = (page, id) => page.evaluate(id => { const m = window.__thumbthu
 
   // the font for the next balloon
   await page.locator('#ed .eddesel').click(); await W(page, 150);
+  await opts(page).locator('.fontnow').click(); await W(page, 100);
   await opts(page).locator('.tfonts [data-v="arch"]').click(); await W(page, 150);
   ok('with nothing picked, the font is kept for the next balloon', await page.evaluate(() => JSON.parse(localStorage.getItem('thumbthumb-editor')).tff) === 'arch');
   const before = (await marks(page)).length;

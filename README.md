@@ -964,6 +964,12 @@ as:
   (`ed.pc`, saved as `c`). Words get Fit and a size slider in points on one
   line. The eraser has no opacity, since it takes marks off whole.
   `test64.mjs`.
+- Phase 9, part D (fonts and Settings): the lettering fonts are one dropdown
+  (`.fontpick`, `ed.fontOpen`, `ed-fontmenu`) showing the font in use, with
+  every name in capitals (CSS `text-transform`) and in its own lettering.
+  Settings come in six groups with plain names (`SET_GROUPS`, `setFolds` over
+  the cards' old titles). Each folds shut from its name and the device keeps
+  which are shut (`thumbthumb-setfold`). They start open. `test65.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with

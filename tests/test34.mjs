@@ -72,7 +72,7 @@ let savedFile = null;
   ok('the colors and switches are gone from the bottom of the board', await page.locator('#main [data-a="look"], #main [data-a="cover-toggle"], #main [data-a="inserts-toggle"], #main [data-a="file-save"]').count() === 0);
   await page.locator('#hdr [data-a="set-open"]').click(); await W(page, 450);
   const setText = await page.locator('#set').textContent();
-  ok('Settings opens with the switches, colors, project file, pictures and Start over', ['Show the covers', 'Show the inserts', 'The story opens on', 'Show the extras pages', 'Background', 'Download the project file', 'Pictures on this device', 'Backup and storage', 'Start the whole board over'].every(t => setText.includes(t)), setText.slice(0, 200));
+  ok('Settings opens with the switches, colors, project file, pictures and Start over', ['Show the covers', 'Show the inserts', 'The story opens on', 'Show the extras pages', 'Background', 'Download the project file', 'Pictures on this device', 'Backups and pictures', 'Start the whole board over'].every(t => setText.includes(t)), setText.slice(0, 200));
   await page.locator('#set [data-a="cover-toggle"]').click(); await W(page);
   ok('a switch in Settings changes the board right away and Settings stays open', await page.evaluate(() => window.__thumbthumb.board.showCover === false && window.__thumbthumb.board.showInserts === true) && await page.locator('#set').isVisible() && await page.locator('#set .tg[data-a="cover-toggle"]:not(.on)').count() === 1);
   await page.locator('#set [data-a="cover-toggle"]').click(); await W(page);

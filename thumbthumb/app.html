@@ -772,6 +772,11 @@ button.tile.fixed{cursor:pointer}
 .sizewin i{display:block;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%}
 .sizewin i.bar{width:70px;border-radius:3px}
 .sizewin b{font-size:14px;font-variant-numeric:tabular-nums}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:0;font:inherit;color:var(--ink);text-align:left;background:none;border:0;cursor:pointer}
+.sethead h3{margin:0}
+.sethead svg{width:22px;height:22px;flex:none;transition:transform .15s}
+.setgrp.shut .sethead svg{transform:rotate(-90deg)}
+.setgrp .setin{margin-top:10px}
 .edsheetin.wide{width:min(860px,100%);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
 .kshead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.kshead b{font-size:18px}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 22px}
@@ -1002,8 +1007,15 @@ span.linkchain{cursor:default}
 .tstyle[open]>summary{background:var(--yellowpale)}
 .tstylein{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px}
 .tsizes .opbtn{padding:4px 9px}
-.tfonts{display:flex;flex-direction:column;gap:4px;flex:1 1 100%}
+.tfonts{position:relative;display:flex;flex-direction:column;gap:4px;flex:1 1 100%}
 .tfonts .opbtn{justify-content:center;padding:2px 10px;font-size:15px;line-height:1.15;border-radius:12px}
+/* The fonts in one dropdown. Names show in capitals, the way words look on a page, each in its own lettering. */
+.fontnow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 10px 5px 12px;font-size:15.5px;line-height:1.2;text-transform:uppercase;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
+.fontnow svg{width:18px;height:18px;flex:none;transition:transform .15s}
+.fontpick.open .fontnow svg{transform:rotate(180deg)}
+.fontlist{display:flex;flex-direction:column;gap:4px;padding:5px;background:var(--cream);border:2px solid var(--ink);border-radius:12px}
+.fontlist[hidden]{display:none}
+.fontlist .tfont{text-transform:uppercase;font-size:16px;padding:5px 10px}
 /* Fit, then the size slider, on one line. */
 .tsizes{flex-wrap:nowrap;align-items:center}
 .tsizes .tslide{flex:1 1 auto;margin:0}
@@ -4476,12 +4488,23 @@ function keyHTML() {
     </div>`;
 }
 // Settings, from the button at the top: what shows on the board, the colors, the project file and the pictures here.
+// Settings come in groups with plain names. Each one folds shut, and the device remembers which are shut.
+const SET_GROUPS = { 'On the board': ['board', 'What the board shows'], 'Colors': ['colors', 'Colors and paper'], 'Sync with your other devices': ['sync', 'Syncing your devices'], 'Keys in Sketch &amp; Edit': ['keys', 'Keyboard keys'], 'Backup and storage': ['backup', 'Backups and pictures'], 'Start over': ['restart', 'Start over'] };
+const setShut = new Set((() => { try { return JSON.parse(lsGet('thumbthumb-setfold') || '[]'); } catch (e) { return []; } })());
+function setFolds(html) {
+  return html.replace(/<section class="card([^"]*)"><h3>([^<]*)<\/h3>([\s\S]*?)<\/section>/g, (all, cls, h, body) => {
+    const g = SET_GROUPS[h];
+    if (!g) return all;
+    const shut = setShut.has(g[0]);
+    return `<section class="card setgrp${cls}${shut ? ' shut' : ''}" data-g="${g[0]}"><button class="sethead" data-a="set-fold" data-v="${g[0]}" aria-expanded="${!shut}" title="${esc(`${g[1].replace(/&amp;/g, '&')}: tap to ${shut ? 'open this group' : 'fold this group shut'}. This device remembers which groups are open.`)}"><h3>${g[1]}</h3>${ICON.caret}</button><div class="setin"${shut ? ' hidden' : ''}>${body}</div></section>`;
+  });
+}
 function renderSet() {
   const el = $('#set');
   if (!el || ui.over !== 'set' || !B || !I) return;
   const top = el.scrollTop, L = layout(), anyPic = B.items.concat(...B.lays.map(l => l.items)).some(it => it.pic);
   const st = store && store.n ? `${store.n} ${plural(store.n, 'picture')} on this device${store.bytes ? `, with ThumbThumb and the tracker using about ${mb(store.bytes)}` : ''}.` : 'No pictures on this device yet.';
-  el.innerHTML = `<div class="overhead"><b>Settings</b><button class="x" data-a="set-close" aria-label="Close" title="Close Settings and go back to the board">${ICON.close}</button></div>
+  el.innerHTML = setFolds(`<div class="overhead"><b>Settings</b><button class="x" data-a="set-close" aria-label="Close" title="Close Settings and go back to the board">${ICON.close}</button></div>
     <div class="overbody setbody">
       <section class="card"><h3>On the board</h3>
         ${tg('cover-toggle', B.showCover, 'Show the covers', 'The front and back covers and their insides. Hiding them keeps every page on the same side.')}
@@ -4512,7 +4535,7 @@ function renderSet() {
         <p class="fine">To try the tracker's order without losing anything, open Layouts at the top (the button with the layout's name) and use New layout in the tracker's order instead.</p>
         <div class="btnrow"><button class="btn warn small" data-a="restart-all" title="Clears this issue's whole board and starts it again from the tracker. It asks first.">Start the whole board over</button></div>
       </section>
-    </div>`;
+    </div>`);
   el.scrollTop = top;
 }
 // The keys in Sketch & Edit, in Settings. Change waits for the next key press, and that key moves over from anything
@@ -5660,7 +5683,8 @@ function edTextOpts(m) {
   const tv = pt || Math.round((m ? wordsPlaced(m).fs : 40) * PT_PER_UNIT);
   const tslide = `<label class="slide tslide" title="${esc(`How big the words are in ${whom}, in points. Slide for an exact size. The ${m && m.b ? 'balloon' : 'box'} grows if the words need more room.`)}"><input type="range" data-f="ed-tpt" min="6" max="48" step="1" value="${tv}" aria-label="Size of the words in points"><output>${pt ? tv + ' pt' : 'Fit'}</output></label>`;
   return fold(`<div class="tsizes" role="group" aria-label="Size of the words"><button class="opbtn tsz${pt ? '' : ' on'}" data-a="ed-tsize" data-v="0" aria-pressed="${!pt}" title="${esc(`Fit: the words in ${whom} shrink or grow to fill it, and never split a word.`)}">Fit</button>${tslide}</div>
-    <div class="tfonts" role="group" aria-label="Lettering font">${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`${F.name} for the words in ${whom}: ${F.note}.`)}">${F.name}</button>`; }).join('')}</div>
+    <div class="tfonts fontpick${ed.fontOpen ? ' open' : ''}" role="group" aria-label="Lettering font"><button class="fontnow" data-a="ed-fontmenu" aria-expanded="${!!ed.fontOpen}" aria-haspopup="listbox" style="font-family:${LETTERS[ff].fam.replace(/"/g, "'")},sans-serif;font-weight:${LETTERS[ff].w}" title="${esc(`The lettering for the words in ${whom} is ${LETTERS[ff].name}. Tap to pick another font from the list, where each name shows in its own lettering.`)}"><span>${LETTERS[ff].name}</span>${ICON.caret}</button>
+      <div class="fontlist" role="listbox" aria-label="Lettering fonts"${ed.fontOpen ? '' : ' hidden'}>${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" role="option" aria-selected="${ff === k}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`${F.name} for the words in ${whom}: ${F.note}.`)}">${F.name}</button>`; }).join('')}</div></div>
     <div class="swatches" role="group" aria-label="Color of the words">${PENS.map((x, i) => `<button class="swatch${c === x ? ' on' : ''}" style="--sc:${x}" data-a="ed-tcolor" data-v="${x}" aria-label="${COLOR_NAMES[i]} words" aria-pressed="${c === x}" title="${esc(`${COLOR_NAMES[i]} words in ${whom}`)}"></button>`).join('')}</div>
     ${tg('ed-twhite', !nw, 'White behind the words', 'Off, the words sit right on the page with no balloon or box around them.', `This is for ${whom}.`)}`);
 }
@@ -6886,6 +6910,7 @@ const A = {
   'show-was': () => toggleShow('was'),
   'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
+  'set-fold': b => { const g = b.dataset.v; if (setShut.has(g)) setShut.delete(g); else setShut.add(g); lsSet('thumbthumb-setfold', JSON.stringify([...setShut])); renderSet(); },
   'set-close': () => { keyCap = null; keyNote = null; closeOver(); },
   'key-set': el => { keyCap = { id: el.dataset.v, old: el.dataset.k || '' }; keyNote = null; keysUI.open = true; renderSet(); },
   'key-add': el => { keyCap = { id: el.dataset.v, old: '' }; keyNote = null; keysUI.open = true; renderSet(); },
@@ -7136,7 +7161,8 @@ const A = {
   'ed-witalic': () => edWordsStyle('italic'),
   'ed-tsize': el => edTextSet('fs', +el.dataset.v ? Math.round(+el.dataset.v / PT_PER_UNIT * 10) / 10 : 0),
   'ed-tcolor': el => edTextSet('c', el.dataset.v === PENS[0] ? '' : el.dataset.v),
-  'ed-tfont': el => { if (LETTERS[el.dataset.v]) edTextSet('ff', el.dataset.v === 'neue' ? 0 : el.dataset.v); },
+  'ed-tfont': el => { if (LETTERS[el.dataset.v]) { ed.fontOpen = false; edTextSet('ff', el.dataset.v === 'neue' ? 0 : el.dataset.v); } },
+  'ed-fontmenu': () => { ed.fontOpen = !ed.fontOpen; edTools(); },
   'ed-twhite': () => { const m = edPicked(); edTextSet('nw', m && m.t === 'text' ? !m.nw : !ed.tnw); },
   'ed-del': () => edDelete(),
   'ed-copy': () => edCopy(false),
