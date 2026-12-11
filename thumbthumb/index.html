@@ -158,6 +158,8 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .overhead{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto 12px}
 .overhead b{flex:1;font-size:20px;font-weight:650}
 .overbody{max-width:760px;margin:0 auto}
+.impplan{margin:6px 0 2px;padding-left:18px;font-size:13.5px;line-height:1.45}
+.impplan b{font-weight:700}
 .impline{margin:0 0 10px;font-size:15.5px;overflow-wrap:anywhere}
 .impline b{font-weight:650}
 .radio{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;margin:0 0 10px;background:#fff;border:2px solid var(--ink);border-radius:14px;cursor:pointer}
@@ -444,6 +446,13 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .addmenu svg{width:22px;height:22px;flex:none}
 .addmenu b{display:block;font-size:15px}
 .addmenu small{display:block;font-size:13px;color:var(--ink2)}
+body.addopen #hdr{z-index:35}
+.pcalc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;margin-top:4px;padding:9px 10px 6px;border-top:2px dashed rgba(61,43,86,.25)}
+.pcalc label b{display:block;font-size:15px}
+.pcalc label small{display:block;font-size:13px;color:var(--ink2)}
+.pcalc input{width:76px;padding:6px 8px;font:inherit;font-size:16px;font-weight:650;text-align:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
+.pcalc .fine{grid-column:1 / -1;margin:2px 0 0;max-width:290px}
+.pcalc .pcsay{color:var(--ink);font-weight:600}
 .keybtn.on{background:var(--yellow)}
 .zoomctl{position:fixed;right:8px;top:50%;z-index:25;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink);transform:translateY(-50%);opacity:.32;transition:opacity .2s}
 .zoomctl:hover,.zoomctl:focus-within,.zoomctl.live{opacity:1}
@@ -601,6 +610,11 @@ button.tile.fixed{cursor:pointer}
 .tile.fixed.hasart{opacity:1;border-color:var(--ink)}
 .tile.fixed.hasart .lab{display:block;position:absolute;left:5%;bottom:4%;z-index:2;max-width:90%;padding:0 .35em;font-size:clamp(8px,calc(var(--tw) * .1),13px);color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:5px}
 .tile.fixed.sel{opacity:1;border-color:var(--ink);box-shadow:0 0 0 4px var(--hot)}
+.tile.fixed.marked{opacity:1;border-color:var(--ink)}
+.tile.fixed.marked.sel{box-shadow:0 0 0 3px #fff,0 0 0 7.5px var(--mk),0 0 0 11px var(--hot)}
+.tile.fixed .verpill{left:5%;top:4%;bottom:auto;transform:none}
+.fmarks .outkey{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fmarks .fine{margin:6px 0 0}
 /* The Marks tab: how sure, the marks, the page turn and links */
 .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:9px}
 .mlab{font-size:13.5px;font-weight:650;color:var(--ink2)}
@@ -1122,16 +1136,28 @@ function newBoard() { return { v: 1, pid: P.id, iid: I.id, items: [], cut: [], c
 // keeps its own, by slot: w: and the slot's name for covers, inserts and the opening page, x: and the extra's id.
 const fixKey = e => (e.t === 'extra' ? 'x:' + e.id : 'w:' + e.id);
 const fixedArt = key => (B && B.fixed && B.fixed[key]) || null;
+// A cover, insert or extras page with nothing left on it goes back to being blank.
+const fixedTidy = key => { if (B.fixed && B.fixed[key] && !fixedKeep(B.fixed[key])) delete B.fixed[key]; };
+const fixedMake = key => { if (!B.fixed) B.fixed = {}; return B.fixed[key] || (B.fixed[key] = { id: 'f:' + key, span: 1 }); };
+// A cover, insert or extras page keeps what a story page keeps, except a place in the order: its picture and crop, its
+// drawing, its versions, and a mark for the page itself.
 function normFixed(f) {
   const out = {};
   if (!f || typeof f !== 'object' || Array.isArray(f)) return out;
   Object.keys(f).slice(0, 80).forEach(k => {
     if (!/^(w|x):[\w-]{1,40}$/.test(k)) return;
-    const a = normArt(f[k] || {}, 1), tts = normTTS((f[k] || {}).tts);
-    if (a.ed || a.pic) { out[k] = Object.assign({ id: 'f:' + k, span: 1 }, a); if (tts) out[k].tts = tts; }
+    const src = f[k] || {}, o = Object.assign({ id: 'f:' + k, span: 1 }, normArt(src, 1)), tts = normTTS(src.tts);
+    const wk = MARKS[src.wk] && MARKS[src.wk].kind === 'page' ? src.wk : MARKS[src.st] && MARKS[src.st].kind === 'page' ? src.st : '';
+    if (wk) { o.wk = wk; if (wk === src.wk ? src.wmay : src.may) o.wmay = true; }
+    const vers = (Array.isArray(src.vers) ? src.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, 1)));
+    if (vers.length) o.vers = vers;
+    if (vers.length || verName(src.vn)) o.vn = verName(src.vn) || 'Version 1';
+    if (tts) o.tts = tts;
+    if (fixedKeep(o)) out[k] = o;
   });
   return out;
 }
+const fixedKeep = f => !!(f && (f.pic || (f.ed && f.ed.length) || f.wk || (f.vers && f.vers.length)));
 // A page's art: its picture or pictures, their crops, and its drawing. A page's other versions keep the same things.
 function normArt(x, span) {
   const a = {}, pc = okPic(x.pic), pc2 = span === 2 ? okPic(x.pic2) : null;
@@ -1435,7 +1461,7 @@ function layPick() {
 // One panel for both: the layouts of the board, from the button at the top, and the versions of a page, from the Art
 // tab or the editor. Each one shows a small preview, and Compare puts two of them side by side.
 function openPick(kind, fromEd) {
-  const it = kind === 'ver' ? (fromEd ? edItem() : selItem()) : null;
+  const it = kind === 'ver' ? (fromEd ? edItem() : selArt(true)) : null;
   if (kind === 'ver' && !it) return;
   ui.addMenu = false;
   ui.pick = { kind, ed: !!fromEd, id: it ? it.id : null, cmp: null, tap: null };
@@ -1448,7 +1474,7 @@ function closePick() {
   if (ui.ed) edBuild();
   render();
 }
-function pickItem() { const p = ui.pick; return p && p.kind === 'ver' ? B.items.find(i => i.id === p.id) || null : null; }
+function pickItem() { const p = ui.pick; return p && p.kind === 'ver' ? artById(p.id) : null; }
 // The layouts of the board, or the versions of a page. The one showing comes first.
 function pickEntries() {
   const p = ui.pick;
@@ -1501,7 +1527,7 @@ function renderPick() {
   const es = pickEntries(), many = es.length > 1, top = el.scrollTop;
   if (p.cmp && (!many || p.cmp.some(id => !es.some(x => x.id === id)))) p.cmp = null;
   const word = lay ? 'layout' : 'version';
-  const e0 = !lay ? layout().slots.find(x => x.t === 'story' && x.it.id === it.id) : null, pageName = e0 ? itemLabel(e0).toLowerCase() : 'this page';
+  const e0 = !lay ? layout().slots.find(x => x.t === 'story' && x.it.id === it.id) : null, pageName = e0 ? itemLabel(e0).toLowerCase() : !lay && String(it.id).startsWith('f:') ? fixedLabel(it.id.slice(2)).toLowerCase() : 'this page';
   const title = lay ? 'Layouts of this board' : `Versions of ${pageName}`;
   const intro = lay ? `A layout is one order of the pages, with its own pictures, drawings, marks, stars and links. Make a new one to try a different order without losing this one. Tap a layout to pick it, and tap it again to show it on the board. Compare shows two layouts side by side, and points out the pages that sit somewhere else.`
     : `A version is another try at this page's picture and drawing. Make a new one to try something different without losing what's there. Tap a version to pick it, and tap it again to show it. Compare shows two versions side by side.`;
@@ -1963,9 +1989,10 @@ async function fileHash(buf, file) {
 }
 const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
 // Picks where the pictures go, then asks for files. The overlay opens once the files are read.
-function startImport(k, mode) {
+function startImport(k, mode, key) {
   if (imp.busy) return;
   imp.mode = mode || 'on'; imp.at = clamp(k == null ? 0 : k, 0, Math.max(0, B.items.length - (imp.mode === 'after' ? 1 : 0)));
+  if (key) imp.key = key;
   const f = $('#picfile'); f.value = ''; f.click();
 }
 async function readFiles(list) {
@@ -2003,11 +2030,73 @@ function closeImp() {
   imp.srcs = []; imp.total = 0;
   if (ui.over === 'imp') closeOver();
 }
+// Covers, inserts and extras, in the order pictures fill them. Each set fills by itself, and a 4-page cover or insert
+// goes in reading order, so the insert's first two pages land in front of the story and its last two after it.
+const FIXED_SETS = [['cover', 'The cover', ['w:fc', 'w:ifc', 'w:ibc', 'w:bc']], ['insert', 'The insert', ['w:title', 'w:blank', 'w:letter', 'w:ins4']], ['open', 'The opening page', ['w:open']]];
+function fixedSets() {
+  const L = layout(), have = new Set(L.slots.filter(e => (e.t === 'wrap' || e.t === 'extra') && shown(e)).map(fixKey)), out = [];
+  FIXED_SETS.forEach(([id, name, keys]) => { const k = keys.filter(x => have.has(x)); if (k.length) out.push({ id, name, keys: k }); });
+  const xk = L.slots.filter(e => e.t === 'extra' && shown(e)).map(fixKey);
+  if (xk.length) out.push({ id: 'extras', name: 'The extras', keys: xk });
+  return out;
+}
+const fixedSetOf = key => fixedSets().find(s => s.keys.includes(key)) || null;
+// Which pages of the files are wide, so the plan can say where each half goes. A wide page holds two pages side by side.
+const isWideWH = (w, h) => w / h > 1.15;
+async function impSizes() {
+  if (imp.sizing) return;
+  imp.sizing = true;
+  try {
+    for (const s of imp.srcs) {
+      if (s.wide) continue;
+      const wide = [];
+      if (s.kind === 'pdf') { for (let n = 1; n <= Math.min(s.n, 60); n++) { const vp = (await s.doc.getPage(n)).getViewport({ scale: 1 }); wide.push(isWideWH(vp.width, vp.height)); } }
+      else { try { const b = await createImageBitmap(s.file); wide.push(isWideWH(b.width, b.height)); if (b.close) b.close(); } catch (e) { wide.push(false); } }
+      s.wide = wide;
+    }
+  } catch (e) {}
+  imp.sizing = false;
+  if (ui.over === 'imp' && !imp.busy) renderImp();
+}
+// The single pages in the files, in reading order, each wide page as its left half then its right half. Two wide pages
+// and nothing else, going on a whole 4-page cover or insert, are one folded sheet printed on both sides: the outside
+// holds the last page and the first, and the inside holds the second and the third.
+function impPieces(key, srcs) {
+  const list = [];
+  (srcs || imp.srcs).forEach((s, si) => { for (let n = 1; n <= s.n; n++) { if (s.wide && s.wide[n - 1]) list.push({ si, n, half: 'l' }, { si, n, half: 'r' }); else list.push({ si, n, half: '' }); } });
+  const set = fixedSetOf(key), all = srcs || imp.srcs;
+  const sheet = all.length === 1 && all[0].n === 2 && list.length === 4 && list.every(x => x.half) && set && set.keys.length === 4 && set.keys[0] === key && (set.id === 'cover' || set.id === 'insert');
+  return sheet ? [list[1], list[2], list[3], list[0]] : list;
+}
+// How many pages a set has left from the start page, for saying why some pictures didn't fit.
+const setRoom = (set, n, all) => set.id === 'open' ? "there's only the one opening page" : set.id === 'extras' ? `there ${n === 1 ? 'is' : 'are'} ${n} extras ${plural(n, 'page')}${all ? '' : ' from there on'}` : `${set.name.toLowerCase()} has ${n} ${plural(n, 'page')}${all ? '' : ' from there on'}`;
+const pieceName = x => `${imp.srcs.length > 1 ? `${imp.srcs[x.si].name}, ` : ''}${imp.srcs[x.si].kind === 'pdf' ? `page ${x.n}` : 'the picture'}${x.half === 'l' ? ', left half' : x.half === 'r' ? ', right half' : ''}`;
+function impFixedRow() {
+  const sets = fixedSets();
+  if (!sets.length) return '';
+  if (!sets.some(s => s.keys.includes(imp.key))) imp.key = sets[0].keys[0];
+  const on = imp.mode === 'fixed', set = fixedSetOf(imp.key), keys = set.keys.slice(set.keys.indexOf(imp.key));
+  const opts = sets.map(s => `<optgroup label="${esc(s.name)}">${s.keys.map(k => `<option value="${esc(k)}"${k === imp.key ? ' selected' : ''}>${esc(fixedLabel(k))}</option>`).join('')}</optgroup>`).join('');
+  let plan = '';
+  if (on) {
+    const known = imp.srcs.every(s => s.wide);
+    if (!known) { impSizes(); plan = '<p class="fine">Looking at the pages…</p>'; }
+    else {
+      const pcs = impPieces(imp.key), go = keys.slice(0, pcs.length).map((k, i) => `<li><b>${esc(fixedLabel(k))}</b> gets ${esc(pieceName(pcs[i]))}</li>`), left = Math.max(0, pcs.length - keys.length);
+      plan = `<ul class="impplan">${go.slice(0, 8).join('')}${go.length > 8 ? `<li>and ${go.length - 8} more</li>` : ''}</ul>${left ? `<p class="fine">${left === 1 ? 'The last one has' : `The last ${left} have`} no page to go on, since ${esc(setRoom(set, keys.length, keys.length === set.keys.length))}.</p>` : ''}${pcs.some(x => x.half) ? '<p class="fine">A wide page holds two pages side by side, so each half goes on its own page. Crop each one to the trim afterward if the sheet has margins.</p>' : ''}`;
+    }
+  }
+  const hid = [!B.showCover && 'the covers', !B.showInserts && 'the inserts', !B.showExtras && 'the extras'].filter(Boolean);
+  return `<label class="radio${on ? ' on' : ''}" title="Put the pictures on the cover, the insert or the extras pages, one picture per page"><input type="radio" name="impmode" value="fixed"${on ? ' checked' : ''} title="Put the pictures on the cover, the insert or the extras pages"><span><b>On the cover, insert or extras, starting with</b> <select data-f="imp-fixed" title="The page that gets the first picture. The rest go on the pages after it in the same set.">${opts}</select>
+        <small>The pictures fill that set in order: the cover goes front, inside front, inside back, back, and the insert's first two pages go in front of the story and its last two after it.${hid.length ? ` ${andJoin(hid).replace(/^t/, 'T')} ${hid.length > 1 ? 'are' : 'is'} hidden on the board, so ${hid.length > 1 ? "they aren't" : "it isn't"} listed. Settings shows ${hid.length > 1 ? 'them' : 'it'}.` : ''}</small>${plan}</span></label>`;
+}
 function impTarget() {
   const L = layout(), items = L.slots.filter(e => e.t === 'story');
   return { items, label: k => (items[k] ? itemLabel(items[k]) : '') };
 }
 function renderImp(busyText) {
+  // On the cover, insert or extras, a wide page counts as two pictures, and pictures past the set's end don't count.
+  const goN = (() => { if (imp.mode !== 'fixed' || !imp.srcs.length || !imp.srcs.every(s => s.wide)) return imp.total; const set = fixedSetOf(imp.key); return set ? Math.min(impPieces(imp.key).length, set.keys.length - set.keys.indexOf(imp.key)) : imp.total; })();
   const el = $('#imp');
   if (!el || ui.over !== 'imp') return;
   const names = imp.srcs.map(s => s.name);
@@ -2026,10 +2115,10 @@ function renderImp(busyText) {
   const rows = n ? `<label class="radio${imp.mode === 'on' ? ' on' : ''}" title="Put the pictures on pages that are already on the board, one picture per page, in order"><input type="radio" name="impmode" value="on"${imp.mode === 'on' ? ' checked' : ''} title="Put the pictures on pages that are already on the board"><span><b>On the pages, in order, starting with</b> <select data-f="imp-on" title="The page that gets the first picture">${opts(onAt)}</select>
         <small>${imp.total === 1 ? 'That page gets the picture.' : 'That page gets the first picture, the next page the second, and so on.'} A page that has a picture gets the new one.${extra && imp.mode === 'on' ? ` ${extra === 1 ? 'The last picture becomes a new page' : `The last ${extra} become new pages`} at the end.` : ''}</small></span></label>
       <label class="radio${imp.mode === 'after' ? ' on' : ''}" title="Make new pages for the pictures and put them after the page you choose. The pages already there keep their pictures."><input type="radio" name="impmode" value="after"${imp.mode === 'after' ? ' checked' : ''} title="Make new pages for the pictures"><span><b>As new ${plural(imp.total, 'page')}, after</b> <select data-f="imp-after" title="The page the new pages go after">${opts(afterAt)}</select>
-        <small>A wide picture becomes a spread.</small></span></label>` : '<p class="fine">This board has no pages yet, so each picture becomes a new page. A wide one becomes a spread.</p>';
+        <small>A wide picture becomes a spread.</small></span></label>${impFixedRow()}` : `<p class="fine">This board has no pages yet, so each picture becomes a new page. A wide one becomes a spread.</p>${impFixedRow()}`;
   el.innerHTML = `${head}<div class="overbody"><p class="impline"><b>${esc(what)}</b> · ${imp.total} ${plural(imp.total, imp.srcs.some(s => s.kind === 'pdf') ? 'page' : 'picture')}</p>
     ${rows}
-    <div class="btnrow"><button class="btn" data-a="imp-go" title="Put the ${imp.total === 1 ? 'picture' : 'pictures'} on the board the way you chose above. Undo takes ${imp.total === 1 ? 'it' : 'them'} off again.">Add ${imp.total === 1 ? 'the picture' : `${imp.total} pictures`}</button><button class="btn ghost" data-a="imp-pick" title="Choose different files instead">Pick other files</button></div>
+    <div class="btnrow"><button class="btn" data-a="imp-go" title="Put the ${goN === 1 ? 'picture' : 'pictures'} on the board the way you chose above. Undo takes ${goN === 1 ? 'it' : 'them'} off again.">Add ${goN === 1 ? 'the picture' : `${goN} pictures`}</button><button class="btn ghost" data-a="imp-pick" title="Choose different files instead">Pick other files</button></div>
     <p class="fine">Pictures stay on this device. The project file can carry them to another one.</p></div>`;
 }
 function canvasFor(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c; }
@@ -2060,6 +2149,7 @@ async function runImport() {
   try {
     for (const s of imp.srcs) {
       for (let n = 1; n <= s.n && !imp.stop; n++) {
+        if (imp.mode === 'fixed') { (await impFixedPage(s, n)).forEach(x => made.push(Object.assign(x, { si: imp.srcs.indexOf(s) }))); imp.done++; renderImp(); continue; }
         const id = `${s.hash}-${n}`;
         let got = (await picHas(id).catch(() => false)) ? await picSize(id) : null;
         if (!got && s.kind === 'pdf') {
@@ -2084,13 +2174,58 @@ async function runImport() {
     imp.err = made.length ? `Something went wrong after ${made.length} ${plural(made.length, 'page')}. Those went in.` : (/quota/i.test(String(e && (e.name + e.message))) ? "This device is out of room for pictures." : "Those pictures couldn't be made. Try a smaller PDF, or PNG or JPEG files.");
   }
   imp.busy = false;
-  if (made.length) {
+  if (made.length && imp.mode === 'fixed') {
+    let res = null;
+    const set = fixedSetOf(imp.key);
+    change(() => { res = placeFixed(made, imp.key); }, '');
+    if (res && res.n) {
+      toast(`${res.n === 1 ? `The picture went on the ${fixedLabel(res.first).toLowerCase()}` : `${res.n} pictures went on ${set ? set.name.toLowerCase() : 'the pages'}`}.${res.left ? ` ${res.left === 1 ? "The last one didn't" : `The last ${res.left} didn't`} fit.` : ''} Undo takes ${res.n === 1 ? 'it' : 'them'} back.`);
+      sel = { kind: 'fixed', key: res.first }; barTab = 'art'; render(); scrollToSel();
+    }
+    storeInfo(true);
+  } else if (made.length) {
     let res = null;
     change(() => { res = placePics(made, B.items.length ? imp.mode : 'after', imp.mode === 'after' ? imp.at : imp.at); }, `${made.length} ${plural(made.length, 'picture')} added. Undo takes ${made.length === 1 ? 'it' : 'them'} back.`);
     if (res && res.first) { sel = { kind: 'item', id: res.first.id }; render(); scrollToSel(); }
     storeInfo(true);
   }
   if (imp.err) renderImp(); else closeImp();
+}
+// A page for a cover, an insert or the extras. A wide one holds two pages side by side, so it becomes two pictures, its
+// left half and its right half, each as sharp as a whole page would be.
+async function impFixedPage(s, n) {
+  const base = `${s.hash}-${n}`, have = async id => ((await picHas(id).catch(() => false)) ? picSize(id) : null);
+  const l0 = await have(base + '-l'), r0 = await have(base + '-r');
+  if (l0 && r0) { if (s.wide) s.wide[n - 1] = true; return [Object.assign(l0, { n, half: 'l' }), Object.assign(r0, { n, half: 'r' })]; }
+  const w0 = await have(base);
+  if (w0 && !isWideWH(w0.w, w0.h)) { if (s.wide) s.wide[n - 1] = false; return [Object.assign(w0, { n, half: '' })]; }
+  let src, w, h, done = () => {};
+  if (s.kind === 'pdf') {
+    const page = await s.doc.getPage(n), vp1 = page.getViewport({ scale: 1 }), wide = isWideWH(vp1.width, vp1.height);
+    const vp = page.getViewport({ scale: PIC_LONG / Math.max(wide ? vp1.width / 2 : vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+    src = c; w = c.width; h = c.height; done = () => { c.width = c.height = 0; try { page.cleanup(); } catch (e) {} };
+  } else {
+    const im = await loadImage(s.file);
+    src = im; w = im.width || im.naturalWidth; h = im.height || im.naturalHeight; done = () => { if (im.close) im.close(); };
+  }
+  try {
+    if (!isWideWH(w, h)) { if (s.wide) s.wide[n - 1] = false; return [Object.assign(w0 || await savePic(base, src, w, h, s.name, n), { n, half: '' })]; }
+    if (s.wide) s.wide[n - 1] = true;
+    const hw = Math.round(w / 2);
+    const half = async (x0, id) => { const c = canvasFor(hw, h); c.getContext('2d').drawImage(src, x0, 0, hw, h, 0, 0, hw, h); const got = await savePic(id, c, hw, h, s.name, n); c.width = c.height = 0; return got; };
+    return [Object.assign(l0 || await half(0, base + '-l'), { n, half: 'l' }), Object.assign(r0 || await half(w - hw, base + '-r'), { n, half: 'r' })];
+  } finally { done(); }
+}
+// Puts the pieces on the set the start page belongs to, from that page on. Returns how many went on, the first page,
+// and how many didn't fit.
+function placeFixed(list, key) {
+  const set = fixedSetOf(key);
+  if (!set) return { n: 0, first: null, left: list.length };
+  const keys = set.keys.slice(set.keys.indexOf(key)), sheet = imp.srcs.length === 1 && imp.srcs[0].n === 2 && list.length === 4 && list.every(x => x.half) && keys.length === 4 && (set.id === 'cover' || set.id === 'insert');
+  const order = sheet ? [list[1], list[2], list[3], list[0]] : list;
+  order.slice(0, keys.length).forEach((x, k) => { const f = fixedMake(keys[k]); f.pic = x.id; delete f.crop; });
+  return { n: Math.min(order.length, keys.length), first: keys[0], left: Math.max(0, order.length - keys.length) };
 }
 // Puts the pictures on the board: on the pages from k in order, or as new pages after k. Returns the first page used.
 function placePics(list, mode, k0) {
@@ -2133,8 +2268,16 @@ function fitCrop(c, p, shape, centre) {
   let x = centre ? (1 - w) / 2 : c.x, y = centre ? (1 - h) / 2 : c.y;
   return { x: clamp(x, 0, 1 - w), y: clamp(y, 0, 1 - h), w, h };
 }
+// The page a crop is for, and what to call it: a story page or a cover, insert or extras page.
+function cropTarget(id) {
+  const it = artById(id);
+  if (!it) return null;
+  if (String(id).startsWith('f:')) return { it, lab: fixedLabel(id.slice(2)) };
+  const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id);
+  return { it, lab: e ? itemLabel(e) : 'This page' };
+}
 function openCrop(which) {
-  const it = selItem();
+  const it = selArt(false);
   if (!it || !(it.pic || it.pic2)) return;
   which = (which === 2 && it.pic2) || !it.pic ? 2 : 1;
   const c = cropStart(it, which);
@@ -2144,13 +2287,13 @@ function openCrop(which) {
   renderCrop();
 }
 function renderCrop() {
-  const el = $('#crop'), cr = ui.crop, it = cr && B.items.find(i => i.id === cr.id);
+  const el = $('#crop'), cr = ui.crop, ct = cr && cropTarget(cr.id), it = ct && ct.it;
   if (!el || !it) { closeOver(); return; }
-  const p = pic(cr.which === 2 ? it.pic2 : it.pic), shape = cropShape(it, cr.which, p), L = layout(), e = L.slots.find(x => x.t === 'story' && x.it.id === it.id);
+  const p = pic(cr.which === 2 ? it.pic2 : it.pic), shape = cropShape(it, cr.which, p);
   const spreadArt = shape > 1, own = cr.which === 2 ? it.crop2 : it.crop, shared = spreadArt ? B.crops.spread : B.crops.single;
   const maxW = Math.min(760, window.innerWidth - 28), maxH = Math.max(200, window.innerHeight - 380);
   const dw = Math.round(Math.min(maxW, maxH * p.w / p.h)), maxBox = Math.min(1, shape * p.h / p.w);
-  const lab = e ? itemLabel(e) : 'This page', low = lab.toLowerCase(), kind = spreadArt ? 'spread' : 'single page', kinds = spreadArt ? 'spreads' : 'single pages';
+  const lab = ct.lab, low = lab.toLowerCase(), kind = spreadArt ? 'spread' : 'single page', kinds = spreadArt ? 'spreads' : 'single pages';
   if (cr.mode == null) cr.mode = own && own !== 'all' ? 'one' : 'all';
   const sideTabs = it.pic && it.pic2 ? `<div class="kinds"><span title="This spread has two pictures, one on each page. Each one has its own crop box.">Which page?</span><button data-a="crop-side" data-v="1" class="${cr.which === 1 ? 'on' : ''}" title="Crop the picture on the left-hand page">Left</button><button data-a="crop-side" data-v="2" class="${cr.which === 2 ? 'on' : ''}" title="Crop the picture on the right-hand page">Right</button></div>` : '';
   const uses = own === 'all' ? `${lab} shows its whole picture now, with no crop.` : own ? `${lab} has its own crop, so the crop every ${kind} shares leaves it alone.` : shared ? `${lab} uses the crop every ${kind} shares.` : `There's no crop yet, so ${low} shows its whole picture.`;
@@ -2184,14 +2327,14 @@ function cropDraw() {
   const b = $('#crop .cropbox'), c = ui.crop && ui.crop.c;
   if (b && c) Object.assign(b.style, { left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%' });
 }
-function cropPic() { const cr = ui.crop, it = cr && B.items.find(i => i.id === cr.id); return it ? { it, p: pic(cr.which === 2 ? it.pic2 : it.pic) } : null; }
+function cropPic() { const cr = ui.crop, it = cr && artById(cr.id); return it ? { it, p: pic(cr.which === 2 ? it.pic2 : it.pic) } : null; }
 // "Every single page" or "every spread" clears the pages' own crops of that kind, so they all match. Undo brings
 // them back.
 function cropApply(kind) {
   const cr = ui.crop, o = cropPic();
   if (!o || !picReady(o.p)) return;
   const { it, p } = o, shape = cropShape(it, cr.which, p), c = fitCrop(cr.c, p, shape), spreadArt = shape > 1, kindWord = spreadArt ? 'spread' : 'single page';
-  const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id), lab = e ? itemLabel(e) : 'This page';
+  const lab = cropTarget(cr.id).lab;
   if (kind !== 'none') { lastCrop[spreadArt ? 'spread' : 'single'] = c.w; lsSet('thumbthumb-cropw', JSON.stringify(lastCrop)); }
   if (kind === 'all') {
     // The shared crop changes. This page uses it now, and pages with their own crop keep theirs.
@@ -2447,8 +2590,12 @@ function tile(e, big) {
   if (e.t === 'wrap' || e.t === 'extra') {
     const key = fixKey(e), f = fixedArt(key), art = f ? artHTML(f, big) : '', on = sel && sel.kind === 'fixed' && sel.key === key, open = e.part === 'open';
     const c = e.t === 'extra' || open ? col.story : e.part === 'insert' ? col.insert : col.cover;
+    const ms = f ? marksOf(f) : [], ring = ms[0] || null, mk = ring ? ring.mk : null, may = !!(ring && ring.may);
+    const sign = ms.map(x => `<span class="mksign${x.may ? ' maybe' : ''}" style="--mk:${x.mk.color}" title="${esc(`Marked ${x.name}: ${markDesc(x.m, x.may)}`)}">${MARK_SIGN[x.mk.sign]}</span>`).join('');
+    const vers = f && f.vers && f.vers.length ? `<span class="verpill" title="${esc(`Showing ${f.vn || 'Version 1'} of ${f.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(f))}</span>` : '';
+    const has = [f && f.pic ? 'has a picture' : '', f && f.ed && f.ed.length ? 'has a drawing' : '', mk ? `marked ${andJoin(ms.map(x => x.name))}` : '', vers ? `showing ${f.vn || 'version 1'} of ${f.vers.length + 1}` : ''].filter(Boolean).join(', ');
     const about = open ? `The opening page sits in front of page 1, so the story opens on ${sideWord(B.opens)}. It isn't in the tracker yet. To make it real, add an extras page before the story there. Change which side the story opens on in Settings.` : e.t === 'extra' ? `${e.lab}: an extras page from the tracker.` : `${e.lab}: ${e.part === 'insert' ? 'one of the insert pages' : 'part of the cover'}.`;
-    return `<button class="tile fixed${open ? ' opening' : ''}${art ? ' hasart' : ''}${on ? ' sel' : ''}" style="--c:${c}" data-a="sel-fixed" data-k="${esc(key)}" aria-pressed="${!!on}" aria-label="${esc(`${e.lab}${art ? ', has a drawing' : ''}`)}" title="${esc(`${about}${art ? ' It has a drawing.' : ''} Tap to pick it, then Sketch & Edit to draw on it. Each layout keeps its own drawing here.`)}">${art}<span class="lab">${esc(e.lab)}</span></button>`;
+    return `<button class="tile fixed${open ? ' opening' : ''}${art ? ' hasart' : ''}${on ? ' sel' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}" style="--c:${c}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel-fixed" data-k="${esc(key)}" aria-pressed="${!!on}" aria-label="${esc(`${e.lab}${has ? ', ' + has : ''}`)}" title="${esc(`${about}${has ? ` It ${has.replace(/, ([^,]*)$/, ' and $1')}.` : ''} Tap to pick it and see what you can do with it in the bar at the bottom. Each layout keeps its own art here.`)}">${art}${sign ? `<span class="rcol">${sign}</span>` : ''}${vers}<span class="lab">${esc(e.lab)}</span></button>`;
   }
   if (e.t === 'ghost') {
     const on = sel && sel.kind === 'ghost' && sel.at === e.at;
@@ -2504,7 +2651,7 @@ function header() {
   const tools = B ? `<div class="tools">${pick}${layPick()}
       <button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo: takes back the last change you made to ${esc(B.ln || 'the board')} (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
-      <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
+      <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button>${pcalcHTML()}</div>` : ''}</span>
       <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="Flip through the issue one spread at a time, the way a reader turns the pages">${ICON.book}<span>Flip through</span></button>
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print pacing cards (3 by 5 inches, four to a sheet, with cut lines) or a contact sheet of the whole layout. You pick what shows on them, and it makes a PDF.">${ICON.print}<span>Print</span></button>
@@ -2721,6 +2868,35 @@ async function keepOldShots(it, olds, day) {
   return 1;
 }
 const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Sync with your other devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+/* ---- the sheet calculator under Add ---- */
+// The tracker's own math, so the two always agree: an 11 by 17 sheet folds into 4 pages, and the story and its extras
+// share the story paper.
+const sheetMath = n => { const sheets = Math.ceil(n / 4); return { sheets, fit: sheets * 4, add: sheets * 4 - n }; };
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+function pcalcSay(v) {
+  const n = Math.floor(+v);
+  if (!(n > 0)) return 'Each 11 × 17 sheet folds into 4 pages, so the story and its extras print in groups of 4.';
+  if (n > 400) return 'Try a number up to 400.';
+  const m = sheetMath(n);
+  if (m.add) return `${n} story ${plural(n, 'page')} ${n === 1 ? 'takes' : 'take'} ${m.sheets} ${plural(m.sheets, 'sheet')}, which leaves room for ${m.add} extras ${plural(m.add, 'page')}.`;
+  return `${n} story pages fill ${m.sheets} ${plural(m.sheets, 'sheet')} exactly, so there's no room for extras. One more story page would start a ${ordinal(m.sheets + 1)} sheet, with room for 3 extras.`;
+}
+function pcalcHTML() {
+  if (!I) return '';
+  const S = +I.pages || 0, E = (I.xp || []).length, m = sheetMath(S + E);
+  const now = S ? `In the tracker, Issue ${I.n} has ${S} story ${plural(S, 'page')}${E ? ` and ${E} extras ${plural(E, 'page')}` : ''}, on ${m.sheets} ${plural(m.sheets, 'sheet')}${m.add ? `, with ${m.add} ${plural(m.add, 'page')} that would print blank` : ''}.` : '';
+  return `<div class="pcalc" role="group" aria-label="Count the sheets"><label for="pcalc-in"><b>Count the sheets</b><small>Story pages</small></label><input id="pcalc-in" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="400" data-f="pcalc" value="${S || ''}" placeholder="0" title="Type a number of story pages to see how many 11 by 17 sheets they take and how many extras pages fit on the last sheet. It's the same math as the tracker's Print tab, and it doesn't change anything.">
+    <p class="fine pcsay" aria-live="polite">${esc(pcalcSay(S))}</p>${now ? `<p class="fine">${esc(now)}</p>` : ''}</div>`;
+}
+// On a phone the Add menu spans the screen under the Add button, so none of it runs off the edge.
+function fitAddMenu() {
+  const m = $('#hdr .addmenu'), b = $('#hdr [data-a="add-menu"]');
+  if (!m || !b || !(window.matchMedia && matchMedia('(max-width:560px)').matches)) return;
+  const r = b.getBoundingClientRect(), top = Math.round(r.bottom + 8);
+  Object.assign(m.style, { position: 'fixed', top: top + 'px', left: '8px', right: '8px', minWidth: '0', maxHeight: Math.max(160, innerHeight - top - 10) + 'px', overflowY: 'auto' });
+}
+function pcalcShow(el) { const s = el.closest('.pcalc') && el.closest('.pcalc').querySelector('.pcsay'); if (s) s.textContent = pcalcSay(el.value); }
+
 /* ---- notes that go both ways with the tracker ---- */
 // A note written here waits in this browser's storage, under a key the tracker looks at, so a tracker in this browser
 // takes it in. With a GitHub key it also goes next to the sends on GitHub, so a tracker anywhere else gets it too.
@@ -4093,17 +4269,37 @@ function linkRowsHTML(L, e) {
   }).join('');
   return linkRow + brokeRows;
 }
+// One kind of mark, with its own Sure or Maybe. With no mark of that kind yet, Sure or Maybe shows how the next one
+// goes on.
+function markGroupHTML(it, kind, label) {
+  const mayOf = k => (MARKS[it[MK_KEY[k][0]]] ? !!it[MK_KEY[k][1]] : k === 'page' ? markMayW : markMay);
+  const markBtn = (m, may) => { const on = it[MK_KEY[MARKS[m].kind][0]] === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b><small>${esc(markShort(m, may))}</small></span></button>`; };
+  const may = mayOf(kind), what = kind === 'page' ? 'the page itself' : 'where the page sits';
+  return `<div class="mkgroup ${kind}" role="group" aria-label="${label}"><div class="mkhead"><b title="${esc(kind === 'page' ? 'Marks for the page itself: what still needs doing inside it. A page can have one of these and one for where it sits.' : "Marks for where the page sits in the issue. A page can have one of these and one for the page itself. Only Perfect, for sure, keeps the page from moving.")}">${label}</b><div class="seg mini" role="radiogroup" aria-label="${esc(`How sure you are about ${what}`)}"><button role="radio" data-a="mark-may" data-k="${kind}" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="${esc(`Sure: the mark for ${what} is a decision. Its ring and sign are drawn in full color.`)}">Sure</button><button role="radio" data-a="mark-may" data-k="${kind}" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="${esc(`Maybe: you're not sure about ${what} yet. Its ring and sign are drawn fainter${kind === 'sit' ? ', and a maybe Perfect doesn\'t lock the page' : ''}.`)}">Maybe</button></div></div><div class="outkey">${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(m => markBtn(m, may)).join('')}</div></div>`;
+}
+// The bar for a cover, insert or extras page: its art and its marks, the way a story page has them. They stay where they
+// are, so there's no Layout tab and only the marks for the page itself.
+const FIXED_TABS = [['art', 'Art', 'pen', "This page's picture, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark what this page itself still needs, with a colored ring and a sign']];
+function fixedBarHTML(L) {
+  const e = L.slots.find(x => (x.t === 'wrap' || x.t === 'extra') && fixKey(x) === sel.key && shown(x));
+  if (!e) { sel = null; return ''; }
+  const key = sel.key, f = fixedArt(key) || { id: 'f:' + key, span: 1 }, name = fixedLabel(key), low = name.toLowerCase(), tab = barTab === 'outlines' ? 'outlines' : 'art';
+  const drew = !!(f.ed && f.ed.length), ms = marksOf(f), ring = ms[0] || null;
+  const kindWord = e.part === 'open' ? 'not in the tracker yet' : e.t === 'extra' ? 'extras page' : low;
+  const info = [e.side === 'l' ? 'Left-hand page' : 'Right-hand page', kindWord !== e.lab.toLowerCase() ? kindWord : '', f.pic ? 'has a picture' : '', drew ? 'has a drawing' : ''].filter(Boolean);
+  const tabs = FIXED_TABS.map(([id, nm, ic, tip]) => `<button role="tab" class="bartab${tab === id ? ' on' : ''}" data-a="bartab" data-v="${id}" aria-selected="${tab === id && !barFold}" title="${esc(tip)}">${ICON[ic]}<span class="tlong">${nm}</span>${id === 'outlines' && ring ? `<i class="tabdot${ring.may ? ' maybe' : ''}" style="--mk:${ring.mk.color}" title="${esc('Marked ' + andJoin(markNamesOf(f)))}"></i>` : ''}</button>`).join('');
+  const head = `<div class="barhead"><div><b>${esc(e.lab)}</b><small>${esc(info.join(' · '))}</small></div><button class="x fold" data-a="bar-fold" aria-expanded="${!barFold}" aria-label="${barFold ? 'Unfold the bar' : 'Fold the bar'}" title="${barFold ? 'Unfold the bar to see its buttons again' : 'Fold the bar down to its tabs, so you can see more of the board. The page stays picked.'}">${barFold ? ICON.unfold : ICON.fold}</button><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div><div class="bartabs" role="tablist" aria-label="What to change">${tabs}</div>`;
+  if (barFold) return `<div class="in folded">${head}</div>`;
+  if (tab === 'outlines') return `<div class="in">${head}<div class="barbody"><div class="fmarks">${markGroupHTML(f, 'page', MARK_KINDS[1][1])}<p class="fine">Covers, inserts and extras stay where they are, so they take only the marks for the page itself.</p></div></div></div>`;
+  const picBtns = f.pic ? `<button class="act" data-a="crop-open" title="${esc(`Choose which part of the picture shows on the ${low}`)}">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="${esc(`Put a different picture on the ${low}. The old one stays on this device.`)}">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="${esc(`Take the picture off the ${low}. The drawing stays, and Undo puts the picture back.`)}">${ICON.close}Take the picture off</button>`
+    : `<button class="act" data-a="pic-new" title="${esc(`Put a picture on the ${low}: a PDF, or a PNG or JPEG file. A PDF can fill the whole ${e.t === 'extra' ? 'set of extras' : e.part === 'insert' ? 'insert' : e.part === 'cover' ? 'cover' : 'page'} at once.`)}">${ICON.image}Add a picture</button>`;
+  return `<div class="in">${head}<div class="barbody">
+    <div class="bbtns"><div class="bset">${verPick(f, 'bar')}</div><div class="bset"><button class="act draw" data-a="draw" title="${esc(`Open the ${low} in Sketch & Edit to draw on it, add panels and words, or paste a piece copied from another page`)}">${ICON.pen}Sketch &amp; Edit</button>${drew ? `<button class="act" data-a="fixed-clear" title="${esc(`Take the drawing off the ${low}. The picture stays, and Undo puts the drawing back.`)}">${ICON.trash}Take the drawing off</button>` : ''}</div><div class="bset">${picBtns}</div></div>
+    <p class="fine barnote">${esc(artNote(f))} Covers, inserts and extras stay where they are, so they can't move or become spreads. ${B.lays.length ? 'Each layout keeps its own art on them.' : 'If you make more layouts, each one keeps its own art on them.'}</p></div></div>`;
+}
 function barHTML(L) {
   if (!sel) return '';
-  if (sel.kind === 'fixed') {
-    const e = L.slots.find(x => (x.t === 'wrap' || x.t === 'extra') && fixKey(x) === sel.key && shown(x));
-    if (!e) { sel = null; return ''; }
-    const f = fixedArt(sel.key), has = !!(f && ((f.ed && f.ed.length) || f.pic)), lab = e.lab.toLowerCase();
-    const info = [e.side === 'l' ? 'Left-hand page' : 'Right-hand page', e.part === 'open' ? 'not in the tracker yet' : e.t === 'extra' ? 'extras page' : e.part === 'insert' ? 'insert page' : 'cover', has ? 'has a drawing' : ''].filter(Boolean);
-    return `<div class="in"><div class="barhead"><div><b>${esc(e.lab)}</b><small>${esc(info.join(' · '))}</small></div><button class="x" data-a="desel" aria-label="Close" title="Close the bar. The page stops being picked.">${ICON.close}</button></div>
-      <div class="acts"><button class="act draw" data-a="draw" title="${esc(`Open the ${lab} in Sketch & Edit to draw on it, add panels and words, or paste a piece copied from another page. This layout keeps its own drawing here.`)}">${ICON.pen}Sketch &amp; Edit</button>${has ? `<button class="act" data-a="fixed-clear" title="${esc(`Take the drawing off the ${lab}. Undo puts it back.`)}">${ICON.trash}Take the drawing off</button>` : ''}</div>
-      <p class="fine bartip">Covers, inserts and extras stay where they are, so they can't move or become spreads. ${B.lays.length ? 'Each layout keeps its own drawing on them.' : 'If you make more layouts, each one keeps its own drawing on them.'}</p></div>`;
-  }
+  if (sel.kind === 'fixed') return fixedBarHTML(L);
   if (sel.kind === 'ghost') {
     const g = L.slots.find(e => e.t === 'ghost' && e.at === sel.at);
     if (!g) { sel = null; return ''; }
@@ -4144,13 +4340,7 @@ function barHTML(L) {
     <div class="bbtns"><div class="bset">${verPick(it, 'bar')}</div><div class="bset"><button class="act draw" data-a="draw" title="Open this page in Sketch &amp; Edit, to draw on it with a pencil, a finger or a mouse, white parts out, add panels and words, and move parts around">${ICON.pen}Sketch &amp; Edit</button></div><div class="bset">${it.pic || it.pic2 ? `<button class="act" data-a="crop-open" title="Choose which part of the picture shows on the page">${ICON.crop}Crop</button><button class="act" data-a="pic-new" title="Put a different picture on this page. The old one stays on this device.">${ICON.image}New picture</button><button class="act" data-a="pic-off" title="Take the picture off this page. The drawing stays, and Undo puts the picture back.">${ICON.close}Take the picture off</button>` : `<button class="act" data-a="pic-new" title="Put a picture on this page: a PDF from Clip Studio, or a PNG or JPEG file">${ICON.image}Add a picture</button>`}</div></div>
     <p class="fine barnote">${esc(artNote(it))}</p></div></div>`;
   if (barTab === 'outlines') {
-    // Each kind has its own Sure or Maybe. With no mark of that kind yet, it shows how the next one goes on.
-    const mayOf = kind => (MARKS[it[MK_KEY[kind][0]]] ? !!it[MK_KEY[kind][1]] : kind === 'page' ? markMayW : markMay);
-    const markBtn = (m, may) => { const on = it[MK_KEY[MARKS[m].kind][0]] === m, nm = markName(m, may), ds = markDesc(m, may); return `<button data-a="mark" data-v="${m}" data-m="${may ? 1 : 0}" class="${on ? 'on' : ''}${may ? ' maybe' : ''}" aria-pressed="${on}" style="--mk:${MARKS[m].color}" title="${esc(`${on ? 'Tap to take this mark off. ' : ''}${nm}: ${ds}`)}"><i>${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(nm)}</b><small>${esc(markShort(m, may))}</small></span></button>`; };
-    const group = (kind, label) => {
-      const may = mayOf(kind), what = kind === 'page' ? 'the page itself' : 'where the page sits';
-      return `<div class="mkgroup ${kind}" role="group" aria-label="${label}"><div class="mkhead"><b title="${esc(kind === 'page' ? 'Marks for the page itself: what still needs doing inside it. A page can have one of these and one for where it sits.' : "Marks for where the page sits in the issue. A page can have one of these and one for the page itself. Only Perfect, for sure, keeps the page from moving.")}">${label}</b><div class="seg mini" role="radiogroup" aria-label="${esc(`How sure you are about ${what}`)}"><button role="radio" data-a="mark-may" data-k="${kind}" data-v="0" class="${may ? '' : 'on'}" aria-checked="${!may}" title="${esc(`Sure: the mark for ${what} is a decision. Its ring and sign are drawn in full color.`)}">Sure</button><button role="radio" data-a="mark-may" data-k="${kind}" data-v="1" class="${may ? 'on' : ''}" aria-checked="${may}" title="${esc(`Maybe: you're not sure about ${what} yet. Its ring and sign are drawn fainter${kind === 'sit' ? ', and a maybe Perfect doesn\'t lock the page' : ''}.`)}">Maybe</button></div></div><div class="outkey">${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(m => markBtn(m, may)).join('')}</div></div>`;
-    };
+    const group = (kind, label) => markGroupHTML(it, kind, label);
     const want = it.want === 'l' || it.want === 'r' ? it.want : 'x';
     const sideSeg = it.span === 2 ? '<span class="fine">Spreads start on a left-hand page.</span>' : `<div class="seg" role="radiogroup" aria-label="Which side this page wants">${[['x', 'Either', 'Either side: this page can land on either side. No ! ever shows for it.'], ['l', 'Left', 'Left-hand page: this page wants a left-hand page, the first thing a reader sees after turning. Good for a reveal. A ! shows if it lands on a right-hand page.'], ['r', 'Right', 'Right-hand page: this page wants a right-hand page, the last thing a reader sees before turning. Good for a cliffhanger. A ! shows if it lands on a left-hand page.']].map(([v, n, t]) => `<button role="radio" data-a="want" data-v="${v}" class="${want === v ? 'on' : ''}" aria-checked="${want === v}" title="${esc(t)}">${n}</button>`).join('')}</div>`;
     const sideNow = `Which side this page wants. ${itemLabel(e)} is on ${sideWord(e.side)} now.${wantOf(it) && wantOf(it) !== e.side ? ' That is the other side from the one it wants, so it shows a !.' : ''} Left suits a reveal, since readers see it right after they turn. Right suits a cliffhanger, the last thing before the turn.`;
@@ -4203,7 +4393,11 @@ function applyZoom() {
   markRowEnds();
 }
 function render() {
+  const pcIn = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f === 'pcalc' ? document.activeElement.value : null;
   $('#hdr').innerHTML = header();
+  if (pcIn !== null) { const n = $('#hdr [data-f="pcalc"]'); if (n) { n.value = pcIn; pcalcShow(n); try { n.focus({ preventScroll: true }); } catch (e) {} } }
+  document.body.classList.toggle('addopen', !!ui.addMenu);
+  if (ui.addMenu) fitAddMenu();
   sendDotSoon();
   $('#main').innerHTML = body();
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
@@ -4275,6 +4469,9 @@ function applyLook() {
 }
 applyLook();
 const selItem = () => (sel && sel.kind === 'item' ? B.items.find(i => i.id === sel.id) || null : null);
+// The picked page's art: a story page, or a cover, insert or extras page (made when something needs to go on it).
+const selArt = make => (sel && sel.kind === 'fixed' ? (make ? fixedMake(sel.key) : fixedArt(sel.key)) : selItem());
+const selFixed = () => !!(sel && sel.kind === 'fixed');
 const selIndex = () => (sel && sel.kind === 'item' ? B.items.findIndex(i => i.id === sel.id) : -1);
 function addAt(k, msg) {
   const it = newItem(null);
@@ -4812,7 +5009,7 @@ const edItem = () => {
   return B.fixed[k] || (B.fixed[k] = { id: ed.id, span: 1 });
 };
 const edFixed = () => !!(ed.id && ed.id.startsWith('f:'));
-function dropEmptyFixed() { if (B && B.fixed) Object.keys(B.fixed).forEach(k => { const f = B.fixed[k]; if (!f || (!(f.ed && f.ed.length) && !f.pic)) delete B.fixed[k]; }); }
+function dropEmptyFixed() { if (B && B.fixed) Object.keys(B.fixed).forEach(k => { if (!fixedKeep(B.fixed[k])) delete B.fixed[k]; }); }
 const edW = it => (it && it.span === 2 ? PAGE_W * 2 : PAGE_W);
 const edSize = tool => SIZES[tool][ed.sizes[tool]];
 // The pages Sketch & Edit steps through: every page showing on the board, covers and extras included.
@@ -4937,7 +5134,7 @@ function edBuild() {
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>
-      <span class="edgap"></span>${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}${fixed ? '' : verPick(it, 'ed')}${wide ? spreadBtn : ''}
+      <span class="edgap"></span>${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}${verPick(it, 'ed')}${wide ? spreadBtn : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
@@ -5312,17 +5509,24 @@ function edAreaReady() {
   { const it = edItem(), a = ed.area; if (it && a && a.closed && !a.fronted) { a.fronted = true; edPickFront(it, edPickedIds(it)); } }
   const it = edItem(), a = ed.area;
   if (!it || !a || !a.closed || a.prep) return;
-  if (!(it.pic || it.pic2)) { a.prep = { state: 'none' }; return; }
-  const bb = edAreaBox(it, a), poly = a.p.slice();
-  if (bb.w < 4 || bb.h < 4) { a.prep = { state: 'none' }; return; }
-  const prep = a.prep = { state: 'busy', bb, poly };
+  const bb = edAreaBox(it, a), poly = a.p.slice(), lay = edLaySig();
+  if (bb.w < 4 || bb.h < 4) { a.prep = { state: 'none', lay }; return; }
+  // What a move cuts out: the picture, and the part inside the shape of anything it only partly covers, as long as it
+  // shows and isn't locked. Whatever sits wholly inside moves as itself, so it stays out of the piece. Locked or hidden
+  // marks the shape touches stay just as they are.
+  const list = it.ed || [], moving = new Set(list.filter(m => markFree(m) && edInside(m, poly)).map(m => m.id));
+  const near = list.filter(m => !moving.has(m.id) && edOverlaps(m, bb)), cut = near.filter(m => markFree(m)), keep = near.filter(m => !markFree(m));
+  const picIn = !!(it.pic || it.pic2) && !edLay.lock.has('pic') && !edLay.hide.has('pic');
+  if (!picIn && !cut.length) { a.prep = { state: 'none', lay }; return; }
+  const prep = a.prep = { state: 'busy', bb, poly, lay, cut: cut.map(m => m.id), keep: keep.map(m => m.id) };
   (async () => {
     const S = 1.6, c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(bb.w * S)); c.height = Math.max(1, Math.round(bb.h * S));
     const g = c.getContext('2d');
     g.scale(S, S); g.translate(-bb.x, -bb.y);
     g.beginPath(); g.moveTo(poly[0], poly[1]); for (let i = 2; i < poly.length; i += 2) g.lineTo(poly[i], poly[i + 1]); g.closePath(); g.clip();
-    await drawPageInto(g, it, true);
+    if (picIn) await drawPageInto(g, it, true);
+    for (const m of cut) await drawMark(g, m);
     const blob = await pngBlob(c), id = 'pc' + uid() + uid();
     prep.rec = { id, w: c.width, h: c.height, full: blob, thumb: blob, name: 'piece', page: 0, at: Date.now() };
     c.width = c.height = 0;
@@ -5330,6 +5534,10 @@ function edAreaReady() {
     if (prep.want) prep.want();
   })().catch(() => { prep.state = 'none'; });
 }
+// Which layers are hidden or locked, so a piece made before one changed gets made again.
+const edLaySig = () => `${[...edLay.hide].sort().join(',')}|${[...edLay.lock].sort().join(',')}`;
+// Whether a mark's box overlaps the shape's box, for finding what a move would cut through.
+function edOverlaps(m, bb) { const b = edBounds(m); return b.x < bb.x + bb.w && b.x + b.w > bb.x && b.y < bb.y + bb.h && b.y + b.h > bb.y; }
 function edLiftStart(it, a) {
   const area = ed.area;
   if (!area || !area.closed) return false;
@@ -5340,11 +5548,12 @@ function edLiftStart(it, a) {
     ids = list.filter(m => markFree(m) && edInside(m, area.p)).map(m => m.id);
     area.lift = { ids };
   }
-  const takePic = !area.lift.pic && area.prep && area.prep.state !== 'none' && !edLay.lock.has('pic') && !edLay.hide.has('pic') && !edLay.lock.has('white') && !edLay.lock.has('img');
-  // The picture's piece and its white cover have to show, or the move would look like a copy.
+  if (area.prep && !area.lift.pic && area.prep.lay !== edLaySig()) { area.prep = null; edAreaReady(); }
+  const takePic = !area.lift.pic && area.prep && area.prep.state !== 'none' && !edLay.lock.has('white') && !edLay.lock.has('img');
+  // The piece and its white cover have to show, or the move would look like a copy.
   if (takePic) { if (edLay.hide.has('white')) edCanAdd('white'); if (edLay.hide.has('img')) edCanAdd('img'); }
   if (!ids.length && !takePic) {
-    toast(area.prep && area.prep.state !== 'none' && (edLay.lock.has('pic') || edLay.hide.has('pic')) ? 'The picture is locked or hidden, and nothing else in the shape can move.' : "There's nothing in the shape that can move.");
+    toast((it.pic || it.pic2) && (edLay.lock.has('pic') || edLay.hide.has('pic')) ? 'The picture is locked or hidden, and nothing else in the shape can move.' : "There's nothing in the shape that can move.");
     return false;
   }
   edPushRaw(it, JSON.stringify(list));
@@ -5359,7 +5568,8 @@ function edLiftStart(it, a) {
   if (!area.lift.told && (edLay.lock.has('pic') || edLay.lock.has('white') || edLay.lock.has('img')) && area.prep && area.prep.state !== 'none') { area.lift.told = true; toast(edLay.lock.has('pic') ? 'The picture is locked, so it stays where it is.' : `${edLay.lock.has('white') ? 'Whiteout' : 'Pasted pieces'} is locked, so the picture stays where it is.`); }
   return true;
 }
-// The picture's piece goes in at the bottom of the drawing, right over a white cover, and joins what's moving.
+// The piece goes in right over a white cover, above everything it was cut from, and joins what's moving. Locked or
+// hidden marks the shape touched go above the white, so they stay just as they were, and what moves stays on top.
 function edLiftPic(it, area, a) {
   const prep = area.prep;
   if (!prep || prep.state !== 'ready' || !prep.rec || artById(it.id) !== it) return;
@@ -5369,10 +5579,8 @@ function edLiftPic(it, area, a) {
   const bb = prep.bb, rect = area.kind === 'rect';
   const made = normEdits([rect ? { t: 'wr', x: bb.x, y: bb.y, w: bb.w, h: bb.h } : { t: 'wpoly', p: prep.poly.map(v => Math.round(v * 10) / 10) }, { t: 'img', pic: prep.rec.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, r: 0 }]);
   if (made.length < 2) return;
-  const cover = made[0], piece = made[1], list = [cover].concat(it.ed || []);
-  const firstMoving = Math.min(...area.lift.ids.map(id => list.findIndex(m => m.id === id)).filter(i => i >= 0), list.length);
-  list.splice(firstMoving, 0, piece);
-  it.ed = list;
+  const cover = made[0], piece = made[1], list = it.ed || [], mov = new Set(area.lift.ids), kept = new Set(prep.keep || []);
+  it.ed = list.filter(m => !mov.has(m.id) && !kept.has(m.id)).concat([cover, piece], list.filter(m => kept.has(m.id) && !mov.has(m.id)), list.filter(m => mov.has(m.id)));
   area.lift.cover = cover.id;
   area.lift.ids.push(piece.id);
   a.orig.set(piece.id, JSON.parse(JSON.stringify(piece)));
@@ -6347,13 +6555,13 @@ const A = {
   'tray-forget': el => trayForget(el.dataset.k),
   // ---- marks, turns, looks ----
   'mark': el => {
-    const it = selItem(), v = el.dataset.v, may = el.dataset.m === '1';
-    if (!it || !MARKS[v]) return;
-    const [key, mkey] = MK_KEY[MARKS[v].kind], off = it[key] === v;
-    change(() => { if (off) { delete it[key]; delete it[mkey]; } else { it[key] = v; if (may) it[mkey] = true; else delete it[mkey]; } }, off ? 'Took the mark off' : `Marked ${markName(v, may)}${v === 'keep' && !may ? ". It can't move until you take the mark off." : ''}`);
+    const v = el.dataset.v, may = el.dataset.m === '1', cur = selArt(false);
+    if ((!cur && !selFixed()) || !MARKS[v] || (selFixed() && MARKS[v].kind !== 'page')) return;
+    const [key, mkey] = MK_KEY[MARKS[v].kind], off = !!cur && cur[key] === v;
+    change(() => { const it = selArt(true); if (off) { delete it[key]; delete it[mkey]; } else { it[key] = v; if (may) it[mkey] = true; else delete it[mkey]; } if (selFixed()) fixedTidy(sel.key); }, off ? 'Took the mark off' : `Marked ${markName(v, may)}${v === 'keep' && !may ? ". It can't move until you take the mark off." : ''}`);
   },
   'mark-may': el => {
-    const it = selItem(), may = el.dataset.v === '1', kind = el.dataset.k === 'page' ? 'page' : 'sit', [key, mkey] = MK_KEY[kind];
+    const it = selArt(false), may = el.dataset.v === '1', kind = el.dataset.k === 'page' ? 'page' : 'sit', [key, mkey] = MK_KEY[kind];
     if (kind === 'page') { markMayW = may; lsSet('thumbthumb-markmay-page', may ? '1' : '0'); } else { markMay = may; lsSet('thumbthumb-markmay', may ? '1' : '0'); }
     if (it && MARKS[it[key]] && !!it[mkey] !== may) change(() => { if (may) it[mkey] = true; else delete it[mkey]; }, `Marked ${markName(it[key], may)}${may ? ', as a maybe' : ''}`);
     else render();
@@ -6406,7 +6614,7 @@ const A = {
   // ---- the page editor ----
   'draw': () => { const it = selItem(); if (it) openEditor(it.id); else if (sel && sel.kind === 'fixed') openEditor('f:' + sel.key); },
   'sel-fixed': el => { const key = el.dataset.k; if (dblTap('f:' + key)) { sel = { kind: 'fixed', key }; openEditor('f:' + key); return; } sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
-  'fixed-clear': () => { if (!sel || sel.kind !== 'fixed' || !fixedArt(sel.key)) return; const key = sel.key; change(() => { delete B.fixed[key]; }, 'Took the drawing off. Undo puts it back.'); },
+  'fixed-clear': () => { const f = selFixed() ? fixedArt(sel.key) : null; if (!f || !(f.ed && f.ed.length)) return; const key = sel.key; change(() => { delete f.ed; fixedTidy(key); }, 'Took the drawing off. Undo puts it back.'); },
   'ed-done': () => closeEditor(),
   'ed-prev': () => edGo(-1),
   'ed-next': () => edGo(1),
@@ -6497,8 +6705,8 @@ const A = {
   'ed-dup': () => edDuplicate(),
   // ---- pictures ----
   'pics-add': () => { ui.addMenu = false; const k = selIndex(); startImport(k >= 0 ? k : 0, 'on'); },
-  'pic-new': () => { const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
-  'pic-off': () => { const it = selItem(); if (!it || !(it.pic || it.pic2)) return; change(() => { delete it.pic; delete it.pic2; delete it.crop; delete it.crop2; }, 'Took the picture off. Undo puts it back.'); },
+  'pic-new': () => { if (selFixed()) { startImport(null, 'fixed', sel.key); return; } const k = selIndex(); if (k >= 0) startImport(k, 'on'); },
+  'pic-off': () => { const it = selArt(false); if (!it || !(it.pic || it.pic2)) return; change(() => { delete it.pic; delete it.pic2; delete it.crop; delete it.crop2; if (selFixed()) fixedTidy(sel.key); }, 'Took the picture off. Undo puts it back.'); },
   'imp-pick': () => { const f = $('#picfile'); f.value = ''; f.click(); },
   'imp-close': () => { if (imp.busy) { imp.stop = true; return; } closeImp(); },
   'imp-stop': () => { imp.stop = true; },
@@ -6552,6 +6760,7 @@ document.addEventListener('input', e => {
   if (el.dataset && el.dataset.f === 'cmp-size') { setCmpSize(+el.value / 100, true); return; }
   if (el.dataset && el.dataset.f === 'ed-words' && ed.words) { edWordsTake(el); return; }
   if (el.dataset && el.dataset.f === 'tnote') { noteEdit(el.dataset.p, el.value); return; }
+  if (el.dataset && el.dataset.f === 'pcalc') { pcalcShow(el); return; }
   if (el.dataset && (el.dataset.f === 'guide-safe' || el.dataset.f === 'guide-bleed') && B) {
     const v = parseFloat(el.value), k = el.dataset.f === 'guide-safe' ? 'safe' : 'bleed';
     if (!isFinite(v) || v < 0 || v > (k === 'safe' ? 2 : 1)) return;
@@ -6578,11 +6787,12 @@ document.addEventListener('change', e => {
   if (el.id === 'openfile') { const f = el.files && el.files[0]; if (f) fileOpen(f); return; }
   if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
   if (el.dataset && el.dataset.f === 'cmp-size') { if (ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick(); return; }
-  if (el.name === 'impmode') { imp.mode = el.value; const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
+  if (el.name === 'impmode') { imp.mode = el.value; if (el.value === 'fixed') { const sl = $('#imp select[data-f="imp-fixed"]'); if (sl) imp.key = sl.value; renderImp(); return; } const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
+  if (el.dataset && el.dataset.f === 'imp-fixed') { imp.mode = 'fixed'; imp.key = el.value; renderImp(); return; }
   if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
   if (el.dataset && el.dataset.f === 'ver-pick') {
-    const inEd = !!el.dataset.ed, it = inEd ? edItem() : selItem(), v = el.value;
+    const inEd = !!el.dataset.ed, it = inEd ? edItem() : selArt(true), v = el.value;
     if (!it) return;
     if (v === '__more') { el.value = 'cur'; openPick('ver', inEd); return; }
     if (v !== 'cur' && !verAction(it, 'v:' + v, inEd)) { el.value = 'cur'; render(); }
@@ -6594,7 +6804,7 @@ document.addEventListener('change', e => {
     return;
   }
   if (el.dataset && el.dataset.f === 'ver') {
-    const inEd = !!el.closest('#ed'), it = inEd ? edItem() : selItem(), v = el.value;
+    const inEd = !!el.closest('#ed'), it = inEd ? edItem() : selArt(true), v = el.value;
     if (!it || v === 'cur') return;
     if (!verAction(it, v, inEd)) { el.value = 'cur'; render(); if (inEd) edBuild(); }
   }
@@ -6809,7 +7019,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), get fixed() { return B && B.fixed; }, pieces: (key, srcs) => impPieces(key, srcs), sets: () => fixedSets(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
