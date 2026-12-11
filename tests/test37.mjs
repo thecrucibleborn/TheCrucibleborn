@@ -203,7 +203,7 @@ async function addPictures(page, files) {
   const after = await marks();
   ok('dragging inside a picked box moves the marks in it together', inBox.length === 2 && inBox.every(id => { const a = before.find(x => x.id === id), z = after.find(x => x.id === id); return Math.abs(z.p[0] - a.p[0] - 100) < 2 && Math.abs(z.p[1] - a.p[1] - 100) < 2; }));
   const piece = after.find(m => m.t === 'img');
-  ok('the picture in the box comes along as a piece in front, with white left behind at the back', after[0].t === 'wr' && piece && after.indexOf(piece) > 0 && Math.abs(piece.x - 250) < 2, after.map(m => m.t));
+  ok('the picture in the box comes along as a piece, over the white it leaves behind and under what moves', piece && after[after.indexOf(piece) - 1].t === 'wr' && inBox.every(id => after.findIndex(x => x.id === id) > after.indexOf(piece)) && Math.abs(piece.x - 250) < 2, after.map(m => m.t));
   await page.keyboard.press('Control+z'); await W(page, 300);
   ok('one undo puts it all back', JSON.stringify((await marks()).map(x => x.id)) === JSON.stringify(before.map(x => x.id)));
   await page.keyboard.press('Escape'); await W(page);
@@ -229,7 +229,7 @@ async function addPictures(page, files) {
   await click(page, '#board .tile.fixed[data-k="w:fc"]'); await W(page);
   ok('the cover can be picked', (await page.locator('#bar .barhead b').textContent()) === 'Cover');
   await click(page, '#bar [data-a="draw"]'); await W(page, 500);
-  ok('Sketch & Edit opens on the cover, with no versions and no spreads', (await page.locator('#ed .edtitle').textContent()).trim() === 'Cover' && await page.locator('#ed .verpick').count() === 0 && await page.locator('#ed [data-a="ed-spread"]').isDisabled());
+  ok('Sketch & Edit opens on the cover, with versions now but no spreads', (await page.locator('#ed .edtitle').textContent()).trim() === 'Cover' && await page.locator('#ed .verpick').count() === 1 && await page.locator('#ed [data-a="ed-spread"]').isDisabled());
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
   await drag([[200, 400], [800, 500]]);
   await page.keyboard.press('PageDown'); await W(page, 400);

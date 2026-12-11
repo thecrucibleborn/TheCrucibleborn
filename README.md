@@ -872,6 +872,49 @@ as:
     writes the file back. The tracker's data shape didn't change.
   - `test57.mjs` covers this part: both apps in one browser, a phone, and each
     app on its own Home Screen through GitHub.
+- Phase 6, part A (the sheet calculator): the Add menu ends with Count the
+  sheets. A story page count gives the 11 by 17 sheets it takes and the extras
+  pages that fit on the last one (`pcalcSay`), with the tracker's own math
+  (`sheetMath` matches the tracker's `pmath`). Full sheets say what one more
+  story page would make room for. A line under it names what the tracker has
+  now. On a phone the menu spans the screen under Add (`fitAddMenu`), and the
+  header sits above the zoom slider while it's open. `test58.mjs`.
+- Phase 6, part B (covers, inserts and extras work like story pages):
+  - A fixed page's art in `B.fixed[key]` keeps a picture and crop, its
+    drawing, versions (`vers`, `vn`) and a page-itself mark (`wk`, `wmay`).
+    `normFixed` and `fixedKeep` keep any of those; `fixedTidy` drops one that
+    has nothing left. `selArt(make)` is the picked page's art, story or fixed,
+    and `fixedMake` creates a fixed one when something goes on it.
+  - `fixedBarHTML` gives a fixed page Art and Marks tabs. Art has the version
+    dropdown, Sketch & Edit, Crop, New picture, Take the picture off or Add a
+    picture, and Take the drawing off. Marks offers only the page-itself kind
+    (`markGroupHTML`, shared with story pages), since a fixed page can't move.
+  - Fixed tiles show the mark's ring and signs and the version pill. Sketch &
+    Edit shows a fixed page's versions. The version panel (`pickItem`), the
+    crop box (`cropTarget`) and the mark actions all take fixed pages.
+  - Add pictures has a third choice, the cover, insert or extras
+    (`impFixedRow`). Each set fills by itself from the chosen page
+    (`fixedSets`): the cover goes front, inside front, inside back, back, and
+    the insert's four pages go title, insert 2, letter, insert 4, so pages 1
+    and 2 land before the story and 3 and 4 after it. A wide page becomes its
+    two halves (`impFixedPage`, ids `-l` and `-r`), and a PDF of exactly two
+    wide pages going on a whole cover or insert is read as one folded sheet:
+    outside holds pages 4 and 1, inside holds 2 and 3 (`impPieces`,
+    `placeFixed`). The dialog lists where each picture goes before you add
+    them, and says when some won't fit.
+  - `test59.mjs` covers this part, with its own PDFs. Test 37 expects versions
+    in Sketch & Edit on the cover now, and test 34 counts four tabs.
+- Phase 6, part C (a selection moves what you see): when a shape closes,
+  `edAreaReady` makes the piece from the picture plus every visible, unlocked
+  mark the shape only partly covers (`edOverlaps`), so a pasted piece can be
+  cut up. Marks wholly inside still move as themselves. On the move,
+  `edLiftPic` puts the white cover and the piece above everything they were
+  cut from, then any locked or hidden marks the shape touched, then what
+  moves, so locked marks stay whole. A piece made before a layer was hidden or
+  locked gets made again when the drag starts (`edLaySig`). Copy, Cut and
+  Duplicate already drew what you see (`drawPageInto` with 'seen').
+  `test60.mjs`, and test 37 expects the white and the piece just under what
+  moves.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -926,10 +969,16 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   layers, Clear for each layer, a white background, gray for what hangs off the
   page, and guides), and phase 5 (one header row with a dropdown for versions,
   a clean Flip through, a double tap to open Sketch & Edit, the Key beside the
-  board in three rows, two kinds of marks, and the Tracker & Notes tab). She
-  asked for a break after each phase, so wait for her go-ahead before phase 6.
-  Her December 10 notes on the Home Screen apps, the icons, a dropdown for the
-  fonts and font names in capitals went into phase 9. Each audit round is a
+  board in three rows, two kinds of marks, and the Tracker & Notes tab), and
+  phase 6 (a sheet calculator under Add, covers, inserts and extras that work
+  like story pages, and a selection that cuts up pasted pieces). She asked for
+  a break after each phase, so wait for her go-ahead before phase 7. Her
+  December 10 notes on the Home Screen apps, the icons, a dropdown for the
+  fonts and font names in capitals went into phase 9, and so did her December
+  11 notes (rows 70 to 77: opacity and size sliders, colors for words and
+  panels, the keys inside Sketch & Edit, pressing a tool's key again to switch
+  its kind, clearer key explanations, Settings in groups that fold, and red
+  graph paper by default in both apps, with three styles each to pick from). Each audit round is a
   table in her Claude doc "ThumbThumb audit and cleanup plan"
   (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A), newest round on top,
   where she answers Yes, No or Later per row. "Send this order" is the remedy
