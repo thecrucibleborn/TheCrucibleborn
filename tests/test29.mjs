@@ -126,7 +126,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   const heads = () => page.locator('.setup-head').allTextContents();
   ok('a device with no GitHub key gets This device first', JSON.stringify(await heads()) === JSON.stringify(['This device', 'This comic', 'All your comics']), await heads());
   const secs = await page.evaluate(() => [...document.querySelectorAll('#main > .sec, #main > .setup-head')].map(e => e.dataset.sec || e.textContent.trim()));
-  ok('each group holds the right sections', JSON.stringify(secs) === JSON.stringify(['This device', 's-sync', 's-look', 'This comic', 's-project', 's-stages', 's-tpl', 's-ptypes', 's-check', 'All your comics', 's-features', 's-buddy', 's-backup', 's-reset']), secs);
+  ok('each group holds the right sections', JSON.stringify(secs) === JSON.stringify(['This device', 's-sync', 's-look', 's-home', 'This comic', 's-project', 's-stages', 's-tpl', 's-ptypes', 's-check', 'All your comics', 's-features', 's-buddy', 's-backup', 's-reset']), secs);
   await ctx.close();
 }
 {

@@ -148,7 +148,7 @@ let fileJSON = null;
   await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 500);
   const side = await page.locator('#ed .edside').first().boundingBox(), st = await page.locator('#edstage').boundingBox(), right = await page.locator('#ed .edright').boundingBox();
-  ok('the tools stand on the left on an iPad, with Pick and move, Layers and Page on the right', side.x === 0 && side.width > 170 && side.width < 210 && side.height > 900 && st.x >= side.width - 2 && right && right.x >= st.x + st.width - 2 && right.x + right.width <= 835, { side, st, right });
+  ok('the tools stand on the left on an iPad, with Pick and move, Layers and Page on the right', side.x === 0 && side.width >= 140 && side.width < 210 && side.height > 900 && st.x >= side.width - 2 && right && right.x >= st.x + st.width - 2 && right.x + right.width <= 835, { side, st, right });
   ok('in color-coded groups of two columns, with Page on the right', await page.locator('#ed .edside .edgroup').count() === 4 && await page.locator('#ed .edright .edbox').last().getAttribute('aria-label') === 'Layers' && await page.locator('#ed .edtop [data-a="ed-spread"]').count() === 1 && await page.evaluate(() => getComputedStyle(document.querySelector('#ed .edside .edgtools')).display) === 'grid');
   ok('with Box select and Point lasso among them', await page.locator('#ed .edtool[data-v="sel"]').count() === 1 && await page.locator('#ed .edtool[data-v="lasso"]').count() === 1);
   ok('the versions button sits in the top bar', await page.locator('#ed .edtop .verpick').isVisible());

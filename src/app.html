@@ -477,6 +477,7 @@ a.crumb:active{transform:translate(1px,1px)}
 .syncdot.error,.syncdot.conflict{background:#ff9b9b}
 .syncdot.off{background:var(--lilac)}
 .steps{margin:10px 0 0;padding-left:22px;font-size:14.5px;line-height:1.45}
+.homeh{margin:14px 0 0;font-size:15px}
 .steps li{margin-bottom:6px}
 .setup-head{display:flex;align-items:center;gap:10px;margin:28px 4px 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 .setup-note{margin:-4px 4px 14px}
@@ -2678,9 +2679,21 @@ function viewSettings() {
       <p class="fine" style="margin-top:0">Clears every project${sync.token ? ', here and on GitHub' : ' on this device'}.</p>
       <div class="btnrow"><button class="btn warn" data-a="reset">Erase all progress</button></div>`, { open: false, cls: 'danger' })}`;
   const device = `<div class="setup-head"><span>This device</span></div>
-    ${syncCard()}${lookCard()}`;
+    ${syncCard()}${lookCard()}${homeCard()}`;
   return `${banner()}${sync.token ? comic + every + device : device + comic + every}
     <p class="foot">Progress tracker</p>`;
+}
+// How to put each app on the Home Screen, and how to add one again when its icon changes.
+function homeCard() {
+  const add = (name, where) => `<li>Open <b>${where}</b> in Safari.</li><li>Tap the Share button, the square with the arrow pointing up.</li><li>Tap Add to Home Screen, check that the name says ${name}, and tap Add.</li>`;
+  return sec('s-home', ICON.star, 'Home Screen apps', `<p class="fine" style="margin-top:0">The tracker and ThumbThumb are two apps on your Home Screen. One can't open the other, so their buttons for each other tell you to switch apps from the Dock or the Home Screen.</p>
+    <h4 class="homeh">Add the tracker</h4><ol class="steps">${add('Tracker', 'thecrucibleborn.com/progress')}</ol>
+    <h4 class="homeh">Add ThumbThumb</h4><ol class="steps">${add('ThumbThumb', 'thecrucibleborn.com/thumbthumb')}</ol>
+    <h4 class="homeh">When an app gets a new icon</h4>
+    <p class="fine" style="margin-top:0">The Home Screen keeps the old icon until you delete the app and add it again. Deleting it also clears what that app kept on this device, so do these first.</p>
+    <ol class="steps"><li>Check that Sync says everything is saved, so your progress is on GitHub.</li><li>Copy your GitHub key from where you keep it. You'll paste it again.</li><li>Touch and hold the app's icon, tap Remove App, then Delete App.</li><li>Add it again with the steps above, open it, and paste your GitHub key under Sync. Your progress comes back from GitHub.</li></ol>
+    <p class="fine">ThumbThumb's pictures stay only on the device that brought them in, so before you delete ThumbThumb, turn on its sync or download its project file with the pictures in it.</p>
+    ${iconNew() ? '<div class="btnrow"><button class="btn small" data-a="icon-seen">I added it again</button></div>' : ''}`, { open: iconNew(), badge: iconNew() ? 'New icon' : '' });
 }
 // Colors and background for the tracker on this device. Each background shows in the picked colors.
 function lookCard() {
@@ -3642,6 +3655,21 @@ function ttNotesLocal() {
 }
 let ttRemoteAt = 0;
 const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+// One Home Screen app can't open another, so from the tracker's Home Screen app a link to ThumbThumb says how to switch.
+const SWITCH_TT = 'ThumbThumb is its own app on your Home Screen. To go there, swipe up from the bottom edge to show the Dock and tap ThumbThumb, or open it from the Home Screen.';
+document.addEventListener('click', e => {
+  if (!isHomeApp()) return;
+  const a = e.target.closest && e.target.closest('a[href^="../thumbthumb/"]');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation(); toast(SWITCH_TT);
+}, true);
+// The Home Screen icon changes now and then. A Home Screen app keeps its old icon until it's added again, so the
+// tracker's Home Screen app says so once for each new icon. Raise ICON_V when the icon changes.
+const ICON_V = 2, ICON_SEEN = KEY + '-iconseen';
+// A device with nothing saved yet was just set up, so its icon is already the newest one.
+if (!hadLocal && !lsGet(ICON_SEEN)) lsSet(ICON_SEEN, String(ICON_V));
+const iconNew = () => isHomeApp() && (+lsGet(ICON_SEEN) || 1) < ICON_V;
+if (iconNew()) setTimeout(() => toast('This update gave the tracker a new icon. Settings, under Home Screen apps, shows how to put it on your Home Screen.'), 1800);
 async function ttRemote() {
   if (!sync.token || sync.viewOnly || sync.status === 'conflict' || (ui.tt && ui.tt.step !== 'done') || Date.now() - ttRemoteAt < 20000) return;
   ttRemoteAt = Date.now();
@@ -4898,6 +4926,7 @@ const A = {
     commit();
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
+  'icon-seen': () => { lsSet(ICON_SEEN, String(ICON_V)); render(); toast('Thanks. The new icon note is gone.'); },
   'look-c': el => { const v = el.dataset.v; if (!LOOKS.some(l => l[0] === v)) return; look.c = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
   'look-p': el => { const v = el.dataset.v; if (!PATS.some(x => x[0] === v)) return; look.p = v; lsSet(LOOK_KEY, JSON.stringify(look)); applyLook(); render(); },
   'extra': el => openSheet({ type: 'extra', i: +el.dataset.i, x: el.dataset.x }),
@@ -5770,7 +5799,8 @@ const TIP_SEC = {
   's-backup': 'Backup: save everything to a file, or load a file you saved.',
   's-reset': 'Start over: erase all progress in the tracker.',
   's-look': 'Colors and background: how the tracker looks on this device.',
-  's-sync': 'Sync: connect this device to GitHub, so your progress saves there and reaches your other devices.'
+  's-sync': 'Sync: connect this device to GitHub, so your progress saves there and reaches your other devices.',
+  's-home': 'Home Screen apps: how to add the tracker and ThumbThumb to the Home Screen, and how to add one again when it gets a new icon.'
 };
 const TIP_SYNC = {
   view: "This is a view-only copy of the tracker, so nothing here can change. Tap to see what that means and how to connect your own device.",

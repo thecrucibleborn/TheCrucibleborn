@@ -88,11 +88,12 @@ for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
 }
 // A star by its middle, size and turn, for the icons.
 const starAt = (cx, cy, R, fill, rot, w) => `<polygon points="${starPts(cx, cy, R, R * .48)}" fill="${fill}" ${sw(w)} transform="rotate(${rot} ${cx} ${cy})"/>`;
-// The tracker: the pink balloon in the middle of blue, with two yellow stars on the right.
+// The tracker: the pink balloon in the middle of blue, with three yellow stars: top left, top right and bottom right.
+// ThumbThumb's three zigzag down its sides instead, so the two icons never look like mirror images.
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#8fd6ff"/>${dots}
 <g transform="translate(66 74) scale(7.9)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.2)}/>${face(24, 19.5, 1)}</g>
-${starAt(432, 92, 44, '#ffe55c', 14, 13)}${starAt(442, 412, 30, '#ffe55c', -12, 12)}
+${starAt(82, 68, 28, '#ffe55c', 22, 11)}${starAt(432, 92, 44, '#ffe55c', 14, 13)}${starAt(442, 412, 30, '#ffe55c', -12, 12)}
 </svg>`;
 fs.writeFileSync(path.join(root, 'icon.svg'), iconSvg);
 const buf = Buffer.from(iconSvg);

@@ -160,7 +160,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   const nk = await context({ tracker: true, standalone: true });
   const n = await open(nk, 'thumbthumb/#/p/crucibleborn/i/1');
   await pick(n, 1); await notesTab(n);
-  ok('a Home Screen ThumbThumb with no GitHub key says its notes need one', (await say(n)) === "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Sync with your other devices.");
+  ok('a Home Screen ThumbThumb with no GitHub key says its notes need one', (await say(n)) === "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Syncing your devices.");
   await nk.close();
 
   const hc = await context({ gh: true, key: true, standalone: true });

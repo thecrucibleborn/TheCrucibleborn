@@ -1051,6 +1051,17 @@ span.linkchain{cursor:default}
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* The iPad held upright: slimmer columns in Sketch & Edit, with the tools one to a row, so the page gets more room. */
+@media (min-width:700px) and (max-width:1000px) and (orientation:portrait){
+  .edside{width:150px;padding-left:8px;padding-right:8px}
+  .edside .edgtools{grid-template-columns:1fr;gap:5px}
+  .edside .edtool{flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 8px;text-align:left}
+  .edside .edtool svg{flex:none}
+  .edright{width:214px}
+  .edundo{margin:-12px -8px 0;padding:12px 8px 4px;gap:5px}
+  .edundo .tbtn{gap:3px;padding:7px 3px;font-size:13px}
+  .edundo .tbtn svg{width:17px;height:17px}
+}
 </style>
 </head>
 <body>
@@ -2777,7 +2788,7 @@ function header() {
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print the layout four ways: a contact sheet of the whole layout, pacing cards to cut out and shuffle, wall pages with one page on each sheet, or a dummy to fold and staple into the issue. You pick what shows on them, and it makes a PDF named with the date, the comic, the issue and what it is.">${ICON.print}<span>Print</span></button>
     </div>` : '';
-  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${tools}${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="${isHomeApp() ? 'Look at this issue in the progress tracker, in a view-only window. To change things there, open the tracker app from your Home Screen.' : 'Go back to this issue in the progress tracker'}">${ICON.back}Tracker</a></div>`;
+  return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${tools}${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink" href="${trackerHref()}" title="${isHomeApp() ? 'The tracker is its own app on your Home Screen. Tap here to see how to switch to it.' : 'Go back to this issue in the progress tracker'}">${ICON.back}Tracker</a></div>`;
 }
 /* ================= sending to the tracker =================
    Send puts this layout into the tracker: its page order (new pages, and pages off the board kept with a Cut flag or
@@ -2910,7 +2921,7 @@ function renderSend() {
   const flagRows = sendFlags(pl, S), flagN = flagRows.length;
   const shotRows = sendShots(pl, on);
   const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
-  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Sync with your other devices." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
+  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
   el.innerHTML = `${head}<div class="overbody sendbody">
     <p class="fine" style="margin-top:0">${isHomeApp() ? `Sends ${esc(lay)} to Issue ${I.n} in the tracker through GitHub. The tracker takes it in the next time you open it, saves a checkpoint first, and Undo there takes the whole send back.` : `Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.`}</p>
     ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
@@ -2988,7 +2999,7 @@ async function keepOldShots(it, olds, day) {
   if (!it.vn) it.vn = 'Version 1';
   return 1;
 }
-const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Sync with your other devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
+const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Syncing your devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
 /* ---- the sheet calculator under Add ---- */
 // The tracker's own math, so the two always agree: an 11 by 17 sheet folds into 4 pages, and the story and its extras
 // share the story paper.
@@ -3135,7 +3146,7 @@ async function notesCheck() {
 }
 function noteSay(id) {
   const pend = notePending(id), key = noteKey();
-  if (isHomeApp() && !key) return "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Sync with your other devices.";
+  if (isHomeApp() && !key) return "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Syncing your devices.";
   if (!pend) return 'Same as in the tracker. What you write here goes there too.';
   if ((pend.took && pend.took === pend.at) || (pend.gone && pend.sent === pend.at)) return 'The tracker took it in.';
   const x = byId.get(id), cur = x ? String(x.p.note || '') : '', t = String(pend.text || '');
@@ -3267,6 +3278,15 @@ function deviceKind() {
   return /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android device' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows computer' : 'computer';
 }
 const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+// One Home Screen app can't open another, so from ThumbThumb's Home Screen app a link to the tracker says how to switch.
+const SWITCH_TR = 'The tracker is its own app on your Home Screen. To go there, swipe up from the bottom edge to show the Dock and tap the tracker, or open it from the Home Screen.';
+function goTracker(href) { if (isHomeApp()) toast(SWITCH_TR); else location.href = href; }
+document.addEventListener('click', e => {
+  if (!isHomeApp()) return;
+  const a = e.target.closest && e.target.closest('a[href^="../progress/"]');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation(); toast(SWITCH_TR);
+}, true);
 function browserName() {
   const ua = navigator.userAgent || '';
   return /EdgiOS|Edg\//.test(ua) ? 'Edge' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'A browser';
@@ -4486,7 +4506,7 @@ function keyHTML() {
       <p class="fine" style="margin-top:10px">Tap a page to pick it, then drag it somewhere else or use the bar that comes up. Tap it twice quickly to open it in Sketch &amp; Edit. With a finger or the pencil, hold a page for a moment before you drag. Pinch with two fingers, or use the size control on the right, to make the pages bigger or smaller.</p></section>
       <section class="keyrow keykeys" aria-label="Keyboard keys"><h3>Keyboard keys</h3>
         <div><h4>In Sketch &amp; Edit</h4><ul class="kkeys">${ED_KEYS.map(([id, name]) => `<li title="${esc(keySay(id))}"><span>${esc(name)}</span><b>${esc(keysAll(id) || 'No key')}</b></li>`).join('')}</ul>
-          <p class="fine">Hold Space to move around the page with any tool. Escape lets go of what's picked, and closes Sketch &amp; Edit when nothing is. Change these keys in Settings, under Keys in Sketch &amp; Edit.</p></div>
+          <p class="fine">Hold Space to move around the page with any tool. Escape lets go of what's picked, and closes Sketch &amp; Edit when nothing is. Change these keys in Settings, under Keyboard keys.</p></div>
         <div><h4>On the board</h4><ul class="kkeys">${BOARD_KEYS.map(([name, ks]) => `<li><span>${esc(name)}</span><b>${esc(ks.map(keyName).join(' or '))}</b></li>`).join('')}</ul></div>
       </section>
     </div>`;
@@ -5548,7 +5568,7 @@ function edBuild() {
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn : ''}
-      <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keys in Sketch &amp; Edit.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
+      <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keyboard keys.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
     </div>
@@ -5767,7 +5787,7 @@ function edKeysSheetHTML() {
   const groups = ED_KEY_GROUPS.map(([g, ids]) => `<section><h4>${esc(g)}</h4><ul>${ids.map(id => { const k = ED_KEYS.find(x => x[0] === id); return k ? li(k[1], keysAll(id), keySay(id)) : ''; }).join('')}${g === 'Tools' ? li('Move around', 'Hold Space', 'Hold Space and drag to move around the page with any tool.') : g === 'Changes' ? li('Let go', 'Escape', "Let go of what's picked. With nothing picked, Escape closes Sketch & Edit.") + li('Close the lasso', 'Enter', 'Finish a point lasso shape without tapping its first point.') : ''}</ul></section>`).join('');
   return `<div class="edsheetin wide" role="dialog" aria-label="Keys in Sketch &amp; Edit"><div class="kshead"><b>Keys in Sketch &amp; Edit</b><button class="x" data-a="ed-sheet-close" aria-label="Close the keys" title="Close the list of keys and go back to the page (Escape)">${ICON.close}</button></div>
     <div class="kgrid">${groups}</div>
-    <p class="fine">These are this device's keys. Change them in Settings, under Keys in Sketch &amp; Edit.</p></div>`;
+    <p class="fine">These are this device's keys. Change them in Settings, under Keyboard keys.</p></div>`;
 }
 // A slider moves its value as you slide. A picked piece or picked words change on the page as you go, with one undo
 // step for the whole slide, and everything saves when you let go.
@@ -7215,12 +7235,12 @@ document.addEventListener('click', e => {
   if (ui.addMenu && !(e.target.closest && e.target.closest('.addwrap'))) { ui.addMenu = false; render(); }
   // The percent on a picked page opens it in the tracker. On a page that isn't picked yet, the tap picks the page.
   const pg = e.target.closest && e.target.closest('.tile .pctg[data-go]');
-  if (pg) { const t = pg.closest('.tile'); if (t && t.classList.contains('sel')) { e.preventDefault(); e.stopPropagation(); location.href = pg.dataset.go; return; } }
+  if (pg) { const t = pg.closest('.tile'); if (t && t.classList.contains('sel')) { e.preventDefault(); e.stopPropagation(); goTracker(pg.dataset.go); return; } }
   // In Flip through, the stage bar opens the page in the tracker.
   const go = e.target.closest && e.target.closest('.tile .pbar[data-go]');
   if (go) {
     const t = go.closest('.tile'), hover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
-    if (hover || (t && t.classList.contains('sel'))) { e.preventDefault(); e.stopPropagation(); location.href = go.dataset.go; return; }
+    if (hover || (t && t.classList.contains('sel'))) { e.preventDefault(); e.stopPropagation(); goTracker(go.dataset.go); return; }
   }
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;

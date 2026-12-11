@@ -979,6 +979,21 @@ as:
   old first background (diagonal lines, or hearts and stars) moves to red
   graph paper once (`lv: 2` in the saved look). The tracker's previews halve
   each layer's size (`half` handles comma lists). `test66.mjs`.
+- Phase 9, part F (Home Screen and the upright iPad): one Home Screen app
+  can't open the other, so when an app runs from the Home Screen
+  (`isHomeApp`), its links to the other app show a note on switching from the
+  Dock instead of opening it in a cramped browser view (`SWITCH_TR` and
+  `goTracker` in ThumbThumb, `SWITCH_TT` in the tracker, both as click
+  listeners that run first). In a browser tab the links work as before. The
+  tracker's Settings have a Home Screen apps card under This device with
+  steps for adding each app, and for adding one again after a new icon, with
+  what to save first. The tracker's icon got a third star. `ICON_V` says which
+  icon is current: a Home Screen app that still has the old one says so once
+  and opens the card with a New icon badge until "I added it again" is tapped
+  (`-iconseen`). A device with nothing saved yet counts as having the new
+  icon. ThumbThumb's texts that point to Settings name the new group names.
+  On an upright iPad, Sketch & Edit's side columns are slimmer (150px tools in
+  one column, 214px on the right), so the page gets more room. `test67.mjs`.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
