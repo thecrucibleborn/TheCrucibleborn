@@ -86,15 +86,18 @@ async function drag(page, a, b, steps = 8) {
   ok('text boxes and balloons keep their words', words.length === 2 && words[0].v === 'Hymni wakes up' && words[0].b === 0 && words[1].v === 'Hello?' && words[1].b === 1);
   ok('a tap makes a balloon of a usual size', words[1].w === 320 && words[1].h === 200);
   ok('the words show on the page', (await page.locator('#ed .edink text tspan').allTextContents()).join(' ').includes('Hymni wakes up'));
-  // the eraser only takes strokes
+  // the eraser takes strokes, and since round six panel lines and borders too
   const before = (await marks(page)).length;
   await page.keyboard.press('e'); await drag(page, [0.35, 0.15], [0.35, 0.3]);
   m = await marks(page);
   ok('the eraser takes a stroke it crosses', m.length === before - 1 && !m.some(x => x.t === 'pen' && x.c === '#3d2b56'));
   await drag(page, [0.12, 0.57], [0.85, 0.57]);
-  ok("and leaves boxes and lines alone", (await marks(page)).length === before - 1);
+  m = await marks(page);
+  ok('and a panel line it crosses, leaving the box it started inside', m.length === before - 2 && !m.some(x => x.t === 'line') && m.some(x => x.t === 'box'));
   await page.keyboard.press('Control+z'); await W(page, 100);
-  ok('Ctrl + Z in the editor brings the stroke back', (await marks(page)).length === before);
+  ok('Ctrl + Z in the editor brings the line back', (await marks(page)).length === before - 1);
+  await page.keyboard.press('Control+z'); await W(page, 100);
+  ok('and again brings the stroke back', (await marks(page)).length === before);
   await page.keyboard.press('Control+Shift+z'); await W(page, 100);
   ok('and Ctrl + Shift + Z takes it again', (await marks(page)).length === before - 1);
   await page.keyboard.press('Control+z'); await W(page, 100);

@@ -673,6 +673,47 @@ as:
     lasso keeps its Cancel button.
   - `test48.mjs` covers this part. `test33.mjs` and `test42.mjs` now look for
     Copy, Paste and Deselect in their new places.
+- Phase 2, part C (the tools, their choices and the eraser):
+  - Every tool group sits in the left column on an iPad or a computer, Pick
+    and move included. The right column holds the picked tool's choices at
+    the top (`.edopts2`, scrolling if they run long) and Layers pinned to the
+    bottom, so picking a mark or a shape never moves Layers. With Pick and
+    move on the left there was no room left there for the choices.
+  - One Whiteout tool with Brush (`wb`) and Box (`wr`) under it. It comes
+    back the way it was last used (`ed.wbox`).
+  - Every tool has a hint first in its choices (`HINTS`). A phone keeps only
+    the eraser's and the words' hints (`PHONE_HINTS`), so its bar stays short.
+  - Snap straight (`ed.snap`, on to start) under Panel line, and Turn in 15°
+    steps (`ed.turn15`, off) for a picked pasted piece. Shift still does the
+    opposite of each switch while it's held. `tg()` takes an extra sentence
+    for the hover and hold text only.
+  - The lasso's first and last dots are see-through.
+  - The eraser takes what it starts on until it lifts (`edEraseHit`,
+    `ERASE_LINES`): strokes, panel lines and panel borders by their lines; or
+    white boxes, white shapes and balloons, whichever is on top where it goes;
+    or bits of a pasted piece. A piece keeps what was rubbed out as strokes
+    across it from 0 to 1 (`er`, widths a share of the piece's width), so they
+    move, size and turn with it. SVG draws them as a mask, and canvases cut
+    them out of a copy of the piece first. Leaving a piece ends its stroke.
+    Locked and hidden layers stay safe.
+  - `test49.mjs` covers this part. `test32`, `test36` and `test39` now expect
+    the eraser to take panel lines, and every tool on the left.
+- Phase 2, part D (keys):
+  - Sketch & Edit's keys live in one list (`ED_KEYS`) that starts like Clip
+    Studio Paint's, with P for the pen. A key press becomes one name like
+    `Mod+Shift+Z` (`comboOf`, where Mod is Cmd or Ctrl), and a Shift key that
+    nothing uses works like the key without Shift, as before. Escape, Enter
+    and holding Space stay fixed.
+  - Settings has Keys in Sketch & Edit: Change and Add wait for the next key
+    press (`keyCapture`, before every other key handler), a key moves over
+    from whatever had it, and Put back the starting keys clears it all. Each
+    device keeps only the keys that differ from the start, in
+    `thumbthumb-keys`.
+  - The Key has a folded Keyboard keys part with the editor's keys as they
+    are now and the board's own keys (`BOARD_KEYS`). Every explanation that
+    names a key shows the key in use, as Cmd on an Apple device and Ctrl
+    elsewhere (`keysSay`, `inKeys`).
+  - `test50.mjs` covers this part.
 - Touch-up words can change. Tapping the words on a page changes them on that
   page or panel only (the box still checks it off). Rename, in the Checklist
   tab's Touch-ups card, changes every page in the issue, or every issue with
@@ -715,9 +756,13 @@ The tracker grew over a long chat. To carry on somewhere fresh:
   (ThumbThumb as its own Home Screen app with its own icon, sharing pages and
   sends with the tracker through GitHub), and the first part of phase 2 (the
   Pencil always wins, finger taps for undo and redo, Undo and Redo at the top
-  of the left column, and no Hand on touch screens) and the second (Copy and
+  of the left column, and no Hand on touch screens), the second (Copy and
   Paste in the left column, copies of picked marks, Duplicate, corners to
-  size drawings, and one Deselect). The rest of phase 2 is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
+  size drawings, and one Deselect), the third (every tool on the left with
+  Layers pinned on the right, one Whiteout, a hint for every tool, Snap
+  straight, 15 degree turns, and an eraser that rubs out bits of pasted
+  pieces) and the fourth (keys that start like Clip Studio Paint's and change
+  in Settings). Phase 3 (words and balloons) is next in her plan. Each audit round is a table in her Claude doc "ThumbThumb
   audit and cleanup plan" (https://claude.ai/artifact/HvUP9srFF8JkBg8XpofP2A),
   newest round on top, where she answers Yes, No or Later per row. "Send this order" is the remedy for her question about
   tracker info following a moved page: tiles already carry their tracker

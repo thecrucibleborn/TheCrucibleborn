@@ -82,8 +82,8 @@ const pieceMiddle = (page, id) => page.evaluate(async id => {
   ok('Copy and Paste sit under Undo and Redo, side by side', c.y > u.y + u.height - 1 && Math.abs(c.y - p.y) < 1 && Math.abs(c.x - u.x) < 1 && p.x > c.x);
   ok('Copy and Paste wait, greyed out, with nothing picked or copied', await top.locator('[data-a="ed-copy"]').isDisabled() && await top.locator('[data-a="ed-paste"]').isDisabled());
   const ct = await top.locator('[data-a="ed-copy"]').getAttribute('title'), pt = await top.locator('[data-a="ed-paste"]').getAttribute('title');
-  ok('Copy explains itself in full', /Ctrl or Cmd \+ C/.test(ct) && /picked with Move copies as itself/.test(ct) && /Box select or Point lasso/.test(ct), ct);
-  ok('Paste explains itself in full', /Ctrl or Cmd \+ V/.test(pt) && /a little down and to the right/.test(pt), pt);
+  ok('Copy explains itself in full', /\((Cmd|Ctrl) \+ C\)/.test(ct) && /picked with Move copies as itself/.test(ct) && /Box select or Point lasso/.test(ct), ct);
+  ok('Paste explains itself in full', /\((Cmd|Ctrl) \+ V\)/.test(pt) && /a little down and to the right/.test(pt), pt);
   ok('the tool options hold no Copy or Paste of their own on an iPad', await page.locator('#ed .edopts [data-a="ed-copy"], #ed .edopts [data-a="ed-paste"]').count() === 0);
 
   // a balloon picked with Move copies as a balloon, and pastes on another page in the same spot

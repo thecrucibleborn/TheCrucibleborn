@@ -80,7 +80,7 @@ const next = () => ++pid;
   ok('they come first in the column, side by side', ub.y - col.y < 20 && Math.abs(ub.y - rb.y) < 1 && ub.x >= col.x && rb.x + rb.width <= col.x + col.width && ub.y + ub.height < tg.y, { col, ub, rb, tg });
   ok('they are big enough for a finger', ub.height >= 36 && ub.width >= 70, ub);
   const ut = await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title'), rt = await page.locator('#ed .edundo [data-a="ed-redo"]').getAttribute('title');
-  ok('Undo explains itself and the two-finger tap', /takes back the last thing you did/.test(ut) && /another page/.test(ut) && /two fingers/.test(ut) && /Ctrl or Cmd \+ Z/.test(ut), ut);
+  ok('Undo explains itself and the two-finger tap', /takes back the last thing you did/.test(ut) && /another page/.test(ut) && /two fingers/.test(ut) && /\((Cmd|Ctrl) \+ Z\)/.test(ut), ut);
   ok('Redo explains itself and the three-finger tap', /puts back what you just undid/.test(rt) && /three fingers/.test(rt), rt);
   ok('both start greyed out with nothing to undo', await page.locator('#ed .edundo [data-a="ed-undo"]').isDisabled() && await page.locator('#ed .edundo [data-a="ed-redo"]').isDisabled());
 
@@ -195,7 +195,7 @@ const next = () => ++pid;
   await page.keyboard.press('p'); await W(page, 100);
   ok('Undo and Redo are in the left column on a computer too', await page.locator('#ed .edside:not(.edright) .edundo [data-a="ed-undo"]').count() === 1 && await page.locator('#ed .edtop [data-a="ed-undo"]').count() === 0);
   const ut = await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title');
-  ok('with no touch screen, the explanation leaves out finger taps', !/finger/.test(ut) && /Ctrl or Cmd \+ Z/.test(ut), ut);
+  ok('with no touch screen, the explanation leaves out finger taps', !/finger/.test(ut) && /\((Cmd|Ctrl) \+ Z\)/.test(ut), ut);
   const pb = await page.locator('#edstage .edpage').boundingBox();
   await page.mouse.move(pb.x + pb.width * 0.2, pb.y + pb.height * 0.2); await page.mouse.down();
   await page.mouse.move(pb.x + pb.width * 0.5, pb.y + pb.height * 0.3, { steps: 8 }); await page.mouse.up(); await W(page, 120);

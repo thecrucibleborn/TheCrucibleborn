@@ -308,7 +308,8 @@ await ctx.close();
   await page.locator('#bar [data-a="mark"][data-v="fix"]').click(); await W(page, 150);
   await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 600);
-  ok('the editor tools come in named groups: Draw, Panels and Words on the left, Pick and move on the right', JSON.stringify(await page.locator('#ed .edghead span').allTextContents()) === JSON.stringify(['Draw', 'Panels', 'Words', 'Pick and move']) && await page.locator('#ed .edright .edgroup').getAttribute('aria-label') === 'Pick and move');
+  // Since round six every group sits in the left column.
+  ok('the editor tools come in named groups, all of them on the left', JSON.stringify(await page.locator('#ed .edghead span').allTextContents()) === JSON.stringify(['Draw', 'Panels', 'Words', 'Pick and move']) && await page.locator('#ed .edside:not(.edright) .edgroup[aria-label="Pick and move"]').count() === 1 && await page.locator('#ed .edright .edgroup').count() === 0);
   ok('every tool explains what it does', await page.evaluate(() => [...document.querySelectorAll('#ed .edtool')].every(b => b.title.length > 30)));
   await page.locator('#ed [data-a="ed-group"][data-v="words"]').click(); await W(page, 150);
   ok('a group folds up', await page.locator('#ed .edgroup.shut').count() === 1 && await page.locator('#ed .edtool[data-v="text"]').isHidden());
