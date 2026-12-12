@@ -58,8 +58,8 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   let st = await S();
   ok('the tracker moves up to version 20', st.v === 20, st.v);
   ok('pages saved before ids get ones made from the issue and their place', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.id)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && JSON.stringify(st.projects[0].issues[1].pg.map(p => p.id)) === '["giss2-1","giss2-2"]', st.projects[0].issues[0].pg.map(p => p.id));
-  ok('an issue with pages has an Open in ThumbThumb link', (await page.locator('#main a.ttlink').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
-  ok('it sits at the top of the Pages tab', await page.evaluate(() => document.querySelector('.tabbody').firstElementChild.classList.contains('ttlink')));
+  ok('an issue with pages has a ThumbThumb button on the top bar', (await page.locator('#hdr .hnav a.appbtn').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
+  ok("it carries ThumbThumb's icon, and the Pages tab has no big blue card", await page.locator('#hdr a.appbtn .appic svg').count() === 1 && await page.locator('#main a.ttlink').count() === 0);
   ok('and there is no Page turns view anymore', await page.locator('[data-a="pview"][data-v="turns"]').count() === 0);
   await page.locator('.pg[data-p="1"]').tap(); await W(page, 400);
   await page.locator('#sheet [data-a="del-open"]').tap(); await W(page, 300);

@@ -260,10 +260,8 @@ async function addPictures(page, files) {
 {
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 });
   await page.goto(SITE + '#/p/crucibleborn/i/1/pg/9'); await W(page, 1200);
-  const tabBtn = page.locator('#sheet [data-a="ptab"][data-t="pic"]');
-  if (await tabBtn.count()) { await tabBtn.first().click(); await W(page, 300); }
-  const btn = page.locator('#sheet a.ttpage');
-  ok('a page in the tracker offers Open in ThumbThumb by its screenshot', await btn.count() === 1 && /thumbthumb\/#\/p\/crucibleborn\/i\/1\/pg\/9$/.test(await btn.getAttribute('href')));
+  const btn = page.locator('#sheet .sh-head a.appbtn');
+  ok("a page's card has a ThumbThumb button in its top row, for that page", await btn.count() === 1 && /thumbthumb\/#\/p\/crucibleborn\/i\/1\/pg\/9$/.test(await btn.getAttribute('href')));
   await btn.click(); await W(page, 1500);
   ok('ThumbThumb opens with that page picked', await page.evaluate(() => { const t = window.__thumbthumb, s = t.sel, it = s && t.board.items.find(i => i.id === s.id); return !!it && it.ref === 'g9'; }));
   ok('and the address goes back to the issue', /#\/p\/crucibleborn\/i\/1$/.test(page.url()));

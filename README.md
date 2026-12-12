@@ -1057,6 +1057,48 @@ as:
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 13, part A (her December 12 answers on the "Your calls" tab of the plan
+  doc: the tracker's quick wins, rows 134, 135, 137, 138, 160, 162 to 164 and
+  166, the Going ahead items 1, 2, 7 and 9, and row 149 in both apps):
+  - Row 149 and her December 12 note: the blue Open in ThumbThumb card is gone.
+    `ttAppBtn` puts a ThumbThumb button with ThumbThumb's Home Screen icon on an
+    issue's top bar (first in `.hnav`), at the left end of a story page's card
+    (`sheetPage`, opens that page) and of a cover or extras card (`bookHead`,
+    opens the issue). On screens 640 wide or less it's the round icon alone.
+    ThumbThumb's Tracker button (`.hlink.applink`) carries the tracker's icon.
+    `build.mjs` draws both small icons from the same art as the Home Screen
+    icons (`trackerArt`, `ttArt`, `miniIcon`) and puts them in place of
+    `__APPICON_TT__` and `__APPICON_TRACKER__`, so they work offline. The
+    screenshot section lost its own Open in ThumbThumb buttons.
+  - Row 134: the Issues screen says "of all N issues" under the big percent,
+    "x of y steps, in the N issues with pages", and an issue counts as started
+    once anything in it is checked off (`S.done > 0`). The shelf is called Not
+    set up yet.
+  - Row 135: `tileKey` names the signs the tiles show, and each tile's
+    `aria-label` (its hover text) adds touch-ups, panels and notes.
+  - Row 137: the Checklist tab's count is open checklist steps plus to-dos.
+  - Row 138: suggestions leave out every touch-up the page has (on a panel's
+    list, the panel's own and the whole page's), and both suggestion twirls
+    start folded (`PSEC_DEF`) with a count (`miniTwirl`'s fourth argument).
+  - Row 160: Erase all progress opens a `reset` sheet (`sheetReset`): type
+    ERASE (`resetReady`), Save a backup first inside it, and Undo still works,
+    since the erase no longer calls `undoReset`.
+  - Row 162: the page count row stays at the bottom of the Story card
+    (`.cntmini`). A count that adds blank extras sets `ui.fillAsk`, and
+    `fillAsk` shows Keep them and Take them out on the Pages and Print tabs.
+    Take them out removes them and turns off `iss.fill`.
+  - Row 163: every clear starts with nothing picked (`pick: {}`).
+  - Row 164: `stagePages` says a stage as whole pages plus a share of panels
+    while a page is partway, for the stage bars and `statusText`. Issue cards
+    use `fmtPctFine`, and an issue with only its checklist started says No
+    story pages checked off yet.
+  - Row 166: the new icon steps fold into a Help twirl (`newicon`), and the
+    new icon message shows once and says the icon is optional.
+  - Going ahead: the big button says Check off Panel 2: Inks, the home card
+    says 0 of 20 issues done, the screenshot note names the public progress
+    page, and a touch-up on one page says Mark done.
+  - `test72.mjs` covers part A. Tests 27, 28, 29, 37 and 67 follow the changes,
+    and test 71 waits for the strip's alt words before reading them.
 - Phase 12, part A (her answers to rows 128 to 133). She said No to remaking
   the small copies already on her boards (129) and to a crop button in the note
   after pictures go in (133), since she wants the crop and the guides inside Add

@@ -157,6 +157,8 @@ await openFx(); await W(200);
 let sg = await sugg();
 ok('the words changed last lead the suggestions, new words before old', sg.here[0] === '+ Fix the hand' && sg.here.indexOf("+ Add Hymni's chin") >= 0 && sg.here.indexOf("+ Add Hymni's chin") < sg.here.indexOf('+ Add Hymni chin'), sg.here);
 ok('the old words are still suggested while pages use them', sg.here.includes('+ Add Hymni chin'), sg.here);
+// Suggested touch-ups start folded since phase 13, so open them first.
+await page.evaluate(() => { const d = document.querySelector('#sheet details.mini[data-pkey="sugg"]'); if (d) d.open = true; }); await W(200);
 await page.locator('#sheet details.mini[data-pkey="sugg"] .chipbtn', { hasText: 'Add sigils' }).first().tap(); await W(300);
 ok('picking a suggestion still adds it (page 6 gets Add sigils)', has((await iss(1)).pg[5], 'Add sigils'));
 await close();

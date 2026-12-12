@@ -1,5 +1,6 @@
-// Phase 9 part F: the Home Screen apps. The tracker's Settings have steps for adding each app and for adding one again
-// after a new icon, and its Home Screen app says once that the icon is new. From a Home Screen app, a link to the other
+// Phase 9 part F: the Home Screen apps. The tracker's Settings have steps for adding each app and, folded away since
+// phase 13, for adding one again after a new icon. Its Home Screen app says once that the icon is new and that getting
+// it is optional. From a Home Screen app, a link to the other
 // app says how to switch apps instead of opening it on top. In a browser tab the links still go. Makes its own data.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -38,7 +39,9 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   const text = (await sec.textContent()).replace(/\s+/g, ' ');
   ok('with steps for adding each app', /thecrucibleborn\.com\/progress/.test(text) && /thecrucibleborn\.com\/thumbthumb/.test(text) && (await sec.locator('ol.steps').count()) === 3 && /Add to Home Screen/.test(text));
   ok('and for adding one again after a new icon, saying what to save first', /Remove App/.test(text) && /GitHub key/.test(text) && /web app link/.test(text) && /pictures stay only on the device/.test(text));
-  ok('no new icon note in a browser tab', !/I added it again/.test(text));
+  const help = sec.locator('details[data-pkey="newicon"]');
+  ok('those steps sit in a folded help box that says they are optional', await help.count() === 1 && !(await help.evaluate(d => d.open)) && /This is optional/.test(await help.textContent()));
+  ok('no new icon note in a browser tab', !/New icon/.test(text));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 800);
   const link = page.locator('a[href^="../thumbthumb/"]').first();
   ok('the ThumbThumb link is there', await link.count() === 1);
@@ -50,15 +53,16 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   // in the tracker's Home Screen app
   const { ctx, page } = await open(true);
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 2400);
-  ok('the Home Screen app says once that the icon is new', /new icon/.test(await toastText(page)), await toastText(page));
+  ok('the Home Screen app says once that the icon is new, and that getting it is optional', /new icon/.test(await toastText(page)) && /optional/.test(await toastText(page)), await toastText(page));
+  ok('saying so once is enough: it counts as seen', await page.evaluate(k => localStorage.getItem(k + '-iconseen'), KEY) === '2');
   const url = page.url();
   await page.locator('a[href^="../thumbthumb/"]').first().click(); await W(page, 400);
   ok('a link to ThumbThumb says how to switch apps and stays put', page.url() === url && /ThumbThumb is its own app on your Home Screen/.test(await toastText(page)) && /Dock/.test(await toastText(page)));
   await page.goto(SITE + '#/settings'); await W(page, 800);
   const sec = page.locator('[data-sec="s-home"]');
-  ok('Home Screen apps opens by itself with a New icon badge', !(await page.locator('[data-sec="s-home"].closed').count()) && /New icon/.test(await sec.textContent()));
-  await sec.locator('[data-a="icon-seen"]').click(); await W(page, 400);
-  ok('"I added it again" puts the note away for good', !/New icon/.test(await sec.textContent()) && await page.evaluate(k => localStorage.getItem(k + '-iconseen'), KEY) === '2');
+  ok('Settings has no badge pushing you to do it', !/New icon/.test(await sec.textContent()) && await sec.locator('[data-a="icon-seen"]').count() === 0);
+  await page.reload(); await W(page, 2400);
+  ok('and the next start says nothing about the icon', !/new icon/i.test(await toastText(page)), await toastText(page));
   await ctx.close();
 }
 {

@@ -54,13 +54,13 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   const { ctx, page } = await context({ ...devices['iPhone 13'], deviceScaleFactor: 1 }, { '-tab': 'pages', '-pview': 'script' });
   const M = sel => page.locator('#main ' + sel);
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 800);
-  ok('four tabs: Pages, Script, Print and Checklist', JSON.stringify(await page.locator('.tabs .tabbtn').allTextContents()) === JSON.stringify(['Pages', 'Script', 'Print', 'Checklist']));
+  ok('four tabs: Pages, Script, Print and Checklist', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Script', 'Print', 'Checklist']));
   ok('the Script view you left open becomes the Script tab', await page.locator('.tabbtn[data-t="script"].on').count() === 1 && await M('.sec[data-sec="i-script"]').count() === 1);
   ok('the Script tab has the whole script tools and the format key', await M('.imptext[data-i="1"]').count() === 1 && await M('details.mini[data-pkey="fmtkey"]').count() === 1 && await M('.pickgrid [data-a="script-page"]').count() === 4);
   ok('its badge counts the pages with a script', (await M('.sec[data-sec="i-script"] .secbadge').textContent()) === '1/4 pages');
   await page.locator('.tabbtn[data-t="pages"]').tap(); await W(page, 300);
   const order = await page.evaluate(() => [...document.querySelector('.tabbody').children].map(e => e.dataset.sec || e.className));
-  ok('the Pages tab goes ThumbThumb, Story, Cover and extras, then the whole-issue card', JSON.stringify(order) === JSON.stringify(['card ttlink', 'i-story', 'i-book', 'i-tools']), order);
+  ok('the Pages tab goes Story, Cover and extras, then the whole-issue card', JSON.stringify(order) === JSON.stringify(['i-story', 'i-book', 'i-tools']), order);
   ok('Story switches between Pages and Panels only', JSON.stringify(await M('.sec[data-sec="i-story"] .heroseg button').allTextContents()) === JSON.stringify(['Pages', 'Panels']));
   ok('Story has no whole-issue buttons anymore', await M('.sec[data-sec="i-story"] [data-a="bulk"], .sec[data-sec="i-story"] [data-a="clr-open"]').count() === 0);
   const tools = M('.sec[data-sec="i-tools"]');
@@ -71,7 +71,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
   // An issue with no pages: the paste button goes to the Script tab.
   await page.goto(SITE + '#/p/crucibleborn/i/2'); await W(page, 500);
-  ok('an issue with no pages has no ThumbThumb link', await M('a.ttlink').count() === 0);
+  ok('an issue with no pages has no ThumbThumb button', await page.locator('a.appbtn').count() === 0);
   await M('.sec[data-sec="i-story"] [data-a="goto"][data-t="script"]').tap(); await W(page, 400);
   ok('Or paste the whole script opens the Script tab', await page.locator('.tabbtn[data-t="script"].on').count() === 1 && await M('.imptext[data-i="2"]').count() === 1);
   // A page's empty Script tab points to the issue's Script tab.
@@ -144,8 +144,8 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 600);
   await page.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 500);
-  ok('a visitor gets three tabs and lands on Pages', JSON.stringify(await page.locator('.tabs .tabbtn').allTextContents()) === JSON.stringify(['Pages', 'Print', 'Checklist']) && await page.locator('.tabbtn[data-t="pages"].on').count() === 1);
-  ok('and no ThumbThumb link or whole-issue card', await page.locator('#main a.ttlink').count() === 0 && await page.locator('#main .sec[data-sec="i-tools"]').count() === 0);
+  ok('a visitor gets three tabs and lands on Pages', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Print', 'Checklist']) && await page.locator('.tabbtn[data-t="pages"].on').count() === 1);
+  ok('and no ThumbThumb button or whole-issue card', await page.locator('a.appbtn').count() === 0 && await page.locator('#main .sec[data-sec="i-tools"]').count() === 0);
   await ctx.close();
 }
 

@@ -12,14 +12,14 @@ fs.mkdirSync(dist, { recursive: true });
 const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/home/claude/fontdl/package/files/fredoka-latin-wght-normal.woff2'].find(f => fs.existsSync(f));
 const font = fs.readFileSync(fontPath).toString('base64');
 const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
-fs.writeFileSync(path.join(dist, 'index.html'), html);
+// index.html gets written further down, once the icons are drawn, since its ThumbThumb button carries ThumbThumb's icon.
 // ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
 const ttDist = path.join(dist, 'thumbthumb');
 fs.mkdirSync(ttDist, { recursive: true });
 // It also carries the lettering fonts for words on the pages (all under the SIL Open Font License, in fonts/).
 let ttHtml = fs.readFileSync(path.join(root, 'thumbthumb/app.html'), 'utf8');
 for (const [k, f] of [['__FONT_CN__', 'comic-neue-latin-700-normal.woff2'], ['__FONT_CNI__', 'comic-neue-latin-700-italic.woff2'], ['__FONT_AD__', 'architects-daughter-latin-400-normal.woff2'], ['__FONT_GH__', 'gochi-hand-latin-400-normal.woff2']]) ttHtml = ttHtml.replace(k, fs.readFileSync(path.join(root, 'fonts', f)).toString('base64'));
-fs.writeFileSync(path.join(ttDist, 'index.html'), ttHtml.replace('__FONT__', font));
+// Its index.html also waits for the icons, for the tracker's icon on its Tracker button.
 // It used to be Thumby, at thumby/. That address now forwards to the new one (with the issue in the link) and clears
 // the old offline copy, so a bookmark or a home-screen icon still works.
 const oldDist = path.join(dist, 'thumby');
@@ -90,10 +90,11 @@ for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
 const starAt = (cx, cy, R, fill, rot, w) => `<polygon points="${starPts(cx, cy, R, R * .48)}" fill="${fill}" ${sw(w)} transform="rotate(${rot} ${cx} ${cy})"/>`;
 // The tracker: the pink balloon in the middle of blue, with three yellow stars: top left, top right and bottom right.
 // ThumbThumb's three zigzag down its sides instead, so the two icons never look like mirror images.
+const trackerArt = `<g transform="translate(66 74) scale(7.9)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.2)}/>${face(24, 19.5, 1)}</g>
+${starAt(82, 68, 28, '#ffe55c', 22, 11)}${starAt(432, 92, 44, '#ffe55c', 14, 13)}${starAt(442, 412, 30, '#ffe55c', -12, 12)}`;
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#8fd6ff"/>${dots}
-<g transform="translate(66 74) scale(7.9)"><path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${sw(2.2)}/>${face(24, 19.5, 1)}</g>
-${starAt(82, 68, 28, '#ffe55c', 22, 11)}${starAt(432, 92, 44, '#ffe55c', 14, 13)}${starAt(442, 412, 30, '#ffe55c', -12, 12)}
+${trackerArt}
 </svg>`;
 fs.writeFileSync(path.join(root, 'icon.svg'), iconSvg);
 const buf = Buffer.from(iconSvg);
@@ -115,16 +116,22 @@ fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
   ]
 }, null, 2) + '\n');
 // ThumbThumb's own Home Screen app: the page from its header, tipped left on yellow, with three blue stars.
+const ttArt = `<g transform="rotate(-7 256 262)"><rect x="128" y="62" width="256" height="352" rx="36" fill="#fff" ${sw(18)}/><rect x="162" y="98" width="88" height="82" rx="16" fill="#8fd6ff" ${sw(12)}/><rect x="262" y="98" width="88" height="82" rx="16" fill="#ff8fc1" ${sw(12)}/><rect x="162" y="192" width="188" height="62" rx="16" fill="#9be8c4" ${sw(12)}/>${face(256, 318, 7)}</g>
+${starAt(74, 86, 36, '#8fd6ff', -14, 12)}${starAt(450, 250, 30, '#8fd6ff', 10, 11)}${starAt(88, 432, 26, '#8fd6ff', 18, 10)}`;
 const ttIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#ffe55c"/>${dots}
-<g transform="rotate(-7 256 262)"><rect x="128" y="62" width="256" height="352" rx="36" fill="#fff" ${sw(18)}/><rect x="162" y="98" width="88" height="82" rx="16" fill="#8fd6ff" ${sw(12)}/><rect x="262" y="98" width="88" height="82" rx="16" fill="#ff8fc1" ${sw(12)}/><rect x="162" y="192" width="188" height="62" rx="16" fill="#9be8c4" ${sw(12)}/>${face(256, 318, 7)}</g>
-${starAt(74, 86, 36, '#8fd6ff', -14, 12)}${starAt(450, 250, 30, '#8fd6ff', 10, 11)}${starAt(88, 432, 26, '#8fd6ff', 18, 10)}
+${ttArt}
 </svg>`;
 fs.writeFileSync(path.join(root, 'thumbthumb/icon.svg'), ttIconSvg);
 const ttBuf = Buffer.from(ttIconSvg);
 await sharp(ttBuf, { density: 300 }).resize(180, 180).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'apple-touch-icon.png'));
 await sharp(ttBuf, { density: 300 }).resize(192, 192).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'icon-192.png'));
 await sharp(ttBuf, { density: 300 }).resize(512, 512).flatten({ background: '#ffe55c' }).png().toFile(path.join(ttDist, 'icon-512.png'));
+// Each app's button for the other one carries a small copy of the other app's Home Screen icon, without the dots.
+const miniIcon = (bg, art) => `<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" fill="${bg}"/>${art}</svg>`.replace(/\s*\n\s*/g, '');
+for (const [k, h] of [['TT', html], ['TRACKER', ttHtml]]) if (h.split(`__APPICON_${k}__`).length !== 2) throw new Error(`__APPICON_${k}__ should show up once`);
+fs.writeFileSync(path.join(dist, 'index.html'), html.replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
+fs.writeFileSync(path.join(ttDist, 'index.html'), ttHtml.replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
 fs.writeFileSync(path.join(ttDist, 'manifest.webmanifest'), JSON.stringify({
   name: 'ThumbThumb',
   short_name: 'ThumbThumb',
