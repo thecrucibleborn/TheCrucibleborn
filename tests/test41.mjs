@@ -32,7 +32,7 @@ await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(900);
 const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click()]);
 await chooser.setFiles([FIX + 'page.jpg', FIX + 'page-crop.jpg', FIX + 'page.jpg']); await W(800);
 await page.locator('#imp [data-a="imp-go"]').click();
-for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(250);
+for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }
 await page.keyboard.press('Escape'); await W(200);
 await page.evaluate(async () => { const B = window.__thumbthumb.board; B.items[1].st = 'keep'; B.items[2].st = 'cut'; B.items[2].may = true; B.items[0].ed = [{ id: 'e1', t: 'pen', c: '#000', s: 14, p: [100, 100, 500, 700, 900, 200] }]; await window.__thumbthumb.saveNow(); });
 await page.reload(); await W(900);

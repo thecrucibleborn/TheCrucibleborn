@@ -173,7 +173,7 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   // guides in Crop
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#hdr [data-a="add-menu"]').click().then(() => page.locator('.addmenu [data-a="pics-add"]').click())]);
   await chooser.setFiles(`${DIR}/tall.png`); await W(page, 1200);
-  if (await page.locator('#imp [data-a="imp-go"]').count()) { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); }
+  if (await page.locator('#imp [data-a="imp-go"]').count()) { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); } }
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#board .tile.story[data-k="0"]').click(); await W(page);
   await page.locator('#bar [data-a="bartab"][data-v="art"]').click(); await W(page, 150);

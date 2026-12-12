@@ -48,7 +48,7 @@ async function addPictures(page, files) {
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click()]);
   await chooser.setFiles(files.map(f => FIX + f)); await W(page, 800);
   await page.locator('#imp [data-a="imp-go"]').click();
-  for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250);
+  for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }
   await page.keyboard.press('Escape'); await W(page, 200);
 }
 

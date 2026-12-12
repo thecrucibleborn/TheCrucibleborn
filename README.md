@@ -1057,6 +1057,47 @@ as:
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 12, part A (her answers to rows 128 to 133). She said No to remaking
+  the small copies already on her boards (129) and to a crop button in the note
+  after pictures go in (133), since she wants the crop and the guides inside Add
+  pictures itself. That became step 2 below. The rest:
+  - Row 128, how pages look on the board. Shrinking a page in one jump
+    (`drawImage`) turns screentones into moiré, so every look now shrinks with
+    `shrinkSoft`: tent weights on each axis (`tentWeights`), after a one-step
+    drop to 1.5 times the target for very big pages. Smooth stops there.
+    Graphic then runs `flatGrays` on both copies (under 80 goes black, under 150
+    to 136, under 220 to 204, the rest white, with a 1 pixel box blur first on
+    the big copy). Most detail keeps the big copy 2,400 pixels long
+    (`PIC_LONG_DETAIL`, through `lookLong`) where the others keep 1,600. PDF
+    pages render at 1.5 times the size they're kept (`pdfLong`, at most 3,000
+    pixels), since pdf.js shrinking a 600 dpi page straight to 1,600 already
+    breaks up 60 line tones before `shrinkSoft` sees them. The look is `imp.look`, kept per device in
+    `thumbthumb-piclook` and picked with three `data-a="imp-look"` radio
+    buttons. Their previews (`impPreview`) come from the first page, at the spot
+    with the most tone (`toneSpot`). A picture's id ends in `-s`, `-g` or `-d`
+    (`lookTag`), so the same file can come in again another way. Her note asked
+    the panel to say the reason is screentone moiré, and the line under the
+    heading says it.
+  - Row 130, where each picture lands: `impStripHTML` shows the first eight
+    pictures (`impThumbs`) with the page each lands on (`impLanding`), for all
+    three choices, then "and N more". Each small picture's alt words name what
+    is coming in (`pieceName`), so a wide sheet split for the cover reads as
+    page 1, right half. The two choices with a page picker each
+    keep their own page (`imp.at` for On the pages, `imp.after` for As new
+    pages).
+  - Row 131, shorter words: one line under each choice, the long words in each
+    choice's hover and hold text, and the buttons with the sync note in a
+    sticky `.impfoot`.
+  - Row 132: the note under the buttons follows `syncOn()`.
+  - Row 133 her way: once the pictures are in, `runImport` opens the crop as
+    step 2 (`openCrop(1, true, said)`, so `ui.crop.step`) on the first page that
+    got a picture, with Every single page picked, the guides open and drawn on
+    the box (`.gbleed` and `.gsafe`, placed in `cropDraw` from the guide inches)
+    and a Skip this step button. The message about how many went in becomes
+    the step's first line. `cropStart` starts the box on the trim when the
+    picture's shape matches the trim plus its bleed.
+  - `test71.mjs` covers part A. Fourteen older tests that add pictures now
+    skip step 2 (test 31 does it in `waitDone`).
 - Phase 11 (her answers to the audit's rows 122 to 127). She said No to taking
   issues 19 and 20 out (122) and to moving the tracker's saves out of the
   public repo (123), so both stay as they are. The rest:

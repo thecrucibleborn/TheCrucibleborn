@@ -213,7 +213,7 @@ let savedFile = null;
   const [pc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#bar [data-a="pic-new"]').click()]);
   await pc.setFiles(DIR + '/tall.png'); await W(page, 900);
   await page.locator('#imp [data-a="imp-go"]').click();
-  for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 200);
+  for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 200); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }
   await pick(page, 0);
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 500);
   ok('the crop box can move both ways to start', await page.locator('#crop .seg button.on[data-v="both"]').count() === 1 && (await page.locator('#crop [data-a="crop-center"]').textContent()).trim() === 'Center it');

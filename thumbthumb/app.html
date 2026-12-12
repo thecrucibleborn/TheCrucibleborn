@@ -180,6 +180,35 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .radio select{margin:4px 0 0;padding:5px 8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
 .prog{height:16px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--hot);transition:width .25s}
+/* Add pictures: the step, where each picture lands, the look choice, and the buttons kept at the bottom */
+.impstep{margin:-4px 0 10px;font-size:13.5px;font-weight:650;color:var(--ink2)}
+.impstrip{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:2px 0 14px}
+.impstrip figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:60px}
+.impstrip .ipg{display:block;width:60px;height:92px;overflow:hidden;background:#f3f0f7;border:2px solid var(--ink);border-radius:6px}
+.impstrip .ipg img{display:block;width:100%;height:100%;object-fit:cover}
+.impstrip figcaption{max-width:130px;font-size:13px;font-weight:650;line-height:1.2;text-align:center;color:var(--ink)}
+.impstrip figure.off{opacity:.5}
+.impstrip .more{align-self:center;font-size:13.5px;color:var(--ink2)}
+.radio small.warn{color:#c2185b}
+.implook{margin:14px 0 0}
+.implook h4{margin:0 0 3px;font-size:16px}
+.implook .fine{margin:0 0 10px}
+.lookopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lookopts button{display:flex;align-items:center;gap:10px;min-height:64px;padding:6px 10px 6px 6px;font:inherit;text-align:left;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;cursor:pointer}
+.lookopts button.on{background:var(--yellowpale);box-shadow:inset 0 0 0 2px var(--ink)}
+.lookopts i{width:52px;height:52px;flex:none;background:#f3f0f7 center/cover no-repeat;border:1.5px solid var(--ink);border-radius:6px}
+.lookopts span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lookopts b{font-size:15px}
+.lookopts small{font-size:13px;line-height:1.25;color:var(--ink2)}
+@media(max-width:699px){.lookopts{grid-template-columns:1fr}}
+.impfoot{position:sticky;bottom:calc(-18px - var(--safe-b));z-index:3;margin:16px 0 0;padding:12px 14px calc(12px + var(--safe-b));background:#fff;border:var(--b);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -4px 0 rgba(61,43,86,.08)}
+.impfoot .btnrow{margin:0}
+.impfoot .fine{margin:8px 0 0}
+/* The crop box shows the guides: the safe area inside the trim in blue, the bleed outside it in pink. */
+.cropbox .gsafe,.cropbox .gbleed{position:absolute;pointer-events:none;border:1.5px dashed}
+.cropbox .gsafe{border-color:#2f7bff}
+.cropbox .gbleed{border-color:#ff4fa3}
+.cropstep{margin:0 0 10px;padding:10px 12px;font-size:14.5px;line-height:1.4;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .cropstage{position:relative;max-width:100%;margin:6px auto 0;overflow:hidden;border:2px solid var(--ink);border-radius:6px;background:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
 .cropstage img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .cropbox{position:absolute;box-sizing:border-box;border:2.5px solid #fff;outline:2px solid var(--ink);box-shadow:0 0 0 9999px rgba(61,43,86,.55);cursor:move;touch-action:none}
@@ -2143,7 +2172,79 @@ function edSVG(e, big) {
 }
 
 /* ---- bringing pictures in ---- */
-const imp = { srcs: [], total: 0, mode: 'on', at: 0, busy: false, stop: false, done: 0, err: '' };
+const imp = { srcs: [], total: 0, mode: 'on', at: 0, busy: false, stop: false, done: 0, err: '', thumbs: {}, prev: null };
+// How pages look on the board (rows 87 and 128). A screentone shrunk in one jump to fit the board turns into a wavy
+// pattern called moiré, so every look shrinks pages with shrinkSoft, which averages the pixels around each new one.
+// Smooth stops there. Graphic then makes the ink black and the tones a few flat grays (flatGrays). Most detail keeps a
+// bigger copy for zooming in. A picture's id ends in its look's letter, so the same file can come in again another way.
+const PIC_LOOKS = [
+  ['smooth', 'Smooth', 'Tones turn into soft, even grays', 'Smooth: each page shrinks in a way that keeps screentones from turning into a wavy moiré pattern, so on the board they read as even grays. Use this one most of the time.'],
+  ['graphic', 'Graphic', 'Black ink and a few flat grays, in the smallest files', "Graphic: the ink stays black and each screentone becomes one of a few flat grays, which can't make moiré. The lightest tones go white. Its files are the smallest of the three."],
+  ['detail', 'Most detail', 'Like Smooth, plus a bigger copy for zooming in', 'Most detail: the board looks the same as Smooth, with no moiré. When you zoom in on a page you see a bigger copy, where dots and hatching stay crisp. It takes about twice the room on this device.']
+];
+const PIC_LONG_DETAIL = 2400;
+imp.look = (() => { const v = lsGet('thumbthumb-piclook'); return PIC_LOOKS.some(l => l[0] === v) ? v : 'smooth'; })();
+const lookLong = look => (look === 'detail' ? PIC_LONG_DETAIL : PIC_LONG);
+// PDF pages render bigger than they're kept, so fine screentones don't break up before shrinkSoft brings them down.
+const pdfLong = look => Math.min(3000, Math.round(lookLong(look) * 1.5));
+const lookTag = look => '-' + (look || 'smooth')[0];
+// Each new pixel is a weighted average of the old ones around it (a tent as wide as the shrink). The browser's own
+// shrinking samples only a few of them, and that's what turns screentones into moiré. A very big picture first comes
+// down to 1.5 times the size in one step, which leaves screentone dots several pixels wide, so nothing is lost there.
+function tentWeights(sLen, dLen) {
+  const scale = sLen / dLen, rad = Math.max(1, scale), out = new Array(dLen);
+  for (let i = 0; i < dLen; i++) {
+    const c = (i + 0.5) * scale, lo = Math.max(0, Math.floor(c - rad)), hi = Math.min(sLen, Math.ceil(c + rad)), ws = new Float32Array(Math.max(1, hi - lo));
+    let sum = 0;
+    for (let j = lo; j < hi; j++) { const v = Math.max(0, 1 - Math.abs(j + 0.5 - c) / rad); ws[j - lo] = v; sum += v; }
+    for (let j = 0; j < ws.length; j++) ws[j] /= sum || 1;
+    out[i] = { lo, ws };
+  }
+  return out;
+}
+function shrinkSoft(src, sw, sh, dw, dh) {
+  dw = Math.max(1, Math.round(dw)); dh = Math.max(1, Math.round(dh));
+  const pre = Math.min(1, (1.5 * Math.max(dw, dh)) / Math.max(sw, sh)), bw = Math.max(dw, Math.round(sw * pre)), bh = Math.max(dh, Math.round(sh * pre));
+  const base = canvasFor(bw, bh), bg = base.getContext('2d');
+  bg.imageSmoothingQuality = 'high'; bg.drawImage(src, 0, 0, bw, bh);
+  const sd = bg.getImageData(0, 0, bw, bh).data;
+  base.width = base.height = 0;
+  const wx = tentWeights(bw, dw), wy = tentWeights(bh, dh), mid = new Uint8ClampedArray(dw * bh * 3);
+  for (let y = 0; y < bh; y++) {
+    const row = y * bw * 4, mrow = y * dw * 3;
+    for (let x = 0; x < dw; x++) {
+      const t = wx[x], ws = t.ws; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < ws.length; i++) { const k = row + (t.lo + i) * 4, v = ws[i]; r += sd[k] * v; g += sd[k + 1] * v; b += sd[k + 2] * v; }
+      const o = mrow + x * 3; mid[o] = r; mid[o + 1] = g; mid[o + 2] = b;
+    }
+  }
+  const out = canvasFor(dw, dh), og = out.getContext('2d'), od = og.createImageData(dw, dh), d = od.data, acc = new Float32Array(dw * 3);
+  for (let y = 0; y < dh; y++) {
+    const t = wy[y], ws = t.ws;
+    acc.fill(0);
+    for (let j = 0; j < ws.length; j++) { const base2 = (t.lo + j) * dw * 3, v = ws[j]; for (let x = 0; x < dw * 3; x++) acc[x] += mid[base2 + x] * v; }
+    for (let x = 0; x < dw; x++) { const k = (y * dw + x) * 4, o = x * 3; d[k] = acc[o]; d[k + 1] = acc[o + 1]; d[k + 2] = acc[o + 2]; d[k + 3] = 255; }
+  }
+  og.putImageData(od, 0, 0);
+  return out;
+}
+// Graphic: black ink, two flat grays and white. The big copy gets a light blur first, so screentone dots melt into
+// their gray instead of staying dots.
+function flatGrays(c, blur) {
+  const w = c.width, h = c.height, g = c.getContext('2d'), im = g.getImageData(0, 0, w, h), d = im.data;
+  let L = new Float32Array(w * h);
+  for (let i = 0, k = 0; i < L.length; i++, k += 4) L[i] = d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114;
+  if (blur > 0) {
+    const r = blur, tmp = new Float32Array(w * h), n = 2 * r + 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s2 = 0; for (let i = -r; i <= r; i++) s2 += L[y * w + clamp(x + i, 0, w - 1)]; tmp[y * w + x] = s2 / n; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s2 = 0; for (let i = -r; i <= r; i++) s2 += tmp[clamp(y + i, 0, h - 1) * w + x]; L[y * w + x] = s2 / n; }
+  }
+  for (let i = 0, k = 0; i < L.length; i++, k += 4) { const v = L[i] < 80 ? 0 : L[i] < 150 ? 136 : L[i] < 220 ? 204 : 255; d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  L = null;
+  return c;
+}
+const copyCanvas = (src, w, h) => { const c = canvasFor(w, h); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
 let pdfjsP = null;
 function pdfjs() {
   // pdf.js comes from the site itself (Mozilla's, under the Apache license), so imports work offline too. The files
@@ -2171,6 +2272,7 @@ const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
 function startImport(k, mode, key) {
   if (imp.busy) return;
   imp.mode = mode || 'on'; imp.at = clamp(k == null ? 0 : k, 0, Math.max(0, B.items.length - (imp.mode === 'after' ? 1 : 0)));
+  imp.after = imp.mode === 'after' ? imp.at : null;
   if (key) imp.key = key;
   const f = $('#picfile'); f.value = ''; f.click();
 }
@@ -2179,7 +2281,7 @@ async function readFiles(list) {
   if (!files.length) { toast('Pick a PDF, or PNG or JPEG pictures'); return; }
   files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
   closeImp();
-  imp.busy = true; imp.stop = false; imp.err = ''; imp.done = 0; imp.srcs = []; imp.total = 0;
+  imp.busy = true; imp.stop = false; imp.err = ''; imp.done = 0; imp.srcs = []; imp.total = 0; imp.thumbs = {}; imp.prev = null; imp.prevFor = null;
   openOver('imp'); renderImp('Reading the files…');
   try {
     for (const f of files) {
@@ -2257,18 +2359,16 @@ function impFixedRow() {
   const on = imp.mode === 'fixed', set = fixedSetOf(imp.key), keys = set.keys.slice(set.keys.indexOf(imp.key));
   const opts = sets.map(s => `<optgroup label="${esc(s.name)}">${s.keys.map(k => `<option value="${esc(k)}"${k === imp.key ? ' selected' : ''}>${esc(fixedLabel(k))}</option>`).join('')}</optgroup>`).join('');
   let plan = '';
-  if (on) {
-    const known = imp.srcs.every(s => s.wide);
-    if (!known) { impSizes(); plan = '<p class="fine">Looking at the pages…</p>'; }
-    else {
-      const pcs = impPieces(imp.key), go = keys.slice(0, pcs.length).map((k, i) => `<li><b>${esc(fixedLabel(k))}</b> gets ${esc(pieceName(pcs[i]))}</li>`), left = Math.max(0, pcs.length - keys.length);
-      plan = `<ul class="impplan">${go.slice(0, 8).join('')}${go.length > 8 ? `<li>and ${go.length - 8} more</li>` : ''}</ul>${left ? `<p class="fine">${left === 1 ? 'The last one has' : `The last ${left} have`} no page to go on, since ${esc(setRoom(set, keys.length, keys.length === set.keys.length))}.</p>` : ''}${pcs.some(x => x.half) ? '<p class="fine">A wide page holds two pages side by side, so each half goes on its own page. Crop each one to the trim afterward if the sheet has margins.</p>' : ''}`;
-    }
+  if (on && imp.srcs.every(s => s.wide)) {
+    const pcs = impPieces(imp.key), left = Math.max(0, pcs.length - keys.length);
+    plan = `${left ? `<small class="warn">${left === 1 ? 'The last picture has' : `The last ${left} have`} no page to go on, since ${esc(setRoom(set, keys.length, keys.length === set.keys.length))}.</small>` : ''}${pcs.some(x => x.half) ? '<small>A wide page holds two pages side by side, so each half goes on its own page.</small>' : ''}`;
   }
   const hid = [!B.showCover && 'the covers', !B.showInserts && 'the inserts', !B.showExtras && 'the extras'].filter(Boolean);
-  return `<label class="radio${on ? ' on' : ''}" title="Put the pictures on the cover, the insert or the extras pages, one picture per page"><input type="radio" name="impmode" value="fixed"${on ? ' checked' : ''} title="Put the pictures on the cover, the insert or the extras pages"><span><b>On the cover, insert or extras, starting with</b> <select data-f="imp-fixed" title="The page that gets the first picture. The rest go on the pages after it in the same set.">${opts}</select>
-        <small>The pictures fill that set in order: the cover goes front, inside front, inside back, back, and the insert's first two pages go in front of the story and its last two after it.${hid.length ? ` ${andJoin(hid).replace(/^t/, 'T')} ${hid.length > 1 ? 'are' : 'is'} hidden on the board, so ${hid.length > 1 ? "they aren't" : "it isn't"} listed. Settings shows ${hid.length > 1 ? 'them' : 'it'}.` : ''}</small>${plan}</span></label>`;
+  return `<label class="radio${on ? ' on' : ''}" title="Put the pictures on the cover, the insert or the extras pages, one picture per page. The pictures fill that set in order: the cover goes front, inside front, inside back, back, and the insert's first two pages go in front of the story and its last two after it."><input type="radio" name="impmode" value="fixed"${on ? ' checked' : ''} title="Put the pictures on the cover, the insert or the extras pages"><span><b>On the cover, insert or extras, starting with</b> <select data-f="imp-fixed" title="The page that gets the first picture. The rest go on the pages after it in the same set.">${opts}</select>
+        <small>Fills the cover, then the insert, in the order they sit in the book.${hid.length ? ` ${andJoin(hid).replace(/^t/, 'T')} ${hid.length > 1 ? 'are' : 'is'} hidden on the board, so ${hid.length > 1 ? "they aren't" : "it isn't"} listed.` : ''}</small>${plan}</span></label>`;
 }
+// The page new pages go after: the one picked for it, or the last page.
+const impAfterAt = n => (imp.after == null ? Math.max(0, n - 1) : clamp(imp.after, 0, Math.max(0, n - 1)));
 function impTarget() {
   const L = layout(), items = L.slots.filter(e => e.t === 'story');
   return { items, label: k => (items[k] ? itemLabel(items[k]) : '') };
@@ -2289,25 +2389,144 @@ function renderImp(busyText) {
     return;
   }
   const T = impTarget(), n = T.items.length, opts = sel => T.items.map((e, k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(itemLabel(e))}</option>`).join('');
-  const onAt = clamp(imp.at, 0, Math.max(0, n - 1)), afterAt = imp.mode === 'after' ? clamp(imp.at, 0, Math.max(0, n - 1)) : Math.max(0, n - 1);
+  const onAt = clamp(imp.at, 0, Math.max(0, n - 1)), afterAt = impAfterAt(n);
   const left = n - onAt, extra = Math.max(0, imp.total - left);
-  const rows = n ? `<label class="radio${imp.mode === 'on' ? ' on' : ''}" title="Put the pictures on pages that are already on the board, one picture per page, in order"><input type="radio" name="impmode" value="on"${imp.mode === 'on' ? ' checked' : ''} title="Put the pictures on pages that are already on the board"><span><b>On the pages, in order, starting with</b> <select data-f="imp-on" title="The page that gets the first picture">${opts(onAt)}</select>
-        <small>${imp.total === 1 ? 'That page gets the picture.' : 'That page gets the first picture, the next page the second, and so on.'} A page that has a picture gets the new one.${extra && imp.mode === 'on' ? ` ${extra === 1 ? 'The last picture becomes a new page' : `The last ${extra} become new pages`} at the end.` : ''}</small></span></label>
+  const rows = n ? `<label class="radio${imp.mode === 'on' ? ' on' : ''}" title="Put the pictures on pages that are already on the board, one picture per page, in order. That page gets the first picture, the next page the second, and so on."><input type="radio" name="impmode" value="on"${imp.mode === 'on' ? ' checked' : ''} title="Put the pictures on pages that are already on the board"><span><b>On the pages, in order, starting with</b> <select data-f="imp-on" title="The page that gets the first picture">${opts(onAt)}</select>
+        <small>A page that already has a picture gets the new one.${extra && imp.mode === 'on' ? ` ${extra === 1 ? 'The last picture becomes a new page' : `The last ${extra} become new pages`} at the end.` : ''}</small></span></label>
       <label class="radio${imp.mode === 'after' ? ' on' : ''}" title="Make new pages for the pictures and put them after the page you choose. The pages already there keep their pictures."><input type="radio" name="impmode" value="after"${imp.mode === 'after' ? ' checked' : ''} title="Make new pages for the pictures"><span><b>As new ${plural(imp.total, 'page')}, after</b> <select data-f="imp-after" title="The page the new pages go after">${opts(afterAt)}</select>
         <small>A wide picture becomes a spread.</small></span></label>${impFixedRow()}` : `<p class="fine">This board has no pages yet, so each picture becomes a new page. A wide one becomes a spread.</p>${impFixedRow()}`;
-  el.innerHTML = `${head}<div class="overbody"><p class="impline"><b>${esc(what)}</b> · ${imp.total} ${plural(imp.total, imp.srcs.some(s => s.kind === 'pdf') ? 'page' : 'picture')}</p>
+  el.innerHTML = `${head}<div class="overbody"><p class="impstep">Step 1 of 2: where the pictures go and how they look. Cropping comes next.</p><p class="impline"><b>${esc(what)}</b> · ${imp.total} ${plural(imp.total, imp.srcs.some(s => s.kind === 'pdf') ? 'page' : 'picture')}</p>
+    ${impStripHTML()}
     ${rows}
-    <div class="btnrow"><button class="btn" data-a="imp-go" title="Put the ${goN === 1 ? 'picture' : 'pictures'} on the board the way you chose above. Undo takes ${goN === 1 ? 'it' : 'them'} off again.">Add ${goN === 1 ? 'the picture' : `${goN} pictures`}</button><button class="btn ghost" data-a="imp-pick" title="Choose different files instead">Pick other files</button></div>
-    <p class="fine">Pictures stay on this device. The project file can carry them to another one.</p></div>`;
+    ${impLookHTML()}
+    <div class="impfoot"><div class="btnrow"><button class="btn" data-a="imp-go" title="Put the ${goN === 1 ? 'picture' : 'pictures'} on the board the way you chose above, then crop ${goN === 1 ? 'it' : 'them'} to the trim. Undo takes ${goN === 1 ? 'it' : 'them'} off again.">Add ${goN === 1 ? 'the picture' : `${goN} pictures`}</button><button class="btn ghost" data-a="imp-pick" title="Choose different files instead">Pick other files</button></div>
+    <p class="fine">${syncOn() ? 'Sync is on, so these pictures reach your other devices too.' : 'Sync is off on this device, so these pictures stay here. To get them on your other devices too, turn it on in Settings under Syncing your devices.'}</p></div></div>`;
+}
+// Where each picture lands, for the strip: the same walk placePics and placeFixed take, without changing anything.
+function impLanding() {
+  if (imp.mode === 'fixed') {
+    const set = fixedSetOf(imp.key);
+    if (!set) return [];
+    const keys = set.keys.slice(set.keys.indexOf(imp.key));
+    return impPieces(imp.key).map((x, i) => ({ key: `${x.si}:${x.n}${x.half ? ':' + x.half : ''}`, src: pieceName(x), lab: keys[i] ? fixedLabel(keys[i]) : 'No room', off: !keys[i] }));
+  }
+  const items = impTarget().items, list = [];
+  imp.srcs.forEach((src, si) => { for (let n = 1; n <= src.n; n++) list.push({ key: `${si}:${n}`, src: pieceName({ si, n, half: '' }), wide: !!(src.wide && src.wide[n - 1]) }); });
+  const fresh = x => ({ key: x.key, src: x.src, lab: x.wide ? 'New spread' : 'New page' });
+  if (imp.mode === 'after' || !items.length) return list.map(fresh);
+  let k = clamp(imp.at, 0, items.length), half = false;
+  return list.map(x => {
+    const e = items[k];
+    if (!e) { k++; return fresh(x); }
+    if (e.span === 2) {
+      if (half) { half = false; k++; return { key: x.key, src: x.src, lab: `Page ${e.num + 1}` }; }
+      if (x.wide) { k++; return { key: x.key, src: x.src, lab: `Pages ${e.num} & ${e.num + 1}` }; }
+      half = true; return { key: x.key, src: x.src, lab: `Page ${e.num}` };
+    }
+    k++;
+    return { key: x.key, src: x.src, lab: `Page ${e.num}` };
+  });
+}
+// The first eight pictures coming in, each with the page it lands on underneath. The rest are counted.
+const IMP_STRIP = 8;
+function impStripHTML() {
+  if (!imp.srcs.every(s => s.wide)) { impSizes(); return '<p class="fine">Looking at the pages…</p>'; }
+  impThumbs();
+  const land = impLanding(), shown = land.slice(0, IMP_STRIP);
+  const figs = shown.map(x => { const t = imp.thumbs && imp.thumbs[x.key]; return `<figure role="listitem"${x.off ? ' class="off"' : ''}><span class="ipg"${t ? ` style="width:${Math.round(92 * t.w / t.h)}px"` : ''}>${t ? `<img src="${t.url}" alt="${esc(x.src.charAt(0).toUpperCase() + x.src.slice(1))}">` : ''}</span><figcaption>${esc(x.lab)}</figcaption></figure>`; }).join('');
+  return `<div class="impstrip" role="list" aria-label="Where each picture goes">${figs}${land.length > shown.length ? `<span class="more">and ${land.length - shown.length} more</span>` : ''}</div>`;
+}
+// Small pictures of the pages coming in, with each half of a wide page on its own too.
+async function impThumbs() {
+  if (imp.thumbing) return;
+  imp.thumbing = true;
+  const want = [];
+  imp.srcs.forEach((src, si) => { for (let n = 1; n <= src.n && want.length < IMP_STRIP; n++) if (!imp.thumbs[`${si}:${n}`]) want.push([si, n]); });
+  let made = 0;
+  try {
+    for (const [si, n] of want) {
+      const src = imp.srcs[si];
+      if (!src) break;
+      let c;
+      if (src.kind === 'pdf') {
+        const page = await src.doc.getPage(n), vp1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 240 / Math.max(vp1.width, vp1.height) });
+        c = canvasFor(vp.width, vp.height);
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+        try { page.cleanup(); } catch (e) {}
+      } else {
+        const im = await loadImage(src.file), w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
+        c = shrinkSoft(im, w, h, w * 240 / Math.max(w, h), h * 240 / Math.max(w, h));
+        if (im.close) im.close();
+      }
+      if (imp.srcs[si] !== src) break;
+      imp.thumbs[`${si}:${n}`] = { url: c.toDataURL('image/jpeg', 0.82), w: c.width, h: c.height };
+      if (isWideWH(c.width, c.height)) for (const [half, x0] of [['l', 0], ['r', 1]]) { const hw = Math.round(c.width / 2), o = canvasFor(hw, c.height); o.getContext('2d').drawImage(c, x0 * (c.width - hw), 0, hw, c.height, 0, 0, hw, c.height); imp.thumbs[`${si}:${n}:${half}`] = { url: o.toDataURL('image/jpeg', 0.82), w: hw, h: c.height }; }
+      made++;
+    }
+  } catch (e) {}
+  imp.thumbing = false;
+  if (made && ui.over === 'imp' && !imp.busy) renderImp();
+}
+// The look choice, with a little preview of each look made from the first page coming in.
+function impLookHTML() {
+  impPreview();
+  const pv = imp.prev || {};
+  return `<div class="implook"><h4>How the pages look on the board</h4><p class="fine">Shrinking a page to fit the board can turn screentones into a wavy pattern called moiré. Each of these shrinks your pages so that doesn't happen.</p>
+    <div class="lookopts" role="radiogroup" aria-label="How the pages look on the board">${PIC_LOOKS.map(([id, name, line, tip]) => `<button role="radio" data-a="imp-look" data-v="${id}" class="${imp.look === id ? 'on' : ''}" aria-checked="${imp.look === id}" title="${esc(tip)}"><i${pv[id] ? ` style="background-image:url(${pv[id]})"` : ''}></i><span><b>${name}</b><small>${line}</small></span></button>`).join('')}</div></div>`;
+}
+// Smooth and Graphic show the board's copy and Most detail the bigger copy up close, all at the spot on the first page
+// with the most tone in it.
+async function impPreview() {
+  const first = imp.srcs[0];
+  if (!first || imp.previewing || imp.prevFor === first) return;
+  imp.previewing = true;
+  let done = () => {};
+  try {
+    let src, w, h;
+    if (first.kind === 'pdf') {
+      const page = await first.doc.getPage(1), vp1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: PIC_LONG_DETAIL / Math.max(vp1.width, vp1.height) });
+      src = canvasFor(vp.width, vp.height);
+      await page.render({ canvasContext: src.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
+      w = src.width; h = src.height; done = () => { src.width = src.height = 0; try { page.cleanup(); } catch (e) {} };
+    } else {
+      const im = await loadImage(first.file);
+      src = im; w = im.width || im.naturalWidth; h = im.height || im.naturalHeight; done = () => { if (im.close) im.close(); };
+    }
+    const kd = Math.min(1, PIC_LONG_DETAIL / Math.max(w, h)), dw = Math.round(w * kd), dh = Math.round(h * kd);
+    const big = kd < 1 ? shrinkSoft(src, w, h, dw, dh) : copyCanvas(src, dw, dh);
+    const kf = Math.min(1, PIC_LONG / Math.max(dw, dh)), fw = Math.round(dw * kf), fh = Math.round(dh * kf), full = shrinkSoft(big, dw, dh, fw, fh);
+    const kt = Math.min(1, PIC_THUMB / Math.max(fw, fh)), tw = Math.round(fw * kt), th = Math.round(fh * kt), thumb = shrinkSoft(full, fw, fh, tw, th);
+    const flat = flatGrays(copyCanvas(thumb, tw, th), 0), S = Math.min(56, tw, th), at = toneSpot(thumb, S);
+    const cut = (c, x, y, sz) => { const o = canvasFor(S, S); o.getContext('2d').drawImage(c, x, y, sz, sz, 0, 0, S, S); return o.toDataURL('image/png'); };
+    const cx = (at.x + S / 2) / tw * dw, cy = (at.y + S / 2) / th * dh;
+    imp.prev = { smooth: cut(thumb, at.x, at.y, S), graphic: cut(flat, at.x, at.y, S), detail: cut(big, clamp(cx - S / 2, 0, dw - S), clamp(cy - S / 2, 0, dh - S), S) };
+    imp.prevFor = first;
+    [big, full, thumb, flat].forEach(c => { c.width = c.height = 0; });
+  } catch (e) { imp.prevFor = first; }
+  finally { done(); imp.previewing = false; }
+  if (ui.over === 'imp' && !imp.busy && imp.srcs[0] === first) renderImp();
+}
+// The square of the board's copy with the most grays in it, which is where screentones are.
+function toneSpot(c, S) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let best = { x: Math.max(0, Math.round((w - S) / 2)), y: Math.max(0, Math.round((h - S) / 2)), n: -1 };
+  const step = Math.max(4, Math.round(S / 2));
+  for (let y = 0; y + S <= h; y += step) for (let x = 0; x + S <= w; x += step) {
+    let n = 0;
+    for (let yy = y; yy < y + S; yy += 2) for (let xx = x; xx < x + S; xx += 2) { const k = (yy * w + xx) * 4, L = d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114; if (L > 60 && L < 228) n++; }
+    if (n > best.n) best = { x, y, n };
+  }
+  return best;
 }
 function canvasFor(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c; }
 const canvasBlob = (c, q) => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('toBlob'))), 'image/jpeg', q));
 // The full picture and the board's small copy, both on white so see-through parts turn white.
-async function savePic(id, src, w, h, name, page) {
-  const k = Math.min(1, PIC_LONG / Math.max(w, h)), full = canvasFor(w * k, h * k);
-  full.getContext('2d').drawImage(src, 0, 0, full.width, full.height);
-  const t = Math.min(1, PIC_THUMB / Math.max(full.width, full.height)), th = canvasFor(full.width * t, full.height * t);
-  th.getContext('2d').drawImage(full, 0, 0, th.width, th.height);
+async function savePic(id, src, w, h, name, page, look) {
+  look = look || 'smooth';
+  const k = Math.min(1, lookLong(look) / Math.max(w, h)), fw = Math.max(1, Math.round(w * k)), fh = Math.max(1, Math.round(h * k));
+  const full = k < 1 ? shrinkSoft(src, w, h, fw, fh) : copyCanvas(src, fw, fh);
+  const t = Math.min(1, PIC_THUMB / Math.max(fw, fh)), th = t < 1 ? shrinkSoft(full, fw, fh, fw * t, fh * t) : copyCanvas(full, fw, fh);
+  if (look === 'graphic') { flatGrays(th, 0); flatGrays(full, 1); }
   const rec = { id, w: full.width, h: full.height, full: await canvasBlob(full, 0.86), thumb: await canvasBlob(th, 0.8), name: String(name || '').slice(0, 120), page, at: Date.now() };
   full.width = full.height = th.width = th.height = 0;
   await picPut(rec);
@@ -2329,18 +2548,18 @@ async function runImport() {
     for (const s of imp.srcs) {
       for (let n = 1; n <= s.n && !imp.stop; n++) {
         if (imp.mode === 'fixed') { (await impFixedPage(s, n)).forEach(x => made.push(Object.assign(x, { si: imp.srcs.indexOf(s) }))); imp.done++; renderImp(); continue; }
-        const id = `${s.hash}-${n}`;
+        const look = imp.look, id = `${s.hash}-${n}${lookTag(look)}`;
         let got = (await picHas(id).catch(() => false)) ? await picSize(id) : null;
         if (!got && s.kind === 'pdf') {
           const page = await s.doc.getPage(n), vp1 = page.getViewport({ scale: 1 });
-          const vp = page.getViewport({ scale: PIC_LONG / Math.max(vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
+          const vp = page.getViewport({ scale: pdfLong(look) / Math.max(vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
           await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
-          got = await savePic(id, c, c.width, c.height, s.name, n);
+          got = await savePic(id, c, c.width, c.height, s.name, n, look);
           c.width = c.height = 0;
           try { page.cleanup(); } catch (e) {}
         } else if (!got) {
           const im = await loadImage(s.file);
-          got = await savePic(id, im, im.width || im.naturalWidth, im.height || im.naturalHeight, s.name, 1);
+          got = await savePic(id, im, im.width || im.naturalWidth, im.height || im.naturalHeight, s.name, 1, look);
           if (im.close) im.close();
         }
         made.push(got);
@@ -2353,27 +2572,31 @@ async function runImport() {
     imp.err = made.length ? `Something went wrong after ${made.length} ${plural(made.length, 'page')}. Those went in.` : (/quota/i.test(String(e && (e.name + e.message))) ? "This device is out of room for pictures." : "Those pictures couldn't be made. Try a smaller PDF, or PNG or JPEG files.");
   }
   imp.busy = false;
+  let said = '';
   if (made.length && imp.mode === 'fixed') {
     let res = null;
     const set = fixedSetOf(imp.key);
     change(() => { res = placeFixed(made, imp.key); }, '');
     if (res && res.n) {
-      toast(`${res.n === 1 ? `The picture went on the ${fixedLabel(res.first).toLowerCase()}` : `${res.n} pictures went on ${set ? set.name.toLowerCase() : 'the pages'}`}.${res.left ? ` ${res.left === 1 ? "The last one didn't" : `The last ${res.left} didn't`} fit.` : ''} Undo takes ${res.n === 1 ? 'it' : 'them'} back.`);
+      said = `${res.n === 1 ? `The picture went on the ${fixedLabel(res.first).toLowerCase()}` : `${res.n} pictures went on ${set ? set.name.toLowerCase() : 'the pages'}`}.${res.left ? ` ${res.left === 1 ? "The last one didn't" : `The last ${res.left} didn't`} fit.` : ''} Undo takes ${res.n === 1 ? 'it' : 'them'} back.`;
       sel = { kind: 'fixed', key: res.first }; barTab = 'art'; render(); scrollToSel();
     }
     storeInfo(true);
   } else if (made.length) {
     let res = null;
-    change(() => { res = placePics(made, B.items.length ? imp.mode : 'after', imp.mode === 'after' ? imp.at : imp.at); }, `${made.length} ${plural(made.length, 'picture')} added. Undo takes ${made.length === 1 ? 'it' : 'them'} back.`);
+    change(() => { res = placePics(made, B.items.length ? imp.mode : 'after', imp.mode === 'after' ? impAfterAt(impTarget().items.length) : imp.at); }, '');
+    said = `${made.length === 1 ? 'The picture went in' : `${made.length} pictures went in`}, and Undo takes ${made.length === 1 ? 'it' : 'them'} back.`;
     if (res && res.first) { sel = { kind: 'item', id: res.first.id }; render(); scrollToSel(); }
     storeInfo(true);
   }
   if (imp.err) renderImp(); else closeImp();
+  // Step 2 of Add pictures: crop to the trim and check the guides, on the first page that got a picture.
+  if (!imp.err && said) setTimeout(() => { if (ui.over || !openCrop(1, true, said)) toast(said); }, 80);
 }
 // A page for a cover, an insert or the extras. A wide one holds two pages side by side, so it becomes two pictures, its
 // left half and its right half, each as sharp as a whole page would be.
 async function impFixedPage(s, n) {
-  const base = `${s.hash}-${n}`, have = async id => ((await picHas(id).catch(() => false)) ? picSize(id) : null);
+  const look = imp.look, base = `${s.hash}-${n}${lookTag(look)}`, have = async id => ((await picHas(id).catch(() => false)) ? picSize(id) : null);
   const l0 = await have(base + '-l'), r0 = await have(base + '-r');
   if (l0 && r0) { if (s.wide) s.wide[n - 1] = true; return [Object.assign(l0, { n, half: 'l' }), Object.assign(r0, { n, half: 'r' })]; }
   const w0 = await have(base);
@@ -2381,7 +2604,7 @@ async function impFixedPage(s, n) {
   let src, w, h, done = () => {};
   if (s.kind === 'pdf') {
     const page = await s.doc.getPage(n), vp1 = page.getViewport({ scale: 1 }), wide = isWideWH(vp1.width, vp1.height);
-    const vp = page.getViewport({ scale: PIC_LONG / Math.max(wide ? vp1.width / 2 : vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
+    const vp = page.getViewport({ scale: pdfLong(look) / Math.max(wide ? vp1.width / 2 : vp1.width, vp1.height) }), c = canvasFor(vp.width, vp.height);
     await page.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#ffffff' }).promise;
     src = c; w = c.width; h = c.height; done = () => { c.width = c.height = 0; try { page.cleanup(); } catch (e) {} };
   } else {
@@ -2389,10 +2612,10 @@ async function impFixedPage(s, n) {
     src = im; w = im.width || im.naturalWidth; h = im.height || im.naturalHeight; done = () => { if (im.close) im.close(); };
   }
   try {
-    if (!isWideWH(w, h)) { if (s.wide) s.wide[n - 1] = false; return [Object.assign(w0 || await savePic(base, src, w, h, s.name, n), { n, half: '' })]; }
+    if (!isWideWH(w, h)) { if (s.wide) s.wide[n - 1] = false; return [Object.assign(w0 || await savePic(base, src, w, h, s.name, n, look), { n, half: '' })]; }
     if (s.wide) s.wide[n - 1] = true;
     const hw = Math.round(w / 2);
-    const half = async (x0, id) => { const c = canvasFor(hw, h); c.getContext('2d').drawImage(src, x0, 0, hw, h, 0, 0, hw, h); const got = await savePic(id, c, hw, h, s.name, n); c.width = c.height = 0; return got; };
+    const half = async (x0, id) => { const c = canvasFor(hw, h); c.getContext('2d').drawImage(src, x0, 0, hw, h, 0, 0, hw, h); const got = await savePic(id, c, hw, h, s.name, n, look); c.width = c.height = 0; return got; };
     return [Object.assign(l0 || await half(0, base + '-l'), { n, half: 'l' }), Object.assign(r0 || await half(w - hw, base + '-r'), { n, half: 'r' })];
   } finally { done(); }
 }
@@ -2438,6 +2661,10 @@ function cropStart(it, which) {
   if (!picReady(p)) return null;
   const shape = cropShape(it, which, p), cur = cropFor(it, which, p);
   if (cur && cur !== 'all') return cur;
+  // A picture the size of the trim plus the bleed all around (how Clip Studio exports a page with its bleed) starts
+  // with the box on the trim.
+  const g = guidesNow(), wIn = (shape > 1 ? 2 : 1) * 6.625, hIn = 10.25, bw = wIn + 2 * g.bleed, bh = hIn + 2 * g.bleed;
+  if (g.bleed > 0 && Math.abs(p.w / p.h - bw / bh) < 0.004) return { x: g.bleed / bw, y: g.bleed / bh, w: wIn / bw, h: hIn / bh };
   return fitCrop({ x: 0, y: 0, w: lastCrop[shape > 1 ? 'spread' : 'single'] || 1 }, p, shape, true);
 }
 // Keeps a box in the picture and in the right shape. A new box is as big as the picture allows, in the middle.
@@ -2455,15 +2682,17 @@ function cropTarget(id) {
   const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id);
   return { it, lab: e ? itemLabel(e) : 'This page' };
 }
-function openCrop(which) {
+function openCrop(which, step, said) {
   const it = selArt(false);
-  if (!it || !(it.pic || it.pic2)) return;
+  if (!it || !(it.pic || it.pic2)) return false;
   which = (which === 2 && it.pic2) || !it.pic ? 2 : 1;
   const c = cropStart(it, which);
-  if (!c) { toast("That picture isn't on this device"); return; }
-  ui.crop = { id: it.id, which, c };
+  if (!c) { if (!step) toast("That picture isn't on this device"); return false; }
+  ui.crop = { id: it.id, which, c, step: !!step, said: said || '' };
+  if (step) ui.crop.mode = 'all';
   openOver('crop');
   renderCrop();
+  return true;
 }
 function renderCrop() {
   const el = $('#crop'), cr = ui.crop, ct = cr && cropTarget(cr.id), it = ct && ct.it;
@@ -2474,18 +2703,19 @@ function renderCrop() {
   const dw = Math.round(Math.min(maxW, maxH * p.w / p.h)), maxBox = Math.min(1, shape * p.h / p.w);
   const lab = ct.lab, low = lab.toLowerCase(), kind = spreadArt ? 'spread' : 'single page', kinds = spreadArt ? 'spreads' : 'single pages';
   if (cr.mode == null) cr.mode = own && own !== 'all' ? 'one' : 'all';
+  cr.shape = shape;
   const sideTabs = it.pic && it.pic2 ? `<div class="kinds"><span title="This spread has two pictures, one on each page. Each one has its own crop box.">Which page?</span><button data-a="crop-side" data-v="1" class="${cr.which === 1 ? 'on' : ''}" title="Crop the picture on the left-hand page">Left</button><button data-a="crop-side" data-v="2" class="${cr.which === 2 ? 'on' : ''}" title="Crop the picture on the right-hand page">Right</button></div>` : '';
   const uses = own === 'all' ? `${lab} shows its whole picture now, with no crop.` : own ? `${lab} has its own crop, so the crop every ${kind} shares leaves it alone.` : shared ? `${lab} uses the crop every ${kind} shares.` : `There's no crop yet, so ${low} shows its whole picture.`;
   const ownOthers = B.items.filter(x => x !== it && (spreadArt ? x.span === 2 && !x.pic2 && x.crop && isWide(pic(x.pic)) : (x.crop && x.pic && !isWide(pic(x.pic))) || (x.crop2 && x.pic2))).length;
-  el.innerHTML = `<div class="overhead"><b>Crop ${esc(low)}</b><button class="x" data-a="crop-close" aria-label="Close" title="Close the crop box without changing anything">${ICON.close}</button></div>
-    <div class="overbody cropbody">${sideTabs}
-      <div class="cropstage" style="width:${dw}px"><img src="${p.full}" alt="" draggable="false"><div class="cropbox" data-crop="box" title="Drag the box onto the part of the picture that shows on the page"><span class="grip" data-crop="grip" title="Drag the round handle to make the box bigger or smaller"></span></div></div>
+  el.innerHTML = `<div class="overhead"><b>${cr.step ? 'Add pictures, step 2 of 2' : `Crop ${esc(low)}`}</b><button class="x" data-a="crop-close" aria-label="Close" title="${cr.step ? 'Skip cropping for now. The pictures stay as they came in, and Crop is in the Art tab whenever you want it.' : 'Close the crop box without changing anything'}">${ICON.close}</button></div>
+    <div class="overbody cropbody">${cr.step ? `<p class="cropstep">${cr.said ? `${esc(cr.said)} ` : ''}Now check the crop on ${esc(low)}. The box is the trim, the pink dashes show the bleed, and the blue dashes show the safe area. All the ${esc(kind)}s on the board share this crop, the new ones included. If the guides don't match your pages, change them under Guides.</p>` : ''}${sideTabs}
+      <div class="cropstage" style="width:${dw}px"><img src="${p.full}" alt="" draggable="false"><div class="cropbox" data-crop="box" title="Drag the box onto the part of the picture that shows on the page"><span class="gbleed" aria-hidden="true"></span><span class="gsafe" aria-hidden="true"></span><span class="grip" data-crop="grip" title="Drag the round handle to make the box bigger or smaller"></span></div></div>
       <label class="cropsize" title="Make the crop box bigger or smaller. It keeps the shape of ${spreadArt ? 'two trimmed pages side by side' : 'your trimmed page'}."><span>Size</span><input type="range" min="50" max="${Math.round(maxBox * 1000)}" step="1" value="${Math.round(cr.c.w * 1000)}" data-f="cropsize" aria-label="Crop size" title="Make the crop box bigger or smaller"></label>
       <div class="cropctl"><span title="Which way the box can go when you drag it">Move it</span><div class="seg" role="group" aria-label="Which way the box moves">${CROP_AXES.map(([id, name, tip]) => `<button data-a="crop-axis" data-v="${id}" class="${cropAxis === id ? 'on' : ''}" aria-pressed="${cropAxis === id}" title="${esc(tip)}">${name}</button>`).join('')}</div>
         <button class="btn small" data-a="crop-center" title="${esc(cropAxis === 'x' ? 'Put the box back in the middle, side to side. It stays at the same height.' : cropAxis === 'y' ? 'Put the box back in the middle, up and down. It stays where it is side to side.' : 'Put the box back in the middle of the picture')}">${ICON.target}${cropAxis === 'x' ? 'Center it side to side' : cropAxis === 'y' ? 'Center it up and down' : 'Center it'}</button></div>
-      <p class="fine">${esc(uses)} The box keeps the shape of ${spreadArt ? 'two trimmed pages side by side' : 'your trimmed page'}. Drag it onto the crop line, and use the round handle or the slider to size it. Holding Shift while you drag keeps it to one way.</p>
+      ${cr.step ? '' : `<p class="fine">${esc(uses)} The box keeps the shape of ${spreadArt ? 'two trimmed pages side by side' : 'your trimmed page'}. Drag it onto the crop line, and use the round handle or the slider to size it. Holding Shift while you drag keeps it to one way.</p>`}
       ${own && own !== 'all' && shared ? `<div class="btnrow center"><button class="btn ghost small" data-a="crop-shared" title="${esc(`Take ${low}'s own crop off, so it uses the crop every ${kind} shares again`)}">Go back to the crop every ${esc(kind)} shares</button></div>` : ''}
-      <details class="cropguides"><summary title="Set how big the guides in Sketch &amp; Edit are: the safe area inside the trim and the bleed outside it">Guides for Sketch &amp; Edit</summary>
+      <details class="cropguides"${cr.step ? ' open' : ''}><summary title="Set how big the guides in Sketch &amp; Edit are: the safe area inside the trim and the bleed outside it. The crop box shows them as dashes.">Guides for Sketch &amp; Edit</summary>
         <div class="guideset">
           <label for="g-safe">Safe area<small>Inches inside the trim. Keep words and faces in here.</small></label><input id="g-safe" type="number" inputmode="decimal" min="0" max="2" step="0.0625" value="${guidesNow().safe}" data-f="guide-safe" title="How far inside the trim the safe area starts, in inches. Sketch &amp; Edit shows it in blue.">
           <label for="g-bleed">Bleed<small>Inches past the trim that print and get cut off.</small></label><input id="g-bleed" type="number" inputmode="decimal" min="0" max="1" step="0.0625" value="${guidesNow().bleed}" data-f="guide-bleed" title="How far past the trim the bleed goes, in inches. Sketch &amp; Edit shows it in pink.">
@@ -2497,7 +2727,7 @@ function renderCrop() {
           <button role="radio" data-a="crop-mode" data-v="all" class="${cr.mode === 'all' ? 'on' : ''}" aria-checked="${cr.mode === 'all'}" title="${esc(`Every ${kind} on the board shares one crop. Changing it here changes all of them${ownOthers ? `, except the ${ownOthers} ${plural(ownOthers, 'page')} with ${ownOthers === 1 ? 'its' : 'their'} own crop` : ''}.`)}">Every ${esc(kind)}</button>
           <button role="radio" data-a="crop-mode" data-v="one" class="${cr.mode === 'one' ? 'on' : ''}" aria-checked="${cr.mode === 'one'}" title="${esc(`Only ${low} gets this crop. The crop every ${kind} shares leaves it alone, until you go back to the shared crop.`)}">Just ${esc(low)}</button>
         </div></div>
-        <div class="cropbtns">${own !== 'all' ? `<button class="btn ghost small" data-a="crop-none" title="${esc(`Show ${low}'s whole picture, with no crop at all. The other pages keep their crop.`)}">Show the whole picture</button>` : ''}<button class="btn blue" data-a="crop-save" title="${esc(cr.mode === 'one' ? `Save this crop for ${low} only` : `Save this crop for every ${kind}${ownOthers ? `, except the ${ownOthers} ${plural(ownOthers, 'page')} with ${ownOthers === 1 ? 'its' : 'their'} own crop` : ''}`)}">${ICON.crop}Save the crop</button></div>
+        <div class="cropbtns">${cr.step ? '<button class="btn ghost small" data-a="crop-close" title="Skip cropping for now. The pictures stay as they came in, and Crop is in the Art tab whenever you want it.">Skip this step</button>' : ''}${own !== 'all' && !cr.step ? `<button class="btn ghost small" data-a="crop-none" title="${esc(`Show ${low}'s whole picture, with no crop at all. The other pages keep their crop.`)}">Show the whole picture</button>` : ''}<button class="btn blue" data-a="crop-save" title="${esc(cr.mode === 'one' ? `Save this crop for ${low} only` : `Save this crop for every ${kind}${ownOthers ? `, except the ${ownOthers} ${plural(ownOthers, 'page')} with ${ownOthers === 1 ? 'its' : 'their'} own crop` : ''}`)}">${ICON.crop}Save the crop</button></div>
       </div>
     </div>`;
   cropDraw();
@@ -2505,6 +2735,11 @@ function renderCrop() {
 function cropDraw() {
   const b = $('#crop .cropbox'), c = ui.crop && ui.crop.c;
   if (b && c) Object.assign(b.style, { left: c.x * 100 + '%', top: c.y * 100 + '%', width: c.w * 100 + '%', height: c.h * 100 + '%' });
+  // The box is the trim, so the safe area sits inside it and the bleed outside, in inches of a 6 5/8 by 10 1/4 page.
+  const g = guidesNow(), wIn = (ui.crop && ui.crop.shape > 1 ? 2 : 1) * 6.625, hIn = 10.25, sa = $('#crop .gsafe'), bl = $('#crop .gbleed');
+  const at = (el, x, y) => { if (el) Object.assign(el.style, { left: x + '%', right: x + '%', top: y + '%', bottom: y + '%' }); };
+  at(sa, g.safe / wIn * 100, g.safe / hIn * 100);
+  at(bl, -g.bleed / wIn * 100, -g.bleed / hIn * 100);
 }
 function cropPic() { const cr = ui.crop, it = cr && artById(cr.id); return it ? { it, p: pic(cr.which === 2 ? it.pic2 : it.pic) } : null; }
 // "Every single page" or "every spread" clears the pages' own crops of that kind, so they all match. Undo brings
@@ -7763,6 +7998,7 @@ const A = {
   'imp-close': () => { if (imp.busy) { imp.stop = true; return; } closeImp(); },
   'imp-stop': () => { imp.stop = true; },
   'imp-go': () => runImport(),
+  'imp-look': el => { const v = el.dataset.v; if (!PIC_LOOKS.some(l => l[0] === v)) return; imp.look = v; lsSet('thumbthumb-piclook', v); renderImp(); },
   'crop-open': () => openCrop(1),
   'crop-close': () => closeOver(),
   'crop-axis': el => { const v = el.dataset.v; if (!CROP_AXES.some(a => a[0] === v)) return; cropAxis = v; lsSet('thumbthumb-cropaxis', v); renderCrop(); },
@@ -7820,6 +8056,7 @@ document.addEventListener('input', e => {
     if (!isFinite(v) || v < 0 || v > (k === 'safe' ? 2 : 1)) return;
     B.guides = Object.assign(guidesNow(), { [k]: Math.round(v * 1000) / 1000 });
     save();
+    if (ui.crop) cropDraw();
     return;
   }
   if (el.dataset && el.dataset.f === 'cropsize' && ui.crop) {
@@ -7843,9 +8080,9 @@ document.addEventListener('change', e => {
   if (el.id === 'picfile') { if (el.files && el.files.length) readFiles(el.files); return; }
   if (el.id === 'logofile') { if (el.files && el.files[0]) takeLogo(el.files[0]); return; }
   if (el.dataset && el.dataset.f === 'cmp-size') { if (ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick(); return; }
-  if (el.name === 'impmode') { imp.mode = el.value; if (el.value === 'fixed') { const sl = $('#imp select[data-f="imp-fixed"]'); if (sl) imp.key = sl.value; renderImp(); return; } const sl = $(`#imp select[data-f="${el.value === 'after' ? 'imp-after' : 'imp-on'}"]`); if (sl) imp.at = +sl.value; renderImp(); return; }
+  if (el.name === 'impmode') { imp.mode = el.value; if (el.value === 'fixed') { const sl = $('#imp select[data-f="imp-fixed"]'); if (sl) imp.key = sl.value; } renderImp(); return; }
   if (el.dataset && el.dataset.f === 'imp-fixed') { imp.mode = 'fixed'; imp.key = el.value; renderImp(); return; }
-  if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; imp.at = +el.value; renderImp(); return; }
+  if (el.dataset && (el.dataset.f === 'imp-on' || el.dataset.f === 'imp-after')) { imp.mode = el.dataset.f === 'imp-after' ? 'after' : 'on'; if (imp.mode === 'after') imp.after = +el.value; else imp.at = +el.value; renderImp(); return; }
   if (el.dataset && el.dataset.f === 'issue') { location.hash = `#/p/${encodeURIComponent(P.id)}/i/${el.value}`; }
   if (el.dataset && el.dataset.f === 'ver-pick') {
     const inEd = !!el.dataset.ed, it = inEd ? edItem() : selArt(true), v = el.value;

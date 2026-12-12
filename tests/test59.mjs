@@ -55,8 +55,11 @@ const F = (page, k) => page.evaluate(k => { const f = window.__thumbthumb.fixed;
 const tile = (page, k) => page.locator(`#board .tile.fixed[data-k="${k}"]`);
 const tab = async (page, t) => { await page.locator(`#bar [data-a="bartab"][data-v="${t}"]`).click(); await W(page, 200); };
 const imp = async (page, file, open) => { const [fc] = await Promise.all([page.waitForEvent('filechooser'), open()]); await fc.setFiles(file); await W(page, 1500); };
-const go = async page => { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); await W(page, 300); };
-const planText = page => page.locator('#imp .impplan').textContent();
+// Phase 12: what went in is said in step 2 of Add pictures, which these checks then skip.
+let said = '';
+const go = async page => { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); said = ''; if (await page.locator('#crop:not([hidden]) .cropstep').count()) { said = await page.locator('#crop .cropstep').textContent(); await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); } await W(page, 300); };
+// Phase 12: the plan list became the strip, each picture named in its alt words with the page it lands on under it.
+const planText = async page => { for (let i = 0; i < 40 && (await page.locator('#imp .impstrip img').count()) < Math.max(1, await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200); return page.locator('#imp .impstrip figure').evaluateAll(fs => fs.map(f => `${f.querySelector('figcaption').textContent} gets ${((f.querySelector('img') || {}).alt || '').toLowerCase()}`).join('; ')); };
 
 // ================= the iPad held sideways =================
 {
@@ -97,15 +100,15 @@ const planText = page => page.locator('#imp .impplan').textContent();
   // a cover from two wide sheets, from the bar
   await imp(page, `${DIR}/cover-sheet.pdf`, () => page.locator('#bar [data-a="pic-new"]').click());
   ok('Add a picture on the cover starts on the cover', (await page.locator('#imp input[name="impmode"][value="fixed"]').isChecked()) && (await page.locator('#imp select[data-f="imp-fixed"]').inputValue()) === 'w:fc');
-  for (let i = 0; i < 20 && !(await page.locator('#imp .impplan').count()); i++) await W(page, 200);
+  for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
   const plan = await planText(page);
   ok('the plan says the two wide sheets fold into the four cover pages', /Front cover gets page 1, right half/.test(plan) && /Inside front cover gets page 2, left half/.test(plan) && /Inside back cover gets page 2, right half/.test(plan) && /Back cover gets page 1, left half/.test(plan), plan);
   ok('and that each half goes on its own page', /A wide page holds two pages side by side/.test(await page.locator('#imp').textContent()));
   ok('the button counts the four pages that get a picture', /Add 4 pictures/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
   await go(page);
   const pics = {}; for (const k of ['w:fc', 'w:ifc', 'w:ibc', 'w:bc']) pics[k] = ((await F(page, k)) || {}).pic || '';
-  ok('the halves land on the right cover pages', /-1-r$/.test(pics['w:fc']) && /-2-l$/.test(pics['w:ifc']) && /-2-r$/.test(pics['w:ibc']) && /-1-l$/.test(pics['w:bc']), pics);
-  ok('and say so, with Undo', /4 pictures went on the cover\. Undo takes them back\./.test(await page.locator('#toast').textContent()), await page.locator('#toast').textContent());
+  ok('the halves land on the right cover pages', /-1-s-r$/.test(pics['w:fc']) && /-2-s-l$/.test(pics['w:ifc']) && /-2-s-r$/.test(pics['w:ibc']) && /-1-s-l$/.test(pics['w:bc']), pics);
+  ok('and say so, with Undo', /4 pictures went on the cover\. Undo takes them back\./.test(said), said);
   ok('the new picture shows on the cover tile', await tile(page, 'w:fc').locator('.art, img, svg image').count() > 0);
   const half = await page.evaluate(async id => { const p = await window.__thumbthumb.pic(id); return p ? p.w / p.h : 0; }, pics['w:fc']);
   ok('each half is a tall page, not the whole sheet', half > 0.6 && half < 1, half);
@@ -124,12 +127,12 @@ const planText = page => page.locator('#imp .impplan').textContent();
   await imp(page, `${DIR}/insert.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click());
   await page.locator('#imp input[name="impmode"][value="fixed"]').check(); await W(page, 300);
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('w:title'); await W(page, 400);
-  for (let i = 0; i < 20 && !(await page.locator('#imp .impplan').count()); i++) await W(page, 200);
+  for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
   const ip = await planText(page);
   ok('the insert plan puts the four pages in order', /Insert page 1 gets page 1/.test(ip) && /Insert page 2 gets page 2/.test(ip) && /Insert page 3 gets page 3/.test(ip) && /Insert page 4 gets page 4/.test(ip), ip);
   await go(page);
   const ins = {}; for (const k of ['w:title', 'w:blank', 'w:letter', 'w:ins4']) ins[k] = ((await F(page, k)) || {}).pic || '';
-  ok('a 4-page insert splits itself: pages 1 and 2 in front, 3 and 4 at the end', /-1$/.test(ins['w:title']) && /-2$/.test(ins['w:blank']) && /-3$/.test(ins['w:letter']) && /-4$/.test(ins['w:ins4']), ins);
+  ok('a 4-page insert splits itself: pages 1 and 2 in front, 3 and 4 at the end', /-1-s$/.test(ins['w:title']) && /-2-s$/.test(ins['w:blank']) && /-3-s$/.test(ins['w:letter']) && /-4-s$/.test(ins['w:ins4']), ins);
   const order = await page.evaluate(() => [...document.querySelectorAll('#board .tile')].map(t => (t.classList.contains('story') ? 'story' : t.dataset.k || '')).filter(Boolean));
   const firstStory = order.indexOf('story'), lastStory = order.lastIndexOf('story');
   ok('on the board, insert pages 1 and 2 sit before the story and 3 and 4 after it', order.indexOf('w:title') < firstStory && order.indexOf('w:blank') < firstStory && order.indexOf('w:letter') > lastStory && order.indexOf('w:ins4') > lastStory, order);
@@ -140,12 +143,12 @@ const planText = page => page.locator('#imp .impplan').textContent();
   await imp(page, `${DIR}/extras.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click());
   await page.locator('#imp input[name="impmode"][value="fixed"]').check(); await W(page, 300);
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('x:c1'); await W(page, 400);
-  for (let i = 0; i < 20 && !(await page.locator('#imp .impplan').count()); i++) await W(page, 200);
+  for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
   ok('the button counts only the two that fit', /Add 2 pictures/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
-  ok('the plan says the last page has nowhere to go', /The last one has no page to go on, since there are 2 extras pages\./.test(await page.locator('#imp').textContent()), await page.locator('#imp').textContent());
+  ok('the plan says the last page has nowhere to go', /The last picture has no page to go on, since there are 2 extras pages\./.test(await page.locator('#imp').textContent()), await page.locator('#imp').textContent());
   await go(page);
-  ok('two pictures go on the two extras pages', /-1$/.test(((await F(page, 'x:c1')) || {}).pic || '') && /-2$/.test(((await F(page, 'x:c2')) || {}).pic || ''));
-  ok("and it says the last one didn't fit", /2 pictures went on the extras\. The last one didn't fit\. Undo takes them back\./.test(await page.locator('#toast').textContent()), await page.locator('#toast').textContent());
+  ok('two pictures go on the two extras pages', /-1-s$/.test(((await F(page, 'x:c1')) || {}).pic || '') && /-2-s$/.test(((await F(page, 'x:c2')) || {}).pic || ''));
+  ok("and it says the last one didn't fit", /2 pictures went on the extras\. The last one didn't fit\. Undo takes them back\./.test(said), said);
   await page.keyboard.press('Control+z'); await W(page, 400);
   ok('Undo takes them back', !(await F(page, 'x:c1')) && !(await F(page, 'x:c2')));
 

@@ -78,7 +78,7 @@ await click(A.page, '#set [data-a="set-close"]'); await W(A.page);
 const [chooser] = await Promise.all([A.page.waitForEvent('filechooser'), A.page.locator('.card.hello [data-a="pics-add"]').click()]);
 await chooser.setFiles([FIX + 'page.jpg', FIX + 'page-crop.jpg']); await W(A.page, 800);
 await A.page.locator('#imp [data-a="imp-go"]').click();
-for (let i = 0; i < 80 && !(await A.page.locator('#imp').isHidden()); i++) await W(A.page, 250);
+for (let i = 0; i < 80 && !(await A.page.locator('#imp').isHidden()); i++) await W(A.page, 250); for (let j = 0; j < 60 && !(await A.page.locator('#crop:not([hidden]) .cropstep').count()); j++) await A.page.waitForTimeout(100); if (await A.page.locator('#crop:not([hidden]) .cropstep').count()) { await A.page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await A.page.waitForTimeout(250); }
 await A.page.keyboard.press('Escape'); await W(A.page, 200);
 await A.page.evaluate(async () => { const B = window.__thumbthumb.board; B.items[1].st = 'keep'; B.items[2].ed = [{ id: 'e1', t: 'pen', c: '#000', s: 10, p: [100, 100, 500, 500] }]; B.zoom = 0.9; await window.__thumbthumb.saveNow(); });
 await A.page.reload(); await W(A.page, 900);

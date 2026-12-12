@@ -70,8 +70,12 @@ async function pick(page, files, button) {
   await chooser.setFiles(files);
 }
 async function waitDone(page, n) {
-  for (let i = 0; i < 120; i++) { if (await page.locator('#imp').isHidden()) return true; await W(page, 250); }
-  return false;
+  for (let i = 0; i < 120; i++) { if (await page.locator('#imp').isHidden()) break; await W(page, 250); }
+  if (!(await page.locator('#imp').isHidden())) return false;
+  // Phase 12: the crop opens as step 2 of Add pictures. These checks skip it.
+  for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await W(page, 100);
+  if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await W(page, 250); }
+  return true;
 }
 
 {
@@ -88,7 +92,7 @@ async function waitDone(page, n) {
   await page.locator('#imp [data-a="imp-go"]').click();
   ok('the import finishes', await waitDone(page));
   let b = await board(page);
-  ok('each page gets its picture, in order', b.items.length === 6 && b.items.every(it => /^[\w]+-\d$/.test(it.pic || '')) && b.items.map(it => +it.pic.split('-')[1]).join() === '1,2,3,4,5,6');
+  ok('each page gets its picture, in order', b.items.length === 6 && b.items.every(it => /^[\w]+-\d-s$/.test(it.pic || '')) && b.items.map(it => +it.pic.split('-')[1]).join() === '1,2,3,4,5,6');
   ok('the pictures are stored on this device', (await keys(page)).length === 6);
   await W(page, 400);
   ok('the tiles show them', await page.locator('#board .tile.story.hasart .art img').count() === 6 && (await page.locator('#board .tile.story .art img').first().getAttribute('src')).startsWith('blob:'));
@@ -161,7 +165,7 @@ async function waitDone(page, n) {
   await page.locator('#imp [data-a="imp-go"]').click(); await waitDone(page);
   b = await board(page);
   const sp = b.items[2];
-  ok('a spread takes two tall pictures, left and right', sp.span === 2 && !!sp.pic && !!sp.pic2 && sp.pic !== sp.pic2 && b.items[3].pic.endsWith('-5'));
+  ok('a spread takes two tall pictures, left and right', sp.span === 2 && !!sp.pic && !!sp.pic2 && sp.pic !== sp.pic2 && b.items[3].pic.endsWith('-5-s'));
   await W(page, 300);
   ok('and shows them side by side', await page.locator(`#board .tile.story[data-id="${sp.id}"] .art.two img`).count() === 2);
   // Take a picture off, then undo
