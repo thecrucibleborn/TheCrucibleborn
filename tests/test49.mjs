@@ -243,7 +243,8 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   for (const t of ['pen', 'eraser', 'wb', 'line']) {
     await page.locator(`#ed [data-a="ed-tool"][data-v="${t}"]`).click(); await W(page, 120);
     const b = await page.locator('#ed .edbar').first().boundingBox();
-    ok(`on a phone the bar stays short with ${t}`, b.height < 170, b.height);
+    // Since row 176, Panel line has an Opacity slider too, which takes one more row beside Snap straight.
+    ok(`on a phone the bar stays short with ${t}`, b.height < (t === 'line' ? 215 : 170), b.height);
   }
   ok("on a phone Snap straight leaves its line of explanation for hover and hold", await page.locator('#ed .edopts [data-a="ed-snap"] small').isHidden() && /level or upright/.test(await page.locator('#ed .edopts [data-a="ed-snap"]').getAttribute('title')));
   await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').click(); await W(page, 120);

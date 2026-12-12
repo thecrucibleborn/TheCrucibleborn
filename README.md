@@ -1057,6 +1057,14 @@ as:
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 14 starts with row 176, opacity for Panels and Words (her December 12
+  note). Box, line and text marks keep `o` like pen strokes do (`normEdits`).
+  Panel box and Panel line share the `pop` slider and Text box and Balloon the
+  `top` slider, both kept in `thumbthumb-editor`. A picked border, line or
+  balloon uses `iop`, the slider pasted pieces already had (in Pick and move,
+  and in the words' choices for a picked balloon). `edSVG` fades a balloon as
+  one group, and `drawMark` draws a see-through balloon on a layer of its own
+  first, so prints and Send screenshots match the board. `test73.mjs` covers it.
 - Phase 13, part A (her December 12 answers on the "Your calls" tab of the plan
   doc: the tracker's quick wins, rows 134, 135, 137, 138, 160, 162 to 164 and
   166, the Going ahead items 1, 2, 7 and 9, and row 149 in both apps):
