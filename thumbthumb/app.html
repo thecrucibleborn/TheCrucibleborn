@@ -1118,8 +1118,8 @@ span.linkchain{cursor:default}
   .tbig,.tsbar{min-height:36px}
   .verpick{min-height:38px}
 }
-/* A phone's size control got wider with its buttons, so the pages leave it that much more room. */
-@media (pointer:coarse) and (max-width:560px){body.haszoom #main{padding-right:52px}}
+/* On a phone the size control sits against the edge, so its bigger buttons still clear the pages. */
+@media (pointer:coarse) and (max-width:560px){.zoomctl{right:0;padding:5px 1px}.zbtn{width:36px;height:36px}}
 /* Sketch & Edit's columns on a touch screen wider than a phone. The phone keeps its tight tool strip until its own phase
    (row 158). The right column grows a little so a layer's name still fits beside three 36 point buttons. */
 @media (pointer:coarse) and (min-width:700px){

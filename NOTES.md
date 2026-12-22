@@ -1027,7 +1027,8 @@ Don't read this top to bottom: search it for the name, key or field you need
     on the tracker's tiles, a page card that fills the iPad, and Home opening
     on the comic.
   - The phone's size control in ThumbThumb covered the edge of the pages by 9
-    points once its buttons grew in phase 14. The pages leave it 52 now.
+    points once its buttons grew in phase 14. It sits against the screen's edge
+    now, with 36 point buttons, so it clears them.
   - `test75.mjs` covers the looks. Tests 28, 33, 34, 36 and 45 had been
     crashing since phase 14 changed the drag, the layout cards and the key box,
     and nobody saw it because a crash never prints FAIL. They match the apps
