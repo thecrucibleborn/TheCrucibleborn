@@ -31,6 +31,8 @@ async function context(dev) {
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await page.waitForTimeout(900);
   return { ctx, page };
 }
+// Since phase 14 (row 174) Flip through can start at the front cover: step on until a page turn asks its question.
+async function toTurn(page) { for (let i = 0; i < 6; i++) { const t = await page.locator('#flip .flipturn').first().textContent().catch(() => ''); if (t && t.trim()) return; await page.locator('#flip [data-a="flip-next"]').click(); await page.waitForTimeout(350); } }
 const W = (page, ms) => page.waitForTimeout(ms || 250);
 const pick = async (page, k) => { await page.locator(`#board .tile.story[data-k="${k}"]`).click(); await W(page); };
 const tab = async (page, t) => { await page.locator(`#bar [data-a="bartab"][data-v="${t}"]`).click(); await W(page, 200); };
@@ -64,12 +66,14 @@ const bg = (page, sel) => page.locator(sel).first().evaluate(n => getComputedSty
   const seen = {}, heights = {};
   for (const t of ['layout', 'art', 'outlines', 'notes']) { await tab(page, t); seen[t] = [await bg(page, `#bar .bartab[data-v="${t}"]`), await page.locator('#bar').getAttribute('data-tab')]; heights[t] = Math.round((await page.locator('#bar .in').boundingBox()).height); }
   ok('each tab has its own color when it is open', seen.art[0] === want.art && seen.outlines[0] === want.outlines && seen.notes[0] === want.notes && Object.entries(seen).every(([t, v]) => v[1] === t), seen);
-  ok('and the bar stays the same size on every tab', new Set(Object.values(heights)).size === 1, heights);
+  // Since phase 14 (row 169) the bar fits its tab instead of keeping one size.
+  ok('and the bar fits each tab, never taller than its cap', heights.notes !== heights.layout && Object.values(heights).every(h => h < 340), heights);
   await tab(page, 'art');
   ok("the Art tab's buttons are yellow, Sketch & Edit the brightest", (await bg(page, '#bar .barbody .act:not(.draw)')) === want.art && (await bg(page, '#bar .barbody .act.draw')) === 'rgb(255, 229, 92)');
   await tab(page, 'layout');
-  const lay = [await bg(page, '#bar .barbody .act[data-a="add-near"]'), await bg(page, '#bar .barbody .act.warn')];
-  ok("the Layout tab's buttons stay blue and Delete stays pink", lay[0] === 'rgb(223, 243, 255)' && lay[1] === 'rgb(255, 224, 224)', lay);
+  // Since phase 14 (row 148) the Layout tab's buttons are white inside colored group boxes, and Delete stays pink.
+  const lay = [await bg(page, '#bar .barbody .act[data-a="add-near"]'), await bg(page, '#bar .barbody .act.warn'), await bg(page, '#bar .lgrp')];
+  ok("the Layout tab's buttons sit in colored boxes, and Delete stays pink", lay[0] === 'rgb(255, 255, 255)' && lay[1] === 'rgb(255, 224, 224)' && lay[2] === 'rgb(223, 243, 255)', lay);
   const icons = await page.evaluate(() => ['layout', 'notes'].map(t => document.querySelector(`#bar .bartab[data-v="${t}"] svg`).innerHTML));
   ok('the Layout and Tracker & Notes icons have colors of their own', /#bfe4fa/.test(icons[0]) && /#ffc9e3/.test(icons[0]) && /#bff0d4/.test(icons[1]), icons);
   // Tracker & Notes
@@ -89,13 +93,14 @@ const bg = (page, sel) => page.locator(sel).first().evaluate(n => getComputedSty
   await pick(page, 2); await tab(page, 'art');
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 700);
   const after = await page.evaluate(() => { const n = document.querySelector('#ed .edtop [data-a="ed-next"]').nextElementSibling; return n ? n.outerHTML.slice(0, 120) : ''; });
-  const spread = await page.evaluate(() => { const v = document.querySelector('#ed .edtop .verpick'); return !!(v && v.nextElementSibling && v.nextElementSibling.dataset.a === 'ed-spread'); });
-  ok('in Sketch & Edit the version picker sits right beside the page name and arrows, with Make it a spread next to it', /verpick/.test(after) && spread, after);
+  // Since phase 14 (row 146) Make it a spread sits on its own between Rearrange and Keys.
+  const spread = await page.evaluate(() => !!document.querySelector('#ed .edtop [data-a="ed-rr"] + .edgap + [data-a="ed-spread"]'));
+  ok('in Sketch & Edit the version picker sits right beside the page name and arrows, and Make it a spread stands apart', /verpick/.test(after) && spread, after);
   await page.locator('#ed [data-a="ed-done"]').click(); await W(page, 400);
   // Flip through
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#hdr [data-a="flip-open"]').first().click(); await W(page, 500);
-  await page.locator('#flip [data-a="flip-next"]').click(); await W(page, 500);
+  await toTurn(page);
   const fl = await page.evaluate(() => { const t = document.querySelector('#flip .flipturn'), b = document.querySelector('#flip .flipbook'); return { text: t.textContent.trim(), dl: Math.round(t.getBoundingClientRect().left - b.getBoundingClientRect().left), tip: t.title }; });
   ok('Flip through asks "Was that a good page turn?" from the left edge of the pages', fl.text === 'Was that a good page turn?' && Math.abs(fl.dl) <= 4 && /Did the turn to the next page work\?/.test(fl.tip), fl);
   await page.locator('#flip .flipturn').click(); await W(page, 300);

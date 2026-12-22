@@ -89,7 +89,8 @@ async function hold(page, sel, ms) {
   ok("the bar's Sketch & Edit button is the biggest one", big.height > small.height + 6 && big.width > small.width, { big, small });
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 900);
   ok('the mark says Marked as', /^Marked as: Needs work$/.test((await page.locator('#ed .edtop .edmark > span').first().textContent()).trim()));
-  ok('Make it a spread sits up top, next to the version', await page.locator('#ed .edtop .verpick + [data-a="ed-spread"]').count() === 1);
+  // Since phase 14 (row 146) it sits on its own, centered between Rearrange and Keys.
+  ok('Make it a spread sits up top, between Rearrange and Keys', await page.locator('#ed .edtop [data-a="ed-rr"] + .edgap + [data-a="ed-spread"] + .edgap + [data-a="ed-keys"]').count() === 1);
   const at = (x, y) => page.evaluate(([x, y]) => { const e = window.__thumbthumb.ed, r = e.els.stage.getBoundingClientRect(); return { x: r.left + e.view.tx + x * e.view.z, y: r.top + e.view.ty + y * e.view.z }; }, [x, y]);
   const marks = () => page.evaluate(() => (window.__thumbthumb.board.items.find(i => i.id === window.__thumbthumb.ed.id).ed || []).map(m => m.id).join(','));
   await page.locator('#ed [data-a="ed-tool"][data-v="move"]').click(); await W(page);

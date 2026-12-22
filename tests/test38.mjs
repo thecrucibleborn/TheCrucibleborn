@@ -115,7 +115,11 @@ async function setUp(page) {
   ok('flags come in reading order', t.indexOf('Front cover: drawing') < t.indexOf('Opening page: drawing') && t.indexOf('Opening page: drawing') < t.indexOf('Page 1: moved') && t.indexOf('Page 9: moved') < t.indexOf('Tracker page 4: off'));
   ok('only the right page of the spread counts as drawn on', /Page 8: moved from page 7, drawing changed\./.test(t) && /Page 7: moved from page 6\./.test(t));
   ok('Send has no Big moments part anymore', !/Big moments/.test(t) && await page.locator('#send [data-a="send-part"][data-v="big"]').count() === 0);
-  ok('five screenshots, covers and the opening page included', /Puts 5 screenshots in the tracker/.test(t) && /public progress page/.test(t), t.match(/Puts \d+ screenshots?[^.]*\./));
+  // Since phase 14 (row 170) Drawings starts off, and these covers are only drawn on, so turn it on to count them.
+  ok('Drawings starts off', await page.locator('#send [data-a="send-part"][data-v="drw"]').getAttribute('aria-checked') === 'false');
+  await click(page, '#send [data-a="send-part"][data-v="drw"]'); await W(page);
+  t = await panelText(page);
+  ok('five screenshots, covers and the opening page included', /Public: these 5 screenshots show on your progress page/.test(t), t.match(/Public: [^.]*\./));
   ok('the opening page is offered', /Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on a left-hand page there too\./.test(t));
   ok('Keep the old screenshots is on', await page.locator('#send [data-a="send-part"][data-v="keepOld"]').getAttribute('aria-checked') === 'true');
   if (SHOTS) await page.screenshot({ path: SHOTS + 'send-ipad-panel.png' });
@@ -205,7 +209,7 @@ async function setUp(page) {
   await page.reload(); await W(page, 1000);
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('after one more drawing, only that page is flagged and shot', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Puts 1 screenshot in the tracker/.test(t), t);
+  ok('after one more drawing, only that page is flagged and shot', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this screenshot shows on your progress page/.test(t), t);
   // Send it, then Undo the send in the tracker: ThumbThumb knows the tracker doesn't have it.
   await click(page, '#send [data-a="send-go"]');
   ok('the third send lands', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
@@ -216,7 +220,7 @@ async function setUp(page) {
   ok("the Send button says the last send isn't in the tracker", /waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && /you undid it/.test(await page.locator('#hdr .sendbtn').getAttribute('title')));
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('after the undo, the next send flags that page again and puts its screenshot back', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Puts 1 screenshot in the tracker/.test(t), t);
+  ok('after the undo, the next send flags that page again and puts its screenshot back', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this screenshot shows on your progress page/.test(t), t);
   await click(page, '#send [data-a="send-go"]');
   ok('sending it again lands', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
   await click(page, '#sheet a.ttpage'); await until(page, async () => /\/thumbthumb\//.test(page.url())); await W(page, 1200);
@@ -226,7 +230,7 @@ async function setUp(page) {
   await page.reload(); await W(page, 1000);
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('a screenshot changed in the tracker by hand gets replaced again', /Puts 1 screenshot in the tracker/.test(t) && /Page 2/.test(t.split('Screenshots')[1] || '') && /No page needs a flag right now\./.test(t), t);
+  ok('a screenshot changed in the tracker by hand gets replaced again', /Public: this screenshot shows on your progress page/.test(t) && /Page 2/.test(t.split('Screenshots')[1] || '') && /No page needs a flag right now\./.test(t), t);
   await click(page, '#send [data-a="send-close"]'); await W(page);
   // Going back in time in the tracker to before this layout's last send: every drawing gets flagged again.
   await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.projects[0].issues[0].ttSent = 'sOLDSEND'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);

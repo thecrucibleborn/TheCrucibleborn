@@ -1057,7 +1057,46 @@ as:
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
-- Phase 14 starts with row 176, opacity for Panels and Words (her December 12
+- Phase 14, the rest of ThumbThumb's quick wins (rows 139, 140, 142, 146 to
+  148, 168 to 170, 173 and 174, and Going ahead items 3, 4, 6 and 8):
+  - Versions keep the order they were made. The one showing sits at `it.vk`
+    among them and the rest wait in `it.vers` in that order (`verK`,
+    `verList`, `verAdd`). Switching puts the old one back in its place, so the
+    list and the v2 tag (`verShort`, now the place in that order) stay put. A
+    page saved before `vk` counts the one showing as first, unless another is
+    called Version 1. Deleting the one showing shows the one made before it.
+  - Rearrange keeps `start` (the page's art as a string, `artKey`), `wasId`
+    and `nm` in `ed.rr`. Leaving it by Stop, Escape, Done or another page goes
+    through `rrDrop()`, which takes the copy back and shows the old version
+    when nothing changed (row 139). Version picks pass `keepCopy`.
+  - One tap on a layout or version card shows it (rows 142 and Going ahead 8);
+    `p.tap` and the picked state are gone. Compare only shows with two.
+  - Count the sheets sits at the top of Layouts of this board (`pcalcHTML('top')`,
+    row 147). `render()` keeps its number and cursor wherever it is.
+  - Make it a spread stands between two `.edgap`s, centered between Rearrange
+    and Keys (row 146). The Layout tab's buttons sit in `.lgrp` boxes with
+    their own colors, and Delete page alone at the end (row 148).
+  - Tracker & Notes lists touch-ups as Panel 2: Add petals, sorted by panel
+    with the whole page's first (row 140), and `noteSay` is empty unless a
+    note is waiting (Going ahead 4). Each mark's line says As a maybe (3).
+  - Touch screens get 36 points or more on every control (row 168). The stars,
+    hearts and link chains keep their drawing with a 40px `::after` ring. The
+    editor's columns only grow at 700px and up, so the phone keeps its strip
+    until row 158; the right column is 256 there so layer names fit.
+  - The bar's body has a `max-height` instead of a height, so it fits its tab,
+    and a drag no longer picks the page, so the bar stays shut (row 169).
+  - Send has a Drawings switch under Screenshots, off to start, remembered in
+    `thumbthumb-send-drw` (row 170). `shotFp` leaves out the drawing when it's
+    off, so a page with no drawing doesn't ask to go up again either way. The
+    line starts with Public.
+  - Change the key opens a box (`keyChange`, the `ghkey2` form). `keyWorks`
+    reads the repo and saves sync-check.txt with the new key, and only then
+    does it replace the old one. Take the key off lives inside that box.
+  - Flip through starts at the front cover while the covers show and at page
+    1 while they're hidden; a picked page still wins (row 174).
+  - `test74.mjs` covers all of it. Tests 37 to 39, 42, 53, 54, 57, 58, 62 and
+    68 were brought up to date with these changes.
+- Phase 14 started with row 176, opacity for Panels and Words (her December 12
   note). Box, line and text marks keep `o` like pen strokes do (`normEdits`).
   Panel box and Panel line share the `pop` slider and Text box and Balloon the
   `top` slider, both kept in `thumbthumb-editor`. A picked border, line or

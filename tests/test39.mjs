@@ -30,6 +30,8 @@ async function context(dev) {
   page.on('dialog', d => d.accept());
   return { ctx, page };
 }
+// Since phase 14 (row 174) Flip through can start at the front cover: step on until a page turn asks its question.
+async function toTurn(page) { for (let i = 0; i < 6; i++) { const t = await page.locator('#flip .flipturn').first().textContent().catch(() => ''); if (t && t.trim()) return; await page.locator('#flip [data-a="flip-next"]').click(); await page.waitForTimeout(350); } }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
 const click = async (page, sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await l.click(); };
 const Bd = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
@@ -53,7 +55,8 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   await pickNum(page, 3);
   const vh = page.viewportSize().height, hs = {};
   for (const t of ['layout', 'art', 'outlines']) { await tab(page, t); hs[t] = Math.round((await box(page, '#bar .in')).height); }
-  ok(`${tag}: the bar is the same size on Layout, Art and Marks`, hs.layout === hs.art && hs.art === hs.outlines, hs);
+  // Since phase 14 (row 169) the bar takes only the room its tab needs, up to a cap.
+  ok(`${tag}: the bar fits each tab, and none runs past half the screen`, hs.art < hs.layout && Object.values(hs).every(h => h <= vh / 2), hs);
   const inb = await box(page, '#bar .in');
   ok(`${tag}: the bar sits above the bottom edge`, vh - (inb.y + inb.height) >= 19, vh - (inb.y + inb.height));
   await tab(page, 'outlines');
@@ -66,8 +69,8 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   ok(`${tag}: the side choices are short, with the full words in their explanations`, JSON.stringify(await page.locator('#bar [data-a="want"]').allTextContents()) === '["Either","Left","Right"]' && /right-hand page/.test(await page.locator('#bar [data-a="want"][data-v="r"]').getAttribute('title')));
   ok(`${tag}: link chips are short too`, /^Facing page 2$/.test((await page.locator('#bar .lchip').first().textContent()).trim()) && /Link this page and page 2/.test(await page.locator('#bar .lchip').first().getAttribute('title')));
   await tab(page, 'layout');
-  const rows = await page.locator('#bar .barbody > .bbtns').count();
-  ok(`${tag}: the Layout tab has two rows of grouped buttons, in the Layout tab's blue`, rows === 2 && await page.locator('#bar .bbtns').first().locator('.bset').count() === 3 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar [data-a="move"]')).backgroundColor) === 'rgb(223, 243, 255)');
+  // Since phase 14 (row 148) the Layout tab's buttons sit in labeled boxes, each its own color.
+  ok(`${tag}: the Layout tab has its buttons in five colored groups`, await page.locator('#bar .lgroups .lgrp').count() === 5 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar .lgrp')).backgroundColor) === 'rgb(223, 243, 255)');
   await tab(page, 'art');
   ok(`${tag}: the Art tab says what the page has`, /^No picture yet, nothing drawn\.$/.test((await page.locator('#bar .barnote').textContent()).trim()));
   if (SHOTS) await page.screenshot({ path: SHOTS + `r3-${tag}-bar.png` });
@@ -115,7 +118,7 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   // Flip through
   await click(page, '#hdr [data-a="flip-open"]'); await W(page, 500);
   ok('Flip through has Undo and Redo, both off with nothing to undo there yet', await page.locator('#flip [data-a="undo"]').isVisible() && await page.locator('#flip [data-a="redo"]').isVisible());
-  await click(page, '#flip [data-a="flip-next"]'); await W(page, 300);
+  await toTurn(page);
   const star = page.locator('#flip .flipturn').first();
   await star.click(); await W(page, 300);
   const t1 = (await Bd(page)).turns.length;
@@ -136,7 +139,8 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   await pickNum(page, 3);
   const hs = {};
   for (const t of ['layout', 'art', 'outlines']) { await tab(page, t); hs[t] = Math.round((await box(page, '#bar .in')).height); }
-  ok('on a phone the bar is the same size on every tab too', hs.layout === hs.art && hs.art === hs.outlines && hs.layout < page.viewportSize().height * 0.55, hs);
+  // Since phase 14 (row 169) the bar fits its tab, on a phone too, and still stays under about half the screen.
+  ok('on a phone the bar fits each tab and stays short', hs.art <= hs.layout && Object.values(hs).every(h => h < page.viewportSize().height * 0.55), hs);
   ok('on a phone the Marks tab stacks, and scrolls inside', await page.evaluate(() => { const o = document.querySelector('#bar .outkey').getBoundingClientRect(), s = document.querySelector('#bar .mside').getBoundingClientRect(); return s.top >= o.bottom - 1; }));
   await tab(page, 'layout');
   ok("on a phone the moved-page tip isn't hidden anymore", await page.evaluate(() => !document.querySelector('style').textContent.includes('#bar .barbody>.bartip{display:none}')));

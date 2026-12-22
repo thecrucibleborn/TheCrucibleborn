@@ -122,11 +122,10 @@ async function addPictures(page, files) {
   await click(page, '[data-a="pick-open"][data-v="lay"]'); await W(page, 300);
   await click(page, '#pick [data-a="pick-new"][data-v="new"]'); await W(page, 400);
   await click(page, '[data-a="pick-open"][data-v="lay"]'); await W(page, 300);
-  await click(page, '#pick .pcard:not(.cur) .pinfo b'); await W(page, 200);
-  ok('one tap picks a layout without switching', await page.locator('#pick .pcard.picked:not(.cur)').count() === 1 && await page.locator('#pick').isVisible() && /Tap it again/.test(await page.locator('#pick .phint').textContent()));
+  // Since phase 14 (row 142), one tap shows a layout.
   const was = (await Bd(page)).ln;
-  await click(page, '#pick .pcard.picked .pprev'); await W(page, 400);
-  ok('a second tap shows it and closes the picker', (await Bd(page)).ln !== was && await page.locator('#pick').isHidden());
+  await click(page, '#pick .pcard:not(.cur) .pinfo b'); await W(page, 400);
+  ok('one tap shows a layout and closes the picker', (await Bd(page)).ln !== was && await page.locator('#pick').isHidden());
   await click(page, '[data-a="pick-open"][data-v="lay"]'); await W(page, 300);
   await click(page, '#pick [data-a="pick-cmp"]'); await W(page, 400);
   const perRow = () => page.evaluate(() => [...document.querySelectorAll('#pick .cmppane .miniboard')].map(mb => { const tops = [...mb.querySelectorAll('.mop')].map(m => Math.round(m.getBoundingClientRect().top)); return tops.filter(t => t === tops[0]).length; }));
@@ -250,8 +249,7 @@ async function addPictures(page, files) {
   await click(page, '#bar [data-a="fixed-clear"]'); await W(page, 300);
   await page.keyboard.press('Escape'); await W(page);
   await click(page, '[data-a="pick-open"][data-v="lay"]'); await W(page, 300);
-  await click(page, '#pick .pcard:not(.cur)'); await W(page, 200);
-  await click(page, '#pick .pcard.picked'); await W(page, 400);
+  await click(page, '#pick .pcard:not(.cur)'); await W(page, 400);
   ok('each layout keeps its own cover drawing', !!(await Bd(page)).fixed['w:fc'] && (await Bd(page)).lays.some(l => !l.fixed['w:fc']));
   await ctx.close();
 }

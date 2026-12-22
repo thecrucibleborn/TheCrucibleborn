@@ -1,4 +1,4 @@
-// Round six, phase 6A: the sheet calculator under Add. A story page count gives the sheets and the room left for
+// Round six, phase 6A: the sheet calculator, at the top of Layouts of this board since phase 14 (row 147). A story page count gives the sheets and the room left for
 // extras, with the tracker's own math, and a full set of sheets says what one more page would make room for.
 // Makes its own data.
 import { createRequire } from 'node:module';
@@ -36,17 +36,18 @@ async function open(ctx, path) {
   return page;
 }
 const W = (page, ms) => page.waitForTimeout(ms || 200);
-const say = page => page.locator('#hdr .pcalc .pcsay').textContent();
-const typeIn = async (page, v) => { const i = page.locator('#hdr [data-f="pcalc"]'); await i.fill(String(v)); await W(page, 120); return say(page); };
+// Since phase 14 (row 147) the calculator sits at the very top of Layouts of this board, not in the Add menu.
+const say = page => page.locator('#pick .pcalc .pcsay').textContent();
+const typeIn = async (page, v) => { const i = page.locator('#pick [data-f="pcalc"]'); await i.fill(String(v)); await W(page, 120); return say(page); };
 
 // ================= the iPad held sideways =================
 {
   const ctx = await context(devices['iPad Pro 11 landscape']);
   const p = await open(ctx, 'thumbthumb/#/p/crucibleborn/i/1');
-  await p.locator('#hdr [data-a="add-menu"]').click(); await W(p, 250);
-  const box = p.locator('#hdr .addmenu .pcalc');
-  ok('the Add menu has the sheet calculator, under the two ways to add', await box.count() === 1 && await p.locator('#hdr .addmenu > button').count() === 2 && /Count the sheets/.test(await box.textContent()));
-  const inp = p.locator('#hdr [data-f="pcalc"]');
+  await p.locator('#hdr [data-a="pick-open"][data-v="lay"]').click(); await W(p, 300);
+  const box = p.locator('#pick .pcalc');
+  ok('Layouts of this board starts with the sheet calculator', await box.count() === 1 && await p.locator('#pick .overbody > .pcalc:first-child').count() === 1 && /Count the sheets/.test(await box.textContent()));
+  const inp = p.locator('#pick [data-f="pcalc"]');
   ok("it starts on the issue's story page count", (await inp.inputValue()) === '8');
   ok('and explains itself', /how many 11 by 17 sheets they take and how many extras pages fit on the last sheet\. It's the same math as the tracker's Print tab/.test(await inp.getAttribute('title')));
   ok('8 pages fill 2 sheets exactly, so it says what one more page would make room for', (await say(p)) === "8 story pages fill 2 sheets exactly, so there's no room for extras. One more story page would start a 3rd sheet, with room for 3 extras.", await say(p));
@@ -60,12 +61,12 @@ const typeIn = async (page, v) => { const i = page.locator('#hdr [data-f="pcalc"
   ok('an empty box explains the groups of 4', (await typeIn(p, '')) === 'Each 11 × 17 sheet folds into 4 pages, so the story and its extras print in groups of 4.');
   ok('a number past 400 asks for a smaller one', (await typeIn(p, 401)) === 'Try a number up to 400.');
   await typeIn(p, 21);
-  ok('typing keeps the menu open', await p.locator('#hdr .addmenu').count() === 1);
+  ok('typing keeps the panel open', await p.locator('#pick').isVisible());
   // the board redraws while the box has the cursor
   const side = await ctx.newPage(); await side.goto(SITE + 'thumbthumb/manifest.webmanifest');
   await side.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.updatedAt = Date.now(); d.projects[0].issues[0].pg[0].note = 'touched'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
   await side.close(); await W(p, 700);
-  const kept = await p.evaluate(() => { const n = document.activeElement; return { f: !!(n && n.dataset && n.dataset.f === 'pcalc'), v: n && n.value, s: document.querySelector('#hdr .pcalc .pcsay').textContent }; });
+  const kept = await p.evaluate(() => { const n = document.activeElement; return { f: !!(n && n.dataset && n.dataset.f === 'pcalc'), v: n && n.value, s: document.querySelector('#pick .pcalc .pcsay').textContent }; });
   ok('when the board redraws, the box keeps the number and the cursor', kept.f && kept.v === '21' && /^21 story pages take 6 sheets/.test(kept.s), kept);
   await p.screenshot({ path: '/tmp/tt58-calc-ipad.png' });
   // the tracker's Print tab agrees
@@ -80,11 +81,11 @@ const typeIn = async (page, v) => { const i = page.locator('#hdr [data-f="pcalc"
 {
   const ctx = await context(devices['iPhone 13']);
   const p = await open(ctx, 'thumbthumb/#/p/crucibleborn/i/1');
-  await p.locator('#hdr [data-a="add-menu"]').click(); await W(p, 250);
-  const r = await p.evaluate(() => { const m = document.querySelector('#hdr .addmenu').getBoundingClientRect(), i = document.querySelector('#hdr [data-f="pcalc"]'); return { l: Math.round(m.left), r: Math.round(m.right), vw: screen.width, fs: getComputedStyle(i).fontSize, b: Math.round(m.bottom), vh: screen.height, sw: document.documentElement.scrollWidth }; });
-  ok('on a phone the menu fits the screen, and the box has 16px text so the phone doesn\'t zoom', r.l >= 0 && r.r <= r.vw && r.sw <= r.vw && r.fs === '16px' && r.b <= r.vh, r);
-  const top = await p.evaluate(() => { const i = document.querySelector('#hdr [data-f="pcalc"]').getBoundingClientRect(), x = i.left + i.width - 4, y = i.top + i.height / 2, el = document.elementFromPoint(x, y); return !!(el && el.closest('.addmenu')); });
-  ok('nothing else sits on top of the open menu', top);
+  await p.locator('#hdr [data-a="pick-open"][data-v="lay"]').click(); await W(p, 300);
+  const r = await p.evaluate(() => { const m = document.querySelector('#pick .pcalc').getBoundingClientRect(), i = document.querySelector('#pick [data-f="pcalc"]'); return { l: Math.round(m.left), r: Math.round(m.right), vw: screen.width, fs: getComputedStyle(i).fontSize, sw: document.documentElement.scrollWidth }; });
+  ok('on a phone the calculator fits the screen, and the box has 16px text so the phone doesn\'t zoom', r.l >= 0 && r.r <= r.vw && r.sw <= r.vw && r.fs === '16px', r);
+  const top = await p.evaluate(() => { const i = document.querySelector('#pick [data-f="pcalc"]').getBoundingClientRect(), x = i.left + i.width - 4, y = i.top + i.height / 2, el = document.elementFromPoint(x, y); return !!(el && el.closest('.pcalc')); });
+  ok('nothing else sits on top of the box', top);
   await p.screenshot({ path: '/tmp/tt58-calc-phone.png' });
   await ctx.close();
 }

@@ -223,10 +223,12 @@ await page.locator('#ed .edtop [data-a="ed-rr"]').click(); await W(500);
 it = await it0();
 ok('a second Rearrange makes Rearranged 2', it.vn === 'Rearranged 2' && it.vers.length === 2);
 await page.locator('#ed .rrpanel [data-a="rr-done"]').click(); await W(300);
-ok('Stop leaves without cutting anything', !(await rr()));
+// Since phase 14 (row 139), leaving with nothing changed takes the copy back, so Rearranged shows again.
+ok('Stop leaves without cutting anything, and takes back the copy it made', !(await rr()) && (await it0()).vn === 'Rearranged' && (await it0()).vers.length === 1);
+const was2 = (await it0()).vn;
 await page.locator('#ed .edtop [data-a="ed-rr"]').click(); await W(500);
 await page.keyboard.press('Escape'); await W(300);
-ok('Escape leaves Rearrange instead of closing Sketch & Edit', !(await rr()) && await page.locator('#ed .edtop').count() === 1 && (await it0()).vn === 'Rearranged 3');
+ok('Escape leaves Rearrange instead of closing Sketch & Edit', !(await rr()) && await page.locator('#ed .edtop').count() === 1 && (await it0()).vn === was2 && was2 === 'Rearranged');
 
 // upright and on a phone, the top bar still fits
 await page.setViewportSize({ width: 834, height: 1194 }); await W(600);

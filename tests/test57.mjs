@@ -87,9 +87,10 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   const look = await ta.evaluate(n => ({ v: n.value, fs: getComputedStyle(n).fontSize, tip: n.title, ph: n.placeholder, lab: document.querySelector(`label[for="${n.id}"]`).textContent }));
   ok("the notes box holds the tracker's note, in 16px text so the iPad doesn't zoom", look.v === 'Check the hands' && look.fs === '16px' && look.lab === 'Notes', look);
   ok('and it explains itself', /What you write here goes to the tracker, and notes written in the tracker show up here\./.test(look.tip));
-  ok('it says the note is the same as in the tracker', (await say(tt)) === 'Same as in the tracker. What you write here goes there too.');
-  const fit = await tt.evaluate(() => { const b = document.querySelector('#bar .barbody').getBoundingClientRect(), s = document.querySelector('#bar .tnsay').getBoundingClientRect(); return { sb: Math.round(s.bottom), bb: Math.round(b.bottom) }; });
-  ok('on the iPad held sideways, the whole tab shows without scrolling, the line under the box too', fit.sb <= fit.bb, fit);
+  // Since phase 14 (Going ahead 4) the line under the box stays empty while the note matches, since the box says it.
+  ok('with the note the same as in the tracker, the line under the box stays out of the way', (await say(tt)) === '' && await tt.locator('#bar .tnsay').isHidden());
+  const fit = await tt.evaluate(() => { const b = document.querySelector('#bar .barbody').getBoundingClientRect(), s = document.querySelector('#bar textarea[data-f="tnote"]').getBoundingClientRect(); return { sb: Math.round(s.bottom), bb: Math.round(b.bottom) }; });
+  ok('on the iPad held sideways, the whole tab shows without scrolling', fit.sb <= fit.bb, fit);
   await tt.screenshot({ path: '/tmp/tt57-notes-ipad.png' });
 
   // writing a note
@@ -103,7 +104,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   ok('the tracker takes the note in when it opens', await until(tr, async () => (await tnote(tr, 'g2')) === 'Check the hands and feet', 8000));
   ok('and says so, with Undo', /Took in ThumbThumb's note for Issue 1, page 2\. Undo takes it back\./.test(await tr.locator('#toast').textContent()), await tr.locator('#toast').textContent());
   ok('ThumbThumb hears it and clears the note it was holding', await until(tt, async () => !(await entry(tt, 'g2')), 6000), await box(tt));
-  ok('the notes box says it matches again', await until(tt, async () => (await say(tt)) === 'Same as in the tracker. What you write here goes there too.', 4000), await say(tt));
+  ok('the line under the notes box empties once it matches again', await until(tt, async () => (await say(tt)) === '', 4000), await say(tt));
 
   // both open: typing in ThumbThumb reaches the tracker a moment after the typing stops
   await ta.click(); await tt.keyboard.press('End'); await tt.keyboard.type(' today', { delay: 40 });
@@ -183,7 +184,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   await h.reload(); await W(h, 4500);
   ok('back in ThumbThumb, the note is done waiting', !(await entry(h, 'g3')), await box(h));
   await pick(h, 2); await notesTab(h);
-  ok("the notes box shows the tracker's note, the same as before", (await h.locator('#bar textarea[data-f="tnote"]').inputValue()) === 'Darker sky' && (await say(h)) === 'Same as in the tracker. What you write here goes there too.', await say(h));
+  ok("the notes box shows the tracker's note, the same as before", (await h.locator('#bar textarea[data-f="tnote"]').inputValue()) === 'Darker sky' && (await say(h)) === '', await say(h));
   ok("and it doesn't write the file again for nothing", store.puts.filter(x => x === 'pending').length === putsBefore + 1, store.puts);
   await hc.close();
 }

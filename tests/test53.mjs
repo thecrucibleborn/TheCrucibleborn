@@ -62,7 +62,8 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
 {
   const { ctx, page } = await context(devices['iPad Pro 11 landscape']);
   await setUp(page, true);
-  ok('the right column is wider now', Math.round(await page.evaluate(() => document.querySelector('#ed .edright').getBoundingClientRect().width)) === 240);
+  // Since phase 14 (row 168) a touch screen gets 256, so names fit beside three 36 point layer buttons.
+  ok('the right column is wider now', Math.round(await page.evaluate(() => document.querySelector('#ed .edright').getBoundingClientRect().width)) === (await page.evaluate(() => matchMedia('(pointer: coarse)').matches) ? 256 : 240));
 
   // 37: what hangs off the page fades to gray
   ok('a stroke hanging off the page gets a faded gray copy', await page.locator('#ed .edink g.offpage > *').count() === 1 && await page.locator('#ed .edink g.offpage').getAttribute('filter') === 'url(#edgray)');
@@ -91,7 +92,7 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   ok('each Clear explains itself in full', tips.every(t => t.length > 50 && /\.$/.test(t)), tips);
   ok('Clear for whiteout counts what it takes', /2 marks in all\. Undo brings them back\.$/.test(await clr('white').getAttribute('title')));
   const rows = await page.evaluate(() => [...document.querySelectorAll('#ed .edlaylist li')].map(li => Math.round(li.getBoundingClientRect().height)));
-  ok('the rows stay one line tall with three buttons', rows.every(h => h <= 40) && new Set(rows).size === 1, rows);
+  ok('the rows stay one line tall with three buttons', rows.every(h => h <= 46) && new Set(rows).size === 1, rows);
   const names = await page.evaluate(() => [...document.querySelectorAll('#ed .edlaylist .lname b')].map(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height < 22));
   ok('every layer name fits on its line', names.every(Boolean), names);
   await clr('white').click(); await W(page, 150);

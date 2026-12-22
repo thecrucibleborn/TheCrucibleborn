@@ -62,7 +62,7 @@ const hdr = page => page.evaluate(() => { const h = document.querySelector('#hdr
   // 41: the version menu switches on its own
   await page.locator('#bar [data-a="bartab"][data-v="art"]').click(); await W(page, 150);
   const vs = page.locator('#bar select[data-f="ver-pick"]');
-  ok('the version button is a dropdown', await vs.count() === 1 && (await vs.locator('option').allTextContents()).join('|') === 'Version 2|Version 1|New version, rename or compare…');
+  ok('the version button is a dropdown', await vs.count() === 1 && (await vs.locator('option').allTextContents()).join('|') === 'Version 1|Version 2|New version, rename or compare…');
   ok('and explains itself in full', /Pick another one in the list to show it\..*compare two side by side\.$/.test(await page.locator('#bar .verpick').getAttribute('title')));
   await vs.selectOption('va'); await W(page, 300);
   let b = await board(page);
