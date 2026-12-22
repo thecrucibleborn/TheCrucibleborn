@@ -6,7 +6,7 @@ const swipe = c => `${svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0
 const under = svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 6" preserveAspectRatio="none"><path d="M1 3.6L48 2.6L112 3.4L160 2.4L199 3.2" fill="none" stroke="${D}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`);
 const pen = (c, bg = '#fff') => `repeating-linear-gradient(117deg,${c} 0 2.6px,color-mix(in srgb,${c} 45%,${bg}) 2.6px 4.2px,${c} 4.2px 6px,color-mix(in srgb,${c} 62%,${bg}) 6px 7px)`;
 const G = ['#f7cfc9', '#d3e4b6', '#fdeb9c', '#dddad7', '#fbd2a6'];
-const t = { ink: D, ink2: '#5d5a5e', paper: '#fff', line: D, hot: Y, pale: '#fff', pick: Y, warn: ['#ffe1dc', D, '#c2323a'], warnAll: true, graph: true, head: '"Yusei"', body: '"Klee"', headCss: 'font-weight:400!important;', g: G.map(c => pen(c)), s: ['#fdeb9c', Y, '#d3e4b6', P, '#dddad7', '#fbd2a6'], thumb: P, thumbB: `1.5px solid ${D}`, thumbW: 24, trackH: 4, trackB: 'none', track: D, onBg: Y, onInk: D, onKnob: D, ring: D, heart: P, bgc: '#fff', pageLine: 'transparent' };
+const t = { ink: D, ink2: '#5d5a5e', paper: '#fff', line: D, hot: Y, pale: '#fff', pick: Y, warn: ['#ffe1dc', D, '#c2323a'], warnAll: true, graph: true, head: '"Yusei"', body: '"Klee"', headCss: 'font-weight:400!important;', g: G.map(c => pen(c)), s: ['#fdeb9c', Y, '#d3e4b6', P, '#dddad7', '#fbd2a6', '#cfe0ea'], thumb: P, thumbB: `1.5px solid ${D}`, thumbW: 24, trackH: 4, trackB: 'none', track: D, onBg: Y, onInk: D, onKnob: D, ring: D, heart: P, bgc: '#fff', pageLine: 'transparent' };
 export default {
   bar: '#ffffff',
   css: [400, 600].map(w => font('Klee', 'klee-one', w)).join('') + font('Yusei', 'yusei-magic', 400) + kit(t) + `

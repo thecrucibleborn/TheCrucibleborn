@@ -1,6 +1,6 @@
 // Keeps the built apps open on many screens at once and photographs them in any look. dist/ has to be served on 8765.
 //   bash start.sh plain,marks,issue        opens those screens (names are the keys of S), then prints live up
-//   curl 'localhost:9200/shot?look=g4&screens=plain'     a picture in OUT. look o is ORIGINAL, icons=ham swaps the set
+//   curl 'localhost:9200/shot?look=g4&screens=plain'     a picture in OUT. look o is CLASSIC, icons=ham swaps the set
 //   curl 'localhost:9200/audit?look=g4&screens=plain'    text that's hard to read or doesn't fit
 //   curl -d 'document.title' 'localhost:9200/eval?screen=plain'     runs a line in the page
 //   curl localhost:9200/quit

@@ -594,6 +594,8 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 #print .sendsec .seg{flex-wrap:wrap;margin-bottom:4px}
 .sendsec{margin:0 0 12px;padding:6px 13px 8px;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .sendsec.off{background:transparent;border-style:dashed}
+.sendnone{margin:0 0 12px;padding:2px 2px 2px 13px;font-size:14px;line-height:1.4;color:var(--ink2);opacity:.86}.sendnone b{font-weight:650}
+.sendsays{margin:0 0 6px;font-size:15.5px;font-weight:650;line-height:1.35}
 .sendsec h4{margin:4px 0 0;font-size:15.5px;font-weight:650}
 .sendin{margin-top:4px;padding-top:8px;border-top:2px dotted rgba(61,43,86,.2)}
 .sendlist{margin:0 0 6px;padding-left:20px;font-size:14px;line-height:1.45}
@@ -1337,7 +1339,23 @@ function xpLab(x) {
 // The tracker's own save in this browser, or the copy ThumbThumb keeps from GitHub, whichever is newer. A Home Screen
 // app only has its copy, since it can't see the tracker's storage. ThumbThumb never writes the tracker's own save.
 const TT_COPY = 'thumbthumb-tracker-copy';
-const parseData = v => { try { const d = JSON.parse(v || 'null'); return d && Array.isArray(d.projects) ? d : null; } catch (e) { return null; } };
+// Data from before version 21 has no BG stage. It goes in here the way the tracker puts it in (version 21, there), so the
+// percentages match before the tracker has saved.
+function withBG(d) {
+  if (d && +d.v < 21) (d.projects || []).forEach(p => {
+    const st = p && p.stages;
+    if (!Array.isArray(st) || !st.length || st.some(s => s && (s.id === 'bg' || /^(bg|bgs|backgrounds?)$/i.test(String(s.name || '').trim())))) return;
+    const at = ['blacks', 'inks'].map(id => st.findIndex(s => s && s.id === id)).find(k => k >= 0), some = o => !!o && Object.values(o).some(Boolean);
+    st.splice(at == null ? st.length : at + 1, 0, { id: 'bg', name: 'BG', icon: 'scene', color: '#c6f1d8', on: true, custom: false, panel: true });
+    (p.issues || []).forEach(is => ((is && is.pg) || []).forEach(g => {
+      const pn = (g && Array.isArray(g.pn) ? g.pn : []).filter(Boolean);
+      if (!g || !(some(g.d) || pn.some(x => some(x.d)))) return;
+      g.d = Object.assign({}, g.d, { bg: true }); pn.forEach(x => { x.d = Object.assign({}, x.d, { bg: true }); });
+    }));
+  });
+  return d;
+}
+const parseData = v => { try { const d = JSON.parse(v || 'null'); return d && Array.isArray(d.projects) ? withBG(d) : null; } catch (e) { return null; } };
 function readLocal() { const a = parseData(lsGet(KEY)), b = parseData(lsGet(TT_COPY)); return !a ? b : !b ? a : (+b.updatedAt || 0) > (+a.updatedAt || 0) ? b : a; }
 function keepCopy(d) { const c = parseData(lsGet(TT_COPY)); if (!c || (+d.updatedAt || 0) > (+c.updatedAt || 0)) lsSet(TT_COPY, JSON.stringify(d)); }
 // The copy on GitHub, for a device that hasn't opened the tracker lately. ThumbThumb only reads it.
@@ -1349,7 +1367,7 @@ async function readRemote() {
       : await fetch(`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${GH.path}?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return null;
     const d = JSON.parse(await r.text());
-    return d && Array.isArray(d.projects) ? d : null;
+    return d && Array.isArray(d.projects) ? withBG(d) : null;
   } catch (e) { return null; }
 }
 
@@ -3136,7 +3154,7 @@ function header() {
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
       <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
       <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="${esc(`Flip through the issue one spread at a time, the way a reader turns the pages. It starts at ${sel && sel.kind === 'item' ? 'the page you picked' : B.showCover ? 'the front cover' : 'page 1, since the covers are hidden'}.`)}">${ICON.book}<span>Flip through</span></button>
-      <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
+      <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${esc(sendTip())}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(sendTip())}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print the layout four ways: a contact sheet of the whole layout, pacing cards to cut out and shuffle, wall pages with one page on each sheet, or a dummy to fold and staple into the issue. You pick what shows on them, and it makes a PDF named with the date, the comic, the issue and what it is.">${ICON.print}<span>Print</span></button>
     </div>` : '';
   return `<div class="hrow"><span class="logo">${ICON.thumbs}</span><div class="htitle"><b>ThumbThumb</b><small>${P ? esc(P.name || 'Your comic') : 'Pacing board'}</small></div>${tools}${B ? `<button class="hlink setbtn" data-a="set-open" aria-label="Settings" title="Settings: what shows on the pages, the colors, syncing with your other devices, backing up the board, and starting over">${ICON.gear}<span>Settings</span>${syncDotHTML()}</button>` : ''}<a class="hlink applink" href="${trackerHref()}" title="${isHomeApp() ? 'The tracker is its own app on your Home Screen. Tap here to see how to switch to it.' : 'Open this issue in the progress tracker'}"><span class="appic">${APP_TRACKER}</span>Tracker</a></div>`;
@@ -3227,6 +3245,10 @@ function sendPlan(drw) {
   });
   return { L, order, moves, adds, off, offNew, art, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
 }
+// What the number on Send counts, in words. The button says it when it's held, and so does the top of the panel.
+const sendSays = n => `${n} ${plural(n, 'page has', 'pages have')} changes the tracker doesn't have yet`;
+const sendTip = () => (B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in."
+  : `${sendN ? sendSays(sendN) + '. ' : ''}Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.`);
 const sendLabel = o => (o.ghost || !o.id ? `New page ${o.num}` : `Page ${o.num}`);
 // What the update flags would say, one line per page in reading order, given the switches and Keep or Remove.
 function sendFlags(pl, S) {
@@ -3254,6 +3276,7 @@ function openSend() {
   // Drawings starts off, so screenshots go up without your rough marks unless you ask for them (row 170). This device
   // remembers your last choice, so a page sent with its drawing doesn't ask to go up again without it next time.
   ui.send = { parts: { order: true, flags: true, pics: !!lsGet(TOKEN_KEY), drw: lsGet('thumbthumb-send-drw') === '1', keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
+  sendDotCount();
   openOver('send');
   renderSend();
 }
@@ -3269,6 +3292,7 @@ function renderSend() {
   const list = (key, rows) => { const all = S.more[key], shown = all ? rows : rows.slice(0, 6); return `<ul class="sendlist">${shown.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${rows.length > 6 ? `<button class="linkbtn" data-a="send-more" data-v="${key}" title="${all ? 'Show only the first six' : 'Show every line of this list'}">${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`; };
   const toggle = (key, title, sub, can) => tg('send-part', on[key] && can !== false, title, sub).replace('data-a="send-part"', `data-a="send-part" data-v="${key}"${can === false ? ' disabled' : ''}`);
   const sec = (key, title, sub, body, can) => `<section class="sendsec${on[key] && can !== false ? '' : ' off'}">${toggle(key, title, sub, can)}${on[key] && can !== false && body ? `<div class="sendin">${body}</div>` : ''}</section>`;
+  const none = (title, sub) => `<p class="sendnone"><b>${title}</b> ${sub}</p>`;
   const orderRows = pl.moves.map(m => `Tracker page ${m.from} becomes page ${m.o.num}.`).concat(pl.adds.map(o => o.ghost ? `New page ${o.num}, a blank page in front of a spread so the spread starts on a left-hand page.` : `New page ${o.num}${o.it && o.it.span === 2 ? `, part of the spread on pages ${o.half ? o.num - 1 : o.num} & ${o.half ? o.num : o.num + 1}` : ''}.`));
   const orderSub = pl.same ? 'The tracker already has these pages in this order.' : [pl.moves.length ? `${pl.moves.length} ${plural(pl.moves.length, 'page moves', 'pages move')}` : '', pl.adds.length ? `${pl.adds.length} new ${plural(pl.adds.length, 'page')}` : '', pl.offNew.length ? `${pl.offNew.length} off the board` : ''].filter(Boolean).join(', ') + '.';
   const offRows = pl.off.map(x => { const keep = S.cut.get(x.id) !== false; return `<li><span><b>Tracker page ${x.num}</b><small>${!keep ? 'Gets deleted from the tracker, checks and notes included.' : x.old ? 'Stays at the end of the issue, where an earlier send put it.' : 'Moves to the end of the issue with a Cut flag. Nothing is lost.'}</small></span><div class="seg" role="radiogroup" aria-label="Tracker page ${x.num}"><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="1" class="${keep ? 'on' : ''}" aria-checked="${keep}" title="Keep tracker page ${x.num}: it ${x.old ? 'stays' : 'moves'} at the end of the issue${x.old ? '' : ' with a Cut flag'}, and you can delete it in the tracker once you're sure">Keep</button><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="0" class="${keep ? '' : 'on'}" aria-checked="${!keep}" title="Remove tracker page ${x.num}: the tracker deletes it, with its stage checks, notes and screenshot. The checkpoint the tracker saves before the send can bring it back.">Remove</button></div></li>`; }).join('');
@@ -3279,13 +3303,16 @@ function renderSend() {
   const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
   // The word public comes first, since these go on a page anyone can see (row 170).
   const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length ? (shotRows.length === 1 ? "Public: this screenshot shows on your progress page for anyone to see. It takes the place of the tracker's old screenshot of that page." : `Public: these ${shotRows.length} screenshots show on your progress page for anyone to see. They take the place of the tracker's old screenshots of those pages.`) : 'Every screenshot in the tracker already matches.';
+  // Drawings stays when turning it on or off would give Screenshots something to send.
+  const drwSel = !!token && (!!shotRows.length || !!sendShots(sendPlan(!on.drw), on).length);
   const drwTg = toggle('drw', 'Drawings', on.drw ? 'What you drew in Sketch & Edit goes on the screenshots, on top of the pictures.' : 'Off sends just the pictures, without what you drew in Sketch & Edit.');
   el.innerHTML = `${head}<div class="overbody sendbody">
+    ${sendN ? `<p class="sendsays">${esc(sendSays(sendN))}.</p>` : ''}
     <p class="fine" style="margin-top:0">${isHomeApp() ? `Sends ${esc(lay)} to Issue ${I.n} in the tracker through GitHub. The tracker takes it in the next time you open it, saves a checkpoint first, and Undo there takes the whole send back.` : `Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.`}</p>
-    ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
+    ${pl.same && !dropOld ? none('Page order', orderSub) : sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
     ${offSec}
-    ${sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
-    ${sec('pics', 'Screenshots', shotSub, (shotRows.length ? list('pics', shotRows) : '') + drwTg + (shotRows.length ? toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : ''), token)}
+    ${!flagN ? none('Update flags', 'No page needs a flag right now.') : sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
+    ${!token || !shotRows.length ? none('Screenshots', shotSub) + (drwSel ? `<section class="sendsec">${drwTg}</section>` : '') : sec('pics', 'Screenshots', shotSub, (shotRows.length ? list('pics', shotRows) : '') + drwTg + (shotRows.length ? toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : ''), token)}
     ${pl.open ? sec('open', 'Opening page', `Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on ${sideWord(B.opens)} there too.`, '') : ''}
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
     <div class="sendgo"><button class="btn ghost" data-a="send-close" title="Close this panel without sending anything">Cancel</button><button class="btn blue" data-a="send-go" ${sum ? '' : 'disabled'} title="${sum ? `Send ${esc(lay)} to the tracker now. ThumbThumb uploads the screenshots, then opens the tracker, which saves a checkpoint and takes the rest in.` : 'Nothing to send: the tracker already matches this layout.'}">${ICON.send}Send to the tracker</button></div>
@@ -4536,7 +4563,8 @@ function sendDotCount() {
   if (!b) return;
   const d = b.querySelector('.sdot');
   if (d) d.remove();
-  if (n) b.insertAdjacentHTML('beforeend', `<i class="sdot" title="${esc(`${n} ${plural(n, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${n > 99 ? '99+' : n}</i>`);
+  b.title = sendTip();
+  if (n) b.insertAdjacentHTML('beforeend', `<i class="sdot" title="${esc(sendTip())}">${n > 99 ? '99+' : n}</i>`);
 }
 
 /* ================= links ================= */
@@ -4922,7 +4950,7 @@ function renderSet() {
         ${SHOWS.map(([k, name, sub]) => tg('show-' + k, show[k], name, sub)).join('')}
       </section>
       ${skinSetHTML()}
-      ${SKIN.bar ? `<section class="card"><h3>Colors</h3><p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick ORIGINAL under Look and icons.</p></section>` : `<section class="card"><h3>Colors</h3>
+      ${SKIN.bar ? `<section class="card"><h3>Colors</h3><p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick CLASSIC under Look and icons.</p></section>` : `<section class="card"><h3>Colors</h3>
         <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="${lookTip(id, name)}"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
         <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${patTip(id, name)}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${PAT_SWATCH[id] || 'auto'}${PAT_PAPER[id] ? ';background-color:' + PAT_PAPER[id] : ''}"></i>${name}</button>`).join('')}</div>
         <p class="fine">Sketch &amp; Edit uses the same background around the page. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>

@@ -4,7 +4,7 @@ const pair = ['#8a1450', '#7fe0c0'];
 export const make = ([I, J]) => {
   const dots = (n, a = J, bg = '#fff') => `radial-gradient(circle at 50% 50%,${a} 0 ${n}%,transparent ${n + 2.5}%) 0 0/7px 7px ${bg}`, off = c => `linear-gradient(${c},${c}) 4px 4px/100% 100% no-repeat`, mix = (c, n) => `color-mix(in srgb,${c} ${n}%,#fff)`;
   const t = { ink: I, ink2: mix(I, 82), paper: '#fff', line: I, hot: I, pale: '#fff', pick: J, warn: [mix(I, 14), I, I], warnAll: true, graph: true, sync: [J, dots(26), I, '#fff'], badge: [I], head: '"Dela"', body: '"Zen"', headCss: 'font-weight:400!important;', band: true,
-    g: [J, dots(26), `repeating-linear-gradient(45deg,${J} 0 3px,#fff 3px 8px)`, dots(16, I), mix(J, 38)], s: [J, '#fff', mix(J, 45), '#fff', J, mix(J, 45)], thumb: J, thumbB: `2px solid ${I}`, thumbW: 18, onBg: J, onInk: I, onKnob: I, ring: I, bgc: '#fff' };
+    g: [J, dots(26), `repeating-linear-gradient(45deg,${J} 0 3px,#fff 3px 8px)`, dots(16, I), mix(J, 38)], s: [J, '#fff', mix(J, 45), '#fff', J, mix(J, 45), '#fff'], thumb: J, thumbB: `2px solid ${I}`, thumbW: 18, onBg: J, onInk: I, onKnob: I, ring: I, bgc: '#fff' };
   return {
     bar: J, two: true,
     css: font('Dela', 'dela-gothic-one', 400) + [400, 700, 900].map(w => font('Zen', 'zen-kaku-gothic-new', w)).join('') + kit(t) + `

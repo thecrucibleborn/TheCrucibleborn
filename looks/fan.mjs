@@ -4,7 +4,7 @@ export const px = 'image-rendering:pixelated;';
 export const up = (c, K, n = 2) => `background:${c}!important;border-style:solid!important;border-width:${n}px!important;border-color:color-mix(in srgb,${c} 25%,#fff) color-mix(in srgb,${c} 62%,${K}) color-mix(in srgb,${c} 62%,${K}) color-mix(in srgb,${c} 25%,#fff)!important;`;
 export const dn = (c, K, n = 2) => `background:${c}!important;border-style:solid!important;border-width:${n}px!important;border-color:color-mix(in srgb,${c} 62%,${K}) color-mix(in srgb,${c} 25%,#fff) color-mix(in srgb,${c} 25%,#fff) color-mix(in srgb,${c} 62%,${K})!important;`;
 export const fan = o => {
-  const W = '#ffffff', { K, I, P, Q, A, V, Y, btn, tabb, bar, G, S, pal, bg, bgs, bgc, bgx = '', edge, edgeT, palB, trim, count, fill, fills, sel, sendc, sendt = W, more = '', set, c, tile, line = P } = o, U = (x, n) => up(x, K, n), D = (x, n) => dn(x, K, n);
+  const W = '#ffffff', { K, I, P, Q, A, V, Y, btn, tabb, bar, G, S, pal, bg, bgs, bgc, bgx = '', edge, edgeT, palB, trim, count, fill, fills, fillp, sel, sendc, sendt = W, more = '', set, c, tile, line = P } = o, U = (x, n) => up(x, K, n), D = (x, n) => dn(x, K, n);
   const t = { ink: K, ink2: I, paper: W, line: I, hot: P, pale: Y, pick: Y, onCss: `${D(Y)}color:${K}!important;`, head: '"Coral"', body: '"Dot"', headCss: 'font-weight:400!important;letter-spacing:0;font-palette:--fan;', g: G, s: S, thumb: Q, thumbB: `2px outset ${Q}`, thumbW: 18, track: tabb, trackB: `2px inset ${V}`, trackH: 16, onBg: P, onInk: sendt, onKnob: W, ring: P, heart: P, twirl: Y, bgc, bgi: bg, bgs, bgx: px + bgx };
   return {
     css: font('Coral', 'coral-pixels') + font('Dot', 'dotgothic16') + `@font-palette-values --fan{font-family:"Coral";base-palette:0;override-colors:${pal.map((x, i) => `${i} ${x}`).join(',')}}` + (palB ? `@font-palette-values --fanb{font-family:"Coral";base-palette:0;override-colors:${palB.map((x, i) => `${i} ${x}`).join(',')}}` : '') + kit(t) + `
@@ -49,7 +49,7 @@ ${MAINB}{${U(sendc || P, 3)}color:${sendt}!important;font-weight:400!important}
 .mksign,.outkey button i,.edmark i{border:2px outset ${W}!important}
 .turnstar{filter:none!important;opacity:1!important}
 .zoomctl{${U(tabb)}opacity:1}
-.bar{${D(tabb)}}.bar .fill,.pgfill::before{background:${fill}!important;border-color:transparent!important}.bar .fill::after{display:none}
+.bar{${D(tabb)}}.bar .fill{background:${fill}!important;border-color:transparent!important}.pgfill::before{background:${fillp || fill}!important;border-color:transparent!important}.bar .fill::after{display:none}
 .pbar{${D(W, 1)}}.pbar i{background:${fills || fill}!important}
 .chip,.sic{border:2px outset ${W}!important;background:var(--c)!important}.xrow,.pill,.secbadge,.srow,.stat,.icard{background:${W}!important;border:2px ridge ${V}!important}.twirl{${U(Y)}}
 .box{${D(tabb)}}.srow.on .box{${D(P)}}
@@ -57,7 +57,7 @@ ${MAINB}{${U(sendc || P, 3)}color:${sendt}!important;font-weight:400!important}
 #nav{border-top:6px double ${line}!important;background:${W}!important}.backdrop{background:color-mix(in srgb,${I} 58%,transparent)!important}
 .edpage{box-shadow:0 0 0 2px ${W},0 0 0 5px ${line}!important}.edside{border-color:${I}!important}.syncdot,.sbadge{${U(A)}color:${K}!important}
 .tg .track{${D(tabb)}}.tg.on .track{${D(P)}}.tg .track::after{border:2px outset ${W};background:${W}!important}
-.hc{display:inline-grid;place-items:center;min-width:.86em;height:1.24em;margin-right:2px;font-family:"Dot"!important;font-palette:normal;font-size:1em;line-height:1;color:${count[0]};background:linear-gradient(${count[1]} 0 49%,${count[2]} 49% 51%,${count[1]} 51%);border:2px inset ${count[3]}}.hc.p{min-width:.9em}
+${count ? `.hc{display:inline-grid;place-items:center;min-width:.86em;height:1.24em;margin-right:2px;font-family:"Dot"!important;font-palette:normal;font-size:1em;line-height:1;color:${count[0]};background:linear-gradient(${count[1]} 0 49%,${count[2]} 49% 51%,${count[1]} 51%);border:2px inset ${count[3]}}.hc.p{min-width:.9em}` : ''}
 .chip{font-size:14px!important;letter-spacing:-.05em;padding-left:6px!important;padding-right:6px!important}
 @media(max-width:700px){.mkhead b{font-size:17px!important;letter-spacing:-.03em}.tabbtn{font-size:13.5px!important;padding:0 1px!important;gap:3px!important}.outkey button b{letter-spacing:-.05em}.bartab.on::before,.bartab.on::after,.tabbtn.on::before,.tabbtn.on::after{display:none!important}}
 ${more}`,
@@ -66,5 +66,5 @@ ${more}`,
     icons: set, bar,
   };
 };
-export const G1 = { K: '#330066', I: '#663399', P: '#ff66aa', Q: '#ffccee', A: '#99ffff', V: '#ccccff', Y: '#ffffcc', btn: '#eeddff', tabb: '#e6dbff', bar: '#ffbbdd', G: ['#ffccee', '#ccffcc', '#ffffcc', '#ccccff', '#ffcc99'], S: ['#ffccee', '#ccffcc', '#ffffcc', '#ccccff', '#ffcc99', '#99ffff'], pal: ['#cc3399', '#ff66aa', '#9966ff', '#66ccee', '#ff99cc', '#cc66cc', '#993399', '#cc3399'], bg: png('fantile'), bgs: '160px 160px', bgc: '#fff0fa', edge: ['ph_heart', '22px 20px', 20], trim: ['ph_heart', 'ph_star'], sendc: '#e23a8e', count: ['#99ffff', '#000', '#555', '#999'], fill: 'repeating-linear-gradient(90deg,#ff99cc 0 10px,#fff 10px 12px)', fills: 'repeating-linear-gradient(90deg,#ff99cc 0 6px,#fff 6px 7px)', c: { w: '#ffffff', y: '#ffee99', p: '#ff99cc', b: '#99eeff', g: '#aaeebb', v: '#ccbbff', o: '#ffcc99' },
+export const G1 = { K: '#330066', I: '#663399', P: '#ff66aa', Q: '#ffccee', A: '#99ffff', V: '#ccccff', Y: '#ffffcc', btn: '#eeddff', tabb: '#e6dbff', bar: '#ffbbdd', G: ['#ffccee', '#ccffcc', '#ffffcc', '#ccccff', '#ffcc99'], S: ['#ffccee', '#ccffcc', '#ffffcc', '#ccccff', '#ffcc99', '#99ffff', '#eeccff'], pal: ['#cc3399', '#ff66aa', '#9966ff', '#66ccee', '#ff99cc', '#cc66cc', '#993399', '#cc3399'], bg: png('fantile'), bgs: '160px 160px', bgc: '#fff0fa', edge: ['ph_heart', '22px 20px', 20], trim: ['ph_heart', 'ph_star'], sendc: '#e23a8e', count: ['#99ffff', '#000', '#555', '#999'], fill: 'repeating-linear-gradient(90deg,#ff99cc 0 10px,#fff 10px 12px)', fills: 'repeating-linear-gradient(90deg,#ff99cc 0 6px,#fff 6px 7px)', c: { w: '#ffffff', y: '#ffee99', p: '#ff99cc', b: '#99eeff', g: '#aaeebb', v: '#ccbbff', o: '#ffcc99' },
   more: `.pgchip.on{background:#e23a8e!important}.turnstar svg{visibility:hidden}.turnstar{background:${png('ph_star0')} center/84% no-repeat!important;${px}}.turnstar.gut{background-image:${png('ph_heart0')}!important}.turnstar.on{background-image:${png('ph_star')}!important}.turnstar.gut.on{background-image:${png('ph_heart')}!important}` };

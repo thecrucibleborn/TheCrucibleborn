@@ -7,7 +7,7 @@ const require = createRequire('/opt/npm-tools/node_modules/');
 const sharp = require('sharp');
 
 const root = path.dirname(new URL(import.meta.url).pathname);
-const dist = path.join(root, 'dist');
+const dist = path.resolve(root, process.env.DIST || 'dist');   // DIST=folder builds a copy to try things in while the tests use dist/
 fs.mkdirSync(dist, { recursive: true });
 
 const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/home/claude/fontdl/package/files/fredoka-latin-wght-normal.woff2'].find(f => fs.existsSync(f));

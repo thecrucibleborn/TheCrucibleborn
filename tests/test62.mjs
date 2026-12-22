@@ -14,7 +14,7 @@ let fails = 0;
 const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined && !cond ? '  ' + JSON.stringify(extra) : '')); };
 const stage = (id, name, icon, color) => ({ id, name, icon, color, on: true, custom: false, panel: false });
 const pg = (id, d) => ({ id, d: d || {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-const data = { v: 20, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
+const data = { v: 21, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
   projects: [{ id: 'crucibleborn', name: 'The Crucibleborn', label: 'Volume One', copies: 50, titles: false, stages: [stage('thumbs', 'Thumbnails', 'thumbs', '#ffe55c'), stage('pencils', 'Pencils', 'pencil', '#9fd8ff'), stage('inks', 'Inks', 'ink', '#c9b8ff')],
     issues: [{ id: 'iss1', n: 1, pages: 8, colors: { story: 'babyblue', match: true }, xp: [], pg: Array.from({ length: 8 }, (_, i) => pg('g' + (i + 1), i === 3 ? { thumbs: 1, pencils: 1 } : {})) }] }], log: [], lastBackup: 0 };
 async function context(dev) {

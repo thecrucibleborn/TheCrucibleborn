@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'; import fs from 'node:fs'; import cr
 const require = createRequire('/opt/npm-tools/node_modules/');
 const { chromium, devices } = require('playwright');
 export const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
-export const SITE = 'http://localhost:8765/', KEY = 'crucibleborn-progress-v1', DATA = process.env.DATA || '/home/claude/', TT = DATA + 'thumbthumb/', PROG = DATA + 'work/progress.json', TP = DATA + 'tpics/';
+export const SITE = process.env.SITE || 'http://localhost:8765/', KEY = 'crucibleborn-progress-v1', DATA = process.env.DATA || '/home/claude/', TT = DATA + 'thumbthumb/', PROG = DATA + 'work/progress.json', TP = DATA + 'tpics/';
 export const IPAD = devices['iPad Pro 11 landscape'], PHONE = devices['iPhone 13'], COMP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 };
 const sha = b => crypto.createHash('sha1').update(b).digest('hex');
 async function gh(r) {

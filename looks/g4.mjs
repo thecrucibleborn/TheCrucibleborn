@@ -1,7 +1,7 @@
 import { png, font, svgurl, kit, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
 // G4. The chic one: somebody's shrine to a niche yaoi, around 2001. Flat aqua and white, thin lines, wide space age letters with a pink and cyan edge, stars, butterflies, and the lead in the corner.
 const K = '#0f3a47', T = '#128ea4', Q = '#5ed0e4', A = '#c6f3fb', W = '#ffffff', PK = '#ff5fb4', L = '#8fdfec', px = 'image-rendering:pixelated;';
-const G = ['#c3f1fa', '#c4f5df', '#fff5bd', '#dcd6fc', '#ffd3ec'], S = ['#c3f1fa', '#fff5bd', '#ffd3ec', '#dcd6fc', '#dfeaef', '#c4f5df'], fr = 'text-shadow:-1px 0 0 #7ff3ff,1px 0 0 #ffa3da';
+const G = ['#c3f1fa', '#c4f5df', '#fff5bd', '#dcd6fc', '#ffd3ec'], S = ['#c3f1fa', '#fff5bd', '#ffd3ec', '#dcd6fc', '#dfeaef', '#c4f5df', '#ffe2c8'], fr = 'text-shadow:-1px 0 0 #7ff3ff,1px 0 0 #ffa3da';
 const st = (c, s = 14) => svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="${s}" height="${s}"><path d="M10 .8L13 7L19.6 7.8L14.8 12.4L16 19.2L10 15.8L4 19.2L5.2 12.4L.4 7.8L7 7Z" fill="${c}"/></svg>`);
 const lines = 'linear-gradient(#7fd3e3 1px,transparent 1px),linear-gradient(90deg,#7fd3e3 1px,transparent 1px),linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)';
 const bg = (cw, ch, cy) => `background-image:${png('y2kcorner')},${lines},${png('y2ktile')}!important;background-size:${cw}px ${ch}px,100px 100px,100px 100px,20px 20px,20px 20px,400px 400px!important;background-position:-22px calc(100% + ${cy}px),0 0,0 0,0 0,0 0,0 0!important;`;

@@ -6,8 +6,8 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
 
 - `list.mjs` has every look and icon set, in the order Settings shows them, with the names Zach gave them.
 - `skin.js` runs in both apps. It puts the look on before the page draws, redraws the icons, and draws the two lists in
-  Settings. The pick lives in `localStorage` under `crucibleborn-skin`, so it stays on that device. With ORIGINAL and
-  its own icons it does nothing.
+  Settings. The pick lives in `localStorage` under `crucibleborn-skin`, so it stays on that device. A device
+  where nobody has picked wears `START`, which is YOUTOPIA. With CLASSIC and its own icons it does nothing.
 - Each look is one file: `a` B&W, `b` RISA, `c` ADULT WOMAN, `g` GIRLY GIRL, `g2` SWEET BEAUTIFUL ANGEL, `g3` YOUTOPIA,
   `g4` BOI POP, `h` RPG, `i` MULTI-PASS. `kit.mjs` holds the rules they share, and `fan.mjs` is the page `g`, `g2` and
   `g3` are made from.

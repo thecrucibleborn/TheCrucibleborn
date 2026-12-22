@@ -56,7 +56,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 900);
   let st = await S();
-  ok('the tracker moves up to version 20', st.v === 20, st.v);
+  ok('the tracker moves up to version 21', st.v === 21, st.v);
   ok('pages saved before ids get ones made from the issue and their place', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.id)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && JSON.stringify(st.projects[0].issues[1].pg.map(p => p.id)) === '["giss2-1","giss2-2"]', st.projects[0].issues[0].pg.map(p => p.id));
   ok('an issue with pages has a ThumbThumb button on the top bar', (await page.locator('#hdr .hnav a.appbtn').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
   ok("it carries ThumbThumb's icon, and the Pages tab has no big blue card", await page.locator('#hdr a.appbtn .appic svg').count() === 1 && await page.locator('#main a.ttlink').count() === 0);
@@ -97,8 +97,8 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   const firstOpen = page.locator('#board .open').filter({ has: tileOf(1) });
   ok('page 1 is on the right, across from insert page 2', (await firstOpen.locator('.tile').nth(0).textContent()).trim() === 'Insert' && (await firstOpen.locator('.tile').nth(1).getAttribute('data-k')) === '0');
   ok('facing pages share a box, so the gaps are page turns', JSON.stringify(await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|')))).startsWith('["|Cover","Inside cover|Title","Insert|1","2|3","4|5","6|Comp"'), await page.locator('#board .open').evaluateAll(els => els.map(o => [...o.querySelectorAll('.tile')].map(t => (t.querySelector('.num') || t).textContent.trim()).join('|'))));
-  ok("each page shows its tracker progress", (await tileOf(1).getAttribute('aria-label')).includes('33% done') && (await tileOf(4).getAttribute('aria-label')).includes('100% done') && (await tileOf(3).getAttribute('aria-label')).includes('8% done'));
-  ok('the dots are its stages', await tileOf(4).locator('.dots i.on').count() === 6 && await tileOf(3).locator('.dots i.part').count() === 1);
+  ok("each page shows its tracker progress", (await tileOf(1).getAttribute('aria-label')).includes('42% done') && (await tileOf(4).getAttribute('aria-label')).includes('100% done') && (await tileOf(3).getAttribute('aria-label')).includes('21% done'));
+  ok('the dots are its stages', await tileOf(4).locator('.dots i.on').count() === 7 && await tileOf(3).locator('.dots i.part').count() === 1);
   ok("the tracker's old big moment comes in as wanting a left-hand page, and page 2 is one", await tileOf(2).locator('.star').count() === 0 && await tileOf(2).locator('.side:not(.wrong)').count() === 1 && await tileOf(2).locator('.side.wrong').count() === 0);
   ok('tiles wear the story paper color', (await tileOf(1).getAttribute('style')).includes('#bfe4fa'));
 

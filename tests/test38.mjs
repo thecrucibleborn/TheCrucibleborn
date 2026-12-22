@@ -253,7 +253,7 @@ async function setUp(page) {
   const box = await page.locator('#send').boundingBox(), vh = page.viewportSize().height;
   ok('on a phone the panel comes up from the bottom', box && box.y > vh * 0.2 && box.x === 0, box);
   const t = await panelText(page);
-  ok("with no key, Screenshots says why it's off", /This device isn't connected to GitHub, so screenshots can't go up\./.test(t) && await page.locator('#send [data-a="send-part"][data-v="pics"]').isDisabled());
+  ok("with no key, Screenshots says why it's off, as a line with no switch", /This device isn't connected to GitHub, so screenshots can't go up\./.test(t) && await page.locator('#send [data-a="send-part"][data-v="pics"]').count() === 0 && await page.locator('#send .sendnone').count() >= 1);
   ok('Send stays at the bottom of the panel', await (async () => { const g = await page.locator('#send .sendgo').boundingBox(); return g && g.y + g.height <= vh + 1 && g.y > vh * 0.6; })());
   if (SHOTS) await page.screenshot({ path: SHOTS + 'send-phone-panel.png' });
   await click(page, '#send [data-a="send-go"]');

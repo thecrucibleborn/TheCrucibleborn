@@ -81,6 +81,8 @@ def make(n):
         feet(s,8,20); s.part(rect(5,6,22,23),R['paper'],dither=False)
         for x,y,w,h,c in ((7,8,8,6,'#7fc8f0'),(17,8,8,6,'#f0a0c0'),(7,16,18,11,'#ffe9a0')): s.fill(rect(x,y,w,h),K); s.fill(rect(x+1,y+1,w-2,h-2),c)
         face(s,16,20,4,''); s.fill(rect(12,23,8,2),'#ffffff'); s.dots([(13,25),(15,25),(17,25)],W_); crown(s,15,2)
+    if n=='scene':    # the wandering mountain, with a tree on it
+        feet(s,8,20); s.part(rect(0,3,31,21),R['paper'],dither=False); s.fill(rect(2,5,27,17),'#7fc8f0'); s.part(ell(24.5,9.4,2.8,2.8),R['yellow'],dither=False); s.part(poly([(2,29.6),(14.5,2.4),(28,29.6)]),R['violet']); s.fill(poly([(10.6,11),(14.5,2.4),(18.8,11),(16.6,9.6),(14.8,11.4),(12.8,9.4)]),W_); s.part(ell(4.5,27,6.4,4.6)|ell(26,27,6.4,4.8),R['leaf'],dither=False); face(s,15,19,3,'smile')
     if n=='mascot_book':  # the witch
         feet(s,9,18); s.part(rect(5,12,21,18),R['violet']); s.fill(rect(23,13,3,16),R['paper'][1]); s.fill(rect(23,15,3,1),R['paper'][2]); s.fill(rect(23,19,3,1),R['paper'][2]); s.fill(rect(23,23,3,1),R['paper'][2]); s.line(8,12,8,29); face(s,15,20,3,'smile'); s.part(rect(20,20,5,4),R['gold'],dither=False); s.part(poly([(8,10),(18,-4),(20,3),(24,10)]),R['ink']); s.part(poly([(2,12.6),(7,9),(25,9),(30,12.6)]),R['ink'],dither=False); s.fill(rect(9,8,14,1),'#ffe35c')
     return s

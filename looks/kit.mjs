@@ -22,7 +22,7 @@ export const PANELS = '.card,.card.sec.closed,#bar .in,#sheet .panel,.pgbar,.bro
 export const MAINB = '.btn:not(.ghost):not(.small):not(.warn),#bar .barbody .act.draw';
 export const QUIET = '.btn.ghost,.btn.small,.act,.x,.round,.ctab,.lchip,.chipbtn,.eddesel,.golink,.edundo .tbtn,.edzoom .tbtn,.stepper input,.addrow input,.field input,.field textarea,.field select,#bar textarea';
 // What every look shares: square corners, no copied shadow, On and Off on the switches, a color for each group of buttons.
-// Her red graph paper, for the looks that sit on it. It's part of the look, so it's there whatever background ORIGINAL has.
+// Her red graph paper, for the looks that sit on it. It's part of the look, so it's there whatever background CLASSIC has.
 const red = a => `rgba(214,48,49,${a})`, rule = (d, a, w) => `linear-gradient(${d}${red(a)} ${w}px,transparent ${w}px)`;
 const GRAPH = `background-image:${[rule('', .4, 1.5), rule('90deg,', .4, 1.5), rule('', .16, 1), rule('90deg,', .16, 1)].join(',')}!important;background-size:100px 100px,100px 100px,20px 20px,20px 20px!important;background-position:0 0!important`;
 // Colors that say something, kept in every look: what's picked, what's shut, a warning, and how saving is going.
@@ -66,7 +66,7 @@ ${t.band ? `.tile.fixed,.tile.story:not(.hasart){opacity:1!important;background:
 .tile.fixed{border:2.5px solid ${t.pageLine || t.line}!important}
 ${t.keep ? '' : `${grp('.lgrp[aria-label="Move this page"],.edgroup[aria-label="Panels"],.edbox .x', 0, 'background')}${grp('.lgrp[aria-label="Add a page"],.edgroup[aria-label="Pick and move"]', 1, 'background')}${grp('.lgrp[aria-label="Join"],.lgrp[aria-label="Split"],.edgroup[aria-label="Words"]', 2, 'background')}${grp('.lgrp[aria-label="Copy and cut"],.edbox', 3, 'background')}${grp('.lgrp[aria-label="Off the board"],.edgroup[aria-label="Draw"]', 4, 'background')}
 details.tpl.inpop.stages,details.tpl.inpop.panels{background:${G[0]}!important}details.tpl.inpop.fx{background:${G[4]}!important}details.tpl.inpop.notes{background:${G[2]}!important}details.tpl.inpop.turn{background:${G[1]}!important}
-.chips .chip:nth-child(1),.stagelist li:nth-child(1) .sic,.tsbars .tsbar:nth-child(1){--c:${(t.s || G)[0]}!important;--sc:${(t.s || G)[0]}!important}.chips .chip:nth-child(2),.stagelist li:nth-child(2) .sic,.tsbars .tsbar:nth-child(2){--c:${(t.s || G)[1]}!important}.chips .chip:nth-child(3),.stagelist li:nth-child(3) .sic{--c:${(t.s || G)[2]}!important}.chips .chip:nth-child(4),.stagelist li:nth-child(4) .sic{--c:${(t.s || G)[3]}!important}.chips .chip:nth-child(5),.stagelist li:nth-child(5) .sic{--c:${(t.s || G)[4]}!important}.chips .chip:nth-child(6),.stagelist li:nth-child(6) .sic{--c:${(t.s || G)[5] || G[0]}!important}
+${(t.s || G).map((c, i) => `.chips .chip:nth-child(${i + 1}),.stagelist li:nth-child(${i + 1}) .sic${i < 2 ? `,.tsbars .tsbar:nth-child(${i + 1})` : ''}{--c:${c}!important${i ? '' : `;--sc:${c}!important`}}`).join('')}
 .tile .dots i:nth-child(1){--dc:${dc(0)}!important}.tile .dots i:nth-child(2){--dc:${dc(1)}!important}.tile .dots i:nth-child(3){--dc:${dc(2)}!important}.tile .dots i:nth-child(4){--dc:${dc(3)}!important}`}
 .edghead .gdot,.edboxhead .gdot{display:none!important}
 .srow.on,.outkey button.on,.check.on{background:${t.pale}!important}

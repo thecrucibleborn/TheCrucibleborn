@@ -1,6 +1,6 @@
 // The small pictures in Settings: a corner of ThumbThumb in each look, with every page left blank, and one drawing from each icon set.
-// It opens ThumbThumb with the test harness from the handoff doc (h.mjs), so put that next to this file first. Don't commit h.mjs.
-import fs from 'node:fs'; import { browser, openTT, IPAD } from './h.mjs';
+// Run it from this folder, with dist/ served on 8765. Look at the picture before you commit it: the pages have to be blank.
+import fs from 'node:fs'; import { browser, openTT, IPAD } from '../../tests/bench/harness.mjs';
 const p = await openTT(IPAD), out = [];
 await p.addStyleTag({ content: '.tile .art,.tile .pic,.tile img{visibility:hidden!important}.tile .pctg,.tile .dots,.tile .rcol,.mksign{visibility:hidden!important}.tile.marked{box-shadow:none!important}.edmark{display:none!important}*{animation:none!important;transition:none!important}' });
 for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) { await p.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await p.waitForTimeout(500); const w = 363, h = 220; out.push((await p.screenshot({ type: 'png', clip: l === 'g4' ? { x: 1194 - w, y: 834 - 285, width: w, height: h } : { x: 0, y: 0, width: w, height: h } })).toString('base64')); }

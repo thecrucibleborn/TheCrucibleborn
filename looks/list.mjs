@@ -1,13 +1,13 @@
 // Every look and every icon set, in the order Settings shows them.
 // A look: its id, its name, and the icon set it comes with. A set: its id, its name, and how a sentence says it.
 export const LOOKS = [
-  ['', 'ORIGINAL', ''],
+  ['', 'CLASSIC', ''],
   ['a', 'B&W', ''],
   ['b', 'RISA', ''],
   ['c', 'ADULT WOMAN', ''],
   ['g', 'GIRLY GIRL', 'g'],
   ['g2', 'SWEET BEAUTIFUL ANGEL', 'g2'],
-  ['g3', 'YOUTOPIA', 'g3'],
+  ['g3', 'YOUTOPIA', 'tutu'],
   ['g4', 'BOI POP', 'tutu'],
   ['h', 'RPG', 'party'],
   ['i', 'MULTI-PASS', 'bots']

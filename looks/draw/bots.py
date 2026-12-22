@@ -79,8 +79,10 @@ def make(n):
         s.part(rect(13,24,6,6),R['dark'],dither=False)
     if n=='panels':     # a monitor
         s.part(rect(12,26,8,3),R['gray'],dither=False); s.part(rect(7,29,18,2),R['gray'],dither=False); s.part(box(1,2,30,24,2),R['shell'],dither=False); s.part(rect(4,5,11,6),R['mint'],dither=False); s.part(rect(17,5,11,6),R['pink'],dither=False); visor(s,4,14,24,9,M,5)
+    if n=='scene':      # a projector screen with a place on it
+        ant(s,16,3,2,'orange'); boots(s,7,20); s.part(box(0,3,32,25,2),R['shell'],dither=False); m=rect(3,6,26,15); s.part(m,R['sky'],dither=False); s.part(ell(23.6,10,2.6,2.6)&m,R['yellow'],dither=False); a=poly([(6,21),(13.4,7),(21,21)])&m; s.part(a,R['violet'],dither=False); s.fill(a&(yy<11),W_); s.part((ell(24,23,10,7)|ell(6,23,7,5))&m,R['mint'],dither=False); s.fill(rect(6,24,2,2),'#ffa44a'); s.fill(rect(24,24,2,2),'#86efcb'); eyes(s,16,24,3,'happy','#26315f')
     if n=='mascot_book': # a data book
         boots(s,9,20); s.part(box(5,3,23,25),R['pink'],dither=False); s.fill(rect(6,3,3,25),'#d85c94'); s.part(rect(27,8,3,3),R['yellow'],dither=False); s.part(rect(27,16,3,3),R['yellow'],dither=False); visor(s,11,6,14,9,M,3); s.part(star(18,21.6,4,1.8),(None,'#ffe050',None),dither=False)
     return s
-MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'open','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'mad','house':'sleep','panels':'open','mascot_book':'wink'}
+MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'open','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'mad','house':'sleep','panels':'open','mascot_book':'wink','scene':'happy'}
 if __name__=='__main__': sheet([make(n) for n in NAMES],9,6,'#3b3f8f').save('bots.png'); sheet([make(n) for n in NAMES],9,6,'#f4fffb').save('bots2.png')

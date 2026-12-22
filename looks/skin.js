@@ -1,19 +1,21 @@
 /* ================= looks and icons ================= */
 // What both apps wear on this device, picked in Settings. A look is one file (colors, fonts and pictures) and so is an
 // icon set. They load before the page draws, so nothing flashes, and they swap in place when another one gets picked.
-// The tracker and ThumbThumb share the pick through localStorage (crucibleborn-skin). With the original look and its
-// own icons, none of this touches the page. looks/ in the source has the looks, the sets and how to add one.
+// The tracker and ThumbThumb share the pick through localStorage (crucibleborn-skin). A device where nobody has picked
+// starts in YOUTOPIA. With CLASSIC and its own icons, none of this touches the page. looks/ in the source has the
+// looks, the sets and how to add one.
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
   const LOOKS = __LOOKS__;   // id, name, its own icon set, file, two inks
   const SETS = __SETS__;     // id, name, how a sentence says it, file, file in two inks
   const PICKS = __PICKS__;   // the small pictures in Settings
+  const START = 'g3';        // the look a device wears until somebody picks one there
   const root = document.documentElement, find = (a, id) => a.find(x => x[0] === id);
   function read() {
     let o = null;
     try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (!o || typeof o !== 'object') o = {};
+    if (!o || typeof o !== 'object') o = { look: START };
     return { look: o.look && find(LOOKS, o.look) ? o.look : '', icons: o.icons === 'none' || find(SETS, o.icons) ? o.icons : '', fit: o.fit ? 1 : 0 };
   }
   const S = window.SKIN = { data: {}, icons: {}, on: [], bar: '', pick: read() };
@@ -138,6 +140,7 @@
       jobs.push([s, old, vb, w >= 20, cs ? cs.color : '']);
     }
     for (const [s, old, vb, big, col] of jobs) {
+      if (c.pixel && /^rgba\(.*, 0\)$/.test(col)) { put(s, '', old, 'none|' + old); continue; }   // an unchecked box hides its check by making it see-through
       const on = !!c.inkOn && lum(nums(col)) > 165, key = (big ? 'b' : 's') + (on ? 'l' : 'd') + (c.pixel ? col : '') + '|' + old, m = memo.get(s);
       if (m && m.key === key && m.first === s.firstChild) continue;
       let out = done.get(key);
@@ -147,12 +150,12 @@
       if (wait.has(key)) wait.get(key).add(s);
     }
   }
-  // The big percent turns into a hit counter on the fan pages, one box for each digit.
+  // The big percent gets a box of its own on the fan pages (hcs), with one for each digit inside it (hc).
   function digits() {
     document.querySelectorAll('.pct-big').forEach(el => [...el.childNodes].forEach(x => {
       if (x.nodeType !== 3 || !x.data.trim()) return;
-      const f = document.createDocumentFragment();
-      [...x.data.trim()].forEach(ch => { const s = document.createElement('span'); s.className = 'hc' + (ch === '%' ? ' p' : ''); s.textContent = ch; f.append(s); });
+      const f = document.createElement('span'); f.className = 'hcs';
+      [...x.data.trim()].forEach(ch => { const s = document.createElement('span'); s.className = 'hc' + (ch === '%' ? ' p' : ch === '.' ? ' d' : ''); s.textContent = ch; f.append(s); });
       x.replaceWith(f);
     }));
   }
@@ -183,7 +186,7 @@
   function off() {
     seen.disconnect();
     document.querySelectorAll('svg').forEach(s => { const m = memo.get(s); if (!m) return; if (m.first === s.firstChild) s.innerHTML = m.old; s.style.overflow = ''; memo.delete(s); });
-    document.querySelectorAll('.pct-big').forEach(el => { const h = el.querySelectorAll('.hc'); if (h.length) { h.forEach(x => x.replaceWith(x.textContent)); el.normalize(); } });
+    document.querySelectorAll('.pct-big').forEach(el => { const h = el.querySelector('.hcs'); if (h) { h.replaceWith(h.textContent); el.normalize(); } });
     const d = document.getElementById('skindefs'); if (d) d.remove();
     done.clear(); wait.clear(); now = null;
   }

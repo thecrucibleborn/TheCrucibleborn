@@ -1097,6 +1097,7 @@ const ICON = {
   heart: svg(`<path d="${HEART}" fill="#ff8fc1" ${SW}/>${face(24, 21.5, .9)}`),
   clock: svg(`<circle cx="12" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><circle cx="36" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><path d="M15 41l-3 4M33 41l3 4" ${SW}/><circle cx="24" cy="27" r="16" fill="#ffe55c" ${SW}/><circle cx="24" cy="27" r="11.5" fill="#fff" ${sw(2)}/><path d="M24 17.5v2M24 34.5v2M14.5 27h2M31.5 27h2" ${sw(1.8)}/>${face(24, 26.5, .78)}`),
   bottle: svg(`<rect x="17" y="3" width="14" height="7.5" rx="3" fill="#ffe55c" ${SW}/><rect x="19.5" y="10" width="9" height="5.5" fill="#e6f6ff" ${SW}/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="#8fd6ff"/><path d="M8 34q8-3.5 16 0t16 0a10 10 0 0 1-10 10H18A10 10 0 0 1 8 34Z" fill="${INK}"/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="none" ${SW}/>${face(24, 24.5, 1)}<path d="M12.5 21.5q0-3 3-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`),
+  scene: svg(`<rect x="4.5" y="7" width="39" height="34" rx="6" fill="#bfe8ff"/><circle cx="14" cy="15.5" r="4.6" fill="#ffe55c" ${sw(1.8)}/><path d="M14 40 29.5 13.5 43 36v1a4 4 0 0 1-4 4Z" fill="#dccdf7" ${sw(2)}/><path d="m25.3 20.7 4.2-7.2 4.3 7.2-2.2-1.2-2.1 2-2.1-2Z" fill="#fff" ${sw(1.6)}/><path d="M4.5 31.5Q14 22.5 26 29t17.5 3.5V35a6 6 0 0 1-6 6h-27a6 6 0 0 1-6-6Z" fill="#c6f1d8" ${sw(2)}/><rect x="4.5" y="7" width="39" height="34" rx="6" fill="none" ${SW}/>${face(17, 33.5, .62)}`),
   book: svg(`<path d="M10 10a4 4 0 0 1 4-4h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H14a4 4 0 0 1-4-4Z" fill="#ff8fc1" ${SW}/><path d="M16 6v36" ${SW}/><polygon points="${starPts(28, 21, 7.5, 3.6)}" fill="#ffe55c" ${sw(2)}/><path d="M22 32h12" ${sw(2.2)}/>`),
   papers: svg(`<rect x="8" y="10" width="22" height="29" rx="3" fill="#8fd6ff" ${SW} transform="rotate(-14 19 24.5)"/><rect x="13" y="9" width="22" height="29" rx="3" fill="#ffe55c" ${SW} transform="rotate(1 24 23.5)"/><rect x="18" y="10" width="22" height="29" rx="3" fill="#ff8fc1" ${SW} transform="rotate(14 29 24.5)"/>`),
   gear: svg(`<path d="${gearD(24, 24, 21, 16.5, 9)}" fill="#ffe55c" ${SW}/><circle cx="24" cy="24" r="11" fill="#ffc2de" ${sw(2)}/>${face(24, 23.5, .7)}`),
@@ -1114,7 +1115,7 @@ const ICON = {
   check: line('M12 25l8 8 16-17'),
   undo: line('M17 12 8 21l9 9M9 21h19a11 11 0 0 1 0 22h-9')
 };
-const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle'];
+const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle', 'scene'];
 const STAGE_COLORS = ['#fff3b0', '#ffe55c', '#c4ebff', '#8fd6ff', '#ffc2de', '#dccdf7', '#c6f1d8', '#ffd2a8', '#b9efe9', '#e6f6ff'];
 
 /* ================= data ================= */
@@ -1123,6 +1124,7 @@ const DEFAULT_STAGES = [
   { id: 'pencils', name: 'Pencils', icon: 'pencil', color: '#ffe55c', panel: true },
   { id: 'inks', name: 'Inks', icon: 'nib', color: '#c4ebff', panel: true },
   { id: 'blacks', name: 'Spot blacks', icon: 'bottle', color: '#d9d0f5', panel: true },
+  { id: 'bg', name: 'BG', icon: 'scene', color: '#c6f1d8', panel: true },
   { id: 'letters', name: 'Lettering', icon: 'bubble', color: '#8fd6ff', panel: true },
   { id: 'tones', name: 'Screen tones', icon: 'tone', color: '#ffc2de', panel: true }
 ];
@@ -1130,6 +1132,10 @@ const DEFAULT_STAGES = [
 const NEW_STAGES_16 = ['blacks'];
 // Version 16 also added a Step-back check stage. Version 17 takes it back out, along with any checks it got.
 const GONE_STAGES_17 = ['stepback'];
+// Version 21 adds BG, for backgrounds, right after Spot blacks. Pages with anything checked off already count as having
+// theirs, so nobody's percentages drop. A project that has a stage by that name keeps its own. ThumbThumb does the same
+// to older data it reads (withBG), so both apps show the same percentages.
+const BG_NAME = /^(bg|bgs|backgrounds?)$/i;
 // Cover sheet = one folded card-stock sheet. Insert = one folded sheet that wraps the story pages.
 // Ids stay fixed (they set each page's spot in the book); names and checklists can be edited in Settings.
 const DEFAULT_EXTRAS = [
@@ -1189,7 +1195,8 @@ function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; w
 // Older copies reload before they save, so they can't drop things they don't know about. Version 19 changes no data
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
 // reloads into the new layout. Version 20 adds update flags from ThumbThumb (tt) on pages, covers, inserts and extras.
-const SCHEMA = 20;
+// Version 21 adds the BG stage.
+const SCHEMA = 21;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1359,6 +1366,13 @@ function normProject(s, ver) {
     const at = id === 'blacks' ? out.stages.findIndex(x => x.id === 'inks') : -1;
     if (at >= 0) out.stages.splice(at + 1, 0, def); else out.stages.push(def);
   });
+  const newBG = ver < 21 && !out.stages.some(x => x.id === 'bg' || BG_NAME.test(x.name.trim()));
+  if (newBG) {
+    const at = ['blacks', 'inks'].map(id => out.stages.findIndex(x => x.id === id)).find(k => k >= 0);
+    // Same key order as the list above, since matching GitHub's copy compares the text of the two.
+    const { id, name, icon, color, panel } = DEFAULT_STAGES.find(x => x.id === 'bg');
+    out.stages.splice(at == null ? out.stages.length : at + 1, 0, { id, name, icon, color, on: true, custom: false, panel });
+  }
   if (!out.stages.some(x => x.on)) out.stages[0].on = true;
   const saved = {};
   (Array.isArray(s.extras) ? s.extras : []).forEach(x => { if (x && x.id) saved[x.id] = x; });
@@ -1383,6 +1397,10 @@ function normProject(s, ver) {
     const gone = GONE_STAGES_17.filter(id => !out.stages.some(x => x.id === id));
     if (gone.length) out.issues.forEach(iss => iss.pg.forEach(p => gone.forEach(id => { delete p.d[id]; delete p.sk[id]; p.pn.forEach(x => { delete x.d[id]; }); })));
   }
+  if (newBG) out.issues.forEach(iss => iss.pg.forEach(p => {
+    if (!Object.keys(p.d).length && !p.pn.some(x => Object.keys(x.d).length)) return;
+    p.d.bg = true; p.pn.forEach(x => { x.d.bg = true; });
+  }));
   // Version 7 lets a project turn issue titles off. Older projects keep titles only if an issue already has one.
   out.titles = typeof s.titles === 'boolean' ? s.titles : out.issues.some(i => i.title);
   // Version 10 adds the trimmed page size and a print guide link for the Print tab.
@@ -1917,6 +1935,8 @@ async function viewerLoad(quiet) {
 
 /* ================= numbers ================= */
 const enabled = () => P.stages.filter(s => s.on);
+// A stage's name in the middle of a sentence. BG stays in capitals.
+const stageLow = s => (/[a-z]/.test(s.name) ? s.name.toLowerCase() : s.name);
 const stageById = id => P.stages.find(s => s.id === id);
 // A stage marked "per panel" is done on a page once every panel has it. Pages with no panels use the page box.
 // p.d always mirrors the whole-page answer, so turning panels off later never loses anything.
@@ -2532,7 +2552,7 @@ function storyCard(iss, S, pm) {
   const chips = `<div class="chips tap">${S.counts.map(x => { const on = !!f && f.id === x.s.id; return `<button class="chip${on ? ' on' : ''}" style="--c:${x.s.color}" data-a="chip-filter" data-i="${iss.n}" data-s="${x.s.id}" aria-pressed="${on}">${ICON[x.s.icon]}${esc(x.s.name)} <b>${x.n}/${iss.pages}</b></button>`; }).join('')}</div>`;
   const ex = S.counts.find(x => x.n < iss.pages) || S.counts[0];
   const hint = ex ? `<p class="hint">Tap a stage, like ${esc(ex.s.name)} ${ex.n}/${iss.pages}, to highlight the pages that still need it.</p>` : '';
-  const note = f ? `<div class="filternote">${miss ? `Highlighting the ${miss === 1 ? 'page that still needs' : `${miss} pages that still need`} ${esc(f.name.toLowerCase())}.` : `Every page has ${esc(f.name.toLowerCase())} now!`}</div>` : '';
+  const note = f ? `<div class="filternote">${miss ? `Highlighting the ${miss === 1 ? 'page that still needs' : `${miss} pages that still need`} ${esc(stageLow(f))}.` : `Every page has ${esc(stageLow(f))} now!`}</div>` : '';
   const tiles = iss.pg.map((p, i) => pageTile(iss, p, i, st, f)).join('') +
     Array.from({ length: pm.add }, () => '<div class="pg filler" aria-hidden="true"><span class="num">+</span></div>').join('');
   // Pages: tap a page to check things off. Panels: type how many panels each page has.
@@ -2625,7 +2645,7 @@ function pageTile(iss, p, i, st, f) {
   const pnGlyph = '<svg viewBox="0 0 10 13"><rect x=".8" y=".8" width="8.4" height="11.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.8 6.5h8.4M5 .8v5.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
   const ph = hexOf(colorsOf(iss).story);
   const tt = p.tt && !sync.viewOnly;
-  return `<button class="pg${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(now.s.name.toLowerCase())} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
+  return `<button class="pg${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(stageLow(now.s))} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
     <span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>
     <span class="num">${i + 1}</span>${last ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
     <span class="dots">${st.map(s => { if (skipped(p, s)) return '<i class="na"></i>'; const fs = sFrac(p, s); return `<i class="${fs >= 1 ? 'on' : fs > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length && !all ? `<span class="pncount" aria-hidden="true">${now ? `<i>${ICON[now.s.icon]}</i>${now.n}/${p.pn.length}` : `${p.pn.length}${pnGlyph}`}</span>` : ''}
@@ -2949,7 +2969,7 @@ function lookCard() {
   const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(',').map(part => part.trim().split(' ').map(x => (/%$/.test(x) ? x : parseFloat(x) / 2 + 'px')).join(' ')).join(','));
   const cs = LOOKS.map(([id, name, c]) => `<button data-a="look-c" data-v="${id}" class="${look.c === id ? 'on' : ''}" aria-pressed="${look.c === id}"><i class="sw" style="--swc:${c.hdr}"></i>${name}</button>`).join('');
   const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${a.paper || L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
-  if (SKIN.bar) return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick ORIGINAL under Look and icons.</p>`, { open: false });
+  if (SKIN.bar) return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick CLASSIC under Look and icons.</p>`, { open: false });
   return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">For the tracker on this device. ThumbThumb has its own set, under its Settings. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>
     <div class="looks"><span>Colors</span>${cs}</div>
     <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
@@ -4383,7 +4403,7 @@ function panelSection(p) {
       ${isOpen ? `<div class="pnbody">${ch && (ch.text || ch.tag) ? `<div class="pnlabel">From the script</div><div class="pnscript"><b>${esc(ch.mark)}</b>${ch.text ? `\n${hiMark(ch.text, ui.find)}` : ''}</div>` : ''}<div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
   const pfx = p.fx.filter(f => f.pl && !f.done).length;
-  return psec('panels', 'Panels', `<p class="fine" style="margin-top:0">${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(s => s.name.toLowerCase()))} panel by panel. The boxes in Stages check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</p>
+  return psec('panels', 'Panels', `<p class="fine" style="margin-top:0">${n ? (pst.length ? `Tap an icon to check off ${joinList(pst.map(stageLow))} panel by panel. The boxes in Stages check off the whole page at once.` : 'Turn on "Check off per panel" for a stage in Settings to track it here.') : 'Add panels to check stages off one panel at a time. Leave this at 0 for splash pages.'}</p>
     <div class="pnstep"><button class="round sm" data-a="pn-step" data-d="-1" ${n ? '' : 'disabled'} aria-label="One fewer panel">${ICON.minus}</button><b>${n} ${plural(n, 'panel')}</b><button class="round sm" data-a="pn-step" data-d="1" aria-label="One more panel">${ICON.plus}</button></div>
     ${n ? `<ul class="panels">${rows}</ul>` : ''}`, n ? `${n} ${plural(n, 'panel')}${pfx ? ` · ${pfx} ${plural(pfx, 'touch-up')}` : ''}` : '');
 }
@@ -4996,7 +5016,7 @@ const A = {
     const S = stats(iss), nowAll = st.length > 0 && pageDone(p, st) === st.length;
     if (S.pct >= 1 && before < 1) celebrate(3, `Issue ${iss.n} is 100% done!`);
     else if (nowAll && !wasAll) celebrate(2, `Page ${i + 1} is finished!`);
-    else toast(`Page ${i + 1} doesn't need ${s.name.toLowerCase()}`, 1);
+    else toast(`Page ${i + 1} doesn't need ${stageLow(s)}`, 1);
   },
   // Turns each short line of a page's notes into its own touch-up. Long lines stay in the notes.
   'note-fx': () => {
@@ -5019,7 +5039,7 @@ const A = {
     if (!iss || !s) return;
     const f = activeFilter(iss);
     if (f && f.id === s.id) { ui.filter = null; render(); return; }
-    if (!iss.pg.some(p => !sDone(p, s))) { ui.filter = null; render(); toast(`Every page has ${s.name.toLowerCase()}!`, 1); return; }
+    if (!iss.pg.some(p => !sDone(p, s))) { ui.filter = null; render(); toast(`Every page has ${stageLow(s)}!`, 1); return; }
     ui.filter = { p: P.id, i: n, s: s.id };
     render();
   },
@@ -5041,8 +5061,8 @@ const A = {
     const waiting = x => (go === 'stage' ? x.pages > 0 && x.pg.some(p => !sDone(p, s)) : go === 'book' ? stats(x).spDone < stats(x).spTotal : P.checklist.some(c => !x.ck[c.id]));
     if (!iss) {
       iss = P.issues.find(waiting);
-      if (!iss) { toast(go === 'stage' ? `Every page so far has ${s.name.toLowerCase()}!` : 'Nothing left to do there!', 1); return; }
-    } else if (go === 'stage' && !waiting(iss)) { toast(`Every page has ${s.name.toLowerCase()}!`, 1); return; }
+      if (!iss) { toast(go === 'stage' ? `Every page so far has ${stageLow(s)}!` : 'Nothing left to do there!', 1); return; }
+    } else if (go === 'stage' && !waiting(iss)) { toast(`Every page has ${stageLow(s)}!`, 1); return; }
     if (go === 'stage') ui.filter = { p: P.id, i: iss.n, s: s.id };
     const k = go === 'stage' ? 'i-story' : go === 'book' ? 'i-book' : 'i-check';
     secState[k] = true;
@@ -6056,7 +6076,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 // Which drawings an icon set can stand in for.
-SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels'].map(k => [k, ICON[k]]))));
+SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels', 'scene'].map(k => [k, ICON[k]]))));
 $('#undo').innerHTML = `${ICON.undo}<span>Undo</span>`;
 if (sync.viewOnly) { render(); viewerLoad(); }
 else {

@@ -72,20 +72,20 @@ await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(1000);
 
 // ---- Step-back check comes back out ----
 let st = await S();
-ok('the save moves up to the newest version', st.v === 20, st.v);
-ok('six stages: Spot blacks stays and Step-back check is gone', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'tones']), st.projects[0].stages.map(s => s.id));
+ok('the save moves up to the newest version', st.v === 21, st.v);
+ok('seven stages: Spot blacks stays, BG goes in after it, and Step-back check is gone', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'bg', 'tones']), st.projects[0].stages.map(s => s.id));
 const [q1, q2] = st.projects[0].issues[0].pg;
 ok('its checks and Not needed marks go with it, and the other checks stay', !q1.d.stepback && q1.d.thumbs && !q2.sk.stepback && q2.d.thumbs && !q1.pn[0].d.stepback && q1.pn[0].d.pencils, [q1.d, q2.sk, q1.pn[0].d]);
 ok('so does the step it logged', JSON.stringify(st.log.map(e => e.k)) === '["p:0:thumbs"]', st.log.map(e => e.k));
 await page.locator('.pg[data-p="0"]').tap(); await W(400);
-ok('a page has six stages to check off', /^\d of 6 done$/.test(await page.locator('#sheet details[data-pkey="stages"] .cnt').textContent()) && await page.locator('#sheet .stagelist li').count() === 6);
+ok('a page has seven stages to check off', /^\d of 7 done$/.test(await page.locator('#sheet details[data-pkey="stages"] .cnt').textContent()) && await page.locator('#sheet .stagelist li').count() === 7);
 await close();
 await page.goto(SITE + '#/settings'); await W(600);
 { const b = page.locator('[data-a="sec-toggle"][data-k="s-stages"]').first(); if ((await b.getAttribute('aria-expanded')) !== 'true') { await b.tap(); await W(300); } }
 const stageNames = await page.$$eval('#main input[data-f="stgname"]', els => els.map(e => e.value));
-ok('Settings lists no Step-back check', JSON.stringify(stageNames) === JSON.stringify(['Thumbnails', 'Pencils', 'Lettering', 'Inks', 'Spot blacks', 'Screen tones']) && !(await page.locator('#main').textContent()).includes('Step-back'), stageNames);
+ok('Settings lists no Step-back check', JSON.stringify(stageNames) === JSON.stringify(['Thumbnails', 'Pencils', 'Lettering', 'Inks', 'Spot blacks', 'BG', 'Screen tones']) && !(await page.locator('#main').textContent()).includes('Step-back'), stageNames);
 await page.locator('[data-a="stg-style"][data-s="blacks"]').tap(); await W(300);
-ok('the stage icon picker no longer has the eye', await page.locator('#sheet .icongrid [data-icon="eye"]').count() === 0 && await page.locator('#sheet .icongrid button').count() === 13);
+ok('the stage icon picker no longer has the eye', await page.locator('#sheet .icongrid [data-icon="eye"]').count() === 0 && await page.locator('#sheet .icongrid button').count() === 14);
 await close();
 
 // ---- one-tap word limits ----

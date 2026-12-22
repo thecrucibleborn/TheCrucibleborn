@@ -1,6 +1,6 @@
 from px import *
 import sys
-NAMES=['thumbs','pencil','nib','bubble','tone','script','ruler','eraser','brush','kneaded','star','heart','clock','bottle','gear','house','panels','mascot_book']
+NAMES=['thumbs','pencil','nib','bubble','tone','script','ruler','eraser','brush','kneaded','star','heart','clock','bottle','gear','house','panels','mascot_book','scene']
 W_='#ffffff'
 TH={
  'g':dict(ink='#330066',pet='kitty',paper=('#ffffff','#fff5fb','#e6ccee'),a='#99ddff',b='#ff99cc',c='#ffee99',yellow=('#ffffcc','#ffdd66','#ee9933'),pink=('#ffddee','#ff99cc','#dd5599'),wood=('#fff0d0','#ffcc99','#dd9966'),metal=('#ffffff','#ccccee','#8888bb'),gold=('#ffffcc','#ffcc66','#cc8833'),lead='#442266',inkc=('#9977dd','#6633aa','#441188'),sleeve=('#ccf5ff','#88ddff','#4499dd'),gray=('#f4f0ff','#ccc4e6','#9988bb'),mint=('#ddffee','#99eecc','#55bb99'),star=('#ffffcc','#ffdd55','#ee9933'),heart=('#ffccdd','#ff6699','#cc3377'),roof=('#ffbbcc','#ff7799','#cc4477'),wall=('#ffffff','#fff0cc','#ddbb99'),glass=('#ffffff','#ddf5ff','#99bbee'),sky='#aae6ff',dot='#cc88dd',spark='#ffffff'),
@@ -135,6 +135,9 @@ def extra(s,kind,cx,cy,front):
     if kind=='bunny' and not front:   # little feather wings
         for o in (-1,1):
             s.part(poly([(cx+o*6,cy+3),(cx+o*12,cy-3),(cx+o*13.5,cy-1),(cx+o*12.4,cy+3),(cx+o*10,cy+6),(cx+o*6,cy+7)]),('#ffffff','#f6f8ff','#c9cdf0'),dither=False)
+def view(s,P):      # a painted place: sky, sun, a mountain with snow on top and a green hill
+    s.part(rect(1,0,30,24),P['paper'],dither=False); m=rect(3,2,26,20); s.fill(m,P['a']); s.part(ell(8,6.6,2.8,2.8),P['star'],dither=False)
+    a=poly([(9,24),(20.5,3.6),(32,24)])&m; s.part(a,P['inkc'],dither=False); s.fill(a&(yy<9+((xx+O)%4<2)),W_); s.part((ell(26,24.4,10,7.6)|ell(4,25.6,10,8))&m,P['mint'],dither=False)
 def couple(n,mood,th='duo'):
     P=TH[th]; MATE=PAIR[th]; k=P['ink']; s=Spr(k)
     def two(y,m1,m2,gap=8): head(s,MATE,16+gap,y+1,m2); head(s,'black',16-gap,y,m1)
@@ -148,6 +151,8 @@ def couple(n,mood,th='duo'):
         s.part(rect(2,0,28,33),P['paper'],dither=False)
         for (x,y,w,h,c) in ((4,2,11,9,P['a']),(17,2,11,9,P['b']),(4,13,24,18,P['c'])): s.fill(rect(x,y,w,h),k); s.fill(rect(x+1,y+1,w-2,h-2),c)
         two(21,'open','happy',7); paw(s,'black',4,28); paw(s,'black',11,28); paw(s,MATE,19,29); paw(s,MATE,26,29)
+    if n=='scene':
+        view(s,P); two(21,'happy','open',8); paw(s,'black',4,28); paw(s,'black',10,28); paw(s,MATE,20,29); paw(s,MATE,26,29)
     if n=='kneaded':
         two(11,'squeeze','happy'); s.part(ell(9,24,8.6,6.6)|ell(23,24,9.4,6.8)|ell(16,21.5,9,5.4),P['gray']); s.line(12,24,14,26); s.line(20,23,22,22); s.fill(rect(6,20,3,1),W_); s.fill(rect(5,21,1,2),W_); paw(s,'black',5,16); paw(s,'black',11,16); paw(s,MATE,19,17); paw(s,MATE,25,17)
     if n=='mascot_book':
@@ -158,7 +163,7 @@ TH['duo_w']=dict(TH['duo'],pet='white'); TH['tutu_w']=dict(TH['duo'],pet='tabby'
 def make(n,th,mood='open',bob=0):
     if th in PAIR:      # one cat or the other, and both of them wherever there is room for two
         TH[th]['pet']=PAIR[th] if n in ('pencil','bubble','tone','ruler','brush','star','bottle') else 'black'
-        if n in ('heart','house','bubble','mascot_book','panels','kneaded'): return couple(n,mood,th)
+        if n in ('heart','house','bubble','mascot_book','panels','kneaded','scene'): return couple(n,mood,th)
     P=TH[th]; pet=P['pet']; s=Spr(P['ink']); k=P['ink']; b=-bob
     def hd(cx,cy,m=mood,wings=True):
         if wings: extra(s,pet,cx,cy+b,False)
@@ -213,20 +218,31 @@ def make(n,th,mood='open',bob=0):
         body(s,pet,9,26); s.part(ell(14.5,8,3.4,3.4),P['gold']); s.part(ell(26,8,3.4,3.4),P['gold']); s.part(rect(14,27,3,3),P['gold'],dither=False); s.part(rect(24,27,3,3),P['gold'],dither=False); s.part(ell(20.3,18,9.6,9.6),P['pink']); s.part(ell(20.3,18,6.6,6.6),('#ffffff','#ffffff',P['glass'][2]),dither=False); s.line(20,18,20,14); s.line(20,18,23,20); hd(9,18+lo)
     if n=='bottle':
         body(s,pet,9,26); hd(9,18+lo); s.part(rect(18,8,9,5),P['gold'],dither=False); s.part(rect(20,13,5,3),P['glass'],dither=False); s.part(poly([(15,16.5),(30,16.5),(30.6,30.6),(14,30.6)]),P['glass'],dither=False); s.fill(rect(15,21,15,9),P['inkc'][1]); s.fill(rect(15,21,15,1),P['inkc'][0]); s.fill(rect(28,22,2,8),P['inkc'][2]); s.fill(rect(16,18,2,8),W_); paw(s,pet,14,23)
-    if n=='gear':      # leaning on it with both paws, and it will not budge
-        X0,Y0=15.5,23.; g=ell(X0,Y0,6.8,6.8); f=PET[pet]['fur']
+    if n=='gear':      # leaning in with both paws to turn it counterclockwise, and it will not budge
+        X0,Y0=11.,22.6; f=PET[pet]['fur']; an=np.degrees(np.arctan2(yy-Y0,xx-X0)); rr=np.hypot(xx-X0,yy-Y0); g=rr<6
         for a in range(0,360,45):
-            c,d=np.cos(np.radians(a+22.5)),np.sin(np.radians(a+22.5)); g|=(abs((xx-X0)*-d+(yy-Y0)*c)<2.1)&((xx-X0)*c+(yy-Y0)*d>0)&((xx-X0)*c+(yy-Y0)*d<9.8)
-        hd(15,8+lo,'squeeze'); s.part(g&~ell(X0,Y0,2.7,2.7),P['sleeve']); s.a[ell(X0,Y0,2.1,2.1)]=0; s.fill(ell(X0,Y0,3.1,3.1)&~ell(X0,Y0,2.1,2.1),k)
-        s.part(rect(8,13,3,5),f,dither=False); s.part(rect(20,13,3,5),f,dither=False)
-        for x,y,h in ((1,13,7),(3,17,6),(5,11,3),(30,13,7),(28,17,6),(26,11,3)): s.fill(rect(x,y,1,h),k)
-        for x,y in ((-1,2),(28,2)): s.stamp(['..k.','.kbk','kbbk','kbbk','.kk.'],x,y,{'k':k,'b':'#8fdcff'})
+            c,d=np.cos(np.radians(a+8)),np.sin(np.radians(a+8)); g|=(abs((xx-X0)*-d+(yy-Y0)*c)<2)&((xx-X0)*c+(yy-Y0)*d>0)&((xx-X0)*c+(yy-Y0)*d<8.8)
+        extra(s,pet,23,9+lo,False)
+        if pet=='pop':
+            for x in (21,28): s.part(rect(x,28,4,3),('#ffffff','#f4faff','#c4d8e8'),dither=False)
+            s.part(poly([(20.6,22),(28.6,20.4),(32.4,28),(21,28)]),('#eafdff','#9fecf8','#4bb2cc'),dither=False); s.part(poly([(19,19),(27.6,18),(29.4,22),(20.6,23)]),f,dither=False); s.part(poly([(16.6,13),(26,12),(28.6,19),(19,20.4)]),('#ffffff','#f8fcff','#cfe0ee'),dither=False)
+        else:
+            q={'peng':('#ffcc88','#ff9944','#dd7722')}.get(pet,f)
+            for x in (21,28): s.part(rect(x,28,4,3),q,dither=False)
+            s.part(poly([(16.6,13),(26,12),(32.4,24),(31.4,28.4),(21.6,28.4),(20.4,22)]),f)
+        s.part(g&~(rr<2.6),P['sleeve']); s.a[rr<2.1]=0; s.fill((rr<3.1)&~(rr<2.1),k)
+        s.part(poly([(12,12),(20,13.4),(20,17),(12,15.6)]),f,dither=False); s.part(rect(10,11,3,4),f,dither=False); head(s,pet,21,8+lo,'squeeze'); extra(s,pet,21,8+lo,True)
+        s.part(poly([(17,16.6),(23,16),(23,20),(17,20)]),f,dither=False); s.part(rect(16,16,3,4),f,dither=False)
+        tip=lambda t,r: (X0+r*np.cos(np.radians(t)),Y0+r*np.sin(np.radians(t))); s.part(((rr>11.3)&(rr<13.1)&(an>-152)&(an<-108))|poly([tip(-149,8.9),tip(-149,16),tip(-176,12.2)]),(None,P['heart'][1],None),dither=False)
+        s.stamp(['..k.','.kbk','kbbk','kbbk','.kk.'],30,2,{'k':k,'b':'#8fdcff'})
     if n=='house':     # sitting out front
         s.part(rect(23,1,4,8),P['pink'],dither=False); s.part(rect(3,14,26,17),P['wall'],dither=False); s.part(poly([(-1,15.5),(15.8,-1),(32.6,15.5)]),P['roof']); s.fill(rect(5,17,5,6),k); s.fill(rect(6,18,3,4),P['sky']); s.fill(rect(23,17,5,6),k); s.fill(rect(24,18,3,4),P['sky']); body(s,pet,15,27); hd(15,20+lo,mood,False)
     if n=='panels':    # climbing out of the last panel
         s.part(rect(3,1,26,30),P['paper'],dither=False)
         for (x,y,w,h,c) in ((5,3,10,9,P['a']),(17,3,10,9,P['b']),(5,14,22,15,P['c'])): s.fill(rect(x,y,w,h),k); s.fill(rect(x+1,y+1,w-2,h-2),c)
         head(s,pet,15,20+lo+b,mood); extra(s,pet,15,20+lo+b,True); paw(s,pet,8,26); paw(s,pet,20,26)
+    if n=='scene':     # standing in front of a painted place
+        view(s,P); body(s,pet,10,27); hd(10,19+lo)
     if n=='mascot_book':   # reading a floppy
         body(s,pet,15,28); hd(15,10+lo); A,B,Y=P['sleeve'][1],P['pink'][1],P['yellow'][1]; top=lambda u: 20-4.2*np.sin(u*2.55)
         def page(o,dy,col,line=True):
@@ -244,7 +260,7 @@ def make(n,th,mood='open',bob=0):
         blk(1,1,6,0,4,B); blk(1,8,13,0,4,Y); blk(1,1,13,6,9,A); blk(1,9,11,7,8,W_); blk(1,10,10,7,7,k); blk(1,3,4,1,3,W_); blk(1,4,5,7,8,k)
         s.fill(rect(15,20,2,12),P['paper'][2]); s.fill(rect(15,20,1,12),k); s.dots([(15,23),(16,23),(15,28),(16,28)],P['metal'][2]); paw(s,pet,-2,22); paw(s,pet,31,22)
     return s
-MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'squeeze','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'squeeze','house':'sleep','panels':'open','mascot_book':'open'}
+MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'squeeze','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'squeeze','house':'sleep','panels':'open','mascot_book':'open','scene':'happy'}
 SETS=('g','tab','g3b','g3','g2','ham','bear','peng','frog','tutu','duo','pop')
 if __name__=='__main__':
     for th,bg in zip(SETS,('#fff0fa','#eef4f6','#e6f4d8','#d8f0ff','#e6dcff','#fff0d8','#e4f8dc','#d8f0ff')): sheet([make(n,th,MOOD[n]) for n in NAMES],18,4,bg).save(f'pets_{th}.png')

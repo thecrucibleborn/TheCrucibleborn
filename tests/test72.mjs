@@ -18,7 +18,7 @@ const pg = (id, extra) => Object.assign({ id, d: {}, h: 0, note: '', fx: [], pn:
 const pn = (id, d) => ({ id, d: d || {} });
 const fx = (id, text, o) => Object.assign({ id, text, done: false }, o || {});
 const data = {
-  v: 20, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
+  v: 21, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
   projects: [{ id: 'crucibleborn', name: 'The Crucibleborn', label: 'Volume One', copies: 50, titles: false,
     stages: [stage('thumbs', 'Thumbnails', 'thumbs', '#ffe55c'), stage('pencils', 'Pencils', 'pencil', '#8fd6ff')],
     checklist: [{ id: 'script', name: 'Script written' }, { id: 'layout', name: 'Laid out' }, { id: 'print', name: 'Print run done' }],

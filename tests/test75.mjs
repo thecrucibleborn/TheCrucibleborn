@@ -25,14 +25,14 @@ const svgs = p => p.evaluate(() => [...document.querySelectorAll('#hdr svg,#main
 
 const tt = await open('thumbthumb/#/p/crucibleborn/i/1'), tr = await open('#/p/crucibleborn/i/1');
 const first = { tt: await svgs(tt), tr: await svgs(tr), ttw: await words(tt), trw: await words(tr) };
-ok('out of the box both apps wear the original look, with nothing added', await tt.evaluate(() => !document.documentElement.dataset.skin && !document.getElementById('skincss').textContent && !document.getElementById('skinpal')) && await tr.evaluate(() => !document.documentElement.dataset.skin));
+ok('CLASSIC is the apps as they came, with nothing added', await tt.evaluate(() => !document.documentElement.dataset.skin && !document.getElementById('skincss').textContent && !document.getElementById('skinpal')) && await tr.evaluate(() => !document.documentElement.dataset.skin));
 
 await tap(tt, '[data-a="set-open"]');
 ok('ThumbThumb Settings has ten looks and sixteen icon choices, each with its explanation', await tt.locator('#set [data-a="skin-look"]').count() === 10 && await tt.locator('#set [data-a="skin-icons"]').count() === 16 && await tt.evaluate(() => [...document.querySelectorAll('#set [data-a^="skin-"]')].every(b => b.title.length > 20)));
 await tt.locator('#set [data-a="skin-look"][data-v="g4"]').click(); await W(tt, 900);
 ok('picking one puts it on right there, with Settings still open', await tt.evaluate(() => document.documentElement.dataset.skin === 'g4' && document.getElementById('skincss').textContent.length > 9000 && !document.getElementById('set').hidden) && await tt.locator('#set [data-v="g4"].on').count() === 1);
 ok('the tracker, open in another tab, follows', await tr.evaluate(() => document.documentElement.dataset.skin) === 'g4');
-ok('the colors of the original look step aside, and say how to get them back', await tt.locator('#set [data-a="look"]').count() === 0 && /Yours come back when you pick ORIGINAL/.test(await tt.locator('#set [data-g="colors"]').textContent()));
+ok('the colors of the original look step aside, and say how to get them back', await tt.locator('#set [data-a="look"]').count() === 0 && /Yours come back when you pick CLASSIC/.test(await tt.locator('#set [data-g="colors"]').textContent()));
 ok('the top bar logo is a drawing from the icon set', await tt.evaluate(() => { const i = document.querySelector('#hdr .logo svg image'); return !!i && /^data:image\/png/.test(i.getAttribute('href')); }));
 await tap(tt, '[data-a="set-close"]');
 ok('no words change in ThumbThumb', await words(tt) === first.ttw);

@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test75.mjs` make up their own data, so they run without them.
+  `test76.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -72,7 +72,7 @@ as:
   and ThumbThumb is `thumbthumb/app.html` (about 8,500). Each is HTML, CSS
   and JavaScript in one file with no framework.
 - Tracker data lives in `progress.json` on the public `tracker-data` branch.
-  `SCHEMA` in `src/app.html` is 20. Bump it whenever the shape of the data
+  `SCHEMA` in `src/app.html` is 21. Bump it whenever the shape of the data
   changes, so an older copy left open somewhere reloads.
 - ThumbThumb boards live in the browser's IndexedDB (`thumby` database, kept
   under the old name) and sync through the private repo
@@ -96,7 +96,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test75.mjs`. Run 27 to 75 before publishing, and go by the exit code: a
+   `test76.mjs`. Run 27 to 76 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -104,7 +104,9 @@ as:
 4. `tests/bench/` opens both apps with her real board, read from clones that
    stay outside this repo. `live.mjs` photographs any screen in any look and
    finds text that's hard to read (how to use it is at the top of the file),
-   and `run.sh 27 75` runs the tests.
+   and `run.sh 27 76` runs the tests. It loads `tests/classic.mjs` first,
+   which has a device with nothing saved start in CLASSIC, because the older
+   tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
 5. After publishing, open the live site and use the new thing there once.
 
 ## Finding more

@@ -998,6 +998,34 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part B, first piece (rows 141 and 193 to 198 and 200 of the plan
+  doc):
+  - ORIGINAL is called CLASSIC. A device with nothing saved starts in YOUTOPIA
+    (`START` in `skin.js`), whose own icons are Tutu and Mary now, and any
+    saved pick stays, CLASSIC included. Visitors to the public progress page
+    have never picked, so they see YOUTOPIA too.
+  - Version 21 of the data adds a BG stage (`bg`) after Spot blacks. She asked
+    for it to be checked on every page that has anything done, panels too, so
+    Issue 1 went from 48.7% to 54.2%. A project that already has a stage named
+    BG, Backgrounds or the like is left alone. `normProject` in the tracker
+    and `withBG` in ThumbThumb hold the same rule, so a board opened before
+    the tracker has saved shows the same percentages. The stage's keys have to
+    be written in the usual order, or an undo makes the device look different
+    from GitHub's copy and the sync dot turns yellow (test70 caught that).
+  - YOUTOPIA's bar is `flowers()` in `g3.mjs`, in the order she gave: white,
+    pink, yellow, lavender. The page tiles keep the green grass (`fillp`).
+    `digits()` in `skin.js` puts the percentage in `.hcs` with a `.hc` for each
+    digit. The hit counter styles only come with a look that sets `count`, and
+    YOUTOPIA puts the whole number on a cloud.
+  - Five looks drew a check in every stage box, done or not. The app hides
+    the check of an unchecked box by making it see-through, and `boil()` read
+    that color as black. `draw()` leaves those empty now, and test76 looks at
+    the real pixels of the boxes in all ten looks.
+  - Send says what its number counts (`sendSays`), and a part with nothing to
+    send is a gray line with no switch.
+  - `test76.mjs` covers all of this. `tests/classic.mjs` starts the older tests
+    in CLASSIC, and `run.sh` loads it. `DIST=folder node build.mjs` builds
+    somewhere else, so `dist/` can stay put while the tests run.
 - Phase 21, part A, looks and icon sets (rows 177 to 185 and 189 of the plan
   doc). Someone told her the apps looked vibe coded, so both apps can now wear
   nine other looks and fourteen icon sets, picked in Settings under Look and

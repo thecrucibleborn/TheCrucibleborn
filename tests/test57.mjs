@@ -13,7 +13,7 @@ let fails = 0;
 const ok = (name, cond, extra) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined && !cond ? '  ' + JSON.stringify(extra) : '')); };
 const stage = (id, name, icon, color, panel) => ({ id, name, icon, color, on: true, custom: false, panel });
 const pg = (id, o) => Object.assign({ id, d: {}, h: 0, note: '', fx: [], pn: [], sk: {} }, o || {});
-const data = { v: 20, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
+const data = { v: 21, updatedAt: Date.now() - 86400000, settings: { deadlines: false, hours: true, celebrate: false, motion: false, mascot: 'book' },
   projects: [{ id: 'crucibleborn', name: 'The Crucibleborn', label: 'Volume One', copies: 50, titles: false,
     stages: [stage('thumbs', 'Thumbnails', 'thumbs', '#ffe55c', false), stage('pencils', 'Pencils', 'pencil', '#8fd6ff', false)],
     issues: [{ id: 'iss1', n: 1, pages: 8, colors: { story: 'babyblue', match: true }, xp: [], pg: Array.from({ length: 8 }, (_, i) => pg('g' + (i + 1), i === 1 ? { d: { thumbs: 1 }, note: 'Check the hands', fx: [{ id: 'f1', text: 'eye highlights', done: false, pl: null }, { id: 'f2', text: 'robe sigils', done: true, pl: null }] } : null)) }] }],
