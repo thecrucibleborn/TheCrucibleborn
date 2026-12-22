@@ -1,6 +1,7 @@
 // Phase 21, looks and icon sets: Settings in both apps has a Look and icons group, a pick changes both apps on this
 // device and stays after a reload, the original look comes back untouched, any icon set goes on any look, no words
-// change, the pop star changes outfits, and the two color settings step aside while a look is on. Makes its own data.
+// change, the pop star changes outfits, the two color settings step aside while a look is on, and a view only copy can
+// pick one too. Makes its own data.
 import { createRequire } from 'node:module';
 const require = createRequire('/opt/npm-tools/node_modules/');
 const { chromium, devices } = require('playwright');
@@ -65,6 +66,10 @@ ok("the tracker's Settings has the same two lists", await tr.locator('[data-sec=
 await ctx.route('**/looks/h.js*', r => r.abort());
 await tr.locator('[data-a="skin-look"][data-v="h"]').click(); await W(tr, 500);
 ok("a look that can't load says so and leaves everything alone", /didn't load/.test(await tr.locator('#toast').textContent()) && !(await tr.evaluate(() => document.documentElement.dataset.skin)));
+// A copy with no key can wear a look too. The rest of a visitor's Settings stays shut.
+await tr.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
+await tr.locator('[data-a="skin-look"][data-v="i"]').click(); await W(tr, 900);
+ok('a view only copy can pick a look', await tr.evaluate(() => document.documentElement.dataset.skin) === 'i');
 ok('no errors in the console', !errs.length, errs);
 console.log(fails ? `${fails} FAILED` : 'ALL PASS');
 await browser.close(); process.exit(fails ? 1 : 0);
