@@ -7,8 +7,8 @@
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = __LOOKS__;   // id, name, its own icon set, file, two inks
-  const SETS = __SETS__;     // id, name, how a sentence says it, file, file in two inks
+  const LOOKS = __LOOKS__;   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const SETS = __SETS__;     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = __PICKS__;   // the small pictures in Settings
   const START = 'g3';        // the look a device wears until somebody picks one there
   const root = document.documentElement, find = (a, id) => a.find(x => x[0] === id);
@@ -16,16 +16,19 @@
     let o = null;
     try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (!o || typeof o !== 'object') o = { look: START };
-    return { look: o.look && find(LOOKS, o.look) ? o.look : '', icons: o.icons === 'none' || find(SETS, o.icons) ? o.icons : '', fit: o.fit ? 1 : 0 };
+    // way holds the color way picked for each look, so going back to a look brings its colors back too.
+    const way = {}; LOOKS.forEach(l => { const n = o.way && typeof o.way === 'object' ? o.way[l[0]] : 0; if (n > 0 && l[5][n]) way[l[0]] = n; });
+    return { look: o.look && find(LOOKS, o.look) ? o.look : '', icons: o.icons === 'none' || find(SETS, o.icons) ? o.icons : '', fit: o.fit ? 1 : 0, way };
   }
   const S = window.SKIN = { data: {}, icons: {}, on: [], bar: '', pick: read() };
   const lookOf = p => (p.look ? find(LOOKS, p.look) : null);
   const setOf = p => (p.icons === 'none' ? null : find(SETS, p.icons || (lookOf(p) || [])[2]) || null);
-  const setKey = (l, s) => s[0] + (l && l[4] ? '-b' : '');
+  const wayOf = p => (p.way || {})[p.look] || 0, dataKey = p => p.look + (wayOf(p) ? '-' + (wayOf(p) + 1) : ''), end = p => (wayOf(p) ? wayOf(p) + 1 : '');
+  const setKey = (p, s) => s[0] + ((lookOf(p) || [])[4] ? '-b' + end(p) : '');
   function files(p) {
     const l = lookOf(p), s = setOf(p), out = [];
-    if (l && !S.data[l[0]]) out.push(l[3]);
-    if (s && !S.icons[setKey(l, s)]) out.push(l && l[4] ? s[4] : s[3]);
+    if (l && !S.data[dataKey(p)]) out.push(l[5][wayOf(p)][1]);
+    if (s && !S.icons[setKey(p, s)]) out.push(l && l[4] ? s[4][wayOf(p)] : s[3]);
     return out;
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.pick)); } catch (e) {} };
@@ -74,7 +77,7 @@
       if (f && f !== 'none') e.setAttribute('fill', map(f));
       if (k && k !== 'none' && k !== 'currentColor') e.setAttribute('stroke', map(k));
       const up = e.closest('g[transform*=scale]'), sc = parseFloat(((up && up.getAttribute('transform')) || '').split('scale(')[1]) || 1, x = vb[2] / sc / 48;
-      if (w && c.sw) e.setAttribute('stroke-width', x > 3 ? c.sw[0] * x * (w >= 16 ? .85 : .6) : w >= 4 ? c.sw[1] : w >= 2.3 ? c.sw[0] : c.sw[0] * .72);
+      if (w && c.sw) e.setAttribute('stroke-width', x > 3 ? c.sw[0] * x * (w >= 16 ? .85 : .6) : w > 8 ? c.sw[1] + c.sw[0] * 2 : w >= 4 ? c.sw[1] : w >= 2.3 ? c.sw[0] : c.sw[0] * .72);
       if (e.hasAttribute('stroke-linejoin')) { e.setAttribute('stroke-linejoin', c.join || 'miter'); e.setAttribute('stroke-linecap', c.cap || 'butt'); }
       if (e.tagName === 'rect') { e.removeAttribute('rx'); e.removeAttribute('ry'); }
     });
@@ -176,7 +179,7 @@
   const css = document.createElement('style'), base = document.createElement('style');
   css.id = 'skincss'; css.media = 'screen';
   base.id = 'skinbase';
-  base.textContent = `.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0 4px}.skins.ic{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.skins button{display:flex;flex-direction:column;min-width:0;padding:0;font:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);text-align:center;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden;cursor:pointer}.skins button span{display:grid;place-items:center;flex:1;width:100%;padding:5px 4px 6px}.skins button.on{background:var(--yellow);box-shadow:0 0 0 2px var(--ink)}.skins i{display:block;width:100%;aspect-ratio:132/80;background:url(${DIR}${PICKS[0]}) 0 0/${LOOKS.length * 100}% 100% no-repeat;border-bottom:2px solid var(--ink)}.skins.ic i{width:48px;height:48px;aspect-ratio:auto;margin:7px auto 0;border:0;background:url(${DIR}${PICKS[1]}) 0 0/${(SETS.length + 2) * 48}px 48px no-repeat}
+  base.textContent = `.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:8px 0 4px}.skins.ic{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.skins button{display:flex;flex-direction:column;min-width:0;padding:0;font:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--ink);text-align:center;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden;cursor:pointer}.skins button span{display:grid;place-items:center;flex:1;width:100%;padding:5px 4px 6px}.skins button.on{background:var(--yellow);box-shadow:0 0 0 2px var(--ink)}.skins i{display:block;width:100%;aspect-ratio:132/80;background:url(${DIR}${PICKS[0]}) 0 0/${LOOKS.length * 100}% 100% no-repeat;border-bottom:2px solid var(--ink)}.skins.wy i{background:url(${DIR}${PICKS[2]}) 0 0/300% ${(LOOKS.length - 1) * 100}% no-repeat}.skins.ic i{width:48px;height:48px;aspect-ratio:auto;margin:7px auto 0;border:0;background:url(${DIR}${PICKS[1]}) 0 0/${(SETS.length + 2) * 48}px 48px no-repeat}
 #skinpal{--z:1;position:fixed;z-index:30;right:0;bottom:2px;width:calc(90px*var(--z));height:calc(206px*var(--z));margin:0;padding:0;background:none!important;border:0!important;outline:0;box-shadow:none!important;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#skinpal img{position:absolute;right:0;bottom:0;width:calc(112px*var(--z));max-width:none;height:100%;image-rendering:pixelated;pointer-events:none;-webkit-user-drag:none}#skinpal:focus-visible{outline:2px dashed #ff5fb4}
 #skinpal::after{content:"";position:absolute;inset:-6px -4px 0;pointer-events:none;opacity:0;background:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 64" shape-rendering="crispEdges"><path d="M5 6h1v3h3v1H6v3H5v-3H2V9h3zM24 14h1v3h3v1h-3v3h-1v-3h-3v-1h3zM3 30h1v2h2v1H4v2H3v-2H1v-1h2zM22 38h1v3h3v1h-3v3h-1v-3h-3v-1h3zM8 50h1v2h2v1H9v2H8v-2H6v-1h2z" fill="#fff"/><path d="M14 3h1v2h2v1h-2v2h-1V6h-2V5h2zM12 24h1v3h3v1h-3v3h-1v-3H9v-1h3zM25 28h1v2h2v1h-2v2h-1v-2h-2v-1h2zM16 55h1v2h2v1h-2v2h-1v-2h-2v-1h2z" fill="#ff8fd0"/><path d="M18 10h1v2h2v1h-2v2h-1v-2h-2v-1h2zM4 42h1v3h3v1H5v3H4v-3H1v-1h3zM16 34h1v2h2v1h-2v2h-1v-2h-2v-1h2z" fill="#fff27a"/></svg>')}") 0 0/100% 100% no-repeat}
 #skinpal.pop img{animation:palpop .34s steps(5) both}#skinpal.pop::after{animation:palstar .5s steps(5) both}@keyframes palpop{0%{transform:scale(1.12,.86);transform-origin:50% 100%}45%{transform:scale(.95,1.05);transform-origin:50% 100%}100%{transform:none;transform-origin:50% 100%}}@keyframes palstar{0%{opacity:1;transform:scale(.7)}70%{opacity:1}100%{opacity:0;transform:scale(1.16)}}
@@ -191,7 +194,7 @@
     done.clear(); wait.clear(); now = null;
   }
   function wear() {
-    const l = lookOf(S.pick), D = (l && S.data[l[0]]) || null, s = setOf(S.pick), I = (s && S.icons[setKey(l, s)]) || null;
+    const l = lookOf(S.pick), D = (l && S.data[dataKey(S.pick)]) || null, s = setOf(S.pick), I = (s && S.icons[setKey(S.pick, s)]) || null;
     off();
     css.textContent = D ? D.css : '';
     if (D) root.dataset.skin = l[0]; else delete root.dataset.skin;
@@ -211,7 +214,7 @@
       seen.observe(root, w);
     }
     ready(() => pal(D));
-    if (D && document.fonts) document.fonts.ready.then(() => { if (S.data[S.pick.look] === D) dispatchEvent(new Event('resize')); });
+    if (D && document.fonts) document.fonts.ready.then(() => { if (S.data[dataKey(S.pick)] === D) dispatchEvent(new Event('resize')); });
   }
   // Someone to keep you company in the corner. Tap him and he changes outfits.
   function pal(D) {
@@ -223,7 +226,7 @@
       el.setAttribute('aria-label', 'Change his outfit');
       el.append(new Image());
       el.firstChild.alt = '';
-      el.addEventListener('click', e => { e.stopPropagation(); S.pick.fit = S.pick.fit ? 0 : 1; save(); el.firstChild.src = S.data[S.pick.look].pal[S.pick.fit]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
+      el.addEventListener('click', e => { e.stopPropagation(); S.pick.fit = S.pick.fit ? 0 : 1; save(); el.firstChild.src = S.data[dataKey(S.pick)].pal[S.pick.fit]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); });
       document.body.append(el);
     }
     el.firstChild.src = D.pal[S.pick.fit];
@@ -237,14 +240,17 @@
     return load(files(p)).then(() => { if (t !== turn) return true; S.pick = p; if (keep) save(); wear(); S.on.forEach(f => f()); return true; }, () => false);
   }
   S.set = o => change(Object.assign({}, S.pick, o), true);
+  S.way = n => S.set({ way: Object.assign({}, S.pick.way, { [S.pick.look]: n }) });
   addEventListener('storage', e => { if (e.key === KEY) change(read(), false); });
-  // The two lists in Settings. Each app puts them in a group of its own.
+  // The lists in Settings: looks, icons, and the picked look's color ways. Each app puts them in a group of its own.
   S.html = () => {
     const p = S.pick, esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
     const one = (k, id, name, tip, at) => `<button type="button" data-a="skin-${k}" data-v="${id}" class="${p[k] === id ? 'on' : ''}" aria-pressed="${p[k] === id}" title="${esc(tip + (p[k] === id ? ' It is on now.' : ''))}"><i style="background-position:${at}"></i><span>${esc(name)}</span></button>`;
     const looks = LOOKS.map(([id, name], i) => one('look', id, name, id ? `Use the ${name} look for ThumbThumb and the tracker on this device. Everything stays where it is.` : 'Go back to the look both apps started with, in the colors and background you picked.', `${i * 100 / (LOOKS.length - 1)}% 0`)).join('');
     const pets = [['', 'Match the look', 'Let the look you picked choose the icons.'], ['none', 'No characters', 'Use the simple icons, with nobody holding them.']].concat(SETS.map(([id, name, say]) => [id, name, `Draw the icons with ${say}, whatever look is on.`])).map(([id, name, tip], i) => one('icons', id, name, tip, `-${i * 48}px 0`)).join('');
-    return [`<div class="skins" role="group" aria-label="Look">${looks}</div>`, `<div class="skins ic" role="group" aria-label="Icons">${pets}</div>`];
+    const mine = lookOf(p), row = LOOKS.indexOf(mine) - 1, now = wayOf(p);
+    const ways = mine ? mine[5].map(([name], n) => `<button type="button" data-a="skin-way" data-v="${n}" class="${n === now ? 'on' : ''}" aria-pressed="${n === now}" title="${esc(`${name}: ${n ? `the ${mine[1]} look in other colors` : `the colors the ${mine[1]} look came with`}. Everything stays where it is.${n === now ? ' It is on now.' : ''}`)}"><i style="background-position:${n * 50}% ${row * 100 / (LOOKS.length - 2)}%"></i><span>${esc(name)}</span></button>`).join('') : '';
+    return [`<div class="skins" role="group" aria-label="Look">${looks}</div>`, `<div class="skins ic" role="group" aria-label="Icons">${pets}</div>`, ways && `<div class="skins wy" role="group" aria-label="Color way">${ways}</div>`];
   };
   S.name = () => (lookOf(S.pick) || LOOKS[0])[1];
   S.start = wear;

@@ -1,7 +1,8 @@
 // The parts every look is built from: pictures, fonts and the rules they all share.
 import fs from 'node:fs'; import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname), b64 = f => fs.readFileSync(path.join(here, f)).toString('base64');
-export const png = n => `url(data:image/png;base64,${b64(`img/${n}.png`)})`;
+export const PNGS = new Map();   // which picture is which, so a color way can find the ones to change
+export const png = n => { const d = b64(`img/${n}.png`); PNGS.set(d, n); return `url(data:image/png;base64,${d})`; };
 export const font = (fam, pkg, w = 400) => `@font-face{font-family:"${fam}";font-weight:${w};src:url(data:font/woff2;base64,${b64(`fonts/${pkg}-${w}.woff2`)}) format("woff2")}`;
 export const galm = (fam, file, w = 400) => `@font-face{font-family:"${fam}";font-weight:${w};src:url(data:font/woff2;base64,${b64(`fonts/${file}.woff2`)}) format("woff2")}`;
 export const svgurl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
@@ -13,7 +14,7 @@ export const burst = (fill, line, w = 2.5) => {
 };
 // Brush drawn odds and ends for the comic look.
 export const inkheart = c => svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 46"><path d="M24 41C10 32 4 23 6 14C8 6 18 4 23.5 12C28 3 39 4 42 12C45 22 37 32 24 41Z" fill="${c}" stroke="#000" stroke-width="4.2" stroke-linejoin="round"/><path d="M36 11c2.2 2 3 4.5 2.6 7.5" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>`);
-export const qmark = svgurl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 44"><path d="M5 12C5 5 9 3 14 3s9 3 9 9c0 8-9 8-9.5 17" fill="none" stroke="#000" stroke-width="5.6" stroke-linecap="round"/><circle cx="12.5" cy="38" r="3.6"/></svg>');
+export const qmark = svgurl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 44"><path d="M5 12C5 5 9 3 14 3s9 3 9 9c0 8-9 8-9.5 17" fill="none" stroke="#000" stroke-width="5.6" stroke-linecap="round"/><circle cx="12.5" cy="38" r="3.6" fill="#000"/></svg>');
 export const sparkles = svgurl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round">' + [[16, 18, 6], [47, 46, 7], [50, 12, 4], [14, 50, 4]].map(([x, y, r]) => [0, 60, 120].map(a => `<path d="M${x - r} ${y}h${r * 2}" transform="rotate(${a + x} ${x} ${y})"/>`).join('')).join('') + '</g></svg>');
 export const TITLES = '#hdr .htitle b,#hdr .htitle>span,#hdr .htitle,.edtitle,.sectitle,.card h3,.hero h2,.barhead b,.mkhead b,.edghead span,.edboxhead b,.sh-head h3,.pct-big,.pgpct,.stat b,.ipct,.tile .num,.pg .num,.ibadge,.lgrp h5,.irow b,.overhead b,details.tpl>summary span:first-child,.tnhead b';
 export const ON = '.bartab.on,.seg button.on,.heroseg button.on,.tabbtn.on,#nav .tab.on,.crumb.here,.edtool.on,.ctab.on';
@@ -31,7 +32,7 @@ function states(t) {
   const on = t.onCss || `background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important;`, [wb, wi, wl] = t.warn || ['#ffd7d7', t.ink, '#c22a30'], [ok, busy, bad, idle] = t.sync || ['#57c785', '#ffd42e', '#ff5a5a', '#cfd3dc'], h = 'html[data-skin] ';
   // #top is nobody: it only makes these count for more than the bars' own rules.
   return `
-${h}:is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button).on{${on}}
+${h}:is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button,.pgchip).on{${on}}
 ${h}.chip.on{outline:3px solid ${t.chipRing || t.ink}!important;outline-offset:2px!important}
 ${h}:is(.edlaylist,.edlayers) li.locked{background:color-mix(in srgb,${t.on ? t.on[0] : t.pick} 34%,${t.paper})!important}
 ${h}:is(#top,.statbtn,.tbtn${t.warnAll ? ',.btn,.act' : ''}).warn{border:2px solid ${wl}!important;background:${wb}!important;color:${wi}!important}
@@ -59,6 +60,7 @@ ${t.graph ? `body,.edstage{${GRAPH}}` : ''}${t.bgc ? `body,.edstage,#flip{backgr
 .tg.on .track{background:${t.onBg || t.ink}!important}
 .tg.on .track::before{content:"On";left:9px;right:auto;color:${t.onInk || t.paper}}
 .tg.on .track::after{left:auto;right:0;background:${t.onKnob || t.paper}}
+:is(.tg.mini,.edopts .tg) .track{width:60px}:is(.tg.mini,.edopts .tg) .track::after{width:20px;height:100%}:is(.tg.mini,.edopts .tg).on .track::after{left:auto}
 .swatch{border:2px solid ${t.line}!important}.swatch.on{outline:3px solid ${t.ring || t.ink}!important;outline-offset:3px}
 .turnstar.on{filter:none}
 .tile{border-color:${t.pageLine || t.line}!important}
@@ -75,6 +77,7 @@ ${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5p
 .panel::before{display:none!important}#sheet .panel{padding-top:14px}
 #mkart{border:2.5px solid ${t.pageLine || t.line}!important}
 .act:disabled,.edundo .tbtn:disabled,.lbtn:disabled{opacity:1!important;background-color:#fff!important;color:color-mix(in srgb,${t.ink} 42%,#fff)!important}.act:disabled svg,.edundo .tbtn:disabled svg,.lbtn:disabled svg{opacity:.42}
+.kbang,.verdemo{background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important}
 details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}
 .syncheart.s-synced{--hc:${t.heart || t.pick}!important}
 @media(max-width:700px){.mgrid .outkey button small{font-size:11px!important;letter-spacing:-.045em}}

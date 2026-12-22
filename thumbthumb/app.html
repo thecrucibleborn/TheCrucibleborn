@@ -4974,11 +4974,11 @@ function renderSet() {
     </div>`);
   el.scrollTop = top;
 }
-// The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the two lists.
+// The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the lists.
 function skinSetHTML() {
-  const [looks, icons] = SKIN.html();
+  const [looks, icons, ways] = SKIN.html();
   return `<section class="card"><h3>Look</h3><p class="fine" style="margin-top:0">These change ThumbThumb and the tracker together, on this device. Any icons go with any look, and every button stays where it is. If you keep both apps on your Home Screen, pick them once in each app.</p>
-    <h4 class="seth">Look</h4>${looks}<h4 class="seth">Icons</h4>${icons}</section>`;
+    <h4 class="seth">Look</h4>${looks}${ways ? `<h4 class="seth">Color way</h4>${ways}` : ''}<h4 class="seth">Icons</h4>${icons}</section>`;
 }
 // The keys in Sketch & Edit, in Settings. Change waits for the next key press, and that key moves over from anything
 // else that used it.
@@ -8068,6 +8068,7 @@ const A = {
   },
   'extras-toggle': () => { B.showExtras = !B.showExtras; save(); render(); },
   'skin-look': el => pickSkin({ look: el.dataset.v }),
+  'skin-way': el => pickSkin({ way: { ...SKIN.pick.way, [SKIN.pick.look]: +el.dataset.v } }),
   'skin-icons': el => pickSkin({ icons: el.dataset.v }),
   'look': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickColors(el.dataset.v); },
   'pat': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickPat(el.dataset.v); },

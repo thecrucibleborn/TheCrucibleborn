@@ -2958,11 +2958,11 @@ function homeCard() {
     <ol class="steps"><li>Check that Sync says everything is saved, so your progress is on GitHub.</li><li>Copy your GitHub key from where you keep it, and your Google Doc's web app link if you linked one. You'll paste them again.</li><li>Touch and hold the app's icon, tap Remove App, then Delete App.</li><li>Add it again with the steps above, open it, and paste your GitHub key under Sync. Your progress comes back from GitHub. Then paste the web app link under Google Doc, in any issue's Script tab.</li></ol>
     <p class="fine">ThumbThumb's pictures stay only on the device that brought them in, so before you delete ThumbThumb, turn on its sync or download its project file with the pictures in it.</p>`)}`, { open: false });
 }
-// The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the two lists.
+// The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the lists.
 function skinCard() {
-  const [looks, icons] = SKIN.html();
+  const [looks, icons, ways] = SKIN.html();
   return sec('s-skin', ICON.star, 'Look and icons', `<p class="fine" style="margin-top:0">These change the tracker and ThumbThumb together, on this device. Any icons go with any look, and every button stays where it is. If you keep both apps on your Home Screen, pick them once in each app.</p>
-    <h4 class="skinh">Look</h4>${looks}<h4 class="skinh">Icons</h4>${icons}`, { open: false, badge: esc(SKIN.name()) });
+    <h4 class="skinh">Look</h4>${looks}${ways ? `<h4 class="skinh">Color way</h4>${ways}` : ''}<h4 class="skinh">Icons</h4>${icons}`, { open: false, badge: esc(SKIN.name()) });
 }
 // Colors and background for the tracker on this device. Each background shows in the picked colors.
 function lookCard() {
@@ -4773,7 +4773,7 @@ function render() {
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything. They can pick a look,
 // since that stays on their own device.
-const VIEW_OK = new Set(['skin-look', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -5219,6 +5219,7 @@ const A = {
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
   'skin-look': el => pickSkin({ look: el.dataset.v }),
+  'skin-way': el => pickSkin({ way: { ...SKIN.pick.way, [SKIN.pick.look]: +el.dataset.v } }),
   'skin-icons': el => pickSkin({ icons: el.dataset.v }),
   'look-c': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickLook(el.dataset.v); },
   'look-p': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickLook('', el.dataset.v); },

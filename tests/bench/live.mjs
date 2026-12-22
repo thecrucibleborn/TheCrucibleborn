@@ -1,7 +1,8 @@
 // Keeps the built apps open on many screens at once and photographs them in any look. dist/ has to be served on 8765.
 //   bash start.sh plain,marks,issue        opens those screens (names are the keys of S), then prints live up
-//   curl 'localhost:9200/shot?look=g4&screens=plain'     a picture in OUT. look o is CLASSIC, icons=ham swaps the set
+//   curl 'localhost:9200/shot?look=g4&screens=plain'     a picture in OUT. look o is CLASSIC, g3-2 is YOUTOPIA's second color way, icons=ham swaps the set
 //   curl 'localhost:9200/audit?look=g4&screens=plain'    text that's hard to read or doesn't fit
+//   curl 'localhost:9200/audit?look=g4&screens=set&all=1'     the same, scrolling down through everything
 //   curl -d 'document.title' 'localhost:9200/eval?screen=plain'     runs a line in the page
 //   curl localhost:9200/quit
 // Opening everything takes most of the memory here, so don't run the tests at the same time.
@@ -51,14 +52,15 @@ const S = {
 const names = Object.keys(S).filter(n => !only.length || only.includes(n)); let next = 0;
 const still = p => p.evaluate(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'; document.head.append(s); });
 await Promise.all([0, 1, 2].map(async () => { while (next < names.length) { const n = names[next++]; try { P[n] = await S[n](); await still(P[n]); console.log('ready', n); } catch (e) { console.log('FAILED', n, e.message.split('\n')[0]); } } }));
-const wear = async (p, look, icons = '') => { const r = await p.evaluate(async ([l, i]) => { const ok = await SKIN.set({ look: l === 'o' ? '' : l, icons: i }); await document.fonts.ready; return ok; }, [look, icons]); if (!r) throw new Error('did not load ' + look); await p.waitForTimeout(380); };
+const wear = async (p, name, icons = '') => { const [look, way] = name.split('-'), r = await p.evaluate(async ([l, i, w]) => { const ok = await SKIN.set({ look: l === 'o' ? '' : l, icons: i, way: { [l]: w } }); await document.fonts.ready; return ok; }, [look, icons, +(way || 1) - 1]); if (!r) throw new Error('did not load ' + look); await p.waitForTimeout(380); };
 const audit = fs.readFileSync(new URL('./audit.js', import.meta.url), 'utf8');
 http.createServer(async (q, r) => {
   const url = new URL(q.url, 'http://x'), g = k => url.searchParams.get(k);
   try {
     const list = (g('screens') || Object.keys(P).join(',')).split(',').filter(s => P[s]);
     if (url.pathname === '/shot') { const out = []; for (const s of list) { await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const f = `${OUT}/L_${g('look')}${g('icons') ? '-' + g('icons') : ''}_${s}.png`; await P[s].screenshot({ path: f }); out.push(f); } r.end(out.join('\n') + '\n'); }
-    else if (url.pathname === '/audit') { const out = []; for (const s of list) { await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const b64 = (await P[s].screenshot()).toString('base64'); const res = await P[s].evaluate(`(${audit})(${JSON.stringify(b64)})`); if (res.length) out.push(`${g('look')} ${s}`, ...res.map(x => '   ' + x)); } r.end((out.join('\n') || `${g('look')}: clean`) + '\n'); }
+    else if (url.pathname === '/audit') { const out = []; for (const s of list) { await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const res = new Set(); let y = g('all') ? 0 : -1, more = true; while (more) { if (y >= 0) { more = await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])') || document.scrollingElement, h = e.clientHeight * .8; e.scrollTo(0, y * h); return e.scrollTop + e.clientHeight < e.scrollHeight - 4; }, y++); await P[s].waitForTimeout(60); } else more = false;
+      const b64 = (await P[s].screenshot()).toString('base64'); for (const x of await P[s].evaluate(`(${audit})(${JSON.stringify(b64)})`)) res.add(x); } if (res.size) out.push(`${g('look')} ${s}`, ...[...res].map(x => '   ' + x)); } r.end((out.join('\n') || `${g('look')}: clean`) + '\n'); }
     else if (url.pathname === '/eval') { let b = ''; for await (const c of q) b += c; r.end(JSON.stringify(await P[g('screen')].evaluate(b), null, 1) + '\n'); }
     else if (url.pathname === '/quit') { r.end('bye\n'); process.exit(0); }
     else r.end('ok ' + Object.keys(P).join(' ') + '\n');

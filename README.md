@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test76.mjs` make up their own data, so they run without them.
+  `test77.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -33,8 +33,8 @@ on the `tracker-data` branch.
   `thumby/`. The build also writes `dist/thumby/`, a page that forwards to the
   new address (keeping the issue in the link) and a service worker that clears
   the old offline copy.
-- `looks/` has the looks and icon sets both apps can wear, picked in Settings
-  under Look and icons. Its own README covers how they work and how to add one.
+- `looks/` has the looks, color ways and icon sets both apps can wear, picked in
+  Settings under Look and icons. Its own README covers how they work and how to add one.
 
 ## Publishing a change
 
@@ -95,15 +95,16 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test76.mjs`. Run 27 to 76 before publishing, and go by the exit code: a
+   `test77.mjs`. Run 27 to 77 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
    `.gitignore` covers them.
 4. `tests/bench/` opens both apps with her real board, read from clones that
-   stay outside this repo. `live.mjs` photographs any screen in any look and
-   finds text that's hard to read (how to use it is at the top of the file),
-   and `run.sh 27 76` runs the tests. It loads `tests/classic.mjs` first,
+   stay outside this repo. `live.mjs` photographs any screen in any look or
+   color way and finds text that's hard to read, scrolling down through
+   everything if you ask (how to use it is at the top of the file),
+   and `run.sh 27 77` runs the tests. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
 5. After publishing, open the live site and use the new thing there once.

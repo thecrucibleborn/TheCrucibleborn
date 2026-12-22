@@ -1,5 +1,5 @@
 # YOUTOPIA's top bar, drawn at half size: 800 by 64, shown twice as big, and it repeats sideways without a seam.
-# python3 header.py from this folder writes ../img/sunbar.png.
+# python3 header.py from this folder writes ../img/sunbar.png, and the same bar at sunset (-2) and at night (-3).
 import os,sys; os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
@@ -39,4 +39,17 @@ def sunny(sky=('#ffe58f','#fff2b8','#e6f5ee','#b4e0fb','#8fcdf9'),sun=('#fffbe0'
     for q,c in ((r+3,sun[3]),(r,sun[2]),(r-7,sun[1])): img[d<q]=hx(c)
     img[np.hypot(dx+11,yy-13)<9]=hx(sun[0])
     clouds(img,bank(67,12,31)+[p for x,h,s in ((60,24,41),(250,20,42),(395,22,43),(690,24,44)) for p in heap(x,71,120,h,s,18)],list(tones),.12,9); clouds(img,puffy(150,22,46,51)+puffy(330,18,34,52)+puffy(700,20,44,53),list(tones),.18,12); return img
-if __name__=='__main__': save('sunbar',sunny(),sys.argv[1]+'/' if len(sys.argv)>1 else '../img/')
+# The same bar at sunset, and at night with the moon in the sun's place.
+def dusk(): return sunny(('#ff9a6c','#ffb488','#ffb2a4','#dd9cc4','#a98ad8'),('#fff6cc','#ffdc86','#ffab52','#f07c3e'),('#ffdca6','#ffc592'),('#dc9cbe','#ffc6b2','#ffe9c8'))
+def night():
+    img=sunny(('#1a2258','#222d6c','#2b377e','#384693','#4b5bac'),('#ffffff','#fffbe4','#fff1b8','#d8c684'),('#4353a4','#33418c'),('#6c79c6','#8f9cde','#b2bdf2')); r=np.random.default_rng(5); flat=[tuple(hx(c)) for c in ('#1a2258','#222d6c','#2b377e','#384693')]
+    for _ in range(120):
+        x,y=int(r.integers(W)),int(r.uniform(1,40))
+        if tuple(img[y,x]) in flat: img[y,x]=hx(['#ffffff','#c3cdfa','#fff2c4'][r.integers(3)])
+    for x,y,R in ((90,12,2),(212,18,3),(300,9,2),(372,26,2),(668,12,3),(752,24,2),(24,24,2)):
+        for k in range(-R,R+1): img[y,x+k]=hx('#ffffff'); img[y+k,x]=hx('#ffffff')
+    for x,y,q in ((506,6,5),(530,16,7),(520,-2,4),(541,4,4)):      # the moon's craters
+        m=np.hypot(xx-x,yy-y)<q; m&=np.hypot(xx-520,yy+5)<37; img[m]=hx('#eddc9c')
+    return img
+if __name__=='__main__':
+    for n,f in (('sunbar',sunny),('sunbar-2',dusk),('sunbar-3',night)): save(n,f())

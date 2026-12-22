@@ -19,4 +19,4 @@ export default fan({ K, I, P: '#4faf3a', Q: '#fff27a', A: Y, V: '#cdeab0', Y, bt
 #bar .in{position:relative;border-color:${L}!important}#bar .in::before{content:"";position:absolute;left:-6px;right:-6px;top:-34px;height:32px;background:${grass};${px}pointer-events:none}
 #nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:${grass};${px}pointer-events:none}#nav{border-top:0!important;box-shadow:0 -3px 0 #79c257!important}
 .card.hero,.card.sec,.pcard{outline:3px solid #fff}.status>span,.statbtn{background:#fff!important}
-.pgchip.on{background:#2f8a2a!important}.turnstar:not(.on){filter:grayscale(1) brightness(1.5)!important;opacity:.75!important}` });
+.turnstar:not(.on){filter:grayscale(1) brightness(1.5)!important;opacity:.75!important}` });

@@ -16,4 +16,4 @@ def strip(name,edge=None,cell=11):
                     x=k*cell+i
                     if p[x,j][3]==0 and j>0 and p[x,j-1][3]==255 and p[x,j-1]!=hx(edge): p[x,j]=hx(edge)
     im.save('../img/'+name+'.png'); print(name,im.size)
-strip('daisies','#4f8fd6'); strip('daisiesg','#4da033')
+for n,a,b in (('','#4f8fd6','#4da033'),('-2','#c9607e','#6d8552'),('-3','#33418c','#254a50')): strip('daisies'+n,a); strip('daisiesg'+n,b)      # noon, sunset, night

@@ -998,6 +998,31 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part B, third piece (row 202 of the plan doc), three color ways for
+  each look:
+  - `looks/ways.mjs` holds them and `looks/README.md` says how they work. She
+    picked from pictures: B&W is Black ink, Negative and Pink paper. RISA is
+    Mint and burgundy, Lemon and violet, and Bubblegum and pine. ADULT WOMAN is
+    a Yellow, Pink or Green highlighter. GIRLY GIRL is Strawberry, Grape and
+    Lemonade. SWEET BEAUTIFUL ANGEL is Midnight, Deep sea and Baby blue.
+    YOUTOPIA is Noon, Sunset and Night. BOI POP is Aqua, Strawberry and Lime.
+    RPG is Spring, Fall and Winter. MULTI-PASS is Night, Sunrise and Day.
+    She didn't want one that follows the clock.
+  - Settings lists them under Color way, between Look and Icons, with no list
+    for CLASSIC. The pick is `way` in `crucibleborn-skin`, one number for each
+    look, so going back to a look brings its colors back.
+  - The first way is the look's own file, untouched, so a device that never
+    picks one downloads nothing new.
+  - Negative is the hard one. The apps' own white boxes and white dots don't
+    turn, so its CSS in `ways.mjs` paints them black. The checks that caught
+    those are test75 (on against off, in every color way) and the bench's
+    audit with `all=1`, which scrolls down through everything.
+  - Fixed on the way, in every look: the Whiteout tool's picture was white on
+    white, the small On and Off switches beside each stage in the tracker's
+    Settings had their words covered by the knob, and B&W's arrow for
+    Suggested touch-ups was dark purple on black.
+  - `test77.mjs` covers the picking, and that nothing moves and no word changes
+    from one color way to the next.
 - Phase 21, part B, second piece (rows 199 and 201 of the plan doc):
   - The pop star is a new drawing. `popstar.py` lists his joints as spots on
     her pose picture (792 by 1356), 7 of its units to a pixel, and the clothes

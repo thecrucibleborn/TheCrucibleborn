@@ -16,67 +16,21 @@ def stamp(a,rows,x,y,pal,al=None):
             if c in pal:
                 Y,X=(y+j)%a.shape[0],(x+i)%a.shape[1]; a[Y,X]=hx(pal[c])
                 if al is not None: al[Y,X]=255
-# ---------- G2: pearl clouds, pale rose graph lines, a moon or a sparkle where the heavy lines cross
-n=320; v=noise(n,1.7,3); u=noise(n,1.6,9); a=ramp(np.clip((v-.2)/.62,0,1),['#dfe3fb','#e9e6fd','#f3effe','#fbf7ff','#ffffff']); pk=np.clip((u-.52)*2.6,0,1)[...,None]; a=a*(1-pk*.55)+np.array([255,226,242])*pk*.55; a=np.round(a/6)*6
-for k in range(0,n,8): a[k]=a[k]*.5+hx('#f0cfe6')*.5; a[:,k]=a[:,k]*.5+hx('#f0cfe6')*.5
-for k in range(0,n,40): a[k]=a[k]*.25+hx('#dcb4dc')*.75; a[:,k]=a[:,k]*.25+hx('#dcb4dc')*.75
+# ---------- G2: wings, a sparkle and beads
 SPARK=["....l....","....l....","...lwl...","..lwwwl..","llwwwwwll","..lwwwl..","...lwl...","....l....","....l...."]
-MOON=["...lll...","..lwwl...",".lwwl....",".lwwl....",".lwwl....",".lwwwl..l","..lwwwlll","...lwwwl.","....lll.."]
-for j in range(0,n,40):
-    for i in range(0,n,40):
-        if (i//40+j//40)%2==0: stamp(a,SPARK if (i//40+2*(j//40))%3 else MOON,i-4,j-4,{'l':'#b7a6ea','w':'#ffffff'})
-save('pearl',a)
 def strip(name,rows,pal):
     h,w=len(rows),max(map(len,rows)); a=np.zeros((h,w,3)); al=np.zeros((h,w)); stamp(a,[r.ljust(w,'.') for r in rows],0,0,pal,al); save(name,a,al)
 WING=["....ll.......","..llwwll.....",".lwwwwwwll...","lwwwwwwwwwll.","lwwllwwwwwwwl",".llwwwwwwwwwl","..lwwllwwwwwl","...llwwwwwwl.",".....lwwwwl..","......llll..."]
-strip('wingL',WING,{'l':'#8f86d0','w':'#ffffff'}); strip('wingR',[r[::-1] for r in WING],{'l':'#8f86d0','w':'#ffffff'}); strip('sparkv',SPARK,{'l':'#8f86d0','w':'#ffffff'}); strip('sparkw',SPARK,{'l':'#ffffff','w':'#ffffff'})
+strip('wingL',WING,{'l':'#8f86d0','w':'#ffffff'}); strip('wingR',[r[::-1] for r in WING],{'l':'#8f86d0','w':'#ffffff'}); strip('sparkv',SPARK,{'l':'#8f86d0','w':'#ffffff'})
 strip('pearlbead',[".llll.","lwwppl","lwpppl","lpppsl","lppssl",".llll."],{'l':'#a99fdc','w':'#ffffff','p':'#f6eefc','s':'#d9cdf4'})
-g=cv2.imread(S+'rings.png',cv2.IMREAD_UNCHANGED)[...,3].astype(np.float32); g=cv2.resize(g,(1500,150)); gl=cv2.GaussianBlur(g,(0,0),5); al=np.clip(g*.62+gl*.5,0,235); save('ringsw',np.full((150,1500,3),255.),al)
-# ---------- G3: a dithered sky, pixel clouds and a meadow
-w,h=480,320; hz=196; yy,xx=np.mgrid[0:h,0:w].astype(float)
-a=ramp(np.clip(yy/hz,0,1)**.9,['#4a9eea','#63b0f0','#7dc1f5','#99d1f9','#b7e1fc','#d6f0fe'])
-def cloud(cx,cy,s,seed):
-    r=np.random.default_rng(seed); m=np.zeros((h,w),bool); lit=np.zeros((h,w)); 
-    for i in range(9):
-        t=i/8*2-1; R=s*(1-.62*abs(t))*r.uniform(.8,1.12)*.55; X=cx+t*s*1.7; Y=cy-R*.55; d=np.hypot((xx-X),(yy-Y))<R; m|=d; lit=np.maximum(lit,np.where(d,1-((yy-Y+R)/(2*R)),0))
-    m&=yy<=cy; sh=np.clip((yy-(cy-s*.62))/(s*.62),0,1); a[m]=ramp(1-sh,['#a9cdf0','#c9e2f8','#e6f3fd','#ffffff','#ffffff'])[m]
-for c in ((70,64,30,1),(208,40,22,2),(330,86,36,3),(438,44,24,4),(150,122,24,5),(262,146,18,6),(404,150,22,7),(24,150,18,8)): cloud(*c)
-def hill(base,amp,per,ph,cols):
-    top=base+amp*np.sin(xx/per+ph)+amp*.5*np.sin(xx/per*2.3+ph*2); m=yy>=top; a[m]=ramp(np.clip((yy-top)/(h-base),0,1),cols)[m]; return top
-hill(hz-4,7,70,.4,['#c4ec8c','#aee070','#98d45a']); t2=hill(hz+16,6,52,2.1,['#a2dc60','#8dd04e','#78c442']); t3=hill(hz+44,5,90,4,['#84cc48','#6fbf3c','#5cb034','#4c9f2d'])
-for _ in range(1500):
-    x=rng.integers(1,w-1); y=int(rng.uniform(hz+20,h-3)); d=(y-hz)/(h-hz); l=int(1+d*4)
-    for j in range(l): 
-        if 0<=y-j<h: a[y-j,x]=hx('#4c9f2d' if d>.45 else '#74bf40')
-    if d>.4 and y-1>=0: a[y-l+1,min(x+1,w-1)]=hx('#a8e66a')
-for _ in range(190):
-    x=int(rng.uniform(3,w-3)); y=int(rng.uniform(hz+22,h-4)); d=(y-hz)/(h-hz); c=['#ffffff','#fff27a','#ffc6e4','#ffffff'][rng.integers(4)]; q=hx('#ffce3a' if c!='#fff27a' else '#ff9e2e')
-    if d<.42: a[y,x]=hx(c)
-    else:
-        for i,j in ((1,0),(-1,0),(0,1),(0,-1))+(((1,1),(-1,-1),(1,-1),(-1,1)) if d>.72 else ()): a[y+j,x+i]=hx(c)
-        a[y,x]=q
-save('meadow',a)
-R=["....www......www........","..wwwwwww..wwwwwww...ww.",".wwwwwwwwwwwwwwwwwwwwwww"]
-W2,H2=96,16; c=np.zeros((H2,W2,3)); al=np.zeros((H2,W2)); Y,X=np.mgrid[0:H2,0:W2]
-def puff(m0,col,dy=0):
-    m=np.zeros((H2,W2),bool)
-    for cx,r in ((6,9),(20,7),(33,11),(48,8),(62,10),(76,7),(88,9)):
-        for o in (-W2,0,W2): m|=np.hypot(X-cx-o,(Y-1+dy)*1.05)<r*m0
-    c[m]=hx(col); al[m]=255
-puff(1.28,'#8fc0ec',-1); puff(1.16,'#d3e9fb'); puff(1.02,'#ffffff',1.6); save('cloudedge',c,al)
-W2,H2=96,16; c=np.zeros((H2,W2,3)); al=np.zeros((H2,W2)); r=np.random.default_rng(5)
-for x in range(W2):
-    t=int(r.integers(3,10)); 
-    for y in range(t,H2): c[y,x]=hx(['#8fdb58','#6cc03e','#4da033'][min(2,(y-t)//3)]); al[y,x]=255
-    if al[t,x]: c[t,x]=hx('#c4f08c')
-    if x%2 and al[t,x]: c[t:t+2,x]=hx('#3f8a2c')
-c[13:,:]=hx('#4da033')
-for x,k in ((9,'#ffffff'),(31,'#fff27a'),(52,'#ffffff'),(74,'#ffc6e4'),(88,'#ffffff')):
-    for i,j in ((1,0),(-1,0),(0,1),(0,-1)): c[4+j,x+i]=hx(k); al[4+j,x+i]=255
-    c[4,x]=hx('#ffb52e'); al[4,x]=255; c[6:9,x]=hx('#3f8a2c'); al[6:9,x]=255
-save('grassedge',c,al)
+# ---------- G3: the daisy beside the buttons. sky.py draws the rest.
 strip('daisy',["...ww.ww...","..wwwwwww..",".wwwwwwwww.",".wwwyyywww.","wwwyyyyywww","wwwyyoyywww","wwwyyyyywww",".wwwyyywww.",".wwwwwwwww.","..wwwwwww..","...ww.ww..."],{'w':'#ffffff','y':'#ffd23a','o':'#f29a1f'})
-# ---------- H: a town map in 16 pixel tiles
+# ---------- H: a town map in 16 pixel tiles. python3 scenery.py 2 draws it in the fall and 3 in the snow, and only the map.
+import sys
+SPRING=['#74bd55','#66ae49','#83ca63','#4f9a3c','#5da446','#3f8a34', '#e3c78f','#cfae72','#f0daa9','#c9a566', '#2f86b8','#4fb0d8','#a8e4f4','#7fd0ea', '#1d4f2c','#2f7f3a','#46a24a','#7cc862', '#ffffff','#ffd95e','#ff9cc8']
+SEASON={2:['#dfa24c','#cf8f3e','#edb961','#a9662a','#c68438','#8a5524', '#f3e4bd','#dfc894','#fcf2d8','#d2b67e', '#2c7488','#4f9fae','#b4e2de','#85c8c8', '#6a1d1c','#b03524','#dc5c2c','#ffa43e', '#ffffff','#fff0a8','#c8405e'],
+        3:['#e4edf7','#d2dff0','#f5f9fe','#aebfd8','#c4d3e7','#6f9a84', '#cdbfae','#b7a692','#ddd3c6','#aa9985', '#7db0d6','#a6d3ec','#ffffff','#d2edf9', '#173f3b','#2b6856','#5c9a86','#f4faff', '#b9cbe2','#9cc4e6','#d8485e']}
+WAY=int(sys.argv[1]) if len(sys.argv)>1 else 1; MAP=dict(zip(SPRING,SEASON.get(WAY,SPRING))); plain=hx; hx=lambda h: plain(MAP.get(h,h))
 T=16; N=20; m=np.zeros((T*N,T*N,3)); r=np.random.default_rng(11)
 m[:]=hx('#74bd55')
 for _ in range(1500):
@@ -112,7 +66,8 @@ for (x,y,c) in ((5,5,'#ffffff'),(8,3,'#ffd95e'),(6,7,'#ff9cc8'),(12,6,'#ffffff')
         for i,j in ((1,0),(-1,0),(0,1),(0,-1)): m[Y+j,X+i]=hx(c)
         m[Y,X]=hx('#f0a030'); m[Y+2:Y+4,X]=hx('#3f8a34')
 for k in range(0,T*N,T): m[k]=m[k]*.84; m[:,k]=m[:,k]*.84
-save('map',m)
+save('map' if WAY==1 else f'map-{WAY}',m)
+if WAY>1: sys.exit()
 strip('pencur',[".............","..kkkkkkkk...",".kpkyyyyywkk.","kppkyyyyywwbk",".kpkooooowkk.","..kkkkkkkk...","............."],{'k':'#0b0b2c','p':'#ff9cc8','y':'#ffe35c','o':'#f0a030','w':'#ffe9c4','b':'#3a3560'})
 strip('hpheart',[".kk...kk.","kppk.kppk","kpwpkpppk","kppppppsk",".kpppppsk","..kpppsk.","...kpsk..","....kk..."],{'k':'#0b0b2c','p':'#ff7fb8','w':'#ffffff','s':'#c8488c'})
 strip('goldstar',["....k....","...kyk...","...kyk...","kkkyyykkk","kwyyyyyok",".kyyyyok.",".kyyyyok.","kyyokyyok","kookk.kkk"],{'k':'#0b0b2c','y':'#ffd95e','w':'#fff6b0','o':'#e0912c'})

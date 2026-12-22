@@ -81,11 +81,11 @@ const states = p => p.evaluate(() => {
 });
 await tt.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tt, 400); await W(tr, 500);
 const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];
-for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
-  await tt.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tt, 450); await W(tr, 450);
-  for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
+for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of [0, 1, 2]) {
+  await tt.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tt, 450); await W(tr, 450);
+  for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l}-${w + 1} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
 }
-ok('picked, marked, wrong and warning things still stand out in every look', Object.keys(plain.tt).length > 9 && Object.keys(plain.tr).length > 5 && !flat.length, flat);
+ok('picked, marked, wrong and warning things still stand out in every look and color way', Object.keys(plain.tt).length > 9 && Object.keys(plain.tr).length > 5 && !flat.length, flat);
 ok('three looks sit on the red graph paper in both apps, and the rest bring a background', papers.every(([l, , b]) => (/^linear-gradient\(rgba\(214, 48, 49/.test(b)) === 'abc'.includes(l) && b !== 'none'), papers);
 ok('an icon set works on the original look too', await tr.evaluate(async () => { await SKIN.set({ look: '', icons: 'tutu' }); await new Promise(r => setTimeout(r, 200)); return !document.documentElement.dataset.skin && document.querySelectorAll('#main svg image').length > 0; }));
 await tr.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tr, 400); await W(tt, 500);
@@ -96,11 +96,11 @@ await tr.goto(SITE + '#/settings'); await tr.reload(); await W(tr, 900);
 await tap(tr, '[data-sec="s-skin"] .sechead');
 ok("the tracker's Settings has the same two lists", await tr.locator('[data-sec="s-skin"] [data-a="skin-look"]').count() === 10 && await tr.locator('[data-sec="s-skin"] [data-a="skin-icons"]').count() === 16);
 const plainPick = [], faint = [];
-for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
-  await tr.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tr, 500);
-  if (!(await tr.evaluate(l => { const b = v => { const c = getComputedStyle(document.querySelector(`[data-a="skin-look"][data-v="${v}"]`)); return c.backgroundColor + c.borderImageSource; }; return b(l) !== b(l === 'a' ? 'b' : 'a'); }, l))) plainPick.push(l);
+for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l ? [0, 1, 2] : [0]) {
+  await tr.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tr, 500);
+  if (!(await tr.evaluate(l => { const b = v => { const c = getComputedStyle(document.querySelector(`[data-a="skin-look"][data-v="${v}"]`)); return c.backgroundColor + c.borderImageSource; }; return b(l) !== b(l === 'a' ? 'b' : 'a'); }, l))) plainPick.push([l, w]);
   const c = await tr.evaluate(() => { const L = s => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }; return Math.min(...[...document.querySelectorAll('.skins button')].filter(b => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map(b => { const k = getComputedStyle(b), x = L(k.color), y = L(k.backgroundColor); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })); });
-  if (c < 3) faint.push([l, c]);
+  if (c < 3) faint.push([l, w, c]);
 }
 ok('and every name on it can be read', !faint.length, faint);
 ok('the picked look stands out in the list, in every look', !plainPick.length, plainPick);

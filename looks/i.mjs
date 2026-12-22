@@ -54,7 +54,7 @@ ${MAINB}{${hot}color:${K}!important;font-weight:700!important}
 .chip{background:${notch(6)},var(--c)!important;border:2px solid ${K}!important;${cut(6)}font-size:12.4px!important;font-weight:700;letter-spacing:-.07em;padding-left:7px!important;padding-right:7px!important}.sic{background:var(--c)!important;border:2px solid ${K}!important}.xrow,.stat,.icard{background:#fff!important;border:2px solid #a9b4d8!important}.pill,.secbadge{border:0!important;background:none!important}.twirl{${on}}
 .srow{${key}}.srow.on{background:none!important}.box{border:2px solid ${K}!important;background:#fff!important}.srow.on .box{background:${LI}!important;color:${K}!important}
 .fxbadge,.tabcount,.kfx{background:${D}!important;color:${LI}!important;border-color:${K}!important}
-.pgchip.on{color:${K}!important}
+
 #nav{background:linear-gradient(180deg,#fff 0 3px,transparent 3px),${two('#eef1fd', '#d8def4', 52)}!important;border-top:3px solid ${K}!important}#nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 3px);height:6px;background:${haz};border-top:3px solid ${K};pointer-events:none}#nav .tab.on{${on}color:${K}!important}.backdrop{background:rgba(28,37,82,.74)!important}
 .edpage{box-shadow:0 0 0 3px ${M},0 0 0 6px ${K}!important}.syncdot,.sbadge{border-color:${K}!important;background:${LI}!important;color:${K}!important}
 .tg .track{border:2px solid ${K}!important}#mkart{border:3px solid ${K}!important}

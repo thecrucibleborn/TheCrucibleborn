@@ -56,7 +56,7 @@ ${MAINB}{background:${GD}!important;color:${D}!important;border:2px solid ${W}!i
 .fxbadge,.tabcount,.kfx{background:${GO}!important;color:${D}!important;border-color:${D}!important;text-shadow:none}
 #nav{background:${BL}!important;border-top:3px solid ${W}!important;box-shadow:0 -3px 0 ${D}!important}.backdrop{background:rgba(11,11,44,.66)!important}
 .edpage{box-shadow:0 0 0 3px ${W},0 0 0 6px ${D}!important}.syncdot,.sbadge{border-color:${W}!important}.sbadge{background:${DK}!important;color:${GO}!important}
-.tg .track{border:2px solid ${W}!important}#mkart{border:3px solid ${W}!important}.over,.sh-head,.sethead,.setin{color:${W}}
+.tg .track{border:2px solid ${W}!important}#mkart{border:3px solid ${W}!important}.over,.sh-head,.sethead,.setin,.fxtop span{color:${W}}
 input::placeholder,textarea::placeholder{color:${LV}!important}
 @media(max-width:700px){.mkhead b{font-size:14.5px!important}.outkey button b{letter-spacing:-.09em;font-size:12.4px}.mgrid .outkey button small{letter-spacing:-.07em}.bartab.on::before,.tabbtn.on::before,#nav .tab.on::before{display:none}.tabbtn{font-size:13px!important;letter-spacing:-.06em;padding:0 2px!important}#hdr .htitle b{font-size:30px!important}#hdr .sendbtn{margin-left:20px}}
 `,

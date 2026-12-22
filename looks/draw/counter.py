@@ -12,4 +12,6 @@ def cloud():      # one fixed picture, 86 by 36
     m&=Y<33; a=new(w,h); o=np.zeros_like(m)
     for j,i in ((0,1),(0,-1),(1,0),(-1,0)): o|=np.roll(np.roll(m,j,0),i,1)
     a[o&~m]=hx('#6fa6e4'); a[m]=hx('#eaf5ff'); a[m&~np.roll(np.roll(m,2,0),2,1)]=hx('#ffffff'); s=m&~np.roll(np.roll(m,-4,0),-3,1); a[s]=hx('#cbe3fb'); s2=m&~np.roll(np.roll(m,-2,0),-1,1); a[s2]=hx('#a9cdf2'); return a
-if __name__=='__main__': save('numcloud',cloud())
+if __name__=='__main__':
+    save('numcloud',cloud()); day=['#6fa6e4','#eaf5ff','#ffffff','#cbe3fb','#a9cdf2']; hx_=hx
+    for k,to in ((2,['#c9749c','#fff1e4','#fffaf2','#ffd8c6','#f4b6b4']),(3,['#5866b2','#e4e9ff','#ffffff','#c6cffa','#a2aeea'])): m=dict(zip(day,to)); hx=lambda h,m=m: hx_(m[h]); save(f'numcloud-{k}',cloud())

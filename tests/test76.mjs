@@ -91,13 +91,13 @@ for (const [l, n] of [['h', 'RPG'], ['', 'CLASSIC']]) { const { ctx, open } = aw
   const { ctx, open } = await device(IPAD, data, pick('')), tr = await open(TR + '/pg/1'), bad = [], blank = [];
   // How many of the squares in the middle of a box are a color of their own. An empty box has none.
   const marks = async n => { const b = (await tr.locator('#sheet [data-a="stage-toggle"] .box').nth(n).screenshot()).toString('base64'); return tr.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const q = i.width >> 2, d = x.getImageData(q, q, q * 2, q * 2).data; let k = 0; for (let j = 0; j < d.length; j += 4) if (Math.abs(d[j] - d[0]) + Math.abs(d[j + 1] - d[1]) + Math.abs(d[j + 2] - d[2]) > 40) k++; return k; }, b); };
-  for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
-    await tr.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tr, 450);
+  for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l ? [0, 1, 2] : [0]) {
+    await tr.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tr, 450);
     const one = [await marks(0), await marks(3)]; await tr.locator('#sheet [data-a="stage-toggle"]').nth(3).click(); await W(tr, 450); const two = await marks(3); await tr.locator('#sheet [data-a="stage-toggle"]').nth(3).click(); await W(tr, 450); const three = await marks(3);
-    if (one[0] < 20 || one[1] || two < 20 || three) bad.push([l || 'CLASSIC', ...one, two, three]);
+    if (one[0] < 20 || one[1] || two < 20 || three) bad.push([l || 'CLASSIC', w, ...one, two, three]);
     blank.push(...await tr.evaluate(l => [...document.querySelectorAll('svg')].filter(s => !s.firstChild && !/^rgba\(.*, 0\)$/.test(getComputedStyle(s).color)).map(s => l + ' ' + (s.closest('[data-a]') || s.parentElement).outerHTML.slice(0, 90)), l || 'CLASSIC'));
   }
-  ok('a checked stage has a check in its box and an unchecked one is empty, in every look', !bad.length, bad);
+  ok('a checked stage has a check in its box and an unchecked one is empty, in every look and color way', !bad.length, bad);
   ok('and no other icon goes missing', !blank.length, blank);
   await ctx.close();
 }
