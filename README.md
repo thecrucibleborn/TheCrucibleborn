@@ -101,6 +101,11 @@ as:
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
    `.gitignore` covers them.
+4. `tests/bench/` opens both apps with her real board, read from clones that
+   stay outside this repo. `live.mjs` photographs any screen in any look and
+   finds text that's hard to read (how to use it is at the top of the file),
+   and `run.sh 27 75` runs the tests.
+5. After publishing, open the live site and use the new thing there once.
 
 ## Finding more
 
