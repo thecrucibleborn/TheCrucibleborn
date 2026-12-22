@@ -1,7 +1,7 @@
 Fonts in this folder. All of them are under the SIL Open Font License 1.1 (the full text is at the end).
 
 archivo-narrow: Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow) ArchivoNarrow-Italic[wght].ttf: Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow)
-big-shoulders-display: Copyright Holder. This restriction only applies to the primary font name as
+big-shoulders-display: Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
 dela-gothic-one: Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
 zen-kaku-gothic-new: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic) ZenKakuGothicNew-Regular.ttf: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic) ZenKakuGothicNew-Medium.ttf: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic) ZenKakuGothicNew-Bold.ttf: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic) ZenKakuGothicNew-Black.ttf: Copyright 2022 The Zen Project Authors (https://github.com/googlefonts/zen-kakugothic)
 klee-one: Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee) KleeOne-SemiBold.ttf: Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
