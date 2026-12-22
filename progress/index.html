@@ -811,6 +811,33 @@ button.mb:active{transform:translate(1px,1px)}
 .tilekey .kdots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink);background:#fff}
 .tilekey .kdots i.on{background:var(--ink)}
 .tilekey .kdots i.part{background:linear-gradient(90deg,var(--ink) 50%,#fff 50%)}
+/* her pages: a picture on each tile, a page's card with the page beside it, and Home opening on the comic */
+.pg.arton{background:#fff}
+.pgart{position:absolute;inset:0 0 17px;overflow:hidden;background:#fff;border-radius:5.5px 5.5px 0 0;pointer-events:none}
+.pgart img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.pg.arton .num{position:absolute;top:3px;right:3px;bottom:auto;left:auto;width:auto;margin:0}
+.pg.arton .sticker{top:auto;right:auto;bottom:-10px;left:-10px}
+.pg.arton .pncount{top:auto;bottom:20px;right:3px}
+.pg.arton .dots{bottom:4px}
+.pgpic{display:none}
+@media(min-width:1000px) and (min-aspect-ratio:1/1){
+  #sheet .panel.wide{display:grid;grid-template:auto minmax(0,1fr)/min(calc((100vh - 142px)*.646),50vw) minmax(0,1fr);grid-template-columns:min(calc((100dvh - 142px)*.646),50vw) minmax(0,1fr);column-gap:16px;width:min(1400px,calc(100vw - 48px));height:calc(100vh - 48px);height:calc(100dvh - 48px);max-height:none;padding-bottom:14px;overflow:hidden}
+  .panel.wide>.sh-head{grid-column:1/-1}
+  .pgpic{display:block;min-height:0}
+  .pgpic>span{display:block;width:100%;max-height:100%;aspect-ratio:.646;overflow:hidden;background:#fff;border:var(--b);border-radius:14px}
+  .pgpic img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 0}
+  .pgside{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 4px 12px 0}
+}
+.pcard.comic{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:0;min-height:clamp(210px,24vw,280px);margin-bottom:18px;padding:0;overflow:hidden}
+.cpic{position:relative;align-self:stretch;overflow:hidden;background:#fff;border-right:var(--b)}
+.cpic img{position:absolute;left:-7%;top:0;width:114%;max-width:none;height:auto}
+.pcard.comic .ibody{padding:16px 20px}
+.hello{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;padding:12px 18px}
+.hello h2{margin:0;font-size:25px;font-weight:650;white-space:nowrap}
+.hello .stats{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0}
+.hello .stat{padding:0!important;background:none!important;border:0!important}
+@media(max-width:699px){.pcard.comic{grid-template-columns:minmax(0,1fr);grid-template-rows:200px auto;min-height:0}.cpic{border-right:0;border-bottom:var(--b)}.pcard.comic .ibody{padding:12px 16px 14px}.hello{flex-wrap:nowrap;gap:12px;padding:10px 14px}.hello h2{font-size:18px}.hello .stats{gap:4px 12px}.hello .stat{gap:6px}.hello .stat svg{width:26px;height:26px}.hello .stat b{font-size:17px}.hello .stat span{font-size:11.5px}
+  .pg .dots{gap:1.5px}.pg .dots i{width:6.5px;height:6.5px}}
 .tilekey .knote{width:10px;height:10px;border-radius:50%;background:var(--hot);border:1.5px solid var(--ink)}
 .tilekey .ktt{width:22px;height:22px;display:grid;place-items:center;color:#fff;background:var(--bluedeep);border:2px solid var(--ink);border-radius:50%}
 .tilekey .ktt .tti{width:13px;height:13px}
@@ -1009,8 +1036,8 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=0fecb06d",0,[["Black ink","a.js?v=0fecb06d"],["Negative","a-2.js?v=2ad893ae"],["Pink paper","a-3.js?v=f1ca8518"]]],["b","RISA","","b.js?v=ffbd1ddc",1,[["Mint and burgundy","b.js?v=ffbd1ddc"],["Lemon and violet","b-2.js?v=3fe9964c"],["Bubblegum and pine","b-3.js?v=53b4c046"]]],["c","ADULT WOMAN","","c.js?v=67a60469",0,[["Yellow highlighter","c.js?v=67a60469"],["Pink highlighter","c-2.js?v=8ebb9b55"],["Green highlighter","c-3.js?v=99348319"]]],["g","GIRLY GIRL","g","g.js?v=0ca8d571",0,[["Strawberry","g.js?v=0ca8d571"],["Grape","g-2.js?v=bce05597"],["Lemonade","g-3.js?v=06f2514d"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=24a68e80",0,[["Midnight","g2.js?v=24a68e80"],["Deep sea","g2-2.js?v=88a3d09f"],["Baby blue","g2-3.js?v=05471200"]]],["g3","YOUTOPIA","tutu","g3.js?v=8bedc5b5",0,[["Noon","g3.js?v=8bedc5b5"],["Sunset","g3-2.js?v=f12bd997"],["Night","g3-3.js?v=fd6dc298"]]],["g4","BOI POP","tutu","g4.js?v=7b71e6c4",0,[["Aqua","g4.js?v=7b71e6c4"],["Strawberry","g4-2.js?v=306b5451"],["Lime","g4-3.js?v=d8d920a9"]]],["h","RPG","party","h.js?v=60c0fe14",0,[["Spring","h.js?v=60c0fe14"],["Fall","h-2.js?v=7a80d26b"],["Winter","h-3.js?v=d769f53a"]]],["i","MULTI-PASS","bots","i.js?v=b6ed6f8d",0,[["Night","i.js?v=b6ed6f8d"],["Sunrise","i-2.js?v=00cd699a"],["Day","i-3.js?v=63da28cc"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
-  const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=ebb4a02c",["icons-tutu-2.js?v=5754aafd","icons-tutu-22.js?v=4f8736b7","icons-tutu-23.js?v=fd5bc25b"]],["g3b","Tutu","Tutu","icons-g3b.js?v=ee4a1d33",["icons-g3b-2.js?v=838b4588","icons-g3b-22.js?v=3ae28c09","icons-g3b-23.js?v=975db963"]],["tab","Mary","Mary","icons-tab.js?v=d20960fd",["icons-tab-2.js?v=1d00448d","icons-tab-22.js?v=ad565977","icons-tab-23.js?v=6eea1d2a"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=414846fa",["icons-duo-2.js?v=66e3599a","icons-duo-22.js?v=41fba731","icons-duo-23.js?v=2de3cc72"]],["g","Calico kitten","a calico kitten","icons-g.js?v=52476fc8",["icons-g-2.js?v=9b4d7ff9","icons-g-22.js?v=2ad8aaf6","icons-g-23.js?v=86689767"]],["g3","Puppy","a puppy","icons-g3.js?v=70c75c0b",["icons-g3-2.js?v=f0759871","icons-g3-22.js?v=df7d49fe","icons-g3-23.js?v=6b3192f4"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=70ac5d26",["icons-g2-2.js?v=b9c2a3bb","icons-g2-22.js?v=20dd15b1","icons-g2-23.js?v=c7e5ea85"]],["ham","Hamster","a hamster","icons-ham.js?v=c836ec68",["icons-ham-2.js?v=5ccfd206","icons-ham-22.js?v=21c9305b","icons-ham-23.js?v=664eace3"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=797c20e8",["icons-bear-2.js?v=8b8c6d95","icons-bear-22.js?v=62ecb7b2","icons-bear-23.js?v=c8c0f9f7"]],["peng","Penguin","a penguin","icons-peng.js?v=2ba19910",["icons-peng-2.js?v=cd3addf9","icons-peng-22.js?v=2bff3812","icons-peng-23.js?v=80bace27"]],["frog","Frog","a frog","icons-frog.js?v=e64695fc",["icons-frog-2.js?v=1fc08bdc","icons-frog-22.js?v=358dc33a","icons-frog-23.js?v=5ce203b5"]],["pop","Pop star","the pop star","icons-pop.js?v=57c722e6",["icons-pop-2.js?v=ed72bc18","icons-pop-22.js?v=1b14b1d5","icons-pop-23.js?v=8c39df88"]],["party","Adventuring party","an adventuring party","icons-party.js?v=5c5b652c",["icons-party-2.js?v=ec03f6b7","icons-party-22.js?v=8fbf524c","icons-party-23.js?v=b8b7a67a"]],["bots","Little robots","little robots","icons-bots.js?v=3ece096d",["icons-bots-2.js?v=8a5b2e0a","icons-bots-22.js?v=e9938f41","icons-bots-23.js?v=b1e40b35"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
+  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=31dda922",0,[["Black ink","a.js?v=31dda922"],["Negative","a-2.js?v=6d098084"],["Pink paper","a-3.js?v=d6830f04"]]],["b","RISA","","b.js?v=1952292a",1,[["Mint and burgundy","b.js?v=1952292a"],["Lemon and violet","b-2.js?v=c168c4ef"],["Bubblegum and pine","b-3.js?v=147ab85f"]]],["c","ADULT WOMAN","","c.js?v=44601989",0,[["Yellow highlighter","c.js?v=44601989"],["Pink highlighter","c-2.js?v=5eeca782"],["Green highlighter","c-3.js?v=2ab3202b"]]],["g","GIRLY GIRL","g","g.js?v=cee748ad",0,[["Strawberry","g.js?v=cee748ad"],["Grape","g-2.js?v=3efc0dfb"],["Lemonade","g-3.js?v=4b459e22"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=a4e86e34",0,[["Midnight","g2.js?v=a4e86e34"],["Deep sea","g2-2.js?v=0cacd981"],["Baby blue","g2-3.js?v=c02fc9ff"]]],["g3","YOUTOPIA","tutu","g3.js?v=7c02771f",0,[["Noon","g3.js?v=7c02771f"],["Sunset","g3-2.js?v=64e20d9b"],["Night","g3-3.js?v=81f0e79d"]]],["g4","BOI POP","tutu","g4.js?v=a5b25d38",0,[["Aqua","g4.js?v=a5b25d38"],["Strawberry","g4-2.js?v=20255822"],["Lime","g4-3.js?v=89c5bbfe"]]],["h","RPG","party","h.js?v=a154ada2",0,[["Spring","h.js?v=a154ada2"],["Fall","h-2.js?v=2169d61f"],["Winter","h-3.js?v=341aa5a5"]]],["i","MULTI-PASS","bots","i.js?v=58fbc287",0,[["Night","i.js?v=58fbc287"],["Sunrise","i-2.js?v=c5eae27d"],["Day","i-3.js?v=52e20ad3"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=492489fe",["icons-tutu-2.js?v=adf98133","icons-tutu-22.js?v=535043f9","icons-tutu-23.js?v=2509c620"]],["g3b","Tutu","Tutu","icons-g3b.js?v=2b181448",["icons-g3b-2.js?v=2ca37870","icons-g3b-22.js?v=29ad1ddd","icons-g3b-23.js?v=cacdc391"]],["tab","Mary","Mary","icons-tab.js?v=8d14eb19",["icons-tab-2.js?v=ddb918f1","icons-tab-22.js?v=8eca4a44","icons-tab-23.js?v=2efa5b26"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=805c2a94",["icons-duo-2.js?v=bd45ad68","icons-duo-22.js?v=5e652dc1","icons-duo-23.js?v=4ca27c35"]],["g","Calico kitten","a calico kitten","icons-g.js?v=4f0534d3",["icons-g-2.js?v=7b891785","icons-g-22.js?v=3f75b883","icons-g-23.js?v=e8a79c84"]],["g3","Puppy","a puppy","icons-g3.js?v=92a9b3c9",["icons-g3-2.js?v=c57432f4","icons-g3-22.js?v=4b0f464b","icons-g3-23.js?v=14fe11ed"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=38aa0013",["icons-g2-2.js?v=83d3159f","icons-g2-22.js?v=d7bd53f1","icons-g2-23.js?v=286192ce"]],["ham","Hamster","a hamster","icons-ham.js?v=3d8b2a1a",["icons-ham-2.js?v=1903e45a","icons-ham-22.js?v=d7a163d0","icons-ham-23.js?v=ced64f54"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=8868fa8a",["icons-bear-2.js?v=f6b76e11","icons-bear-22.js?v=26eba2e9","icons-bear-23.js?v=2273c7eb"]],["peng","Penguin","a penguin","icons-peng.js?v=f4db4041",["icons-peng-2.js?v=d4a8eaf9","icons-peng-22.js?v=711d2dee","icons-peng-23.js?v=db95063b"]],["frog","Frog","a frog","icons-frog.js?v=a3ea1bc7",["icons-frog-2.js?v=4e3581fa","icons-frog-22.js?v=8c75d313","icons-frog-23.js?v=2b1d5c96"]],["pop","Pop star","the pop star","icons-pop.js?v=898c36af",["icons-pop-2.js?v=08401270","icons-pop-22.js?v=64132257","icons-pop-23.js?v=7178a091"]],["party","Adventuring party","an adventuring party","icons-party.js?v=59dee799",["icons-party-2.js?v=8dbd687e","icons-party-22.js?v=3707df1b","icons-party-23.js?v=d34f183e"]],["bots","Little robots","little robots","icons-bots.js?v=25167846",["icons-bots-2.js?v=24ea848e","icons-bots-22.js?v=2d3d6ed3","icons-bots-23.js?v=b4470304"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = ["pick-looks.jpg?v=088d53c2","pick-icons.png?v=472753e7","pick-ways.jpg?v=6b1aac49"];   // the small pictures in Settings
   const START = 'g3';        // the look a device wears until somebody picks one there
   const root = document.documentElement, find = (a, id) => a.find(x => x[0] === id);
@@ -1354,6 +1381,8 @@ const ICON = {
   kneaded: svg(`<path d="M9 37c-4-6-2-15 5-18 3-7 13-9 18-4 7 0 12 8 9 15 3 6-2 12-8 11-4 3-11 3-15 0-5 1-11-1-9-4Z" fill="#d9d2ec" ${SW}/><path d="M16 23q3-3 7-2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>${face(25, 30, .95)}`),
   star: svg(`<polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${SW}/>${face(24, 26.5, .85)}`),
   heart: svg(`<path d="${HEART}" fill="#ff8fc1" ${SW}/>${face(24, 21.5, .9)}`),
+  sync: svg(`<path d="M7.6 18A17.5 17.5 0 0 1 37 12.3" fill="none" stroke="${INK}" stroke-width="9.6"/><path d="M40.9 19.5 31.8 16.2 41 7Z" fill="#8fd6ff" ${SW}/><path d="M7.6 18A17.5 17.5 0 0 1 37 12.3" fill="none" stroke="#8fd6ff" stroke-width="4.6"/><path d="M40.4 30A17.5 17.5 0 0 1 11 35.7" fill="none" stroke="${INK}" stroke-width="9.6"/><path d="M7.1 28.5 16.2 31.8 7 41Z" fill="#ff8fc1" ${SW}/><path d="M40.4 30A17.5 17.5 0 0 1 11 35.7" fill="none" stroke="#ff8fc1" stroke-width="4.6"/><circle cx="24" cy="24" r="8.6" fill="#ffe55c" ${sw(2)}/>${face(24, 23.4, .56)}`),
+  booklet: svg(`<rect x="15" y="8" width="28" height="33" rx="3" fill="#fff" ${SW}/><path d="M15 9h9v31h-9Z" fill="#ffe55c" ${SW}/><path d="M18.5 9 5 4.5V37l13.5 6.5Z" fill="#ff8fc1" ${SW}/><polygon points="${starPts(11.7, 23.5, 5, 2.4)}" fill="#ffe55c" ${sw(1.6)}/>${face(33.3, 24, .66)}`),
   clock: svg(`<circle cx="12" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><circle cx="36" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><path d="M15 41l-3 4M33 41l3 4" ${SW}/><circle cx="24" cy="27" r="16" fill="#ffe55c" ${SW}/><circle cx="24" cy="27" r="11.5" fill="#fff" ${sw(2)}/><path d="M24 17.5v2M24 34.5v2M14.5 27h2M31.5 27h2" ${sw(1.8)}/>${face(24, 26.5, .78)}`),
   bottle: svg(`<rect x="17" y="3" width="14" height="7.5" rx="3" fill="#ffe55c" ${SW}/><rect x="19.5" y="10" width="9" height="5.5" fill="#e6f6ff" ${SW}/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="#8fd6ff"/><path d="M8 34q8-3.5 16 0t16 0a10 10 0 0 1-10 10H18A10 10 0 0 1 8 34Z" fill="${INK}"/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="none" ${SW}/>${face(24, 24.5, 1)}<path d="M12.5 21.5q0-3 3-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`),
   scene: svg(`<rect x="4.5" y="7" width="39" height="34" rx="6" fill="#bfe8ff"/><circle cx="14" cy="15.5" r="4.6" fill="#ffe55c" ${sw(1.8)}/><path d="M14 40 29.5 13.5 43 36v1a4 4 0 0 1-4 4Z" fill="#dccdf7" ${sw(2)}/><path d="m25.3 20.7 4.2-7.2 4.3 7.2-2.2-1.2-2.1 2-2.1-2Z" fill="#fff" ${sw(1.6)}/><path d="M4.5 31.5Q14 22.5 26 29t17.5 3.5V35a6 6 0 0 1-6 6h-27a6 6 0 0 1-6-6Z" fill="#c6f1d8" ${sw(2)}/><rect x="4.5" y="7" width="39" height="34" rx="6" fill="none" ${SW}/>${face(17, 33.5, .62)}`),
@@ -1455,7 +1484,7 @@ function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; w
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
 // reloads into the new layout. Version 20 adds update flags from ThumbThumb (tt) on pages, covers, inserts and extras.
 // Version 21 adds the BG stage.
-const SCHEMA = 21;
+const SCHEMA = 22;
 // The Print tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1491,7 +1520,7 @@ function cruciblebornProject() {
 function freshState() {
   return {
     v: SCHEMA,
-    settings: { deadlines: false, hours: true, celebrate: true, motion: true, mascot: 'book' },
+    settings: { deadlines: false, hours: true, celebrate: true, motion: true, tiles: true, comic: true, mascot: 'book' },
     papers: DEFAULT_PAPERS.map(([id, name, hex]) => ({ id, name, hex, builtin: true })),
     projects: [cruciblebornProject()],
     log: [], lastBackup: 0, updatedAt: 0
@@ -1710,6 +1739,7 @@ function normalize(s) {
   const out = { v: SCHEMA };
   const st = Object.assign({ deadlines: false, hours: true, celebrate: true, mascot: 'book' }, s.settings || {});
   out.settings = { deadlines: !!st.deadlines, hours: st.hours !== false, celebrate: st.celebrate !== false, motion: st.motion !== false,
+    tiles: st.tiles !== false, comic: st.comic !== false,   // version 22: her pages on the tiles, and Home opening on the comic
     mascot: ver >= 2 && MASCOTS.some(m => m[0] === st.mascot) ? st.mascot : 'book' };
   out.papers = Array.isArray(s.papers) ? s.papers.filter(p => p && p.id && isHex(p.hex)).map(p => ({ id: String(p.id), name: String(p.name || 'Paper').slice(0, 40), hex: p.hex, builtin: !!p.builtin })) : freshState().papers;
   const seen = new Set();
@@ -2611,23 +2641,26 @@ function banner() {
 
 function viewHome() {
   const week = state.log.filter(e => e.t > Date.now() - 7 * DAY).length;
-  let hours = 0;
-  const cards = state.projects.map(p => inProject(p, () => {
+  let hours = 0, open = false;
+  const cards = state.projects.map((p, k) => inProject(p, () => {
     const all = p.issues.map(iss => ({ iss, S: stats(iss) }));
     hours += all.reduce((a, x) => a + x.S.hours, 0);
     const pct = all.reduce((a, x) => a + x.S.pct, 0) / all.length;
     const done = all.filter(x => x.S.pct >= 1).length;
     const now = all.find(x => x.S.pct > 0 && x.S.pct < 1) || all.find(x => x.S.pct < 1);
     const line = now ? `Issue ${now.iss.n} · ${statusText(now.iss, now.S)}` : 'All done!';
-    const cover = hexOf(colorsOf(p.issues[0]).cover);
-    return `<a class="card pcard" href="${H.proj(p)}"><span class="pbadge">${bookMascot(cover || '#ff8fc1')}</span>
+    const cover = hexOf(colorsOf(p.issues[0]).cover), pic = !k && state.settings.comic && pgHome(p, now ? now.iss : p.issues[0]);
+    if (pic) open = true;
+    return `<a class="card pcard${pic ? ' comic' : ''}" href="${H.proj(p)}">${pic ? `<span class="cpic" data-art="${esc(pic)}" data-big="1"></span>` : `<span class="pbadge">${bookMascot(cover || '#ff8fc1')}</span>`}
       <span class="ibody"><span class="irow"><b>${esc(p.name)}</b><span class="ipct">${fmtPctFine(pct)}</span></span>
       ${p.label ? `<span class="plabel">${esc(p.label)}</span>` : ''}${bar(pct, 'small')}
       <span class="irow sub"><span>${esc(line)}</span><span class="pdone">${done} of ${p.issues.length} ${plural(p.issues.length, 'issue')} done</span></span></span></a>`;
-  })).join('');
-  return `${banner()}<section class="card hero"><div class="hero-top"><h2>Hi there!</h2></div>
-      <div class="stats">${stat(ICON.book, state.projects.length, plural(state.projects.length, 'project'))}${stat(ICON.star, week, 'steps this week')}${state.settings.hours ? stat(ICON.clock, fmtH(hours), 'hours logged') : ''}</div></section>
-    <div class="projects">${cards}</div>
+  }));
+  // Home opens on the comic once there's a page to show for it, and the greeting moves under it.
+  const hi = `<section class="card ${open ? 'hello' : 'hero'}"><div class="hero-top"><h2>Hi there!</h2></div>
+      <div class="stats">${stat(ICON.book, state.projects.length, plural(state.projects.length, 'project'))}${stat(ICON.star, week, 'steps this week')}${state.settings.hours ? stat(ICON.clock, fmtH(hours), 'hours logged') : ''}</div></section>`;
+  return `${banner()}${open ? `${cards[0]}${cards.length > 1 ? `<div class="projects">${cards.slice(1).join('')}</div>` : ''}${hi}` : `${hi}
+    <div class="projects">${cards.join('')}</div>`}
     ${sync.viewOnly ? '' : `${sec('h-new', bookMascot('#fff07a'), 'Start a new project', `
       <form class="addrow" data-form="project"><input name="projname" placeholder="Like a zine or a one-shot" maxlength="60" autocomplete="off"><button class="btn small" type="submit">Add</button></form>
       <p class="fine">A new project starts with one issue and the usual page stages, cover and insert pages, and checklist. You can change all of it in Settings.</p>`)}`}`;
@@ -2904,9 +2937,10 @@ function pageTile(iss, p, i, st, f) {
   const pnGlyph = '<svg viewBox="0 0 10 13"><rect x=".8" y=".8" width="8.4" height="11.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.8 6.5h8.4M5 .8v5.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
   const ph = hexOf(colorsOf(iss).story);
   const tt = p.tt && !sync.viewOnly;
-  return `<button class="pg${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(stageLow(now.s))} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
-    <span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>
-    <span class="num">${i + 1}</span>${last ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
+  const art = state.settings.tiles && pgHas(P.id, iss.n, p.id);
+  return `<button class="pg${art ? ' arton' : ''}${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(stageLow(now.s))} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
+    ${art ? `<span class="pgart" data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}"></span>` : `<span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>`}
+    <span class="num">${i + 1}</span>${last && !art ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
     <span class="dots">${st.map(s => { if (skipped(p, s)) return '<i class="na"></i>'; const fs = sFrac(p, s); return `<i class="${fs >= 1 ? 'on' : fs > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length && !all ? `<span class="pncount" aria-hidden="true">${now ? `<i>${ICON[now.s.icon]}</i>${now.n}/${p.pn.length}` : `${p.pn.length}${pnGlyph}`}</span>` : ''}
     ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}${tt ? `<span class="ttflag" title="${esc('To update in Clip Studio: ' + ttShort(p.tt))}">${TT_ICON}</span>` : ''}</button>`;
 }
@@ -3156,7 +3190,7 @@ function viewSettings() {
       <p class="fine" style="margin-top:0">These are the stages every story page goes through, and you can do them in any order. The big button on a page suggests the first one left in this list, unless you've already started another one there. Turning a stage off hides it but keeps what you checked off. Tap an icon to change its look or to check it off panel by panel.</p>
       <ul class="stg">${stg}</ul>
       <form class="addrow" data-form="stage"><input name="sname" placeholder="New stage, like Flats" maxlength="30" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, { open: false })}
-    ${sec('s-tpl', ICON.heart, 'Cover and insert pages', `
+    ${sec('s-tpl', ICON.booklet, 'Cover and insert pages', `
       <p class="fine" style="margin-top:0">These are the 8 pages every issue gets, with their names and checklists. Blue ones are on the card-stock cover sheet and yellow ones are on the insert. Each page keeps its spot in the book. An issue without an insert skips the yellow ones. To change a page for just one issue, use Edit page on that issue's Pages tab.</p>${ex}`, { open: false })}
     ${sec('s-ptypes', ICON.book, 'Extras page types', `
       <p class="fine" style="margin-top:0">These are the kinds of extras pages you can add to an issue. A new one starts with its type's checklist.</p>${pts}
@@ -3172,6 +3206,8 @@ function viewSettings() {
       <div class="toggles">
         ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Set a target date for each issue and see a countdown, plus whether you\'re on pace.')}
         ${tg('set-toggle', s.hours, 'Hour tracking', 'data-k="hours"', 'Log time on each page and see totals.')}
+        ${tg('set-toggle', s.tiles, 'Pages on the tiles', 'data-k="tiles"', "Shows each page's picture from ThumbThumb on the Pages tab. Only your devices with your GitHub key can see them. Everyone else gets the plain tiles.")}
+        ${tg('set-toggle', s.comic, 'Home opens on your comic', 'data-k="comic"', 'Puts your comic at the top of Home, with a piece of one of its pages. Off puts the greeting back on top.')}
         ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'Shows a little burst when you finish a page.')}
         ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Covers the moving stripes, the wiggles and the hops. Turning it off keeps everything still, confetti included.')}
       </div>`, { open: false })}
@@ -3182,7 +3218,7 @@ function viewSettings() {
       <p class="fine" style="margin-top:0">A backup file holds every project. Save one every so often, especially before big changes.</p>
       <div class="btnrow"><button class="btn blue" data-a="backup-save">Save backup</button><button class="btn ghost" data-a="backup-load">Load backup</button></div>
       <p class="fine">${state.lastBackup ? 'Last backup: ' + fmtDate(state.lastBackup) : 'No backup saved yet.'}</p>`, { open: false })}
-    ${sec('s-reset', ICON.heart, 'Start over', `
+    ${sec('s-reset', ICON.eraser, 'Start over', `
       <p class="fine" style="margin-top:0">Erases every project${sync.token ? ', here and on GitHub' : ' on this device'}. You type ERASE first, and you can save a backup on the way.</p>
       <div class="btnrow"><button class="btn warn" data-a="reset">Erase all progress</button></div>`, { open: false, cls: 'danger' })}`);
   const device = setgrp('device', ['Sync', 'Look and icons', 'Colors and background', 'Home Screen apps'], `${syncCard()}${skinCard()}${lookCard()}${homeCard()}`);
@@ -3249,7 +3285,7 @@ function syncCard() {
       <p class="fine">Changes save to GitHub a few seconds after you make them, and this device checks for changes from your other devices whenever you open it. Anyone with the link can look, but only devices with your key can make changes.</p>
       <div class="btnrow"><button class="btn blue small" data-a="sync-now">Sync now</button><button class="btn ghost small" data-a="sync-off">Disconnect this device</button></div>`;
   else body = `${looseLine()}<p class="fine" style="margin-top:0">Connect this device to share progress with your other devices. Progress gets saved to a file in your TheCrucibleborn repo on GitHub, which anyone can read, notes included. Your key stays on this device and never gets uploaded.</p>${form}${steps}`;
-  return sec('s-sync', ICON.heart, 'Sync', body, { open: true, badge: syncBadge() });
+  return sec('s-sync', ICON.sync, 'Sync', body, { open: true, badge: syncBadge() });
 }
 
 /* ================= sheets ================= */
@@ -4182,6 +4218,83 @@ function ttNotesLocal() {
   r.taken.forEach(([k, id, at]) => { const e = now.notes[k] && now.notes[k][id]; if (e && e.at === at) { e.took = at; e.prior = [...new Set([].concat(Array.isArray(e.prior) ? e.prior : [], e.text))].slice(-6); } });
   lsSet(TT_NOTES, JSON.stringify(now));
 }
+/* ---- her pages, from ThumbThumb ----
+   ThumbThumb puts a picture of each page in the private thumbthumb repo, in pages/<project>/issue-<n>/, a small one for
+   a tile and a big one for a page's card (its own code says how the files are named). This keeps the list of files in
+   localStorage, so a page knows right away whether it has a picture, and the pictures in IndexedDB, so they show at
+   once and offline. It takes the GitHub key to read that repo, so visitors never get any of this. */
+const PG_LS = KEY + '-pages', PG_URL = 'https://api.github.com/repos/thecrucibleborn/thumbthumb/contents/pages/';
+const pgs = { list: (() => { try { return JSON.parse(lsGet(PG_LS) || '{}') || {}; } catch (e) { return {}; } })(), img: new Map(), last: new Map(), wait: new Set(), asked: new Map(), db: null };
+const pgFile = (pid, n, id) => (sync.viewOnly ? '' : (pgs.list[`${pid}:${n}`] || {})[id] || '');
+const pgHas = (pid, n, id) => !!pgFile(pid, n, id);
+// Which page stands for the comic on Home: page 2, the first one a reader turns to, or the first with a picture.
+function pgHome(p, iss) { const o = [iss].concat(p.issues).find(x => x.pg.some(g => pgHas(p.id, x.n, g.id))); if (!o) return ''; const g = o.pg[1] && pgHas(p.id, o.n, o.pg[1].id) ? o.pg[1] : o.pg.find(x => pgHas(p.id, o.n, x.id)); return `${p.id}:${o.n}:${g.id}`; }
+function pgDb(mode, fn) {
+  if (!pgs.db) pgs.db = new Promise((res, rej) => { const r = indexedDB.open('crucibleborn-pages', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return pgs.db.then(db => new Promise((res, rej) => { const tx = db.transaction('files', mode), q = fn(tx.objectStore('files')); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => rej(tx.error); }));
+}
+const pgAsk = (path, raw) => fetch(PG_URL + path, { headers: Object.assign(ghHeaders(), raw ? { Accept: 'application/vnd.github.raw' } : {}), cache: 'no-store' });
+// Asks what's there now, at most once a minute for each issue.
+async function pgCheck(pid, n) {
+  const key = `${pid}:${n}`;
+  if (sync.viewOnly || !sync.token || Date.now() - (pgs.asked.get(key) || 0) < 60000) return;
+  pgs.asked.set(key, Date.now());
+  try {
+    const r = await pgAsk(`${encodeURIComponent(pid)}/issue-${n}`);
+    if (!r.ok && r.status !== 404) return;
+    const now = {}, at = {};
+    (r.ok ? await r.json() : []).forEach(f => { const m = /^([\w-]+)\.\w+\.(\w+)\.jpg$/.exec(f.name || ''); if (m && !(at[m[1]] >= parseInt(m[2], 36))) { at[m[1]] = parseInt(m[2], 36); now[m[1]] = f.name.slice(0, -4); } });
+    const was = pgs.list[key] || {};
+    if (JSON.stringify(was) === JSON.stringify(now)) return;
+    pgs.list[key] = now; lsSet(PG_LS, JSON.stringify(pgs.list));
+    const old = Object.keys(was).filter(id => was[id] !== now[id]);
+    if (old.length) pgDb('readwrite', st => { old.forEach(id => { st.delete(was[id]); st.delete(was[id] + '-s'); }); }).catch(() => {});
+    const a = document.activeElement;
+    if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) render(); else pgPaint();
+  } catch (e) { /* offline, or the key can't see that repo: the tiles stay plain */ }
+}
+// Loads one picture, from this device or from GitHub, then paints it. Four at a time is plenty.
+async function pgLoad(dir, name) {
+  let b = await pgDb('readonly', st => st.get(name)).catch(() => null);
+  if (!b) {
+    if (!sync.token) return;
+    const r = await pgAsk(`${dir}/${name}.jpg`, true).catch(() => null);
+    if (!r || !r.ok) return;
+    b = new Blob([await r.blob()], { type: 'image/jpeg' });
+    pgDb('readwrite', st => st.put(b, name)).catch(() => {});
+  }
+  const im = new Image(); im.alt = ''; im.draggable = false; im.src = URL.createObjectURL(b);
+  try { await im.decode(); } catch (e) { return; }
+  pgs.img.set(name, im);
+  const big = [...pgs.img.keys()].filter(k => !k.endsWith('-s'));
+  if (big.length > 5) { const o = big.find(k => !pgs.img.get(k).isConnected); if (o) { URL.revokeObjectURL(pgs.img.get(o).src); pgs.img.delete(o); } }
+  pgPaint();
+}
+const pgLanes = [0, 0, 0, 0].map(() => Promise.resolve());
+let pgTurn = 0;
+// Puts the pictures in their places. Each one is a single img that moves along when the page gets drawn again, so
+// nothing blinks. A big one shows the small one until it's here, and only loads where there's room for it.
+const PG_WIDE = matchMedia('(min-width:1000px) and (min-aspect-ratio:1/1)');
+function pgPaint() {
+  document.querySelectorAll('[data-art]').forEach(el => {
+    const [pid, n, id] = el.dataset.art.split(':'), f = pgFile(pid, n, id), big = !!el.dataset.big;
+    if (!f || (big && !PG_WIDE.matches && !el.classList.contains('cpic'))) return;
+    const name = f + (big ? '' : '-s'), im = pgs.img.get(name) || pgs.last.get(id + big), small = pgs.img.get(f + '-s');
+    if (im) { if (im.parentNode !== el) el.replaceChildren(im); } else if (big && small && !el.firstChild) el.append(small.cloneNode());
+    if (pgs.img.has(name)) { pgs.last.set(id + big, im); return; }
+    if (pgs.wait.has(name)) return;
+    pgs.wait.add(name);
+    const k = pgTurn++ % 4, go = () => pgLoad(`${encodeURIComponent(pid)}/issue-${n}`, name).finally(() => pgs.wait.delete(name));
+    pgLanes[k] = pgLanes[k].then(go, go);
+  });
+}
+PG_WIDE.addEventListener('change', () => pgPaint());
+// Which issues the screen shows pages from: the one that's open, or on Home the comic's own.
+function pgLook(r) {
+  if (r.view === 'issue') pgCheck(P.id, r.n);
+  else if (r.view === 'home' && state.settings.comic) state.projects[0].issues.filter(x => x.pages > 0).slice(0, 4).forEach(x => pgCheck(state.projects[0].id, x.n));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pgLook(route()); });
 let ttRemoteAt = 0;
 const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
 // One Home Screen app can't open another, so from the tracker's Home Screen app a link to ThumbThumb says how to switch.
@@ -4613,7 +4726,7 @@ function sheetPage(iss, i) {
       <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
       <button class="round white" data-a="sheet-next" ${i >= iss.pages - 1 ? 'disabled' : ''} aria-label="Next page">${ICON.chevR}</button>
       ${closeBtn}</div>
-    ${ttBox(iss, 'page', p.id, p, i)}
+    ${pgHas(P.id, iss.n, p.id) ? `<div class="pgpic"><span data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}" data-big="1"></span></div><div class="pgside">` : ''}${ttBox(iss, 'page', p.id, p, i)}
     ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), cardTabs(picDesc(), p, true))}
     ${psec('stages', 'Stages', `${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>Check off ${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)}</span></button>`
       : `<div class="alldone">${ICON.star}<span>This page is finished!</span></div>`}<ul class="stagelist">${st.map(s => {
@@ -4627,7 +4740,7 @@ function sheetPage(iss, i) {
     ${hoursSec(p.h, 'phours')}
     ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true, hi: ui.find }), notesCnt(p.note))}
     ${turnSec(iss, i)}
-    ${dangerRow('<button class="btn warn small" data-a="clr-open" data-scope="page">Clear this page</button>', '<button class="btn warn small" data-a="del-open" data-kind="page">Delete this page</button>')}`;
+    ${dangerRow('<button class="btn warn small" data-a="clr-open" data-scope="page">Clear this page</button>', '<button class="btn warn small" data-a="del-open" data-kind="page">Delete this page</button>')}${pgHas(P.id, iss.n, p.id) ? '</div>' : ''}`;
 }
 // Clear empties a page and keeps it. Delete takes the page out of the book. Both are red and both ask you to type a word.
 const dangerRow = (clear, del) => (sync.viewOnly ? '' : `<div class="dangerrow">${clear}${del || ''}</div><p class="fine dangerfine">${del ? 'Clear empties this page and keeps it in the book. Delete takes the page out of the book.' : 'Clear empties this page. It stays in the book.'}</p>`);
@@ -4866,6 +4979,8 @@ function sheetSync() {
   return `<div class="sh-head"><span class="hspace"></span><h3>Sync</h3>${closeBtn}</div>${body}
     <div class="btnrow">${sync.token && !sync.viewOnly ? '<button class="btn blue small" data-a="sync-now">Sync now</button>' : ''}<a class="btn ghost small" href="${H.settings}">Sync settings</a></div>`;
 }
+// What scrolls: the card, or only its right side once a page's picture sits on the left.
+const sheetScroll = () => { const s = $('#sheet .pgside'); return s && getComputedStyle(s).overflowY === 'auto' ? s : $('#sheet .panel'); };
 function openSheet(o) { ui.sheet = o; renderSheet(true); }
 function closeSheet() {
   ui.sheet = null;
@@ -4902,13 +5017,15 @@ function renderSheet(first) {
   const old = $('.panel', el);
   let top = null;
   if (first || !old) el.innerHTML = `<div class="backdrop" data-a="sheet-close"></div><div class="panel" role="dialog" aria-modal="true">${body}</div>`;
-  else { top = old.scrollTop; old.innerHTML = body; }
+  else { top = sheetScroll().scrollTop; old.innerHTML = body; }
+  $('.panel', el).classList.toggle('wide', !!$('.pgside', el));
   el.classList.add('open');
   document.body.classList.add('sheet-open');
   // The send summary has its own Undo the send, so the floating Undo stays out of its way.
   document.body.classList.toggle('ttsheet', s.type === 'ttsend');
   growAll(el);
-  if (top != null) $('.panel', el).scrollTop = top;
+  if (top != null) sheetScroll().scrollTop = top;
+  pgPaint();
 }
 
 // Notes boxes grow with what you write, so nothing gets cut off.
@@ -4996,6 +5113,7 @@ function render() {
   const r = route();
   if (r.pid) useProject(r.pid);
   if (r.view === 'issue') gdocCheck(120000);
+  pgLook(r);
   // A visitor's copy of the progress loads from GitHub after the first draw, so the page waits for it.
   if (r.page && !(sync.viewOnly && !sync.loaded)) {
     // The page's card opens once, and the address goes back to the issue so Back and reloads behave.
@@ -5025,7 +5143,7 @@ function render() {
   document.body.classList.toggle('viewonly', sync.viewOnly);
   document.body.classList.toggle('still', state.settings.motion === false);
   document.documentElement.style.setProperty('--hdr-h', $('#hdr').getBoundingClientRect().height + 'px');
-  if (ui.sheet) renderSheet(false);
+  if (ui.sheet) renderSheet(false); else pgPaint();
   growAll($('#main'));
   lockForViewers();
   undoShow();
@@ -5249,8 +5367,8 @@ async function backupSave() {
 const A = {
   'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
-  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(-1); },
-  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; slideIn(1); },
+  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); sheetScroll().scrollTop = 0; slideIn(-1); },
+  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); sheetScroll().scrollTop = 0; slideIn(1); },
   // On a page with panels, the big button checks off the next panel instead of every panel at once.
   'stage-next': () => {
     const iss = curIss(), i = ui.sheet.p, nx = nextStep(iss.pg[i], enabled());
@@ -6336,7 +6454,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 // Which drawings an icon set can stand in for.
-SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels', 'scene'].map(k => [k, ICON[k]]))));
+SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels', 'scene', 'sync', 'booklet'].map(k => [k, ICON[k]]))));
 $('#undo').innerHTML = `${ICON.undo}<span>Undo</span>`;
 if (sync.viewOnly) { render(); viewerLoad(); }
 else {
@@ -6385,7 +6503,7 @@ const TIP_SEC = {
   's-ptypes': 'Extras page types: kinds of extras pages, each with its own steps.',
   's-check': 'Issue checklist: the steps every issue goes through before it prints.',
   's-del': 'Delete this project and everything in it. Your other projects stay.',
-  's-features': 'Features: deadlines, hour tracking, confetti and animations.',
+  's-features': 'Features: deadlines, hour tracking, your pages on the tiles, what Home opens on, confetti and animations.',
   's-buddy': 'Progress bar buddy: the little picture that rides along your progress bars.',
   's-backup': 'Backup: save everything to a file, or load a file you saved.',
   's-reset': 'Start over: erase all progress in the tracker.',

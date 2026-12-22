@@ -1200,8 +1200,8 @@ span.linkchain{cursor:default}
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=0fecb06d",0,[["Black ink","a.js?v=0fecb06d"],["Negative","a-2.js?v=2ad893ae"],["Pink paper","a-3.js?v=f1ca8518"]]],["b","RISA","","b.js?v=ffbd1ddc",1,[["Mint and burgundy","b.js?v=ffbd1ddc"],["Lemon and violet","b-2.js?v=3fe9964c"],["Bubblegum and pine","b-3.js?v=53b4c046"]]],["c","ADULT WOMAN","","c.js?v=67a60469",0,[["Yellow highlighter","c.js?v=67a60469"],["Pink highlighter","c-2.js?v=8ebb9b55"],["Green highlighter","c-3.js?v=99348319"]]],["g","GIRLY GIRL","g","g.js?v=0ca8d571",0,[["Strawberry","g.js?v=0ca8d571"],["Grape","g-2.js?v=bce05597"],["Lemonade","g-3.js?v=06f2514d"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=24a68e80",0,[["Midnight","g2.js?v=24a68e80"],["Deep sea","g2-2.js?v=88a3d09f"],["Baby blue","g2-3.js?v=05471200"]]],["g3","YOUTOPIA","tutu","g3.js?v=8bedc5b5",0,[["Noon","g3.js?v=8bedc5b5"],["Sunset","g3-2.js?v=f12bd997"],["Night","g3-3.js?v=fd6dc298"]]],["g4","BOI POP","tutu","g4.js?v=7b71e6c4",0,[["Aqua","g4.js?v=7b71e6c4"],["Strawberry","g4-2.js?v=306b5451"],["Lime","g4-3.js?v=d8d920a9"]]],["h","RPG","party","h.js?v=60c0fe14",0,[["Spring","h.js?v=60c0fe14"],["Fall","h-2.js?v=7a80d26b"],["Winter","h-3.js?v=d769f53a"]]],["i","MULTI-PASS","bots","i.js?v=b6ed6f8d",0,[["Night","i.js?v=b6ed6f8d"],["Sunrise","i-2.js?v=00cd699a"],["Day","i-3.js?v=63da28cc"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
-  const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=ebb4a02c",["icons-tutu-2.js?v=5754aafd","icons-tutu-22.js?v=4f8736b7","icons-tutu-23.js?v=fd5bc25b"]],["g3b","Tutu","Tutu","icons-g3b.js?v=ee4a1d33",["icons-g3b-2.js?v=838b4588","icons-g3b-22.js?v=3ae28c09","icons-g3b-23.js?v=975db963"]],["tab","Mary","Mary","icons-tab.js?v=d20960fd",["icons-tab-2.js?v=1d00448d","icons-tab-22.js?v=ad565977","icons-tab-23.js?v=6eea1d2a"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=414846fa",["icons-duo-2.js?v=66e3599a","icons-duo-22.js?v=41fba731","icons-duo-23.js?v=2de3cc72"]],["g","Calico kitten","a calico kitten","icons-g.js?v=52476fc8",["icons-g-2.js?v=9b4d7ff9","icons-g-22.js?v=2ad8aaf6","icons-g-23.js?v=86689767"]],["g3","Puppy","a puppy","icons-g3.js?v=70c75c0b",["icons-g3-2.js?v=f0759871","icons-g3-22.js?v=df7d49fe","icons-g3-23.js?v=6b3192f4"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=70ac5d26",["icons-g2-2.js?v=b9c2a3bb","icons-g2-22.js?v=20dd15b1","icons-g2-23.js?v=c7e5ea85"]],["ham","Hamster","a hamster","icons-ham.js?v=c836ec68",["icons-ham-2.js?v=5ccfd206","icons-ham-22.js?v=21c9305b","icons-ham-23.js?v=664eace3"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=797c20e8",["icons-bear-2.js?v=8b8c6d95","icons-bear-22.js?v=62ecb7b2","icons-bear-23.js?v=c8c0f9f7"]],["peng","Penguin","a penguin","icons-peng.js?v=2ba19910",["icons-peng-2.js?v=cd3addf9","icons-peng-22.js?v=2bff3812","icons-peng-23.js?v=80bace27"]],["frog","Frog","a frog","icons-frog.js?v=e64695fc",["icons-frog-2.js?v=1fc08bdc","icons-frog-22.js?v=358dc33a","icons-frog-23.js?v=5ce203b5"]],["pop","Pop star","the pop star","icons-pop.js?v=57c722e6",["icons-pop-2.js?v=ed72bc18","icons-pop-22.js?v=1b14b1d5","icons-pop-23.js?v=8c39df88"]],["party","Adventuring party","an adventuring party","icons-party.js?v=5c5b652c",["icons-party-2.js?v=ec03f6b7","icons-party-22.js?v=8fbf524c","icons-party-23.js?v=b8b7a67a"]],["bots","Little robots","little robots","icons-bots.js?v=3ece096d",["icons-bots-2.js?v=8a5b2e0a","icons-bots-22.js?v=e9938f41","icons-bots-23.js?v=b1e40b35"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
+  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=31dda922",0,[["Black ink","a.js?v=31dda922"],["Negative","a-2.js?v=6d098084"],["Pink paper","a-3.js?v=d6830f04"]]],["b","RISA","","b.js?v=1952292a",1,[["Mint and burgundy","b.js?v=1952292a"],["Lemon and violet","b-2.js?v=c168c4ef"],["Bubblegum and pine","b-3.js?v=147ab85f"]]],["c","ADULT WOMAN","","c.js?v=44601989",0,[["Yellow highlighter","c.js?v=44601989"],["Pink highlighter","c-2.js?v=5eeca782"],["Green highlighter","c-3.js?v=2ab3202b"]]],["g","GIRLY GIRL","g","g.js?v=cee748ad",0,[["Strawberry","g.js?v=cee748ad"],["Grape","g-2.js?v=3efc0dfb"],["Lemonade","g-3.js?v=4b459e22"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=a4e86e34",0,[["Midnight","g2.js?v=a4e86e34"],["Deep sea","g2-2.js?v=0cacd981"],["Baby blue","g2-3.js?v=c02fc9ff"]]],["g3","YOUTOPIA","tutu","g3.js?v=7c02771f",0,[["Noon","g3.js?v=7c02771f"],["Sunset","g3-2.js?v=64e20d9b"],["Night","g3-3.js?v=81f0e79d"]]],["g4","BOI POP","tutu","g4.js?v=a5b25d38",0,[["Aqua","g4.js?v=a5b25d38"],["Strawberry","g4-2.js?v=20255822"],["Lime","g4-3.js?v=89c5bbfe"]]],["h","RPG","party","h.js?v=a154ada2",0,[["Spring","h.js?v=a154ada2"],["Fall","h-2.js?v=2169d61f"],["Winter","h-3.js?v=341aa5a5"]]],["i","MULTI-PASS","bots","i.js?v=58fbc287",0,[["Night","i.js?v=58fbc287"],["Sunrise","i-2.js?v=c5eae27d"],["Day","i-3.js?v=52e20ad3"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=492489fe",["icons-tutu-2.js?v=adf98133","icons-tutu-22.js?v=535043f9","icons-tutu-23.js?v=2509c620"]],["g3b","Tutu","Tutu","icons-g3b.js?v=2b181448",["icons-g3b-2.js?v=2ca37870","icons-g3b-22.js?v=29ad1ddd","icons-g3b-23.js?v=cacdc391"]],["tab","Mary","Mary","icons-tab.js?v=8d14eb19",["icons-tab-2.js?v=ddb918f1","icons-tab-22.js?v=8eca4a44","icons-tab-23.js?v=2efa5b26"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=805c2a94",["icons-duo-2.js?v=bd45ad68","icons-duo-22.js?v=5e652dc1","icons-duo-23.js?v=4ca27c35"]],["g","Calico kitten","a calico kitten","icons-g.js?v=4f0534d3",["icons-g-2.js?v=7b891785","icons-g-22.js?v=3f75b883","icons-g-23.js?v=e8a79c84"]],["g3","Puppy","a puppy","icons-g3.js?v=92a9b3c9",["icons-g3-2.js?v=c57432f4","icons-g3-22.js?v=4b0f464b","icons-g3-23.js?v=14fe11ed"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=38aa0013",["icons-g2-2.js?v=83d3159f","icons-g2-22.js?v=d7bd53f1","icons-g2-23.js?v=286192ce"]],["ham","Hamster","a hamster","icons-ham.js?v=3d8b2a1a",["icons-ham-2.js?v=1903e45a","icons-ham-22.js?v=d7a163d0","icons-ham-23.js?v=ced64f54"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=8868fa8a",["icons-bear-2.js?v=f6b76e11","icons-bear-22.js?v=26eba2e9","icons-bear-23.js?v=2273c7eb"]],["peng","Penguin","a penguin","icons-peng.js?v=f4db4041",["icons-peng-2.js?v=d4a8eaf9","icons-peng-22.js?v=711d2dee","icons-peng-23.js?v=db95063b"]],["frog","Frog","a frog","icons-frog.js?v=a3ea1bc7",["icons-frog-2.js?v=4e3581fa","icons-frog-22.js?v=8c75d313","icons-frog-23.js?v=2b1d5c96"]],["pop","Pop star","the pop star","icons-pop.js?v=898c36af",["icons-pop-2.js?v=08401270","icons-pop-22.js?v=64132257","icons-pop-23.js?v=7178a091"]],["party","Adventuring party","an adventuring party","icons-party.js?v=59dee799",["icons-party-2.js?v=8dbd687e","icons-party-22.js?v=3707df1b","icons-party-23.js?v=d34f183e"]],["bots","Little robots","little robots","icons-bots.js?v=25167846",["icons-bots-2.js?v=24ea848e","icons-bots-22.js?v=2d3d6ed3","icons-bots-23.js?v=b4470304"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = ["pick-looks.jpg?v=088d53c2","pick-icons.png?v=472753e7","pick-ways.jpg?v=6b1aac49"];   // the small pictures in Settings
   const START = 'g3';        // the look a device wears until somebody picks one there
   const root = document.documentElement, find = (a, id) => a.find(x => x[0] === id);
@@ -4085,7 +4085,7 @@ const syncSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. It tries aga
 function syncSoon(ms) { clearTimeout(syncT); if (syncOn()) syncT = setTimeout(syncNow, ms == null ? 5000 : ms); }
 async function syncNow() {
   if (!syncOn() || !B || !boardKey || !P || !I || syncAsk) return;
-  if (syncBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
+  if (syncBusy || pagesBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
   const key = boardKey;
   syncBusy = true; syncErr = '';
   syncDot();
@@ -4112,6 +4112,61 @@ async function syncNow() {
     syncDot();
     if (ui.over === 'set') renderSet();
   }
+  if (!syncErr && !syncAsk && key === boardKey) pagesUp();
+}
+/* ---- a picture of each page, for the tracker ----
+   The tracker shows her pages on its tiles and cards, but on an iPad the two Home Screen apps can't see each other's
+   storage. So once a board has synced, each page whose picture, crop or drawing changed here goes to the private repo as
+   two JPEGs: pages/<project>/issue-<n>/<page id>.<what's on it>.<when>.jpg, 1,400 px tall for the page's card, and the
+   same name ending in -s for the tile. The middle part is a fingerprint, so a page that's up there already never goes
+   again, whichever device it came from. The older pictures of that page come down once the new ones are up. */
+const PAGES_ST = 'thumbthumb-pages';
+let pagesBusy = false;
+const pageFp = (it, half) => fp(JSON.stringify([it.pic || '', it.pic2 || '', it.crop || 0, it.crop2 || 0, B.crops || 0, it.span === 2 ? half + 1 : 0, it.ed || []]));
+// Which page each picture is for: its id in the tracker, its item here, which half of a spread, and its fingerprint.
+function pagesWant() {
+  const out = [];
+  B.items.forEach(it => [it.ref, it.span === 2 ? it.ref2 : null].forEach((ref, h) => { if (ref && /^[\w-]+$/.test(ref)) out.push({ ref, it, h, fp: it.pic || it.pic2 || (it.ed && it.ed.length) ? pageFp(it, h) : '' }); }));
+  return out;
+}
+async function pagesUp() {
+  if (pagesBusy || !syncOn() || !B || !P || !I) return;
+  const key = boardKey, dir = `contents/pages/${P.id}/issue-${I.n}`, all = (() => { try { return JSON.parse(lsGet(PAGES_ST) || '{}') || {}; } catch (e) { return {}; } })(), knew = all[key] || {};
+  const want = pagesWant().filter(w => (knew[w.ref] || '') !== w.fp);
+  if (!want.length) return;
+  pagesBusy = true;
+  let more = false;
+  const put = (path, data) => syncFetch(`${dir}/${path}`, { method: 'PUT', body: JSON.stringify({ message: `A page for the tracker, Issue ${I.n}`, content: data.slice(data.indexOf(',') + 1) }) });
+  const knows = w => { knew[w.ref] = w.fp; all[key] = knew; lsSet(PAGES_ST, JSON.stringify(all)); };
+  try {
+    const r = await syncFetch(dir);
+    if (!r.ok && r.status !== 404) throw ghFail(r.status);
+    const there = r.ok ? await r.json() : [], files = (Array.isArray(there) ? there : []).map(f => { const m = /^([\w-]+)\.(\w+)\.(\w+?)(-s)?\.jpg$/.exec(f.name || ''); return m && { name: f.name, sha: f.sha, ref: m[1], fp: m[2] }; }).filter(Boolean);
+    let made = 0;
+    for (const w of want) {
+      if (key !== boardKey || ui.ed) return;
+      const mine = files.filter(f => f.ref === w.ref);
+      if (w.fp && !mine.some(f => f.fp === w.fp)) {
+        const need = new Set(); itemPics({ pic: w.it.pic, pic2: w.it.pic2, ed: w.it.ed }, need);
+        if (!(await Promise.all([...need].map(id => picHas(id).catch(() => false)))).every(Boolean)) continue;
+        if (made++ >= 4) { more = true; break; }
+        const shot = (await pageShots(w.it, true))[w.h], name = `${w.ref}.${w.fp}.${Date.now().toString(36)}`;
+        for (const [end, data] of [['-s', await smallShot(shot.data)], ['', shot.data]]) { const u = await put(`${name}${end}.jpg`, data); if (!u.ok) throw ghFail(u.status); }
+      }
+      for (const f of mine) if (f.fp !== w.fp) await syncFetch(`${dir}/${f.name}`, { method: 'DELETE', body: JSON.stringify({ message: `An older page for the tracker, Issue ${I.n}`, sha: f.sha }) });
+      knows(w);
+    }
+  } catch (e) { more = !!e && e.status === 409; /* anything else tries again after the next sync */ } finally {
+    pagesBusy = false;
+    if (more) syncSoon(1200);
+  }
+}
+async function smallShot(data) {
+  const im = await imgFrom(data), c = document.createElement('canvas');
+  c.height = 372; c.width = Math.round(372 * im.naturalWidth / im.naturalHeight);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+  const out = c.toDataURL('image/jpeg', 0.76); c.width = c.height = 0;
+  return out;
 }
 async function syncResolve(how) {
   const a = syncAsk;
