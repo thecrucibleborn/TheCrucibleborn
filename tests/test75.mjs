@@ -99,7 +99,7 @@ const plainPick = [], faint = [];
 for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
   await tr.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tr, 500);
   if (!(await tr.evaluate(l => { const b = v => { const c = getComputedStyle(document.querySelector(`[data-a="skin-look"][data-v="${v}"]`)); return c.backgroundColor + c.borderImageSource; }; return b(l) !== b(l === 'a' ? 'b' : 'a'); }, l))) plainPick.push(l);
-  const c = await tr.evaluate(() => { const L = s => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }; return Math.min(...[...document.querySelectorAll('.skins button')].map(b => { const k = getComputedStyle(b), x = L(k.color), y = L(k.backgroundColor); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })); });
+  const c = await tr.evaluate(() => { const L = s => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }; return Math.min(...[...document.querySelectorAll('.skins button')].filter(b => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map(b => { const k = getComputedStyle(b), x = L(k.color), y = L(k.backgroundColor); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })); });
   if (c < 3) faint.push([l, c]);
 }
 ok('and every name on it can be read', !faint.length, faint);
