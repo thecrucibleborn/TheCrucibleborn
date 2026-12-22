@@ -48,6 +48,11 @@ const S = {
   pset2: async () => openTracker(PHONE, '#/settings'),
   comp: async () => { const p = await openTT(COMP); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
   ctr: async () => openTracker(COMP, '#/p/crucibleborn/i/1'),
+  tiles: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('.pages').scrollIntoView(); scrollBy(0, -190); }); return p; },
+  ptiles: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('.pages').scrollIntoView(); scrollBy(0, -170); }); return p; },
+  phome: async () => openTracker(PHONE, ''),
+  chome: async () => openTracker(COMP, ''),
+  ccard: async () => openTracker(COMP, '#/p/crucibleborn/i/1/pg/2'),
 };
 const names = Object.keys(S).filter(n => !only.length || only.includes(n)); let next = 0;
 const still = p => p.evaluate(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'; document.head.append(s); });

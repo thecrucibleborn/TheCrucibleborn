@@ -19,6 +19,9 @@ def poly(pts):
 def star(cx,cy,R,r,n=5,rot=-90):
     return poly([(cx+(R if k%2==0 else r)*np.cos(np.radians(rot+k*180/n)),cy+(R if k%2==0 else r)*np.sin(np.radians(rot+k*180/n))) for k in range(2*n)])
 SOFT=False
+def loop(s,cx,cy,r,w,c1,c2):      # two arrows chasing each other around a circle
+    an=np.degrees(np.arctan2(yy-cy,xx-cx)); rr=np.hypot(xx-cx,yy-cy); tip=lambda t,q: (cx+q*np.cos(np.radians(t)),cy+q*np.sin(np.radians(t)))
+    for a0,a1,c in ((-158,-42,c1),(22,138,c2)): s.part(((rr>r-w/2)&(rr<r+w/2)&(an>a0)&(an<a1))|poly([tip(a1-3,r-w*1.35),tip(a1-3,r+w*1.35),tip(a1+25,r)]),c,dither=False)
 def deep(c):
     r,g,b=hexc(c); return '#%02x%02x%02x'%(int(r*.42+18),int(g*.36+8),int(b*.46+34))
 class Spr:

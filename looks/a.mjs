@@ -1,4 +1,4 @@
-import { png, font, kit, burst, inkheart, qmark, sparkles, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
+import { png, font, kit, burst, inkheart, qmark, sparkles, ON, TOP, PANELS, MAINB, QUIET, half } from './kit.mjs';
 // A. Her comic: caption boxes, black ink, screentone. The only colors are her marks, her paper and the red graph paper.
 const K = '#000', tone = (n, s, bg = '#fff') => `${png(n)} 0 0/${s}px ${bg}`;
 const t = { ink: K, ink2: '#333', paper: '#fff', line: K, hot: K, pale: '#fff', pick: '#fff', on: ['#ffe14a', '#000'], graph: true, head: '"Shoulders"', body: '"ArchivoN"', headCss: 'font-weight:800!important;letter-spacing:.005em;', band: false, keep: true,
@@ -52,7 +52,7 @@ details:is(.mini,.tpl)>summary::after{background-color:#fff!important}.swatch{bo
 /* what a color tells you: which stage, which group, picked, done, saved, waiting to send */
 ${[['Move this page', 't_dot', 48, '#a6defa'], ['Add a page', 't_line', 48, '#9be8c4'], ['Join', 't_dash', 48, '#ffe55c'], ['Split', 't_dash', 48, '#ffe55c'], ['Copy and cut', 't_sand', 96, '#d9c8ff'], ['Off the board', 't_hatch', 48, '#ffb3ae']].map(([n, f, z, c]) => `.lgrp[aria-label="${n}"]{background:${png(f)} 0 0/${z}px,${c}!important;background-blend-mode:multiply!important}`).join('')}.edgroup{background:var(--gc)!important}.edbox{background:#e6d9ff!important}
 .chip,.sic{background:var(--c)!important}#hdr .sdot{background:#ffe55c!important}.sbadge{background:#9be8c4!important}
-.srow.on .box{background:#9be8c4!important;color:#000!important}.tile.sel .pctg{background:#ffb3d3!important}.tile .side.wrong{background:#ffe14a!important}.act.warn,.btn.warn{background:#ffd0d0!important}
+.srow.on .box{background:#9be8c4!important;color:#000!important}${half('#9be8c4')}.tile.sel .pctg{background:#ffb3d3!important}.tile .side.wrong{background:#ffe14a!important}.act.warn,.btn.warn{background:#ffd0d0!important}
 .outkey button.on{background:color-mix(in srgb,var(--mk) 22%,#fff)!important}
 .turnstar.on{filter:none!important}
 `,

@@ -83,6 +83,10 @@ def make(n):
         face(s,16,20,4,''); s.fill(rect(12,23,8,2),'#ffffff'); s.dots([(13,25),(15,25),(17,25)],W_); crown(s,15,2)
     if n=='scene':    # the wandering mountain, with a tree on it
         feet(s,8,20); s.part(rect(0,3,31,21),R['paper'],dither=False); s.fill(rect(2,5,27,17),'#7fc8f0'); s.part(ell(24.5,9.4,2.8,2.8),R['yellow'],dither=False); s.part(poly([(2,29.6),(14.5,2.4),(28,29.6)]),R['violet']); s.fill(poly([(10.6,11),(14.5,2.4),(18.8,11),(16.6,9.6),(14.8,11.4),(12.8,9.4)]),W_); s.part(ell(4.5,27,6.4,4.6)|ell(26,27,6.4,4.8),R['leaf'],dither=False); face(s,15,19,3,'smile')
+    if n=='sync':     # the summoner's orb
+        loop(s,15.5,16,13.2,2.8,R['gold'],R['teal']); s.part(ell(15.5,16.4,8.4,8.2),R['violet']); s.fill(rect(11,11,3,1),W_); s.fill(rect(10,12,1,2),W_); face(s,15,17,3,'smile')
+    if n=='booklet':  # the squire, with the cover swung open
+        feet(s,13,21); s.part(rect(11,9,17,20),R['paper'],dither=False); s.part(rect(10,10,6,18),R['yellow'],dither=False); s.part(poly([(12,9),(1,5.4),(1,25),(12,29.6)]),R['pink'],dither=False); s.part(star(6.4,17,3.8,1.7),R['yellow'],dither=False); face(s,22,18,3,'smile'); s.part(poly([(14,10),(16,4),(24,2.6),(30,7),(29,10)]),R['green'],dither=False); s.part(poly([(24,4),(29,-3),(33,-1),(28,6)]),R['orange'],dither=False)
     if n=='mascot_book':  # the witch
         feet(s,9,18); s.part(rect(5,12,21,18),R['violet']); s.fill(rect(23,13,3,16),R['paper'][1]); s.fill(rect(23,15,3,1),R['paper'][2]); s.fill(rect(23,19,3,1),R['paper'][2]); s.fill(rect(23,23,3,1),R['paper'][2]); s.line(8,12,8,29); face(s,15,20,3,'smile'); s.part(rect(20,20,5,4),R['gold'],dither=False); s.part(poly([(8,10),(18,-4),(20,3),(24,10)]),R['ink']); s.part(poly([(2,12.6),(7,9),(25,9),(30,12.6)]),R['ink'],dither=False); s.fill(rect(9,8,14,1),'#ffe35c')
     return s

@@ -1,4 +1,4 @@
-import { png, font, kit, svgurl, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
+import { png, font, kit, svgurl, ON, TOP, PANELS, MAINB, QUIET, half } from './kit.mjs';
 // C. The drawing table: graphite, a yellow highlighter, a pink eraser and masking tape. Corners cross the way drafting lines do.
 const D = '#39373a', Y = '#ffe14a', P = '#f6b1aa';
 const box = (l = D, w = 1.5, o = 3, fill = '') => `linear-gradient(${l},${l}) 0 ${o}px/100% ${w}px no-repeat,linear-gradient(${l},${l}) 0 calc(100% - ${o}px)/100% ${w}px no-repeat,linear-gradient(${l},${l}) ${o}px 0/${w}px 100% no-repeat,linear-gradient(${l},${l}) calc(100% - ${o}px) 0/${w}px 100% no-repeat${fill ? `,${fill}` : ''}`;
@@ -52,7 +52,7 @@ ${MAINB}{background:${box(D, 2, 3)},${swipe(Y)}!important;color:${D}!important;b
 .pbar{border-color:${D}!important;background:#fff!important}.pbar i{background:repeating-linear-gradient(112deg,${D} 0 1.4px,transparent 1.4px 3.6px)!important}
 .chip{border-color:transparent!important;background:${pen('var(--c)')}!important}.sic{border-color:transparent!important;background:${pen('var(--c)')}!important}
 .xrow,.srow,.stat,.icard,.brow{background:${box('#8f8b90', 1.2, 2, '#fff')}!important;border-color:transparent!important}.brow .xrow{background:none!important}.pill,.secbadge{background:#fff!important;border-color:${D}!important}.twirl{background:none!important;border-color:transparent!important}
-.box{border-color:${D}!important}.srow.on .box{background:none!important;color:#d8392f!important}
+.box{border-color:${D}!important}${half('#f3b3a9')}.srow.on .box{background:none!important;color:#d8392f!important}
 .fxbadge,.tabcount,.kfx{background:${P}!important;color:${D}!important;border-color:${D}!important}
 #nav{border-top-color:transparent!important;background:#fff!important}#nav::before{content:"";position:absolute;left:0;right:0;top:-3px;height:6px;background:${under} 0 0/100% 100%}
 .edside{border-color:${D}!important}.edpage{box-shadow:0 1px 3px rgba(57,55,58,.5),0 10px 26px rgba(57,55,58,.25)!important}

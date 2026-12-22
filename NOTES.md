@@ -998,6 +998,41 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part B, fourth piece (rows 186 to 188 and the icons from row 185):
+  - `pagesUp()` in ThumbThumb runs after a sync that went well. It draws each
+    page whose picture, crop or drawing changed (`pageFp`) with the same code
+    Send uses and puts two JPEGs in the private repo, in
+    `pages/<project>/issue-<n>/`: `<page id>.<fingerprint>.<when>.jpg`, 1,400
+    tall, and the same name with `-s`, 372 tall. Four pages a sync at most.
+    `thumbthumb-pages` in localStorage is what this device last knew. It goes
+    through GitHub because on an iPad the two Home Screen apps can't see each
+    other's storage.
+  - The tracker's side is `pgs` in `src/app.html`. The list of files is in
+    localStorage (`crucibleborn-progress-v1-pages`), so a tile knows right away
+    whether it has a picture, and the pictures are in IndexedDB
+    (`crucibleborn-pages`). `pgPaint()` puts them in every `[data-art]`, and
+    each one is a single `img` that moves along when the page gets drawn again,
+    so nothing blinks. Visitors have no key, so none of it runs for them.
+  - Version 22 adds `settings.tiles` and `settings.comic`, both on unless
+    turned off.
+  - A page's card goes wide from 1,000 pixels across when the screen is wider
+    than tall. The right column (`.pgside`) scrolls then, so anything that
+    moves the card's scroll goes through `sheetScroll()`. A page with no
+    picture keeps the narrow card.
+  - Home shows page 2 of the issue being worked on, the first page a reader
+    turns to, or the first page with a picture.
+  - The looks already had rules for a tile with a picture (`.pg.arton`) from
+    the pictures she picked from. RISA prints the pages in its dark ink.
+  - Seven stages made the dots wrap on the phone's tiles, so they're a little
+    smaller there.
+  - Settings: `sync` and `booklet` are new drawings in every set (`loop()` in
+    `px.py` is the two arrows), and Start over has the eraser.
+  - Fixed on the way: in all nine looks a stage that was partway done had an
+    empty box, the same as one nobody had started. `half()` in `kit.mjs` fills
+    half of it now, and test75 checks its states with a page's card and the bar
+    open too, which is how it would have caught that.
+  - `test78.mjs` covers all of this. In the bench, `PAGES=folder` catches what
+    ThumbThumb puts up and shows it to the tracker.
 - Phase 21, part B, third piece (row 202 of the plan doc), three color ways for
   each look:
   - `looks/ways.mjs` holds them and `looks/README.md` says how they work. She

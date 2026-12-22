@@ -50,7 +50,7 @@ for (const [l, n] of [['h', 'RPG'], ['', 'CLASSIC']]) { const { ctx, open } = aw
   const { ctx, open } = await device(IPAD, data, pick('')), tt = await open(TT);
   const shown = p => p.evaluate(() => [...document.querySelectorAll('#board .tile.story')].map(t => (t.getAttribute('aria-label').match(/(\d+)% done/) || [])[1]));
   const before = await shown(tt), tr = await open(TR), st = await tr.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state))), P = st.projects[0], g = P.issues[0].pg;
-  ok('version 21 puts BG right after Spot blacks', st.v === 21 && P.stages.map(s => s.id).join() === 'thumbs,pencils,letters,inks,blacks,bg,tones' && P.stages[5].name === 'BG' && P.stages[5].panel === true, P.stages.map(s => s.id));
+  ok('version 21 puts BG right after Spot blacks', st.v >= 21 && P.stages.map(s => s.id).join() === 'thumbs,pencils,letters,inks,blacks,bg,tones' && P.stages[5].name === 'BG' && P.stages[5].panel === true, P.stages.map(s => s.id));
   ok('a page with anything done counts as having its background, panels too', g[0].d.bg && g[1].d.bg && g[1].pn.every(x => x.d.bg), g);
   ok('a page nobody has touched starts without it', !g[2].d.bg && !g[3].d.bg && !g[3].pn[0].d.bg, g);
   ok('the week is not full of steps nobody did', st.log.length === 0, st.log);

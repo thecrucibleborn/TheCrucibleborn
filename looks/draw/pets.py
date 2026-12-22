@@ -1,6 +1,6 @@
 from px import *
 import sys
-NAMES=['thumbs','pencil','nib','bubble','tone','script','ruler','eraser','brush','kneaded','star','heart','clock','bottle','gear','house','panels','mascot_book','scene']
+NAMES=['thumbs','pencil','nib','bubble','tone','script','ruler','eraser','brush','kneaded','star','heart','clock','bottle','gear','house','panels','mascot_book','scene','sync','booklet']
 W_='#ffffff'
 TH={
  'g':dict(ink='#330066',pet='kitty',paper=('#ffffff','#fff5fb','#e6ccee'),a='#99ddff',b='#ff99cc',c='#ffee99',yellow=('#ffffcc','#ffdd66','#ee9933'),pink=('#ffddee','#ff99cc','#dd5599'),wood=('#fff0d0','#ffcc99','#dd9966'),metal=('#ffffff','#ccccee','#8888bb'),gold=('#ffffcc','#ffcc66','#cc8833'),lead='#442266',inkc=('#9977dd','#6633aa','#441188'),sleeve=('#ccf5ff','#88ddff','#4499dd'),gray=('#f4f0ff','#ccc4e6','#9988bb'),mint=('#ddffee','#99eecc','#55bb99'),star=('#ffffcc','#ffdd55','#ee9933'),heart=('#ffccdd','#ff6699','#cc3377'),roof=('#ffbbcc','#ff7799','#cc4477'),wall=('#ffffff','#fff0cc','#ddbb99'),glass=('#ffffff','#ddf5ff','#99bbee'),sky='#aae6ff',dot='#cc88dd',spark='#ffffff'),
@@ -241,6 +241,12 @@ def make(n,th,mood='open',bob=0):
         s.part(rect(3,1,26,30),P['paper'],dither=False)
         for (x,y,w,h,c) in ((5,3,10,9,P['a']),(17,3,10,9,P['b']),(5,14,22,15,P['c'])): s.fill(rect(x,y,w,h),k); s.fill(rect(x+1,y+1,w-2,h-2),c)
         head(s,pet,15,20+lo+b,mood); extra(s,pet,15,20+lo+b,True); paw(s,pet,8,26); paw(s,pet,20,26)
+    if n=='sync':      # two arrows going around and around
+        loop(s,15.5,16,13,2.6,P['sleeve'],P['heart']); head(s,pet,15,18+(2 if pet in ('bunny','pop') else 0)+b,mood)
+    if n=='booklet':   # holding the cover open, with the insert showing and a story page behind it
+        hd(17,10+lo); s.part(rect(12,16,16,15),P['paper'],dither=False)
+        for (x,y,w,h,c) in ((19,18,7,4,P['a']),(19,24,7,5,P['c'])): s.fill(rect(x,y,w,h),k); s.fill(rect(x+1,y+1,w-2,h-2),c)
+        s.part(rect(11,17,6,13),P['yellow'],dither=False); s.part(poly([(13,16),(2,12.6),(2,28),(13,31.6)]),P['pink'],dither=False); s.part(star(7.4,21.6,3.6,1.6),(None,W_,None),dither=False); paw(s,pet,11,14); paw(s,pet,23,14)
     if n=='scene':     # standing in front of a painted place
         view(s,P); body(s,pet,10,27); hd(10,19+lo)
     if n=='mascot_book':   # reading a floppy
@@ -260,7 +266,7 @@ def make(n,th,mood='open',bob=0):
         blk(1,1,6,0,4,B); blk(1,8,13,0,4,Y); blk(1,1,13,6,9,A); blk(1,9,11,7,8,W_); blk(1,10,10,7,7,k); blk(1,3,4,1,3,W_); blk(1,4,5,7,8,k)
         s.fill(rect(15,20,2,12),P['paper'][2]); s.fill(rect(15,20,1,12),k); s.dots([(15,23),(16,23),(15,28),(16,28)],P['metal'][2]); paw(s,pet,-2,22); paw(s,pet,31,22)
     return s
-MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'squeeze','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'squeeze','house':'sleep','panels':'open','mascot_book':'open','scene':'happy'}
+MOOD={'thumbs':'open','pencil':'mad','nib':'wink','bubble':'happy','tone':'sleep','script':'panic','ruler':'squeeze','eraser':'cry','brush':'happy','kneaded':'squeeze','star':'happy','heart':'love','clock':'panic','bottle':'open','gear':'squeeze','house':'sleep','panels':'open','mascot_book':'open','scene':'happy','sync':'happy','booklet':'open'}
 SETS=('g','tab','g3b','g3','g2','ham','bear','peng','frog','tutu','duo','pop')
 if __name__=='__main__':
     for th,bg in zip(SETS,('#fff0fa','#eef4f6','#e6f4d8','#d8f0ff','#e6dcff','#fff0d8','#e4f8dc','#d8f0ff')): sheet([make(n,th,MOOD[n]) for n in NAMES],18,4,bg).save(f'pets_{th}.png')

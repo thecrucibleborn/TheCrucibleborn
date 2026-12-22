@@ -3826,7 +3826,7 @@ const syncSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. It tries aga
 function syncSoon(ms) { clearTimeout(syncT); if (syncOn()) syncT = setTimeout(syncNow, ms == null ? 5000 : ms); }
 async function syncNow() {
   if (!syncOn() || !B || !boardKey || !P || !I || syncAsk) return;
-  if (syncBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
+  if (syncBusy || pagesBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
   const key = boardKey;
   syncBusy = true; syncErr = '';
   syncDot();
@@ -3853,6 +3853,61 @@ async function syncNow() {
     syncDot();
     if (ui.over === 'set') renderSet();
   }
+  if (!syncErr && !syncAsk && key === boardKey) pagesUp();
+}
+/* ---- a picture of each page, for the tracker ----
+   The tracker shows her pages on its tiles and cards, but on an iPad the two Home Screen apps can't see each other's
+   storage. So once a board has synced, each page whose picture, crop or drawing changed here goes to the private repo as
+   two JPEGs: pages/<project>/issue-<n>/<page id>.<what's on it>.<when>.jpg, 1,400 px tall for the page's card, and the
+   same name ending in -s for the tile. The middle part is a fingerprint, so a page that's up there already never goes
+   again, whichever device it came from. The older pictures of that page come down once the new ones are up. */
+const PAGES_ST = 'thumbthumb-pages';
+let pagesBusy = false;
+const pageFp = (it, half) => fp(JSON.stringify([it.pic || '', it.pic2 || '', it.crop || 0, it.crop2 || 0, B.crops || 0, it.span === 2 ? half + 1 : 0, it.ed || []]));
+// Which page each picture is for: its id in the tracker, its item here, which half of a spread, and its fingerprint.
+function pagesWant() {
+  const out = [];
+  B.items.forEach(it => [it.ref, it.span === 2 ? it.ref2 : null].forEach((ref, h) => { if (ref && /^[\w-]+$/.test(ref)) out.push({ ref, it, h, fp: it.pic || it.pic2 || (it.ed && it.ed.length) ? pageFp(it, h) : '' }); }));
+  return out;
+}
+async function pagesUp() {
+  if (pagesBusy || !syncOn() || !B || !P || !I) return;
+  const key = boardKey, dir = `contents/pages/${P.id}/issue-${I.n}`, all = (() => { try { return JSON.parse(lsGet(PAGES_ST) || '{}') || {}; } catch (e) { return {}; } })(), knew = all[key] || {};
+  const want = pagesWant().filter(w => (knew[w.ref] || '') !== w.fp);
+  if (!want.length) return;
+  pagesBusy = true;
+  let more = false;
+  const put = (path, data) => syncFetch(`${dir}/${path}`, { method: 'PUT', body: JSON.stringify({ message: `A page for the tracker, Issue ${I.n}`, content: data.slice(data.indexOf(',') + 1) }) });
+  const knows = w => { knew[w.ref] = w.fp; all[key] = knew; lsSet(PAGES_ST, JSON.stringify(all)); };
+  try {
+    const r = await syncFetch(dir);
+    if (!r.ok && r.status !== 404) throw ghFail(r.status);
+    const there = r.ok ? await r.json() : [], files = (Array.isArray(there) ? there : []).map(f => { const m = /^([\w-]+)\.(\w+)\.(\w+?)(-s)?\.jpg$/.exec(f.name || ''); return m && { name: f.name, sha: f.sha, ref: m[1], fp: m[2] }; }).filter(Boolean);
+    let made = 0;
+    for (const w of want) {
+      if (key !== boardKey || ui.ed) return;
+      const mine = files.filter(f => f.ref === w.ref);
+      if (w.fp && !mine.some(f => f.fp === w.fp)) {
+        const need = new Set(); itemPics({ pic: w.it.pic, pic2: w.it.pic2, ed: w.it.ed }, need);
+        if (!(await Promise.all([...need].map(id => picHas(id).catch(() => false)))).every(Boolean)) continue;
+        if (made++ >= 4) { more = true; break; }
+        const shot = (await pageShots(w.it, true))[w.h], name = `${w.ref}.${w.fp}.${Date.now().toString(36)}`;
+        for (const [end, data] of [['-s', await smallShot(shot.data)], ['', shot.data]]) { const u = await put(`${name}${end}.jpg`, data); if (!u.ok) throw ghFail(u.status); }
+      }
+      for (const f of mine) if (f.fp !== w.fp) await syncFetch(`${dir}/${f.name}`, { method: 'DELETE', body: JSON.stringify({ message: `An older page for the tracker, Issue ${I.n}`, sha: f.sha }) });
+      knows(w);
+    }
+  } catch (e) { more = !!e && e.status === 409; /* anything else tries again after the next sync */ } finally {
+    pagesBusy = false;
+    if (more) syncSoon(1200);
+  }
+}
+async function smallShot(data) {
+  const im = await imgFrom(data), c = document.createElement('canvas');
+  c.height = 372; c.width = Math.round(372 * im.naturalWidth / im.naturalHeight);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+  const out = c.toDataURL('image/jpeg', 0.76); c.width = c.height = 0;
+  return out;
 }
 async function syncResolve(how) {
   const a = syncAsk;

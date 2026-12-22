@@ -1,4 +1,4 @@
-import { png, font, kit, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
+import { png, font, kit, ON, TOP, PANELS, MAINB, QUIET, half } from './kit.mjs';
 // The fan page family. G is the original; G2 and G3 change the paper, the colors, the trim and who lives in the icons.
 export const px = 'image-rendering:pixelated;';
 export const up = (c, K, n = 2) => `background:${c}!important;border-style:solid!important;border-width:${n}px!important;border-color:color-mix(in srgb,${c} 25%,#fff) color-mix(in srgb,${c} 62%,${K}) color-mix(in srgb,${c} 62%,${K}) color-mix(in srgb,${c} 25%,#fff)!important;`;
@@ -52,7 +52,7 @@ ${MAINB}{${U(sendc || P, 3)}color:${sendt}!important;font-weight:400!important}
 .bar{${D(tabb)}}.bar .fill{background:${fill}!important;border-color:transparent!important}.pgfill::before{background:${fillp || fill}!important;border-color:transparent!important}.bar .fill::after{display:none}
 .pbar{${D(W, 1)}}.pbar i{background:${fills || fill}!important}
 .chip,.sic{border:2px outset ${W}!important;background:var(--c)!important}.xrow,.pill,.secbadge,.srow,.stat,.icard{background:${W}!important;border:2px ridge ${V}!important}.twirl{${U(Y)}}
-.box{${D(tabb)}}.srow.on .box{${D(P)}}
+.box{${D(tabb)}}${half(P, W)}.srow.on .box{${D(P)}}
 .fxbadge,.tabcount,.kfx{background:${I}!important;color:${W}!important;border-color:${W}!important}
 #nav{border-top:6px double ${line}!important;background:${W}!important}.backdrop{background:color-mix(in srgb,${I} 58%,transparent)!important}
 .edpage{box-shadow:0 0 0 2px ${W},0 0 0 5px ${line}!important}.edside{border-color:${I}!important}.syncdot,.sbadge{${U(A)}color:${K}!important}

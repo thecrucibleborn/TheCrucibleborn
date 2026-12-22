@@ -11,6 +11,11 @@ const sha = b => crypto.createHash('sha1').update(b).digest('hex');
 async function gh(r) {
   const u = new URL(r.request().url()), m = r.request().method(), raw = /raw/.test(r.request().headers().accept || '');
   const json = (s, o) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) });
+  // With PAGES set to a folder, the page pictures ThumbThumb puts up land there, and both apps find them there after.
+  const pg = /\/thumbthumb\/contents\/pages\//i.test(u.pathname) && (process.env.PAGES || TT + 'pages') + decodeURIComponent(u.pathname.split('/contents/pages')[1]);
+  if (pg && process.env.PAGES && m === 'PUT') { fs.mkdirSync(pg.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(pg, Buffer.from(JSON.parse(r.request().postData()).content, 'base64')); }
+  if (pg && process.env.PAGES && m === 'DELETE') fs.rmSync(pg, { force: true });
+  if (pg && m === 'GET') { if (!fs.existsSync(pg)) return json(404, { message: 'Not Found' }); if (fs.statSync(pg).isDirectory()) return json(200, fs.readdirSync(pg).map(name => ({ name, sha: sha(fs.readFileSync(pg + '/' + name)), type: 'file' }))); return r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(pg) }); }
   if (m !== 'GET') return json(200, { content: { sha: 'fake' + Date.now() } });
   let f = null;
   const c = u.pathname.match(/\/contents\/(.*)$/);

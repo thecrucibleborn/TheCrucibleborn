@@ -41,6 +41,8 @@ ${h}.sbadge{background:${(t.badge || ['#d9304f'])[0]}!important;color:#fff!impor
 ${h}.tile.fixed.opening{border-style:dashed!important}
 `;
 }
+// A stage that's partway done: its box is half full, in the color a done one has.
+export const half = (on, off = '#fff') => `.srow.part .box{background:linear-gradient(90deg,${on} 50%,${off} 50%)!important;color:transparent!important}`;
 export function kit(t) {
   const G = t.g, grp = (s, k, prop) => `${s}{${prop}:${G[k]}!important}`, dc = n => { const a = hexes((t.s || G)[n]); return a[a.length >> 1]; };
   return `

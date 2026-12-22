@@ -80,12 +80,15 @@ const states = p => p.evaluate(() => {
   return out;
 });
 await tt.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tt, 400); await W(tr, 500);
+// with a page picked on the board and a page's card open in the tracker, so what they hold gets checked too
+await tt.locator('#board .tile.story').first().click(); await W(tt, 500); await tt.locator('#bar [data-v="outlines"]').first().click(); await W(tt, 400); await tr.locator('#main .pages .pg').first().click(); await W(tr, 600);
 const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];
 for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of [0, 1, 2]) {
   await tt.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tt, 450); await W(tr, 450);
   for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l}-${w + 1} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
 }
 ok('picked, marked, wrong and warning things still stand out in every look and color way', Object.keys(plain.tt).length > 9 && Object.keys(plain.tr).length > 5 && !flat.length, flat);
+await tr.keyboard.press('Escape'); await W(tr, 300); if (await tr.locator('#sheet.open').count()) { await tr.locator('#sheet [data-a="sheet-close"]').last().click(); await W(tr, 300); } await tt.keyboard.press('Escape'); await W(tt, 400);
 ok('three looks sit on the red graph paper in both apps, and the rest bring a background', papers.every(([l, , b]) => (/^linear-gradient\(rgba\(214, 48, 49/.test(b)) === 'abc'.includes(l) && b !== 'none'), papers);
 ok('an icon set works on the original look too', await tr.evaluate(async () => { await SKIN.set({ look: '', icons: 'tutu' }); await new Promise(r => setTimeout(r, 200)); return !document.documentElement.dataset.skin && document.querySelectorAll('#main svg image').length > 0; }));
 await tr.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tr, 400); await W(tt, 500);

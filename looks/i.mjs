@@ -1,4 +1,4 @@
-import { png, font, galm, svgurl, kit, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
+import { png, font, galm, svgurl, kit, ON, TOP, PANELS, MAINB, QUIET, half } from './kit.mjs';
 // I. Early 2000s, on a handheld, cute and sci-fi: a space age city at night outside, windows with cut corners and a lit rail, chunky keys, little screens, and robots.
 const K = '#26305c', D = '#1c2552', M = '#8cf0d0', LI = '#cbf257', OR = '#ff9c40', PK = '#ff8fb8', LC = '#8dffdc', WN = '#f6fffc', SH = '#e8ecfb', px = 'image-rendering:pixelated;';
 const bi = (n, sl, w, o = 0) => `border-style:solid!important;border-color:transparent!important;background:none!important;border-image:${png(n)} ${sl * 4} fill/${w}px/${o}px stretch!important;`;
@@ -52,7 +52,7 @@ ${MAINB}{${hot}color:${K}!important;font-weight:700!important}
 .turnstar{filter:none!important;opacity:1!important}.turnstar:not(.on){filter:grayscale(1) sepia(1) hue-rotate(190deg) saturate(1.6) brightness(.72)!important}
 .bar{border:3px solid ${K}!important;background:${D}!important;box-shadow:0 0 0 2px ${M},0 0 0 4px ${K}!important}.bar .fill,.pgfill::before,.pbar i{background:repeating-linear-gradient(90deg,transparent 0 10px,${D} 10px 13px),linear-gradient(180deg,#f2ffb4 0 26%,${LI} 26% 62%,#94cc2e 62%)!important;border-color:transparent!important}.bar .fill::after{display:none}.pbar{border:2px solid ${K}!important;background:${D}!important}
 .chip{background:${notch(6)},var(--c)!important;border:2px solid ${K}!important;${cut(6)}font-size:12.4px!important;font-weight:700;letter-spacing:-.07em;padding-left:7px!important;padding-right:7px!important}.sic{background:var(--c)!important;border:2px solid ${K}!important}.xrow,.stat,.icard{background:#fff!important;border:2px solid #a9b4d8!important}.pill,.secbadge{border:0!important;background:none!important}.twirl{${on}}
-.srow{${key}}.srow.on{background:none!important}.box{border:2px solid ${K}!important;background:#fff!important}.srow.on .box{background:${LI}!important;color:${K}!important}
+.srow{${key}}.srow.on{background:none!important}.box{border:2px solid ${K}!important;background:#fff!important}${half(LI)}.srow.on .box{background:${LI}!important;color:${K}!important}
 .fxbadge,.tabcount,.kfx{background:${D}!important;color:${LI}!important;border-color:${K}!important}
 
 #nav{background:linear-gradient(180deg,#fff 0 3px,transparent 3px),${two('#eef1fd', '#d8def4', 52)}!important;border-top:3px solid ${K}!important}#nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 3px);height:6px;background:${haz};border-top:3px solid ${K};pointer-events:none}#nav .tab.on{${on}color:${K}!important}.backdrop{background:rgba(28,37,82,.74)!important}

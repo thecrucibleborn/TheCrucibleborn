@@ -1,4 +1,4 @@
-import { font, kit, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
+import { font, kit, ON, TOP, PANELS, MAINB, QUIET, half } from './kit.mjs';
 // B. Two inks and nothing else. Fills print a little off from their lines, the way a second pass on a risograph does.
 const pair = ['#8a1450', '#7fe0c0'];
 export const make = ([I, J]) => {
@@ -43,13 +43,13 @@ ${MAINB}{background:${I}!important;color:#fff!important;border-color:${I}!import
 .bar{border-color:${I}!important}.bar .fill,.pgfill::before{background:${dots(36)}!important;border-color:${I}!important;border-right-width:6px!important}.bar .fill::after{display:none}
 .pbar i{background:${J}!important;border-right:3px solid ${I}}
 .chip,.xrow,.pill,.secbadge,.srow,.stat,.icard,.twirl{border-color:${I}!important}.xrow,.pill,.secbadge,.srow,.stat,.twirl{background:#fff!important}
-.srow.on .box{background:${J}!important;color:${I}!important}
+${half(J)}.srow.on .box{background:${J}!important;color:${I}!important}
 .fxbadge,.tabcount,.kfx{background:${I}!important;color:#fff!important;border-color:#fff!important}
 #nav{border-top:6px solid ${I}!important}.backdrop{background:color-mix(in srgb,${I} 62%,transparent)!important}
 .edpage{box-shadow:0 0 0 2.5px ${I},10px 10px 0 ${J}!important}.syncdot,.sbadge{background:${J}!important;color:${I}!important}
 .logo svg,.appic svg,.sectitle svg,.mascot svg,.sic svg,.chip svg,#nav .tab svg,.ib svg,.stat svg,.turnstar svg{filter:url(#roughb)}
 @media(max-width:700px){#hdr .htitle b{font-size:17px!important}.mkhead b{font-size:14px!important}.mgrid .outkey button small{letter-spacing:-.04em}}
-.pg.arton,.projart{background-color:${I}!important;background-blend-mode:screen}
+:is(.pgart,.cpic):has(img){background:${I}!important}:is(.pgart,.cpic) img{mix-blend-mode:screen}
 `,
     cfg: { ink: I, c: { w: '#ffffff', y: J, p: J, b: mix(J, 40), g: J, v: mix(J, 40), o: J }, sw: [3.4, 6], join: 'miter', cap: 'butt', off: [2.4, 2.4], tile: ['#fff', J], defs: '<filter id="roughb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>' },
     // The punk faces, crossed eyes and stitches and all, in this look's two inks.

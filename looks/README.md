@@ -35,7 +35,8 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
 ## Adding things
 
 1. A new pet: add it to `SETS`, `PET`, `TH` and `head()` in `draw/pets.py`, run `python3 draw/pack.py`, and add a line
-   to `SETS` in `list.mjs`.
+   to `SETS` in `list.mjs`. A new drawing for every set: add its name to `NAMES` there, draw it in `make()` in
+   `pets.py`, `party.py` and `bots.py`, pack, and name the app's own icon in `SKIN.names`.
 2. A new look: copy the closest one, change its colors, add a line to `LOOKS` in `list.mjs`, and give it two more color
    ways in `ways.mjs`.
 3. The small pictures in Settings come from `draw/picks.mjs`. Every page in them has to stay blank, since this repo is
