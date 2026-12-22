@@ -95,6 +95,17 @@ ok('and takes the pop star and the colors away', await tr.evaluate(() => !docume
 await tr.goto(SITE + '#/settings'); await tr.reload(); await W(tr, 900);
 await tap(tr, '[data-sec="s-skin"] .sechead');
 ok("the tracker's Settings has the same two lists", await tr.locator('[data-sec="s-skin"] [data-a="skin-look"]').count() === 10 && await tr.locator('[data-sec="s-skin"] [data-a="skin-icons"]').count() === 16);
+const plainPick = [], faint = [];
+for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
+  await tr.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tr, 500);
+  if (!(await tr.evaluate(l => { const b = v => { const c = getComputedStyle(document.querySelector(`[data-a="skin-look"][data-v="${v}"]`)); return c.backgroundColor + c.borderImageSource; }; return b(l) !== b(l === 'a' ? 'b' : 'a'); }, l))) plainPick.push(l);
+  const c = await tr.evaluate(() => { const L = s => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }; return Math.min(...[...document.querySelectorAll('.skins button')].map(b => { const k = getComputedStyle(b), x = L(k.color), y = L(k.backgroundColor); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })); });
+  if (c < 3) faint.push([l, c]);
+}
+ok('and every name on it can be read', !faint.length, faint);
+ok('the picked look stands out in the list, in every look', !plainPick.length, plainPick);
+await tr.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tr, 400);
+await tr.reload(); await W(tr, 900);
 await ctx.route('**/looks/h.js*', r => r.abort());
 await tr.locator('[data-a="skin-look"][data-v="h"]').click(); await W(tr, 500);
 ok("a look that can't load says so and leaves everything alone", /didn't load/.test(await tr.locator('#toast').textContent()) && !(await tr.evaluate(() => document.documentElement.dataset.skin)));

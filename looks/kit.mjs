@@ -31,7 +31,7 @@ function states(t) {
   const on = t.onCss || `background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important;`, [wb, wi, wl] = t.warn || ['#ffd7d7', t.ink, '#c22a30'], [ok, busy, bad, idle] = t.sync || ['#57c785', '#ffd42e', '#ff5a5a', '#cfd3dc'], h = 'html[data-skin] ';
   // #top is nobody: it only makes these count for more than the bars' own rules.
   return `
-${h}:is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip).on{${on}}
+${h}:is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button).on{${on}}
 ${h}.chip.on{outline:3px solid ${t.chipRing || t.ink}!important;outline-offset:2px!important}
 ${h}:is(.edlaylist,.edlayers) li.locked{background:color-mix(in srgb,${t.on ? t.on[0] : t.pick} 34%,${t.paper})!important}
 ${h}:is(#top,.statbtn,.tbtn${t.warnAll ? ',.btn,.act' : ''}).warn{border:2px solid ${wl}!important;background:${wb}!important;color:${wi}!important}
