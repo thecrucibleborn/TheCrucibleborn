@@ -1021,6 +1021,12 @@ Don't read this top to bottom: search it for the name, key or field you need
     `cb-looks`, by their `?v=` address, and clear out the ones a new build
     doesn't use. A look comes up offline once it has been opened on that
     device. Picking one that hasn't been keeps the look that's on.
+  - `states()` in `kit.mjs` keeps the things that carry meaning: what's
+    picked, a marked star or heart, a locked layer, a warning, the sync dot and
+    the heart's badge. The first build flattened a few of them, and test75 now
+    flips every one of those classes in every look and compares.
+  - B&W, RISA and ADULT WOMAN sit on the red graph paper in both apps
+    (`GRAPH`), whatever background ORIGINAL has.
   - The pop star in BOI POP is `#skinpal`. A tap changes his outfit.
     `popstar.py` draws him, and she'd like his anatomy redone some day.
   - Rows 186 to 188 were in the first pictures and aren't built yet: her pages

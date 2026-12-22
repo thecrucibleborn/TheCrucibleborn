@@ -1,7 +1,7 @@
 import { png, font, kit, burst, inkheart, qmark, sparkles, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
 // A. Her comic: caption boxes, black ink, screentone. The only colors are her marks, her paper and the red graph paper.
 const K = '#000', tone = (n, s, bg = '#fff') => `${png(n)} 0 0/${s}px ${bg}`;
-const t = { ink: K, ink2: '#333', paper: '#fff', line: K, hot: K, pale: '#fff', pick: '#fff', head: '"Shoulders"', body: '"ArchivoN"', headCss: 'font-weight:800!important;letter-spacing:.005em;', band: false, keep: true,
+const t = { ink: K, ink2: '#333', paper: '#fff', line: K, hot: K, pale: '#fff', pick: '#fff', on: ['#ffe14a', '#000'], graph: true, head: '"Shoulders"', body: '"ArchivoN"', headCss: 'font-weight:800!important;letter-spacing:.005em;', band: false, keep: true,
   g: [tone('t_dot', 48), tone('t_line', 48), tone('t_dash', 48), tone('t_sand', 96), tone('t_hatch', 48)], s: ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff'], thumb: K, thumbW: 12, track: '#fff', ring: K, heart: '#ff8fc1', bgc: '#fff' };
 export default {
   bar: K,
@@ -37,7 +37,7 @@ ${MAINB}{background:${K}!important;color:#fff!important;border-color:${K}!import
 .tile.sel{outline:4px solid ${K}!important;outline-offset:9px!important}.tile.sel:not(.marked){outline-offset:3px!important}
 .mksign,.outkey button i,.edmark i{border-color:${K}!important}
 .tile.fixed.hasart .art{background:transparent!important}
-.turnstar{filter:none!important;opacity:.55!important}.turnstar.gut svg{visibility:hidden}.turnstar.gut{background:${inkheart('#fff')} center/84% no-repeat!important}.turnstar.gut.on{background-image:${inkheart('#e8343c')}!important;opacity:1!important}
+.turnstar{filter:none!important;opacity:.55!important}.turnstar.gut svg{visibility:hidden}.turnstar.gut{background:${inkheart('#fff')} center/84% no-repeat!important}.turnstar.gut.on{background-image:${inkheart('#e8343c')}!important}.turnstar.on{opacity:1!important}.turnstar.turn.on svg [fill]{fill:#ffd42e}
 .keychip svg{display:none}.keychip::before{content:"";width:13px;height:22px;margin:0 2px 0 5px;background:${qmark} center/contain no-repeat}
 .zoomctl{border-color:${K}!important;opacity:.6}
 .bar{border-color:${K}!important;background:#fff!important}.bar .fill,.pgfill::before{background:${K} ${sparkles} 0 0/44px!important;border-color:${K}!important}.bar .fill::after{display:none}
@@ -51,8 +51,8 @@ details.tpl.inpop{border:2px solid ${K}!important}details.tpl.inpop>summary{back
 .swatch{border-color:${K}!important}.fxbadge,.tabcount,.kfx{background:${K}!important;color:#fff!important;border-color:${K}!important}
 /* what a color tells you: which stage, which group, picked, done, saved, waiting to send */
 ${[['Move this page', 't_dot', 48, '#a6defa'], ['Add a page', 't_line', 48, '#9be8c4'], ['Join', 't_dash', 48, '#ffe55c'], ['Split', 't_dash', 48, '#ffe55c'], ['Copy and cut', 't_sand', 96, '#d9c8ff'], ['Off the board', 't_hatch', 48, '#ffb3ae']].map(([n, f, z, c]) => `.lgrp[aria-label="${n}"]{background:${png(f)} 0 0/${z}px,${c}!important;background-blend-mode:multiply!important}`).join('')}.edgroup{background:var(--gc)!important}.edbox{background:#e6d9ff!important}
-.chip,.sic{background:var(--c)!important}#hdr .sdot{background:#ffe55c!important}#hdr .syncdot{background:#9be8c4!important}.sbadge{background:#9be8c4!important}
-.srow.on .box{background:#9be8c4!important;color:#000!important}.tile.sel .pctg{background:#ffb3d3!important}.act.warn,.btn.warn{background:#ffd0d0!important}
+.chip,.sic{background:var(--c)!important}#hdr .sdot{background:#ffe55c!important}.sbadge{background:#9be8c4!important}
+.srow.on .box{background:#9be8c4!important;color:#000!important}.tile.sel .pctg{background:#ffb3d3!important}.tile .side.wrong{background:#ffe14a!important}.act.warn,.btn.warn{background:#ffd0d0!important}
 .outkey button.on{background:color-mix(in srgb,var(--mk) 22%,#fff)!important}
 .turnstar.on{filter:none!important}
 `,

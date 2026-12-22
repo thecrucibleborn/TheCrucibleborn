@@ -6,7 +6,7 @@ const swipe = c => `${svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0
 const under = svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 6" preserveAspectRatio="none"><path d="M1 3.6L48 2.6L112 3.4L160 2.4L199 3.2" fill="none" stroke="${D}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`);
 const pen = (c, bg = '#fff') => `repeating-linear-gradient(117deg,${c} 0 2.6px,color-mix(in srgb,${c} 45%,${bg}) 2.6px 4.2px,${c} 4.2px 6px,color-mix(in srgb,${c} 62%,${bg}) 6px 7px)`;
 const G = ['#f7cfc9', '#d3e4b6', '#fdeb9c', '#dddad7', '#fbd2a6'];
-const t = { ink: D, ink2: '#5d5a5e', paper: '#fff', line: D, hot: Y, pale: '#fff', pick: Y, head: '"Yusei"', body: '"Klee"', headCss: 'font-weight:400!important;', g: G.map(c => pen(c)), s: ['#fdeb9c', Y, '#d3e4b6', P, '#dddad7', '#fbd2a6'], thumb: P, thumbB: `1.5px solid ${D}`, thumbW: 24, trackH: 4, trackB: 'none', track: D, onBg: Y, onInk: D, onKnob: D, ring: D, heart: P, bgc: '#fff', pageLine: 'transparent' };
+const t = { ink: D, ink2: '#5d5a5e', paper: '#fff', line: D, hot: Y, pale: '#fff', pick: Y, warn: ['#ffe1dc', D, '#c2323a'], warnAll: true, graph: true, head: '"Yusei"', body: '"Klee"', headCss: 'font-weight:400!important;', g: G.map(c => pen(c)), s: ['#fdeb9c', Y, '#d3e4b6', P, '#dddad7', '#fbd2a6'], thumb: P, thumbB: `1.5px solid ${D}`, thumbW: 24, trackH: 4, trackB: 'none', track: D, onBg: Y, onInk: D, onKnob: D, ring: D, heart: P, bgc: '#fff', pageLine: 'transparent' };
 export default {
   bar: '#ffffff',
   css: [400, 600].map(w => font('Klee', 'klee-one', w)).join('') + font('Yusei', 'yusei-magic', 400) + kit(t) + `
@@ -46,7 +46,7 @@ ${MAINB}{background:${box(D, 2, 3)},${swipe(Y)}!important;color:${D}!important;b
 .tile.marked{box-shadow:0 0 0 2px #fff,0 0 0 6.5px var(--mk)!important}.tile.marked.maybe{box-shadow:0 0 0 2px #fff,0 0 0 6.5px color-mix(in srgb,var(--mk) 40%,#fff)!important}
 .tile.sel{outline:6px solid ${Y}!important;outline-offset:7px!important}.tile.sel:not(.marked){outline-offset:1px!important}
 .mksign,.outkey button i,.edmark i{border-color:${D}!important}
-.turnstar{filter:none!important;opacity:.55!important}.turnstar.on{opacity:1!important}
+.turnstar{filter:none!important;opacity:.55!important}.turnstar.on{opacity:1!important}.turnstar:not(.on) svg [fill^="url"]{fill:#fff!important}
 .zoomctl{background:${box(D, 1.5, 3, 'rgba(255,255,255,.9)')}!important;border-color:transparent!important;opacity:.75}
 .bar{border-color:transparent!important;border-bottom-color:${D}!important;background:none!important}.bar .fill,.pgfill::before{background:repeating-linear-gradient(112deg,${D} 0 1.5px,transparent 1.5px 3.4px,#7a767b 3.4px 4.4px,transparent 4.4px 6.2px)!important;border-color:transparent!important}.bar .fill::after{display:none}
 .pbar{border-color:${D}!important;background:#fff!important}.pbar i{background:repeating-linear-gradient(112deg,${D} 0 1.4px,transparent 1.4px 3.6px)!important}

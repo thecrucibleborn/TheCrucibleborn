@@ -22,8 +22,26 @@ export const PANELS = '.card,.card.sec.closed,#bar .in,#sheet .panel,.pgbar,.bro
 export const MAINB = '.btn:not(.ghost):not(.small):not(.warn),#bar .barbody .act.draw';
 export const QUIET = '.btn.ghost,.btn.small,.act,.x,.round,.ctab,.lchip,.chipbtn,.eddesel,.golink,.edundo .tbtn,.edzoom .tbtn,.stepper input,.addrow input,.field input,.field textarea,.field select,#bar textarea';
 // What every look shares: square corners, no copied shadow, On and Off on the switches, a color for each group of buttons.
+// Her red graph paper, for the looks that sit on it. It's part of the look, so it's there whatever background ORIGINAL has.
+const red = a => `rgba(214,48,49,${a})`, rule = (d, a, w) => `linear-gradient(${d}${red(a)} ${w}px,transparent ${w}px)`;
+const GRAPH = `background-image:${[rule('', .4, 1.5), rule('90deg,', .4, 1.5), rule('', .16, 1), rule('90deg,', .16, 1)].join(',')}!important;background-size:100px 100px,100px 100px,20px 20px,20px 20px!important;background-position:0 0!important`;
+// Colors that say something, kept in every look: what's picked, what's shut, a warning, and how saving is going.
+const hexes = v => String(v).match(/#[0-9a-f]{6}/gi) || [v];
+function states(t) {
+  const on = t.onCss || `background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important;`, [wb, wi, wl] = t.warn || ['#ffd7d7', t.ink, '#c22a30'], [ok, busy, bad, idle] = t.sync || ['#57c785', '#ffd42e', '#ff5a5a', '#cfd3dc'], h = 'html[data-skin] ';
+  // #top is nobody: it only makes these count for more than the bars' own rules.
+  return `
+${h}:is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip).on{${on}}
+${h}.chip.on{outline:3px solid ${t.chipRing || t.ink}!important;outline-offset:2px!important}
+${h}:is(.edlaylist,.edlayers) li.locked{background:color-mix(in srgb,${t.on ? t.on[0] : t.pick} 34%,${t.paper})!important}
+${h}:is(#top,.statbtn,.tbtn${t.warnAll ? ',.btn,.act' : ''}).warn{border:2px solid ${wl}!important;background:${wb}!important;color:${wi}!important}
+${h}:is(#top,.syncdot){background:${ok}!important}${h}:is(#top,.syncdot):is(.busy,.saving,.waiting){background:${busy}!important}${h}:is(#top,.syncdot):is(.need,.error,.conflict){background:${bad}!important}${h}:is(#top,.syncdot).off{background:${idle}!important}
+${h}.sbadge{background:${(t.badge || ['#d9304f'])[0]}!important;color:#fff!important}${h}.sbadge.ok{background:${ok}!important;color:${t.badge ? t.ink : '#10241a'}!important}
+${h}.tile.fixed.opening{border-style:dashed!important}
+`;
+}
 export function kit(t) {
-  const G = t.g, grp = (s, k, prop) => `${s}{${prop}:${G[k]}!important}`;
+  const G = t.g, grp = (s, k, prop) => `${s}{${prop}:${G[k]}!important}`, dc = n => { const a = hexes((t.s || G)[n]); return a[a.length >> 1]; };
   return `
 *,*::before,*::after{border-radius:0!important}
 *:where(:not(.tile,.edstage,.edpage,.pg)){box-shadow:none!important}
@@ -31,7 +49,7 @@ export function kit(t) {
 body,button:not(.fontnow,.tfont),input,select,textarea,output{font-family:${t.body}!important}
 body{color:${t.ink}}
 ${TITLES}{font-family:${t.head}!important;${t.headCss || ''}}
-${t.bgc ? `body,.edstage,#flip{background-color:${t.bgc}!important}` : ''}${t.bgi ? `body,.edstage,#flip{background-image:${t.bgi}!important;background-size:${t.bgs || 'auto'}!important;${t.bgx || ''}}` : ''}
+${t.graph ? `body,.edstage{${GRAPH}}` : ''}${t.bgc ? `body,.edstage,#flip{background-color:${t.bgc}!important}` : ''}${t.bgi ? `body,.edstage,#flip{background-image:${t.bgi}!important;background-size:${t.bgs || 'auto'}!important;${t.bgx || ''}}` : ''}
 .slide input[type=range]::-webkit-slider-runnable-track,.zrange input::-webkit-slider-runnable-track{height:${t.trackH || 8}px;background:${t.track || t.paper};border:${t.trackB || `2px solid ${t.line}`};border-radius:0!important}
 .slide input[type=range]::-webkit-slider-thumb,.zrange input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:${t.thumbW || 14}px;height:26px;margin-top:-${(26 - (t.trackH || 8)) / 2 + (t.trackB === 'none' ? 0 : 2)}px;background:${t.thumb || t.ink};border:${t.thumbB || 'none'};border-radius:0!important}
 .zrange input{-webkit-appearance:none;appearance:none;background:none;height:26px}
@@ -49,7 +67,7 @@ ${t.band ? `.tile.fixed,.tile.story:not(.hasart){opacity:1!important;background:
 ${t.keep ? '' : `${grp('.lgrp[aria-label="Move this page"],.edgroup[aria-label="Panels"],.edbox .x', 0, 'background')}${grp('.lgrp[aria-label="Add a page"],.edgroup[aria-label="Pick and move"]', 1, 'background')}${grp('.lgrp[aria-label="Join"],.lgrp[aria-label="Split"],.edgroup[aria-label="Words"]', 2, 'background')}${grp('.lgrp[aria-label="Copy and cut"],.edbox', 3, 'background')}${grp('.lgrp[aria-label="Off the board"],.edgroup[aria-label="Draw"]', 4, 'background')}
 details.tpl.inpop.stages,details.tpl.inpop.panels{background:${G[0]}!important}details.tpl.inpop.fx{background:${G[4]}!important}details.tpl.inpop.notes{background:${G[2]}!important}details.tpl.inpop.turn{background:${G[1]}!important}
 .chips .chip:nth-child(1),.stagelist li:nth-child(1) .sic,.tsbars .tsbar:nth-child(1){--c:${(t.s || G)[0]}!important;--sc:${(t.s || G)[0]}!important}.chips .chip:nth-child(2),.stagelist li:nth-child(2) .sic,.tsbars .tsbar:nth-child(2){--c:${(t.s || G)[1]}!important}.chips .chip:nth-child(3),.stagelist li:nth-child(3) .sic{--c:${(t.s || G)[2]}!important}.chips .chip:nth-child(4),.stagelist li:nth-child(4) .sic{--c:${(t.s || G)[3]}!important}.chips .chip:nth-child(5),.stagelist li:nth-child(5) .sic{--c:${(t.s || G)[4]}!important}.chips .chip:nth-child(6),.stagelist li:nth-child(6) .sic{--c:${(t.s || G)[5] || G[0]}!important}
-.tile .dots i:nth-child(1){--dc:${(t.s || G)[0]}!important}.tile .dots i:nth-child(2){--dc:${(t.s || G)[1]}!important}.tile .dots i:nth-child(3){--dc:${(t.s || G)[2]}!important}.tile .dots i:nth-child(4){--dc:${(t.s || G)[3]}!important}`}
+.tile .dots i:nth-child(1){--dc:${dc(0)}!important}.tile .dots i:nth-child(2){--dc:${dc(1)}!important}.tile .dots i:nth-child(3){--dc:${dc(2)}!important}.tile .dots i:nth-child(4){--dc:${dc(3)}!important}`}
 .edghead .gdot,.edboxhead .gdot{display:none!important}
 .srow.on,.outkey button.on,.check.on{background:${t.pale}!important}
 .fliphead{padding:4px 10px;background:${t.paper};border:2px solid ${t.line};color:${t.ink}}
@@ -60,7 +78,7 @@ ${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5p
 details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}
 .syncheart.s-synced{--hc:${t.heart || t.pick}!important}
 @media(max-width:700px){.mgrid .outkey button small{font-size:11px!important;letter-spacing:-.045em}}
-`;
+${states(t)}`;
 }
 // Every pale box in both apps, found by reading their own CSS, so a dark look can turn all of them dark, including any that get added later.
 export const pale = () => {

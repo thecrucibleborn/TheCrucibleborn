@@ -55,6 +55,38 @@ for (const [l, i] of [['a', 'frog'], ['b', 'tutu'], ['c', 'bear'], ['g', 'peng']
   const r = await tr.evaluate(async ([l, i]) => { const done = await SKIN.set({ look: l, icons: i }); await new Promise(r => setTimeout(r, 350)); const pics = [...document.querySelectorAll('#main svg image')].filter(e => (e.getAttribute('href') || '').length > 900).length; return { done, on: document.documentElement.dataset.skin, pics }; }, [l, i]);
   ok(`${l} with ${i}`, r.done && r.on === l && (i === 'none' ? r.pics === 0 : r.pics > 0) && await words(tr) === first.trw, r);
 }
+// What's picked, marked, shut, wrong or a warning has to look different in every look, the way it does in the original.
+// This finds those classes in each app's own CSS, flips every one that's on the page and compares how it's drawn.
+const states = p => p.evaluate(() => {
+  const P = ['color', 'backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'borderTopStyle', 'borderBottomColor', 'borderBottomWidth', 'outlineStyle', 'outlineColor', 'outlineWidth', 'boxShadow', 'opacity', 'filter', 'fontWeight', 'textDecorationLine', 'fill', 'stroke', 'visibility', 'display', 'transform', 'borderImageSource', 'content'];
+  const one = (e, ps) => { const c = getComputedStyle(e, ps); return P.map(k => c[k]).join('~'); }, sig = e => [e, ...[...e.querySelectorAll('*')].slice(0, 60)].map(x => one(x) + one(x, '::before') + one(x, '::after')).join('|');
+  const sels = new Set(), walk = rs => { for (const r of rs) { if (r.selectorText) r.selectorText.split(',').forEach(x => sels.add(x.trim())); else if (r.cssRules && (!r.media || matchMedia(r.media.mediaText).matches)) walk(r.cssRules); } };
+  for (const x of document.styleSheets) if (!/^skin/.test((x.ownerNode && x.ownerNode.id) || '')) walk(x.cssRules);
+  const NAMES = /^(on|maybe|off|done|sel|marked|broke|cur|hid|na|gone|opening|bad|busy|need|saving|error|conflict|ok|wrong|warn|part|locked|lock|open)$/, out = {};
+  for (const s0 of sels) {
+    const parts = s0.replace(/::?(before|after|hover|focus-visible|focus-within|focus|active|first-child|last-child|disabled|placeholder|-webkit-[\w-]+|-moz-[\w-]+)/g, '').split(/(\s*[>+~]\s*|\s+)/); let pre = '';
+    for (const c of parts) {
+      for (const [, k] of c.matchAll(/\.([\w-]+)/g)) if (NAMES.test(k)) {
+        const base = pre + c.split('.' + k).join(''), key = base + ' ' + k; if (!base.trim() || /[>+~\s]$/.test(base) || key in out) continue;
+        let t; try { t = [...document.querySelectorAll(base)].find(e => e.getBoundingClientRect().width > 0); } catch (e) { continue; } if (!t) continue;
+        const mk = t.style.getPropertyValue('--mk'); t.style.setProperty('--mk', '#e01060');
+        const a = sig(t); t.classList.toggle(k); const b = sig(t); t.classList.toggle(k);
+        if (mk) t.style.setProperty('--mk', mk); else t.style.removeProperty('--mk');
+        out[key] = a !== b;
+      }
+      pre += c;
+    }
+  }
+  return out;
+});
+await tt.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tt, 400); await W(tr, 500);
+const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];
+for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) {
+  await tt.evaluate(l => SKIN.set({ look: l, icons: '' }), l); await W(tt, 450); await W(tr, 450);
+  for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
+}
+ok('picked, marked, wrong and warning things still stand out in every look', Object.keys(plain.tt).length > 9 && Object.keys(plain.tr).length > 5 && !flat.length, flat);
+ok('three looks sit on the red graph paper in both apps, and the rest bring a background', papers.every(([l, , b]) => (/^linear-gradient\(rgba\(214, 48, 49/.test(b)) === 'abc'.includes(l) && b !== 'none'), papers);
 ok('an icon set works on the original look too', await tr.evaluate(async () => { await SKIN.set({ look: '', icons: 'tutu' }); await new Promise(r => setTimeout(r, 200)); return !document.documentElement.dataset.skin && document.querySelectorAll('#main svg image').length > 0; }));
 await tr.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tr, 400); await W(tt, 500);
 ok('going back to Original puts every drawing back the way it was', await svgs(tr) === first.tr && await svgs(tt) === first.tt);

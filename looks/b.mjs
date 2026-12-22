@@ -3,7 +3,7 @@ import { font, kit, ON, TOP, PANELS, MAINB, QUIET } from './kit.mjs';
 const pair = ['#8a1450', '#7fe0c0'];
 export const make = ([I, J]) => {
   const dots = (n, a = J, bg = '#fff') => `radial-gradient(circle at 50% 50%,${a} 0 ${n}%,transparent ${n + 2.5}%) 0 0/7px 7px ${bg}`, off = c => `linear-gradient(${c},${c}) 4px 4px/100% 100% no-repeat`, mix = (c, n) => `color-mix(in srgb,${c} ${n}%,#fff)`;
-  const t = { ink: I, ink2: mix(I, 82), paper: '#fff', line: I, hot: I, pale: '#fff', pick: J, head: '"Dela"', body: '"Zen"', headCss: 'font-weight:400!important;', band: true,
+  const t = { ink: I, ink2: mix(I, 82), paper: '#fff', line: I, hot: I, pale: '#fff', pick: J, warn: [mix(I, 14), I, I], warnAll: true, graph: true, sync: [J, dots(26), I, '#fff'], badge: [I], head: '"Dela"', body: '"Zen"', headCss: 'font-weight:400!important;', band: true,
     g: [J, dots(26), `repeating-linear-gradient(45deg,${J} 0 3px,#fff 3px 8px)`, dots(16, I), mix(J, 38)], s: [J, '#fff', mix(J, 45), '#fff', J, mix(J, 45)], thumb: J, thumbB: `2px solid ${I}`, thumbW: 18, onBg: J, onInk: I, onKnob: I, ring: I, bgc: '#fff' };
   return {
     bar: J, two: true,
@@ -38,7 +38,7 @@ ${MAINB}{background:${I}!important;color:#fff!important;border-color:${I}!import
 .tile .pctg{background:#fff!important;color:${I}!important;font-weight:900}
 .tile.marked{box-shadow:0 0 0 2px #fff,0 0 0 7px var(--mk)!important}.tile.marked.maybe{box-shadow:0 0 0 2px #fff,0 0 0 7px color-mix(in srgb,var(--mk) 40%,#fff)!important}
 .tile.sel{outline:4px solid ${I}!important;outline-offset:9px!important}.tile.sel:not(.marked){outline-offset:3px!important}.tile.sel{box-shadow:0 0 0 2px #fff,0 0 0 7px var(--mk,#fff),7px 7px 0 13px ${J}!important}.tile.sel:not(.marked){box-shadow:7px 7px 0 7px ${J}!important}.tile.sel.maybe{box-shadow:0 0 0 2px #fff,0 0 0 7px color-mix(in srgb,var(--mk) 40%,#fff),7px 7px 0 13px ${J}!important}
-.turnstar{filter:none!important;opacity:.7!important}.turnstar.on{opacity:1!important}
+.turnstar{filter:none!important;opacity:.7!important}.turnstar.on{opacity:1!important}.turnstar:not(.on) svg [fill="#7fe0c0"]{fill:#fff!important}
 .zoomctl{border-color:${I}!important;opacity:.7}
 .bar{border-color:${I}!important}.bar .fill,.pgfill::before{background:${dots(36)}!important;border-color:${I}!important;border-right-width:6px!important}.bar .fill::after{display:none}
 .pbar i{background:${J}!important;border-right:3px solid ${I}}

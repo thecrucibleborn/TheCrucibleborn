@@ -16,5 +16,5 @@ export default fan({ K, I, P: '#9966cc', Q: '#ffccff', A: '#ffffff', V, Y: '#ffc
 .tile.hasart .num,.pg .num{background:#fff!important}.tile.story,.tile.fixed{box-shadow:0 0 0 2px #fff,0 0 0 4px ${L}!important}.tile.marked{box-shadow:0 0 0 2px #fff,0 0 0 8px var(--mk)!important}
 .tile.sel{outline:3px dashed #663399!important;outline-offset:6px!important}.tile.sel.marked{outline-offset:10px!important}
 .tile.fixed{background:color-mix(in srgb,var(--c) 42%,#fff)!important}
-.turnstar{opacity:1!important}#nav{border-top:6px ridge ${V}!important}.status>span,.statbtn{background:#fff!important;border:2px outset ${V}!important}
+.turnstar:not(.on){filter:grayscale(1) sepia(1) hue-rotate(205deg) saturate(2) brightness(.62)!important}#nav{border-top:6px ridge ${V}!important}.status>span,.statbtn{background:#fff!important;border:2px outset ${V}!important}
 .lgrp,.edgroup,.edbox,details.tpl.inpop{outline:1px solid ${L}!important}` });

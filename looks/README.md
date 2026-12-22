@@ -27,4 +27,6 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
    `draw/` with an `out/` folder there.
 
 A new control in either app needs a look at all ten. `h` is dark, so it finds every pale box in the apps' CSS by itself
-(`pale()` in `kit.mjs`), but its text still needs a check. `tests/test75.mjs` covers the picking.
+(`pale()` in `kit.mjs`), but its text still needs a check. Anything with an on, picked, warning or saving state has to
+show it in every look: `states()` in `kit.mjs` holds those rules, and `tests/test75.mjs` checks them along with the
+picking.
