@@ -46,7 +46,7 @@ await page.keyboard.press('Escape'); await W(150);
 // Settings groups
 await page.locator('#hdr [data-a="set-open"]').click(); await W(400);
 const groups = await page.evaluate(() => [...document.querySelectorAll('#set .setgrp')].map(g => ({ g: g.dataset.g, h: g.querySelector('.sethead h3').textContent, open: g.querySelector('.sethead').getAttribute('aria-expanded'), tip: g.querySelector('.sethead').title })));
-ok('Settings come in six groups with plain names', groups.map(g => g.h).join('|') === 'What the board shows|Colors and paper|Syncing your devices|Keyboard keys|Backups and pictures|Start over', groups.map(g => g.h));
+ok('Settings come in seven groups with plain names', groups.map(g => g.h).join('|') === 'What the board shows|Look and icons|Colors and paper|Syncing your devices|Keyboard keys|Backups and pictures|Start over', groups.map(g => g.h));
 ok('each group starts open and says it can fold', groups.every(g => g.open === 'true' && /fold this group shut/.test(g.tip)), groups);
 await page.locator('#set .setgrp[data-g="keys"] .sethead').click(); await W(200);
 await page.locator('#set .setgrp[data-g="backup"] .sethead').click(); await W(200);

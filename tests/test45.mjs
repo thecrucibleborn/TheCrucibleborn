@@ -78,7 +78,7 @@ async function turnOn(page) { await openSet(page); await click(page, '#set [data
 async function showLayout(page, name) {
   const b = await Bd(page), l = (b.lays || []).find(x => x.name === name);
   await click(page, '#hdr [data-a="pick-open"][data-v="lay"]'); await W(page, 400);
-  await click(page, `[data-a="pick-show"][data-v="${l.id}"]`); await W(page, 500);
+  await click(page, `#pick .pcard[data-v="${l.id}"] .pinfo b`); await W(page, 500);
 }
 const noteText = async page => ((await page.locator('#board').evaluate(el => { const n = el.parentElement.querySelector('.note'); return n ? n.textContent : ''; })) || '').trim();
 
@@ -196,8 +196,8 @@ await N.page.locator('#set form[data-form="ghkey"] input[name="key"]').fill('nop
 ok("a key that isn't one gets a plain message", /doesn't look like a GitHub key/.test(await N.page.locator('#set .synccheck').textContent()));
 await N.page.locator('#set form[data-form="ghkey"] input[name="key"]').fill('github_pat_' + 'C'.repeat(70)); await click(N.page, '#set form[data-form="ghkey"] button[type="submit"]'); await W(N.page, 1200);
 ok('a real key gets saved and checked', await N.page.evaluate(k => localStorage.getItem(k), KEY + '-github-key') === 'github_pat_' + 'C'.repeat(70) && /can read and save to the thumbthumb repo/.test(await N.page.locator('#set .synccheck').textContent()) && !(await N.page.locator('#set [data-a="sync-toggle"]').isDisabled()));
-await click(N.page, '#set [data-a="key-off"]'); await W(N.page, 300);
-ok('Change the key takes it off this device', !(await N.page.evaluate(k => localStorage.getItem(k), KEY + '-github-key')) && await N.page.locator('#set form[data-form="ghkey"]').isVisible());
+await click(N.page, '#set [data-a="key-change"]'); await W(N.page, 200); await click(N.page, '#set [data-a="key-off"]'); await W(N.page, 300);
+ok('Change the key has a button that takes it off this device', !(await N.page.evaluate(k => localStorage.getItem(k), KEY + '-github-key')) && await N.page.locator('#set form[data-form="ghkey"]').isVisible());
 // Every new control explains itself.
 const untitled = await N.page.evaluate(() => [...document.querySelectorAll('#set .keyform input, #set .keyform button, #set .keyhow summary, #set input[data-f="devname"], #set [data-a="sync-hist"]')].filter(e => !(e.title || '').trim()).map(e => e.outerHTML.slice(0, 80)));
 ok('every new control in Settings has an explanation', untitled.length === 0, untitled);

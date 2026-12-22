@@ -52,7 +52,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 200);
 // The picker took the place of the layout and version menus: open it from where the button is, then pick an action.
 // The versions button is a dropdown now; its last choice opens the panel. The layouts button still opens it.
 const openPicker = async (page, where) => { const s = page.locator(`${where} select[data-f="ver-pick"]`); if (await s.count()) await s.first().selectOption('__more'); else await page.locator(`${where} [data-a="pick-open"]`).first().click(); };
-const pickDo = async (page, where, a, v) => { await openPicker(page, where); await page.waitForTimeout(250); await page.locator(`#pick [data-a="${a}"][data-v="${v}"]`).click(); await page.waitForTimeout(300); if (await page.locator('#pick').isVisible()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
+const pickDo = async (page, where, a, v) => { await openPicker(page, where); await page.waitForTimeout(250); await page.locator(a === 'pick-show' ? `#pick .pcard[data-v="${v}"] .pinfo b` : `#pick [data-a="${a}"][data-v="${v}"]`).click(); await page.waitForTimeout(300); if (await page.locator('#pick').isVisible()) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
 const B = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
 const refs = b => b.items.map(it => it.ref || 'new').join(',');
 const tab = async (page, t, tap) => { const b = page.locator(`#bar [data-a="bartab"][data-v="${t}"]`); await (tap ? b.tap() : b.click()); await W(page, 120); };

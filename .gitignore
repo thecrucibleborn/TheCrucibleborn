@@ -9,3 +9,8 @@ old/her-data-*.json
 tests/fixtures/*.txt
 *script*.txt
 progress*.json
+
+# Working files from looks/draw.
+looks/draw/out/
+looks/draw/h.mjs
+looks/draw/__pycache__/

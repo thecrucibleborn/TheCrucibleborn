@@ -1,0 +1,77 @@
+// The parts every look is built from: pictures, fonts and the rules they all share.
+import fs from 'node:fs'; import path from 'node:path';
+const here = path.dirname(new URL(import.meta.url).pathname), b64 = f => fs.readFileSync(path.join(here, f)).toString('base64');
+export const png = n => `url(data:image/png;base64,${b64(`img/${n}.png`)})`;
+export const font = (fam, pkg, w = 400) => `@font-face{font-family:"${fam}";font-weight:${w};src:url(data:font/woff2;base64,${b64(`fonts/${pkg}-${w}.woff2`)}) format("woff2")}`;
+export const galm = (fam, file, w = 400) => `@font-face{font-family:"${fam}";font-weight:${w};src:url(data:font/woff2;base64,${b64(`fonts/${file}.woff2`)}) format("woff2")}`;
+export const svgurl = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+// A burst balloon, for a button that shouts. The points are made here, so no page of the comic is in it.
+export const burst = (fill, line, w = 2.5) => {
+  const n = 26, p = [], j = [0, 5, -3, 7, 2, -5, 6, -2, 4, -6, 3, 8, -4];
+  for (let k = 0; k < n * 2; k++) { const a = k * Math.PI / n - .06, o = k % 2 ? .76 + j[(k + 4) % 13] * .006 : 1 - Math.abs(j[k % 13]) * .012; p.push(`${(120 + 120 * o * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .62).toFixed(1)} ${(50 + 50 * o * Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** .62).toFixed(1)}`); }
+  return svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 252 112" preserveAspectRatio="none"><path d="M${p.join('L')}Z" fill="${fill}" stroke="${line}" stroke-width="${w}" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/></svg>`);
+};
+// Brush drawn odds and ends for the comic look.
+export const inkheart = c => svgurl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 46"><path d="M24 41C10 32 4 23 6 14C8 6 18 4 23.5 12C28 3 39 4 42 12C45 22 37 32 24 41Z" fill="${c}" stroke="#000" stroke-width="4.2" stroke-linejoin="round"/><path d="M36 11c2.2 2 3 4.5 2.6 7.5" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg>`);
+export const qmark = svgurl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 44"><path d="M5 12C5 5 9 3 14 3s9 3 9 9c0 8-9 8-9.5 17" fill="none" stroke="#000" stroke-width="5.6" stroke-linecap="round"/><circle cx="12.5" cy="38" r="3.6"/></svg>');
+export const sparkles = svgurl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g stroke="#fff" stroke-width="3" stroke-linecap="round">' + [[16, 18, 6], [47, 46, 7], [50, 12, 4], [14, 50, 4]].map(([x, y, r]) => [0, 60, 120].map(a => `<path d="M${x - r} ${y}h${r * 2}" transform="rotate(${a + x} ${x} ${y})"/>`).join('')).join('') + '</g></svg>');
+export const TITLES = '#hdr .htitle b,#hdr .htitle>span,#hdr .htitle,.edtitle,.sectitle,.card h3,.hero h2,.barhead b,.mkhead b,.edghead span,.edboxhead b,.sh-head h3,.pct-big,.pgpct,.stat b,.ipct,.tile .num,.pg .num,.ibadge,.lgrp h5,.irow b,.overhead b,details.tpl>summary span:first-child,.tnhead b';
+export const ON = '.bartab.on,.seg button.on,.heroseg button.on,.tabbtn.on,#nav .tab.on,.crumb.here,.edtool.on,.ctab.on';
+export const TOP = '#hdr .tbtn,#hdr .hlink,#hdr .laypick,#hdr .issuepick,#hdr .appbtn,#hdr .hbtn,#hdr .crumb,#ed .edtop .tbtn,#ed .edtop .verpick,.statbtn';
+export const PANELS = '.card,.card.sec.closed,#bar .in,#sheet .panel,.pgbar,.brow,.brow.open,.minibars,.addmenu,details.tpl,.pcard';
+export const MAINB = '.btn:not(.ghost):not(.small):not(.warn),#bar .barbody .act.draw';
+export const QUIET = '.btn.ghost,.btn.small,.act,.x,.round,.ctab,.lchip,.chipbtn,.eddesel,.golink,.edundo .tbtn,.edzoom .tbtn,.stepper input,.addrow input,.field input,.field textarea,.field select,#bar textarea';
+// What every look shares: square corners, no copied shadow, On and Off on the switches, a color for each group of buttons.
+export function kit(t) {
+  const G = t.g, grp = (s, k, prop) => `${s}{${prop}:${G[k]}!important}`;
+  return `
+*,*::before,*::after{border-radius:0!important}
+*:where(:not(.tile,.edstage,.edpage,.pg)){box-shadow:none!important}
+:root,html[data-look],html[data-look="red"]{--r:0px;--sh:none;--ink:${t.ink};--ink2:${t.ink2};--b:2.5px solid ${t.line};--hot:${t.hot};--pink:${t.hot};--pinkpale:${t.pale};--blue:${t.paper};--bluedeep:${t.ink};--bluepale:${t.pale};--yellow:${t.pick};--yellowpale:${t.pale};--gold:${t.pick};--cream:${t.paper};--mint:${t.pale};--lilac:${t.pale}}
+body,button:not(.fontnow,.tfont),input,select,textarea,output{font-family:${t.body}!important}
+body{color:${t.ink}}
+${TITLES}{font-family:${t.head}!important;${t.headCss || ''}}
+${t.bgc ? `body,.edstage,#flip{background-color:${t.bgc}!important}` : ''}${t.bgi ? `body,.edstage,#flip{background-image:${t.bgi}!important;background-size:${t.bgs || 'auto'}!important;${t.bgx || ''}}` : ''}
+.slide input[type=range]::-webkit-slider-runnable-track,.zrange input::-webkit-slider-runnable-track{height:${t.trackH || 8}px;background:${t.track || t.paper};border:${t.trackB || `2px solid ${t.line}`};border-radius:0!important}
+.slide input[type=range]::-webkit-slider-thumb,.zrange input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:${t.thumbW || 14}px;height:26px;margin-top:-${(26 - (t.trackH || 8)) / 2 + (t.trackB === 'none' ? 0 : 2)}px;background:${t.thumb || t.ink};border:${t.thumbB || 'none'};border-radius:0!important}
+.zrange input{-webkit-appearance:none;appearance:none;background:none;height:26px}
+.tg .track{width:60px;height:28px;border:2px solid ${t.line};background:${t.offBg || t.paper}!important}
+.tg .track::before{content:"Off";position:absolute;right:7px;top:0;bottom:0;display:grid;place-items:center;font-family:${t.body};font-size:12.5px;font-weight:700;line-height:1;color:${t.offInk || t.ink}}
+.tg .track::after{left:0;top:0;width:20px;height:100%;background:${t.offKnob || t.ink};border:0}
+.tg.on .track{background:${t.onBg || t.ink}!important}
+.tg.on .track::before{content:"On";left:9px;right:auto;color:${t.onInk || t.paper}}
+.tg.on .track::after{left:auto;right:0;background:${t.onKnob || t.paper}}
+.swatch{border:2px solid ${t.line}!important}.swatch.on{outline:3px solid ${t.ring || t.ink}!important;outline-offset:3px}
+.turnstar.on{filter:none}
+.tile{border-color:${t.pageLine || t.line}!important}
+${t.band ? `.tile.fixed,.tile.story:not(.hasart){opacity:1!important;background:linear-gradient(0deg,var(--c) 0 13%,${t.pageLine || t.line} 13% calc(13% + 1.5px),#fff calc(13% + 1.5px))!important}.tile.fixed .lab{color:${t.ink}!important}` : '.tile.fixed{opacity:1!important}'}
+.tile.fixed{border:2.5px solid ${t.pageLine || t.line}!important}
+${t.keep ? '' : `${grp('.lgrp[aria-label="Move this page"],.edgroup[aria-label="Panels"],.edbox .x', 0, 'background')}${grp('.lgrp[aria-label="Add a page"],.edgroup[aria-label="Pick and move"]', 1, 'background')}${grp('.lgrp[aria-label="Join"],.lgrp[aria-label="Split"],.edgroup[aria-label="Words"]', 2, 'background')}${grp('.lgrp[aria-label="Copy and cut"],.edbox', 3, 'background')}${grp('.lgrp[aria-label="Off the board"],.edgroup[aria-label="Draw"]', 4, 'background')}
+details.tpl.inpop.stages,details.tpl.inpop.panels{background:${G[0]}!important}details.tpl.inpop.fx{background:${G[4]}!important}details.tpl.inpop.notes{background:${G[2]}!important}details.tpl.inpop.turn{background:${G[1]}!important}
+.chips .chip:nth-child(1),.stagelist li:nth-child(1) .sic,.tsbars .tsbar:nth-child(1){--c:${(t.s || G)[0]}!important;--sc:${(t.s || G)[0]}!important}.chips .chip:nth-child(2),.stagelist li:nth-child(2) .sic,.tsbars .tsbar:nth-child(2){--c:${(t.s || G)[1]}!important}.chips .chip:nth-child(3),.stagelist li:nth-child(3) .sic{--c:${(t.s || G)[2]}!important}.chips .chip:nth-child(4),.stagelist li:nth-child(4) .sic{--c:${(t.s || G)[3]}!important}.chips .chip:nth-child(5),.stagelist li:nth-child(5) .sic{--c:${(t.s || G)[4]}!important}.chips .chip:nth-child(6),.stagelist li:nth-child(6) .sic{--c:${(t.s || G)[5] || G[0]}!important}
+.tile .dots i:nth-child(1){--dc:${(t.s || G)[0]}!important}.tile .dots i:nth-child(2){--dc:${(t.s || G)[1]}!important}.tile .dots i:nth-child(3){--dc:${(t.s || G)[2]}!important}.tile .dots i:nth-child(4){--dc:${(t.s || G)[3]}!important}`}
+.edghead .gdot,.edboxhead .gdot{display:none!important}
+.srow.on,.outkey button.on,.check.on{background:${t.pale}!important}
+.fliphead{padding:4px 10px;background:${t.paper};border:2px solid ${t.line};color:${t.ink}}
+${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5px 11px;background:${t.paper};border:2px solid ${t.line};color:${t.ink}}button.setup-head{width:100%;margin-left:0;margin-right:0}.setup-head::after{opacity:.35}#main>.foot{width:max-content;margin-left:auto;margin-right:auto}` : ''}
+.panel::before{display:none!important}#sheet .panel{padding-top:14px}
+#mkart{border:2.5px solid ${t.pageLine || t.line}!important}
+.act:disabled,.edundo .tbtn:disabled,.lbtn:disabled{opacity:1!important;background-color:#fff!important;color:color-mix(in srgb,${t.ink} 42%,#fff)!important}.act:disabled svg,.edundo .tbtn:disabled svg,.lbtn:disabled svg{opacity:.42}
+details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}
+.syncheart.s-synced{--hc:${t.heart || t.pick}!important}
+@media(max-width:700px){.mgrid .outkey button small{font-size:11px!important;letter-spacing:-.045em}}
+`;
+}
+// Every pale box in both apps, found by reading their own CSS, so a dark look can turn all of them dark, including any that get added later.
+export const pale = () => {
+  const out = new Set(), skip = /::|\.tile|\.art\b|\.edpage|\.edstage|\.flipbook|\.flippage|\.swatch|\.sw\b|\.pat\b|\.mk|\.track|\.pic|\.shot|\.burst|\.skins|#skin|\bimg\b|canvas|\.crop(box|pic|stage)|\.miniboard|\.thumb|\.bar\b|\.fill|\.dots|\.num|\.cover|\.sheetpage|:root|html/;
+  for (const f of ['../src/app.html', '../thumbthumb/app.html']) {
+    const css = fs.readFileSync(path.join(here, f), 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const c = m[2].match(/(?:^|;)background(?:-color)?:\s*(#[0-9a-fA-F]{3,6}|rgba\(255, ?255, ?255, ?\.?[0-9.]+\))/); if (!c) continue;
+      let h = c[1]; if (h[0] === '#') { h = h.slice(1); if (h.length === 3) h = [...h].map(x => x + x).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); if (.3 * r + .59 * g + .11 * b < 205) continue; }
+      m[1].split(',').map(s => s.trim()).filter(s => s && s[0] !== '@' && !skip.test(s)).forEach(s => out.add(s));
+    }
+  }
+  return `:where(${[...out].join(',')})`;
+};

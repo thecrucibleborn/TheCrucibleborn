@@ -152,7 +152,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await page.mouse.up(); await W(page, 300);
   b = await TB();
   ok('dropping moves the page there', b.items[0].ref === 'giss1-5' && b.items[1].ref === 'giss1-1', b.items.map(i => i.ref || 'new'));
-  ok('and the drop does not count as a tap', await page.locator('#bar .barhead b').textContent() === 'Page 1');
+  ok('and the drop does not count as a tap, so no page is picked and the bar stays shut', await page.locator('#bar .barhead').count() === 0);
   await page.keyboard.press('Control+z'); await W(page);
 
   // spreads and the page a spread needs

@@ -46,7 +46,7 @@ async function openLook(page) {
   await openLook(page);
   ok('Settings has Colors and background under This device', await page.locator('[data-sec="s-look"]').count() === 1 && await page.locator('[data-sec="s-look"] [data-a="look-c"]').count() === 6 && await page.locator('[data-sec="s-look"] [data-a="look-p"]').count() === 8);
   const order = await page.evaluate(() => [...document.querySelectorAll('.setup-head, [data-sec]')].map(e => e.dataset.sec || e.textContent.trim()));
-  ok('it sits with the sync card, in This device', order.indexOf('s-look') === order.indexOf('s-sync') + 1 && order.indexOf('This device') < order.indexOf('s-look'), order);
+  ok('it sits with the sync card and Look and icons, in This device', order.indexOf('s-skin') === order.indexOf('s-sync') + 1 && order.indexOf('s-look') === order.indexOf('s-skin') + 1 && order.indexOf('This device') < order.indexOf('s-look'), order);
   const names = await page.locator('[data-sec="s-look"] [data-a="look-c"]').allTextContents();
   const pats = await page.locator('[data-sec="s-look"] [data-a="look-p"]').allTextContents();
   ok("its colors and backgrounds aren't ThumbThumb's", JSON.stringify(names.map(s => s.trim())) === '["Red","Pink","Peach","Lime","Teal","Grape"]' && JSON.stringify(pats.map(s => s.trim())) === '["Red graph","Small red squares","Red margin","Hearts and stars","Checks","Waves","Confetti","Plain"]', { names, pats });

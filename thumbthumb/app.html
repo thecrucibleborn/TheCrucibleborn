@@ -1118,6 +1118,8 @@ span.linkchain{cursor:default}
   .tbig,.tsbar{min-height:36px}
   .verpick{min-height:38px}
 }
+/* A phone's size control got wider with its buttons, so the pages leave it that much more room. */
+@media (pointer:coarse) and (max-width:560px){body.haszoom #main{padding-right:52px}}
 /* Sketch & Edit's columns on a touch screen wider than a phone. The phone keeps its tight tool strip until its own phase
    (row 158). The right column grows a little so a layer's name still fits beside three 36 point buttons. */
 @media (pointer:coarse) and (min-width:700px){
@@ -1186,6 +1188,8 @@ span.linkchain{cursor:default}
   .edundo .tbtn svg{width:17px;height:17px}
 }
 </style>
+<script>
+__SKIN__</script>
 </head>
 <body>
 <header id="hdr"></header>
@@ -4011,7 +4015,8 @@ function pdfFromJpegs(sheets, wPt, hPt) {
   return new Blob(parts, { type: 'application/pdf' });
 }
 const canvasJpeg = c => new Promise(res => c.toBlob(b => b.arrayBuffer().then(a => res({ bytes: new Uint8Array(a), w: c.width, h: c.height })), 'image/jpeg', 0.9));
-const printFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif';
+// Prints keep the app's own font, whatever look is on.
+const printFont = () => (SKIN.bar ? '"Fredoka",system-ui,sans-serif' : getComputedStyle(document.body).fontFamily || 'sans-serif');
 // One page's art in a box: the picture, and the drawing unless it's left out. half picks one page of a spread.
 async function artInto(g, art, x, y, w, h, drawn, half) {
   g.save();
@@ -4891,7 +4896,7 @@ function keyHTML() {
 }
 // Settings, from the button at the top: what shows on the board, the colors, the project file and the pictures here.
 // Settings come in groups with plain names. Each one folds shut, and the device remembers which are shut.
-const SET_GROUPS = { 'On the board': ['board', 'What the board shows'], 'Colors': ['colors', 'Colors and paper'], 'Sync with your other devices': ['sync', 'Syncing your devices'], 'Keys in Sketch &amp; Edit': ['keys', 'Keyboard keys'], 'Backup and storage': ['backup', 'Backups and pictures'], 'Start over': ['restart', 'Start over'] };
+const SET_GROUPS = { 'On the board': ['board', 'What the board shows'], 'Look': ['look', 'Look and icons'], 'Colors': ['colors', 'Colors and paper'], 'Sync with your other devices': ['sync', 'Syncing your devices'], 'Keys in Sketch &amp; Edit': ['keys', 'Keyboard keys'], 'Backup and storage': ['backup', 'Backups and pictures'], 'Start over': ['restart', 'Start over'] };
 const setShut = new Set((() => { try { return JSON.parse(lsGet('thumbthumb-setfold') || '[]'); } catch (e) { return []; } })());
 function setFolds(html) {
   return html.replace(/<section class="card([^"]*)"><h3>([^<]*)<\/h3>([\s\S]*?)<\/section>/g, (all, cls, h, body) => {
@@ -4916,11 +4921,12 @@ function renderSet() {
         <h4 class="seth">Show on the pages</h4>
         ${SHOWS.map(([k, name, sub]) => tg('show-' + k, show[k], name, sub)).join('')}
       </section>
-      <section class="card"><h3>Colors</h3>
+      ${skinSetHTML()}
+      ${SKIN.bar ? `<section class="card"><h3>Colors</h3><p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick ORIGINAL under Look and icons.</p></section>` : `<section class="card"><h3>Colors</h3>
         <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="${lookTip(id, name)}"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
         <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${patTip(id, name)}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${PAT_SWATCH[id] || 'auto'}${PAT_PAPER[id] ? ';background-color:' + PAT_PAPER[id] : ''}"></i>${name}</button>`).join('')}</div>
         <p class="fine">Sketch &amp; Edit uses the same background around the page. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>
-      </section>
+      </section>`}
       ${syncSetHTML()}
       ${keysSetHTML()}
       <section class="card"><h3>Backup and storage</h3>
@@ -4939,6 +4945,12 @@ function renderSet() {
       </section>
     </div>`);
   el.scrollTop = top;
+}
+// The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the two lists.
+function skinSetHTML() {
+  const [looks, icons] = SKIN.html();
+  return `<section class="card"><h3>Look</h3><p class="fine" style="margin-top:0">These change ThumbThumb and the tracker together, on this device. Any icons go with any look, and every button stays where it is. If you keep both apps on your Home Screen, pick them once in each app.</p>
+    <h4 class="seth">Look</h4>${looks}<h4 class="seth">Icons</h4>${icons}</section>`;
 }
 // The keys in Sketch & Edit, in Settings. Change waits for the next key press, and that key moves over from anything
 // else that used it.
@@ -5276,9 +5288,12 @@ function applyLook() {
   document.documentElement.dataset.look = look.look;
   document.documentElement.dataset.pat = look.pat;
   const m = document.querySelector('meta[name="theme-color"]'), c = (LOOKS.find(l => l[0] === look.look) || LOOKS[0])[2];
-  if (m) m.setAttribute('content', c);
+  if (m) m.setAttribute('content', SKIN.bar || c);
 }
 applyLook();
+// A look or an icon set from the Look and icons group in Settings, for both apps (looks/skin.js puts it on).
+function pickSkin(o) { SKIN.set(o).then(ok => { if (!ok) toast("That one didn't load. Check your signal and tap it again."); }); }
+SKIN.on.push(() => { applyLook(); if (I) render(); renderSet(); if (ui.ed) window.dispatchEvent(new Event('resize')); });
 const selItem = () => (sel && sel.kind === 'item' ? B.items.find(i => i.id === sel.id) || null : null);
 // The picked page's art: a story page, or a cover, insert or extras page (made when something needs to go on it).
 const selArt = make => (sel && sel.kind === 'fixed' ? (make ? fixedMake(sel.key) : fixedArt(sel.key)) : selItem());
@@ -8024,6 +8039,8 @@ const A = {
     change(() => { if (on) B.turns = B.turns.filter(t => t !== key); else B.turns.push(key); }, on ? (gut ? 'Took the heart off that spread' : 'Took the star off that page turn') : (gut ? 'Marked a spread that reads well across' : 'Marked a good page turn'));
   },
   'extras-toggle': () => { B.showExtras = !B.showExtras; save(); render(); },
+  'skin-look': el => pickSkin({ look: el.dataset.v }),
+  'skin-icons': el => pickSkin({ icons: el.dataset.v }),
   'look': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickColors(el.dataset.v); },
   'pat': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickPat(el.dataset.v); },
   // ---- the page editor ----
@@ -8415,6 +8432,8 @@ document.addEventListener('touchend', e => { if (drag) { e.preventDefault(); end
 document.addEventListener('touchcancel', () => { if (drag) endDrag(true); cancelPress(); });
 
 /* ================= start ================= */
+// Which drawings an icon set can stand in for: the page in the top bar, and the tracker's icon.
+SKIN.names({ thumbs: ICON.thumbs, 'app:tracker': APP_TRACKER });
 // A copy for opening without signal, like the tracker's.
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

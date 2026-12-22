@@ -1,0 +1,18 @@
+import { fan, px } from './fan.mjs';
+import { png } from './kit.mjs';
+// G3. The fan page on a sunny day: a sky with pixel clouds, a meadow at the bottom of the screen, and a puppy in the icons.
+const K = '#1f4d2a', I = '#3b7d45', L = '#79c257', Y = '#fff27a';
+const grass = `${png('grassedge')} 0 0/288px 32px repeat-x`;
+export default fan({ K, I, P: '#4faf3a', Q: '#fff27a', A: Y, V: '#cdeab0', Y, btn: '#fbfff2', tabb: '#eefadb', bar: '#9ad4fb', line: L, sel: '#ff9e2e', sendc: '#ffcf33', sendt: K,
+  G: ['#c6e9ff', '#d2f0a8', '#fff3a6', '#ffe0bd', '#ffd3e4'], S: ['#c6e9ff', '#fff3a6', '#ffd3e4', '#d2f0a8', '#e2e8da', '#ffe0bd'], pal: ['#2f7d3a', '#5cb034', '#e08a1e', '#3d8fd8', '#7cc442', '#f0a52e', '#1f5a2e', '#2f7d3a'],
+  bg: `linear-gradient(rgba(255,255,255,.42) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.42) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),${png('meadow')}`, bgs: '100px 100px,100px 100px,20px 20px,20px 20px,1600px 1072px', bgx: 'background-attachment:scroll,scroll,scroll,scroll,fixed!important;background-position:0 0,0 0,0 0,0 0,50% 100%!important;', bgc: '#5cb034',
+  edge: ['cloudedge', '280px 32px', 32], edgeT: ['cloudedge2', '210px 18px', 18], trim: ['daisy', 'daisy'], count: ['#b6ff7a', '#12351b', '#2c5c37', '#8fbf8a'], set: 'g3', tile: ['#c6e9ff', '#d2f0a8'],
+  fill: `${png('daisy')} 4px 50%/14px 14px repeat-x,linear-gradient(#9be05c 0 50%,#6cc03e 50%)`, fills: 'linear-gradient(#9be05c 0 50%,#6cc03e 50%)', c: { w: '#ffffff', y: '#ffe14d', p: '#ffb3d0', b: '#8fd4ff', g: '#a4e06a', v: '#d3c4f2', o: '#ffb25c' },
+  more: `
+#hdr{background:${png('meadow')} 50% -20px/1600px 1072px!important;border-bottom:0!important;${px}}
+#hdr .htitle b,#hdr .htitle{text-shadow:0 0 0 #fff}#hdr .logo{background:none}#hdr .htitle small{color:${K}}#hdr .htitle{padding:2px 6px;background:rgba(255,255,255,.82)}
+.tile.fixed{background:color-mix(in srgb,var(--c) 45%,#fff)!important}
+#bar .in{position:relative;border-color:${L}!important}#bar .in::before{content:"";position:absolute;left:-6px;right:-6px;top:-34px;height:32px;background:${grass};${px}pointer-events:none}
+#nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:${grass};${px}pointer-events:none}#nav{border-top:0!important;box-shadow:0 -3px 0 #79c257!important}
+.card.hero,.card.sec,.pcard{outline:3px solid #fff}.status>span,.statbtn{background:#fff!important}
+.pgchip.on{background:#2f8a2a!important}.turnstar{opacity:1!important}` });

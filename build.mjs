@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { buildLooks } from './looks/build.mjs';
 const require = createRequire('/opt/npm-tools/node_modules/');
 const sharp = require('sharp');
 
@@ -12,6 +13,9 @@ fs.mkdirSync(dist, { recursive: true });
 const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/home/claude/fontdl/package/files/fredoka-latin-wght-normal.woff2'].find(f => fs.existsSync(f));
 const font = fs.readFileSync(fontPath).toString('base64');
 const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
+// The looks and icon sets go in dist/looks/, next to both apps, and skin.js goes in each app's page.
+const looks = await buildLooks(path.join(dist, 'looks'));
+const skin = h => { if (h.split('__SKIN__').length !== 2) throw new Error('__SKIN__ should show up once'); return h.replace('__SKIN__', () => looks.js); };
 // index.html gets written further down, once the icons are drawn, since its ThumbThumb button carries ThumbThumb's icon.
 // ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
 const ttDist = path.join(dist, 'thumbthumb');
@@ -130,8 +134,8 @@ await sharp(ttBuf, { density: 300 }).resize(512, 512).flatten({ background: '#ff
 // Each app's button for the other one carries a small copy of the other app's Home Screen icon, without the dots.
 const miniIcon = (bg, art) => `<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" fill="${bg}"/>${art}</svg>`.replace(/\s*\n\s*/g, '');
 for (const [k, h] of [['TT', html], ['TRACKER', ttHtml]]) if (h.split(`__APPICON_${k}__`).length !== 2) throw new Error(`__APPICON_${k}__ should show up once`);
-fs.writeFileSync(path.join(dist, 'index.html'), html.replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
-fs.writeFileSync(path.join(ttDist, 'index.html'), ttHtml.replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
+fs.writeFileSync(path.join(dist, 'index.html'), skin(html).replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
+fs.writeFileSync(path.join(ttDist, 'index.html'), skin(ttHtml).replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
 fs.writeFileSync(path.join(ttDist, 'manifest.webmanifest'), JSON.stringify({
   name: 'ThumbThumb',
   short_name: 'ThumbThumb',
@@ -153,16 +157,26 @@ const stamp = Date.now().toString(36);
 const swFor = (what, prefix, files) => `// Keeps ${what} opening without signal.
 const CACHE = '${prefix}-${stamp}';
 const FILES = ${JSON.stringify(files)};
+// The looks and icon sets, shared by both apps. Each address changes with its file, so a kept copy is always right.
+const LOOKS = new URL('../looks/', self.location).href, NOW = ${JSON.stringify(looks.names)}.map(f => LOOKS + f);
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('${prefix}-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('${prefix}-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => caches.open('cb-looks')).then(c => c.keys().then(ks => Promise.all(ks.filter(r => !NOW.includes(r.url)).map(r => c.delete(r))))).catch(() => {}).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.href.startsWith(LOOKS)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open('cb-looks').then(c => c.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
   if (url.origin !== self.location.origin || !url.pathname.startsWith(new URL('./', self.location).pathname)) return;
   e.respondWith(fetch(req).then(res => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
@@ -176,4 +190,5 @@ fs.mkdirSync(path.join(ttDist, 'pdfjs'), { recursive: true });
 for (const f of ['pdf.min.js', 'pdf.worker.min.js', 'LICENSE.txt']) fs.copyFileSync(path.join(root, 'thumbthumb/pdfjs', f), path.join(ttDist, 'pdfjs', f));
 fs.writeFileSync(path.join(ttDist, 'sw.js'), swFor('ThumbThumb', 'cb-thumbthumb', ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './pdfjs/pdf.min.js', './pdfjs/pdf.worker.min.js']));
 const sizes = dir => fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => f + ' ' + fs.statSync(path.join(dir, f)).size).join(', ');
+console.log('looks:', sizes(path.join(dist, 'looks')));
 console.log('built', sizes(dist), '| thumbthumb:', sizes(ttDist), '| thumby:', sizes(oldDist));

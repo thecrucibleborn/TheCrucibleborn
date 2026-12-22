@@ -998,6 +998,40 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part A, looks and icon sets (rows 177 to 185 and 189 of the plan
+  doc). Someone told her the apps looked vibe coded, so both apps can now wear
+  nine other looks and fourteen icon sets, picked in Settings under Look and
+  icons. ORIGINAL is how the apps looked before, and it's what a device shows
+  until she picks something else. `looks/README.md` covers the files.
+  - `skin.js` sits in both pages at `__SKIN__`. It loads the picked look as a
+    blocking script in the head, so the page never flashes the old one, and it
+    swaps looks live from Settings. The pick is `crucibleborn-skin` =
+    `{look, icons, fit}` in localStorage. An empty `icons` goes with the look,
+    and `none` leaves the characters off.
+  - A look is a style sheet plus the bits it needs (page backgrounds, fonts, a
+    face for the logo). It never moves a control or changes a word. Each has
+    its own colors and background, so while one is on, the Colors card and
+    group hold a line saying hers come back with ORIGINAL. Her picks stay
+    saved. The card in the tracker is `skinCard()` (`s-skin`), and ThumbThumb's
+    group is `look` in `SET_GROUPS`.
+  - Icons are redrawn in place. `SKIN.names` tells the engine what each drawing
+    is by its SVG, so a new icon in either app needs a name there or it keeps
+    the drawing it has.
+  - Both service workers keep `/looks/` files in a cache of their own,
+    `cb-looks`, by their `?v=` address, and clear out the ones a new build
+    doesn't use. A look comes up offline once it has been opened on that
+    device. Picking one that hasn't been keeps the look that's on.
+  - The pop star in BOI POP is `#skinpal`. A tap changes his outfit.
+    `popstar.py` draws him, and she'd like his anatomy redone some day.
+  - Rows 186 to 188 were in the first pictures and aren't built yet: her pages
+    on the tracker's tiles, a page card that fills the iPad, and Home opening
+    on the comic.
+  - The phone's size control in ThumbThumb covered the edge of the pages by 9
+    points once its buttons grew in phase 14. The pages leave it 52 now.
+  - `test75.mjs` covers the looks. Tests 28, 33, 34, 36 and 45 had been
+    crashing since phase 14 changed the drag, the layout cards and the key box,
+    and nobody saw it because a crash never prints FAIL. They match the apps
+    again, and 29, 35 and 65 know about the new Settings group.
 - Phase 14, the rest of ThumbThumb's quick wins (rows 139, 140, 142, 146 to
   148, 168 to 170, 173 and 174, and Going ahead items 3, 4, 6 and 8):
   - Versions keep the order they were made. The one showing sits at `it.vk`

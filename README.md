@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test74.mjs` make up their own data, so they run without them.
+  `test75.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -33,6 +33,8 @@ on the `tracker-data` branch.
   `thumby/`. The build also writes `dist/thumby/`, a page that forwards to the
   new address (keeping the issue in the link) and a service worker that clears
   the old offline copy.
+- `looks/` has the looks and icon sets both apps can wear, picked in Settings
+  under Look and icons. Its own README covers how they work and how to add one.
 
 ## Publishing a change
 
@@ -41,7 +43,8 @@ on the `tracker-data` branch.
 3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
    they changed) into the `progress/` folder on `main`. For ThumbThumb, copy
    everything in `dist/thumbthumb/` into `thumbthumb/` (with its `pdfjs/`
-   folder). The forwarding page
+   folder). Both apps load their looks from `looks/` on `main`, so make that
+   folder match `dist/looks/` in the same push. The forwarding page
    in `dist/thumby/` goes into `thumby/` and rarely changes. Then push `main`.
    If the Pages run says "try again later", wait a couple of minutes and
    rerun it.
@@ -81,6 +84,7 @@ as:
 - The GitHub key and the Google Doc link stay in each browser's localStorage,
   never in code or in `progress.json`. The tracker uses `crucibleborn-progress-v1`
   and keys starting with it. ThumbThumb's keys all start with `thumbthumb-`.
+  The look both apps wear is in `crucibleborn-skin`.
 - Every control in ThumbThumb gets a full hover explanation (`title`), and
   touch screens get bigger targets in the `@media (pointer:coarse)` blocks.
   The upright iPad block has to stay last in the CSS.
@@ -92,7 +96,8 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test74.mjs`. Run 27 to 74 before publishing. Check the iPad held sideways,
+   `test75.mjs`. Run 27 to 75 before publishing, and go by the exit code: a
+   test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
    `.gitignore` covers them.
