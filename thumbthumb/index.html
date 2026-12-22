@@ -94,6 +94,11 @@ svg{display:block}
 .card h3{margin:0 0 6px;font-size:18px;font-weight:650}
 .fine{font-size:14px;line-height:1.4;color:var(--ink2);margin:8px 0 0}
 .keyform{display:flex;gap:8px;margin:0 0 10px}
+.keyform.keychange{flex-direction:column;margin:10px 0;padding:10px 12px;background:var(--bluepale);border:2px solid var(--ink);border-radius:14px}
+.keychange label b{display:block;font-size:15px}
+.keychange label small{display:block;font-size:13px;color:var(--ink2)}
+.keychange .btnrow{margin:0}
+.keychange .keysay{margin:0}
 .keyform input,.devname input{flex:1;min-width:0;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px}
 .devname{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px}
 .devname span{display:flex;flex-direction:column}
@@ -328,6 +333,7 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .tfx b{font-weight:700}
 .tfx ul{margin:3px 0 0;padding-left:20px}
 .tfx li{margin:1px 0}
+.tfx .fxpn{color:var(--ink2);font-weight:650}
 .tbig,.tsbar{display:block;color:inherit;text-decoration:none;border-radius:8px}
 .tbig:hover .pbar,.tsbar:hover .pbar{box-shadow:0 0 0 2px var(--yellowpale)}
 .tbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
@@ -346,6 +352,7 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .tnote textarea{display:block;width:100%;box-sizing:border-box;min-height:52px;max-height:120px;resize:vertical;padding:6px 9px;font:inherit;font-size:16px;line-height:1.35;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
 .tnote textarea:focus{outline:3px solid var(--ink);outline-offset:2px}
 .tnsay{margin:3px 0 0}
+.tnsay:empty{display:none}
 .outkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:6px;margin-top:9px}
 .outkey button{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 9px 6px 6px;font:inherit;font-size:14px;font-weight:600;line-height:1.15;text-align:left;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
 .outkey button i{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;background:var(--mk);border:2px solid var(--ink);border-radius:50%}
@@ -512,6 +519,8 @@ body.addopen #hdr{z-index:35}
 .pcalc input{width:76px;padding:6px 8px;font:inherit;font-size:16px;font-weight:650;text-align:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px}
 .pcalc .fine{grid-column:1 / -1;margin:2px 0 0;max-width:290px}
 .pcalc .pcsay{color:var(--ink);font-weight:600}
+.pcalc.top{margin:0 0 12px;padding:10px 12px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bluepale)}
+.pcalc.top .fine{max-width:none}
 .keybtn.on{background:var(--yellow)}
 .zoomctl{position:fixed;right:8px;top:50%;z-index:25;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink);transform:translateY(-50%);opacity:.32;transition:opacity .2s}
 .zoomctl:hover,.zoomctl:focus-within,.zoomctl.live{opacity:1}
@@ -698,9 +707,10 @@ button.tile.fixed{cursor:pointer}
 .tg.mini.on .track::after{left:18px}
 .tg.mini .tgt small{font-size:12px}
 .tg.mini:disabled{opacity:.75;cursor:default}
-/* The bar keeps one size on every tab. Its buttons sit in a body of fixed height, grouped by what they do, and the
-   body scrolls if a page has extra rows (a broken link, a page that moved, what a new page is for). */
-#bar .barbody{height:172px;margin:10px -12px -12px;padding:0 12px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* The bar takes only the room its tab needs, up to a set height, so it covers as little of the board as it can (row
+   169). Past that height the body scrolls, for a page with extra rows (a broken link, a page that moved, what a new page
+   is for). */
+#bar .barbody{max-height:172px;margin:10px -12px -12px;padding:0 12px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .bbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .bbtns+.bbtns{margin-top:8px}
 .bset{display:flex;flex-wrap:wrap;gap:6px}
@@ -709,6 +719,14 @@ button.tile.fixed{cursor:pointer}
 #bar .barbody .act.warn{background:#ffe0e0}
 #bar .barbody .bartip,#bar .barbody .kinds{margin-top:10px}
 .barnote{margin:12px 2px 0}
+/* The Layout tab's buttons in small boxes, one color for each kind of change, with Delete page alone at the end (row
+   148). */
+.lgroups{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.lgrp{display:flex;flex-direction:column;gap:5px;padding:5px 8px 8px;background:var(--lg);border:2px solid var(--ink);border-radius:14px}
+.lgrp h5{margin:0 2px;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.lgrp .bset{flex-wrap:wrap}
+#bar[data-tab="layout"] .barbody .lgrp .act:not(.warn){background:#fff}
+.lgrp.del{margin-left:auto}
 /* The Marks tab: the two kinds of marks on the left, one over the other, and the side and links on the right. A wide
    screen has room for three columns side by side. */
 .mgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"sit side" "page side";gap:8px 16px;align-items:start}
@@ -737,7 +755,7 @@ button.tile.fixed{cursor:pointer}
    short lines, the side and the links all show without scrolling. It stays clear of the zoom bar on the right. */
 @media (min-width:1180px){
   #bar .in{max-width:1080px}
-  #bar .barbody{height:202px}
+  #bar .barbody{max-height:202px}
   .mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.5fr);grid-template-areas:"sit page side"}
   .mgrid .outkey button{padding-top:2px;padding-bottom:2px;line-height:1.05}
   .mgrid .outkey button small{margin-top:0;line-height:1.12}
@@ -863,9 +881,6 @@ button.tile.fixed{cursor:pointer}
 .pcard.ver{grid-template-columns:auto minmax(0,1fr)}
 .pcard[data-a]{cursor:pointer}
 .pcard[data-a]:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.pcard.picked{outline:4px solid var(--hot);outline-offset:2px}
-.phint{display:flex;align-items:flex-start;gap:5px;margin:0 0 8px;font-size:13.5px;font-weight:650;line-height:1.3}
-.phint svg{width:17px;height:17px;flex:none;margin-top:1px;color:var(--hot)}
 .cmptop{align-items:center;justify-content:space-between}
 .cmpsize{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 12px;background:#fff;border:2px solid var(--ink);border-radius:99px}
 .cmpsize input{width:150px;accent-color:var(--hot);cursor:pointer}
@@ -1082,13 +1097,38 @@ span.linkchain{cursor:default}
 /* On a phone the Marks tab is tall, so the bar stops at about half the screen and its buttons scroll inside it. */
 @media (max-width:560px){
   #bar .in{display:flex;flex-direction:column;max-height:52vh;max-height:min(52vh,calc(100dvh - 230px))}
-  #bar .barbody{flex:0 1 auto;height:min(24vh,180px);min-height:0;-webkit-overflow-scrolling:touch}
+  #bar .barbody{flex:0 1 auto;max-height:min(24vh,180px);min-height:0;-webkit-overflow-scrolling:touch}
   .mgrid{grid-template-columns:1fr;grid-template-areas:"sit" "page" "side"}
   .mside .mrow,.mside .linkrow{flex-wrap:wrap}
 }
 @media (max-width:560px){#bar .acts{flex-wrap:nowrap;overflow-x:auto;margin-left:-12px;margin-right:-12px;padding:0 12px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar .acts::-webkit-scrollbar{display:none}#bar .act{flex:none}#bar .kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#bar .kinds button,#bar .kinds span{flex:none}}
 @media (max-width:360px){.htitle b{font-size:19px}.logo{width:34px}.logo svg{width:32px}.hlink{padding:7px 10px 7px 7px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Touch screens: every control in ThumbThumb gives at least 36 points to tap, like the tracker's since phase 11 (row
+   168). The stars, hearts and link chains on the board keep their small drawing, with a bigger tappable ring around it.
+   A computer keeps the old sizes. This stays above the upright iPad block, which has to come last. */
+@media (pointer:coarse){
+  .statbtn{min-height:36px}
+  .turnstar::after,.linkchain::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%}
+  .zbtn{width:38px;height:38px}
+  .x{width:38px;height:38px}
+  .bartab{min-height:38px}
+  #bar .barbody .act,.act{min-height:38px}
+  .barhead .golink{min-height:38px}
+  .tbig,.tsbar{min-height:36px}
+  .verpick{min-height:38px}
+}
+/* Sketch & Edit's columns on a touch screen wider than a phone. The phone keeps its tight tool strip until its own phase
+   (row 158). The right column grows a little so a layer's name still fits beside three 36 point buttons. */
+@media (pointer:coarse) and (min-width:700px){
+  .edghead{min-height:36px}
+  button.edboxhead{min-height:36px}
+  .lbtn,.edlaylist .lbtn{width:36px;height:36px}
+  .edlaylist li{gap:2px;padding-left:7px}
+  .edright{width:256px}
+  .swatch,#ed .swatch{width:36px;height:36px}
+  .edside .edopts .swatches{grid-template-columns:repeat(4,36px);gap:8px}
+}
 /* The iPad held upright: slimmer columns in Sketch & Edit, with the tools one to a row, so the page gets more room. */
 /* Rearrange's steps stand in the left column in place of the tools. */
 .edrrbtn.on{background:var(--yellow)}
@@ -1339,6 +1379,7 @@ function normFixed(f) {
     if (wk) { o.wk = wk; if (wk === src.wk ? src.wmay : src.may) o.wmay = true; }
     const vers = (Array.isArray(src.vers) ? src.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, 1)));
     if (vers.length) o.vers = vers;
+    if (vers.length && Number.isInteger(src.vk) && src.vk >= 0 && src.vk <= vers.length) o.vk = src.vk;
     if (vers.length || verName(src.vn)) o.vn = verName(src.vn) || 'Version 1';
     if (tts) o.tts = tts;
     if (fixedKeep(o)) out[k] = o;
@@ -1432,6 +1473,7 @@ function normItems(list) {
     else if (x.big && span !== 2) it.want = 'l';
     const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
     if (vers.length) it.vers = vers;
+    if (vers.length && Number.isInteger(x.vk) && x.vk >= 0 && x.vk <= vers.length) it.vk = x.vk;
     if (vers.length || verName(x.vn)) it.vn = verName(x.vn) || 'Version 1';
     const tts = normTTS(x.tts);
     if (tts) it.tts = tts;
@@ -1581,7 +1623,7 @@ function trackerOrder(items) {
     if (it.st) { a.st = it.st; if (it.may) a.may = true; }
     if (it.wk) { a.wk = it.wk; if (it.wmay) a.wmay = true; }
     if (it.want && it.span !== 2) a.want = it.want;
-    if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; }
+    if (it.vers && it.span !== 2) { a.vers = JSON.parse(JSON.stringify(it.vers)); a.vn = it.vn; a.vk = verK(it); }
     // A single page also keeps what it last sent to the tracker, so a layout in the tracker's order doesn't flag it again.
     if (it.tts && it.span !== 2) a.tts = JSON.parse(JSON.stringify(it.tts));
     // A page made into a spread with itself on the right keeps its picture and drawing on the right half.
@@ -1657,7 +1699,7 @@ function layAction(v) {
 }
 function layPick() {
   const names = layNames(), n = names.length;
-  return `<button class="laypick" data-a="pick-open" data-v="lay" aria-haspopup="dialog" title="${esc(`Layouts of this board. Showing ${names[0]}${n > 1 ? `, one of ${n} layouts` : ''}. A layout is one order of the pages. Open this to switch layouts, make a new one, rename or delete one, or compare two side by side.`)}">${ICON.board}<span class="pkname">${esc(names[0])}</span>${n > 1 ? `<i class="pkn">${n}</i>` : ''}${ICON.caret}</button>`;
+  return `<button class="laypick" data-a="pick-open" data-v="lay" aria-haspopup="dialog" title="${esc(`Layouts of this board. Showing ${names[0]}${n > 1 ? `, one of ${n} layouts` : ''}. A layout is one order of the pages. Open this to count the sheets, switch layouts, make a new one, rename or delete one, or compare two side by side.`)}">${ICON.board}<span class="pkname">${esc(names[0])}</span>${n > 1 ? `<i class="pkn">${n}</i>` : ''}${ICON.caret}</button>`;
 }
 
 /* ================= the picker for layouts and versions ================= */
@@ -1667,7 +1709,7 @@ function openPick(kind, fromEd) {
   const it = kind === 'ver' ? (fromEd ? edItem() : selArt(true)) : null;
   if (kind === 'ver' && !it) return;
   ui.addMenu = false;
-  ui.pick = { kind, ed: !!fromEd, id: it ? it.id : null, cmp: null, tap: null };
+  ui.pick = { kind, ed: !!fromEd, id: it ? it.id : null, cmp: null };
   openOver('pick');
   renderPick();
 }
@@ -1683,7 +1725,7 @@ function pickEntries() {
   const p = ui.pick;
   if (p.kind === 'lay') return [{ id: 'cur', name: B.ln || 'Layout 1', items: B.items, cur: true }].concat(B.lays.map(l => ({ id: l.id, name: l.name, items: l.items })));
   const it = pickItem();
-  return [{ id: 'cur', name: it.vn || 'Version 1', art: it, cur: true }].concat((it.vers || []).map(v => ({ id: v.id, name: v.name, art: v })));
+  return verList(it);
 }
 // A version's picture and drawing on a page-shaped tile.
 function verTemp(it, a) { const o = { id: it.id, span: it.span, ref: it.ref, ref2: it.ref2 }; ART_KEYS.forEach(k => { if (a[k] !== undefined) o[k] = a[k]; }); return o; }
@@ -1727,15 +1769,16 @@ function renderPick() {
   if (!el || ui.over !== 'pick' || !p || !B) return;
   const lay = p.kind === 'lay', it = lay ? null : pickItem();
   if (!lay && !it) { closePick(); return; }
-  const es = pickEntries(), many = es.length > 1, top = el.scrollTop;
+  const es = pickEntries(), many = es.length > 1, top = el.scrollTop, now = es.find(x => x.cur) || es[0];
   if (p.cmp && (!many || p.cmp.some(id => !es.some(x => x.id === id)))) p.cmp = null;
   const word = lay ? 'layout' : 'version';
   const e0 = !lay ? layout().slots.find(x => x.t === 'story' && x.it.id === it.id) : null, pageName = e0 ? itemLabel(e0).toLowerCase() : !lay && String(it.id).startsWith('f:') ? fixedLabel(it.id.slice(2)).toLowerCase() : 'this page';
   const title = lay ? 'Layouts of this board' : `Versions of ${pageName}`;
-  const intro = lay ? `A layout is one order of the pages, with its own pictures, drawings, marks, stars and links. Make a new one to try a different order without losing this one. Tap a layout to pick it, and tap it again to show it on the board. Compare shows two layouts side by side, and points out the pages that sit somewhere else.`
-    : `A version is another try at this page's picture and drawing. Make a new one to try something different without losing what's there. Tap a version to pick it, and tap it again to show it. Compare shows two versions side by side.`;
-  const showBtn = x => (x.cur ? `<span class="pnow" title="This ${word} is the one showing ${lay ? 'on the board' : 'on the page'} now">Showing now</span>` : `<button class="btn blue small" data-a="pick-show" data-v="${esc(x.id)}" title="${esc(`Show ${x.name} ${lay ? 'on the board' : 'on this page'}. ${es[0].name} stays saved, and you can switch back any time.`)}">Show this one</button>`);
-  const acts = x => `${showBtn(x)}<button class="btn ghost small" data-a="pick-rename" data-v="${esc(x.id)}" title="${esc(`Give ${x.name} a new name`)}">Rename</button>${many ? `<button class="btn ghost small" data-a="pick-del" data-v="${esc(x.id)}" title="${esc(`Delete ${x.name}${lay ? ' with its page order, pictures, drawings, marks, stars and links' : ' with its picture and drawing'}. It asks first.`)}">Delete</button>` : ''}`;
+  const intro = lay ? 'A layout is one order of the pages, with its own pictures, drawings, marks, stars and links. Tap one to show it on the board.'
+    : `A version is another try at this page's picture and drawing. Tap one to show it ${p.ed ? 'in Sketch & Edit' : 'on the page'}.`;
+  const showBtn = x => (x.cur ? `<span class="pnow" title="This ${word} is the one showing ${lay ? 'on the board' : 'on the page'} now">Showing now</span>` : `<button class="btn blue small" data-a="pick-show" data-v="${esc(x.id)}" title="${esc(`Show ${x.name} ${lay ? 'on the board' : 'on this page'}. ${now.name} stays saved, and you can switch back any time.`)}">Show this one</button>`);
+  // In the list, a tap on a card shows it, so only the one showing needs a word (rows 142 and Going ahead 8).
+  const acts = x => `${x.cur ? showBtn(x) : ''}<button class="btn ghost small" data-a="pick-rename" data-v="${esc(x.id)}" title="${esc(`Give ${x.name} a new name`)}">Rename</button>${many ? `<button class="btn ghost small" data-a="pick-del" data-v="${esc(x.id)}" title="${esc(`Delete ${x.name}${lay ? ' with its page order, pictures, drawings, marks, stars and links' : ' with its picture and drawing'}. It asks first.`)}">Delete</button>` : ''}`;
   const head = `<div class="overhead"><b>${esc(title)}</b><button class="x" data-a="pick-close" aria-label="Close" title="Close this panel and go back to ${p.ed ? 'Sketch &amp; Edit' : 'the board'}">${ICON.close}</button></div>`;
   if (p.cmp) {
     const ent = p.cmp.map(id => es.find(x => x.id === id));
@@ -1752,15 +1795,16 @@ function renderPick() {
       <div class="cmpgrid${lay ? ' lay' : ''}"${lay ? ` style="--cz:${cmpSize}"` : ''}>${pane(ent[0], 0)}${pane(ent[1], 1)}</div></div>`;
   } else {
     const max = lay ? 12 : 12, full = es.length >= max;
-    const newBtns = lay ? `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : `Make a new layout that starts as a copy of ${es[0].name}, then change it however you like. ${es[0].name} stays as it is.`)}">${ICON.copy}New layout, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="fresh" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : "Make a new layout with the pages in the tracker's order. Each page keeps its picture, drawing, mark and versions. Links and stars start fresh.")}">${ICON.plus}New layout in the tracker's order</button>`
-      : `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version that starts as a copy of ${es[0].name}, so you can change it and still keep ${es[0].name}`)}">${ICON.copy}New version, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="blank" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version with no picture and no drawing, to start this page again. ${es[0].name} stays saved.`)}">${ICON.plus}New version, blank</button>`;
-    const cmp = `<button class="btn small" data-a="pick-cmp" ${many ? '' : 'disabled'} title="${esc(many ? `Put two ${word}s side by side to compare them` : `Compare needs two ${word}s. Make a new one first.`)}">${ICON.spread}Compare two side by side</button>`;
+    const newBtns = lay ? `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : `Make a new layout that starts as a copy of ${now.name}, then change it however you like. ${now.name} stays as it is.`)}">${ICON.copy}New layout, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="fresh" ${full ? 'disabled' : ''} title="${esc(full ? 'A board can keep up to 12 layouts. Delete one to make room.' : "Make a new layout with the pages in the tracker's order. Each page keeps its picture, drawing, mark and versions. Links and stars start fresh.")}">${ICON.plus}New layout in the tracker's order</button>`
+      : `<button class="btn small" data-a="pick-new" data-v="new" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version that starts as a copy of ${now.name}, so you can change it and still keep ${now.name}`)}">${ICON.copy}New version, a copy of this one</button><button class="btn small" data-a="pick-new" data-v="blank" ${full ? 'disabled' : ''} title="${esc(full ? 'A page can keep up to 12 versions. Delete one to make room.' : `Make a new version with no picture and no drawing, to start this page again. ${now.name} stays saved.`)}">${ICON.plus}New version, blank</button>`;
+    // Compare shows up once there are two to compare (row 142).
+    const cmp = many ? `<button class="btn small" data-a="pick-cmp" title="${esc(lay ? 'Put two layouts side by side. Pages that sit somewhere else in the other layout get a pink outline.' : 'Put two versions of this page side by side.')}">${ICON.spread}Compare two side by side</button>` : '';
     const back = p.ed ? 'Sketch & Edit' : lay ? 'the board' : 'the page';
     const where = lay ? 'on the board' : p.ed ? 'in Sketch & Edit' : 'on this page';
-    const hint = x => (x.cur ? `This is the ${word} showing now. Tap it again to go back to ${back}.` : `Tap it again to show ${x.name} ${where}.`);
-    const cards = es.map(x => { const on = p.tap === x.id; return `<li class="pcard${lay ? ' lay' : ' ver'}${x.cur ? ' cur' : ''}${on ? ' picked' : ''}" data-a="pick-tap" data-v="${esc(x.id)}" tabindex="0" title="${esc(on ? hint(x) : `Tap to pick ${x.name}. Tap it again to ${x.cur ? `go back to ${back}` : `show it ${where}`}.`)}"><div class="pprev">${lay ? layPrev(x.items, 24) : verPrev(it, x.art, it.span === 2 ? 64 : 88)}</div>
-      <div class="pinfo"><b>${esc(x.name)}</b><small>${lay ? esc(layFacts(x.items)) : (verTemp(it, x.art).pic || (x.art.ed && x.art.ed.length) ? [verTemp(it, x.art).pic ? 'Has a picture' : 'No picture', x.art.ed && x.art.ed.length ? 'a drawing' : 'no drawing'].join(' and ') : 'Blank: no picture and no drawing')}</small>${on ? `<p class="phint">${ICON.next}<span>${esc(hint(x))}</span></p>` : ''}<div class="pacts">${acts(x)}</div></div></li>`; }).join('');
-    el.innerHTML = `${head}<div class="overbody"><p class="fine" style="margin-top:0">${esc(intro)}</p><div class="btnrow">${newBtns}${cmp}</div><ul class="picklist">${cards}</ul></div>`;
+    const cards = es.map(x => `<li class="pcard${lay ? ' lay' : ' ver'}${x.cur ? ' cur' : ''}" data-a="pick-tap" data-v="${esc(x.id)}" tabindex="0" title="${esc(x.cur ? `${x.name} is the ${word} showing now. Tap it to go back to ${back}.` : `Tap to show ${x.name} ${where}. ${now.name} stays saved.`)}"><div class="pprev">${lay ? layPrev(x.items, 24) : verPrev(it, x.art, it.span === 2 ? 64 : 88)}</div>
+      <div class="pinfo"><b>${esc(x.name)}</b><small>${lay ? esc(layFacts(x.items)) : (verTemp(it, x.art).pic || (x.art.ed && x.art.ed.length) ? [verTemp(it, x.art).pic ? 'Has a picture' : 'No picture', x.art.ed && x.art.ed.length ? 'a drawing' : 'no drawing'].join(' and ') : 'Blank: no picture and no drawing')}</small><div class="pacts">${acts(x)}</div></div></li>`).join('');
+    // Count the sheets sits at the very top of Layouts of this board (row 147), since it's about the whole issue's order.
+    el.innerHTML = `${head}<div class="overbody">${lay ? pcalcHTML('top') : ''}<p class="fine" style="margin-top:0">${esc(intro)}</p><div class="btnrow">${newBtns}${cmp}</div><ul class="picklist">${cards}</ul></div>`;
   }
   el.scrollTop = top;
 }
@@ -3016,8 +3060,8 @@ function tile(e, big) {
     const c = e.t === 'extra' || open ? col.story : e.part === 'insert' ? col.insert : col.cover;
     const ms = f ? marksOf(f) : [], ring = ms[0] || null, mk = ring ? ring.mk : null, may = !!(ring && ring.may);
     const sign = ms.map(x => `<span class="mksign${x.may ? ' maybe' : ''}" style="--mk:${x.mk.color}" title="${esc(`Marked ${x.name}: ${markDesc(x.m, x.may)}`)}">${MARK_SIGN[x.mk.sign]}</span>`).join('');
-    const vers = f && f.vers && f.vers.length ? `<span class="verpill" title="${esc(`Showing ${f.vn || 'Version 1'} of ${f.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(f))}</span>` : '';
-    const has = [f && f.pic ? 'has a picture' : '', f && f.ed && f.ed.length ? 'has a drawing' : '', mk ? `marked ${andJoin(ms.map(x => x.name))}` : '', vers ? `showing ${f.vn || 'version 1'} of ${f.vers.length + 1}` : ''].filter(Boolean).join(', ');
+    const vers = f && f.vers && f.vers.length ? `<span class="verpill" title="${esc(`Showing ${verOf(f)}. Switch versions in the Art tab.`)}">${esc(verShort(f))}</span>` : '';
+    const has = [f && f.pic ? 'has a picture' : '', f && f.ed && f.ed.length ? 'has a drawing' : '', mk ? `marked ${andJoin(ms.map(x => x.name))}` : '', vers ? `showing ${verOf(f)}` : ''].filter(Boolean).join(', ');
     const about = open ? `The opening page sits in front of page 1, so the story opens on ${sideWord(B.opens)}. It isn't in the tracker yet. To make it real, add an extras page before the story there. Change which side the story opens on in Settings.` : e.t === 'extra' ? `${e.lab}: an extras page from the tracker.` : `${e.lab}: ${e.part === 'insert' ? 'one of the insert pages' : 'part of the cover'}.`;
     return `<button class="tile fixed${open ? ' opening' : ''}${art ? ' hasart' : ''}${on ? ' sel' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}" style="--c:${c}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel-fixed" data-k="${esc(key)}" aria-pressed="${!!on}" aria-label="${esc(`${e.lab}${has ? ', ' + has : ''}`)}" title="${esc(`${about}${has ? ` It ${has.replace(/, ([^,]*)$/, ' and $1')}.` : ''} Tap to pick it and see what you can do with it in the bar at the bottom. Each layout keeps its own art here.`)}">${art}${sign ? `<span class="rcol">${sign}</span>` : ''}${vers}<span class="lab">${esc(e.lab)}</span></button>`;
   }
@@ -3036,7 +3080,7 @@ function tile(e, big) {
   const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, wrong ? `wants ${sideWord(want)}` : ''].filter(Boolean).join(', ');
   const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), ms = marksOf(it), ring = ms[0] || null, mk = ring ? ring.mk : null, may = !!(ring && ring.may), perfect = it.st === 'keep' && !it.may;
   const mkName = andJoin(ms.map(x => x.name));
-  const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(`Showing ${it.vn || 'Version 1'} of ${it.vers.length + 1} versions. Switch versions in the Art tab.`)}">${esc(verShort(it))}</span>` : '';
+  const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(`Showing ${verOf(it)}. Switch versions in the Art tab.`)}">${esc(verShort(it))}</span>` : '';
   const wn = linked.map(x => x.i + 1).join(' & ');
   const was = linked.length && movedNow.has(it.id) ? `<span class="was" title="${esc(`This page moved out of the tracker's order. It still carries tracker page ${wn}'s stages, notes and touch-ups.`)}">${ICON.link}<b>was ${wn}</b></span>` : '';
   const lb = linksNow.brokenBy.get(it.id), broke = lb ? `<span class="linkbroke" title="${esc(lb)}">${ICON.chainbroke}</span>` : '';
@@ -3049,15 +3093,21 @@ function tile(e, big) {
   const pctg = linked.length && !big ? `<span class="pctg" data-go="${esc(trackerPageHref(linked[0]))}" title="${esc(`${fmtPct(frac)} done in the tracker. ${on ? `Tap this to open tracker page ${linked[0].i + 1} there.` : 'Pick the page first, then tap this to open it in the tracker.'}`)}">${fmtPct(frac)}${ICON.go}</span>` : '';
   const bottom = big ? `${linked.length ? dots : ''}${linked.length ? `<span class="pct">${fmtPct(frac)}</span><span class="pbar" data-go="${esc(trackerPageHref(linked[0]))}" data-pct="${fmtPct(frac)}" title="${esc(`${fmtPct(frac)} done in the tracker. Click the bar to open tracker page ${linked[0].i + 1} there.`)}"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}`
     : (linked.length && dots) || pctg ? `<span class="bcol">${linked.length ? dots : ''}${pctg}</span>` : '';
-  const extra = [it.pic ? 'has a picture' : '', mk ? `marked ${mkName}` : '', vers ? `showing ${it.vn || 'version 1'} of ${it.vers.length + 1}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
+  const extra = [it.pic ? 'has a picture' : '', mk ? `marked ${mkName}` : '', vers ? `showing ${verOf(it)}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
   const tip = `${said}${extra ? ', ' + extra : ''}. ${big ? '' : 'Tap to pick it and see what you can do with it in the bar at the bottom. Drag it to move it.'}`;
   return `<button title="${esc(tip.trim())}" class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}${perfect ? ' perfect' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
     ${art}${was}${broke}${sign || burst || sideTag ? `<span class="rcol">${sign}${burst}${sideTag}</span>` : ''}${vers}
     <span class="num">${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
     ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${bottom}</button>`;
 }
-// A short label for which version a page shows, like v2.
-function verShort(it) { const all = [it.vn || 'Version 1'].concat((it.vers || []).map(v => v.name)); const m = /(\d+)\s*$/.exec(it.vn || ''); return m ? 'v' + m[1] : `v${all.indexOf(it.vn || 'Version 1') + 1}`; }
+// A page's versions in the order they were made. The one showing sits at it.vk among them, and the rest wait in it.vers
+// in the same order, so the list and the v2 tag stay put when you switch. A page saved before it.vk existed counts the
+// version showing as the first, unless another one is called Version 1.
+const verK = it => { const n = (it.vers || []).length, k = it.vk; if (Number.isInteger(k) && k >= 0 && k <= n) return k; return it.vn && it.vn !== 'Version 1' && (it.vers || []).some(v => v.name === 'Version 1') ? n : 0; };
+function verList(it) { const vs = (it.vers || []).map(v => ({ id: v.id, name: v.name, art: v })), k = verK(it); return vs.slice(0, k).concat([{ id: 'cur', name: it.vn || 'Version 1', art: it, cur: true }], vs.slice(k)); }
+// A short label for which version a page shows: v2 for the second one made.
+function verShort(it) { return 'v' + (verK(it) + 1); }
+const verOf = it => `${it.vn || 'Version 1'}, version ${verK(it) + 1} of ${(it.vers || []).length + 1}`;
 const MARK_SIGN = {
   lock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#fff" ${sw(3)}/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" ${sw(3)}/>`),
   fix: svg(`<path d="M24 9 41 38H7Z" fill="#fff" ${sw(3)}/><path d="M24 20v8M24 33v.5" ${sw(3.4)}/>`),
@@ -3080,8 +3130,8 @@ function header() {
   const tools = B ? `<div class="tools">${pick}${layPick()}
       <button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo: takes back the last change you made to ${esc(B.ln || 'the board')} (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
-      <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button>${pcalcHTML()}</div>` : ''}</span>
-      <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="Flip through the issue one spread at a time, the way a reader turns the pages">${ICON.book}<span>Flip through</span></button>
+      <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in pictures of your pages">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Pictures</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
+      <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="${esc(`Flip through the issue one spread at a time, the way a reader turns the pages. It starts at ${sel && sel.kind === 'item' ? 'the page you picked' : B.showCover ? 'the front cover' : 'page 1, since the covers are hidden'}.`)}">${ICON.book}<span>Flip through</span></button>
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${B.pend && B.pend.lid === B.lid && !B.pend.done ? "Your last send isn't in the tracker. It didn't get there, or you undid it there. Send again to put it in." : 'Send this layout to the tracker: its page order, update flags for what to redo in Clip Studio, and screenshots. You see everything it changes first.'}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(`${sendN} ${plural(sendN, 'page has', 'pages have')} changes the tracker doesn't have yet`)}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print the layout four ways: a contact sheet of the whole layout, pacing cards to cut out and shuffle, wall pages with one page on each sheet, or a dummy to fold and staple into the issue. You pick what shows on them, and it makes a PDF named with the date, the comic, the issue and what it is.">${ICON.print}<span>Print</span></button>
     </div>` : '';
@@ -3096,6 +3146,9 @@ function header() {
 const PIC_BRANCH = 'tracker-pictures', SEND_KEY = 'thumbthumb-send';
 const fp = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + str.length.toString(36); };
 const artFp = a => fp(JSON.stringify([a.span || 1, a.pic || '', a.pic2 || '', a.crop || null, a.crop2 || null, a.ed || []]));
+// What a screenshot shows: with Send's Drawings switch off (row 170), only the picture counts, so a page with no drawing
+// gets the same fingerprint either way and doesn't go up again.
+const shotFp = (a, drw) => artFp(drw ? a : Object.assign({}, a, { ed: [] }));
 // The drawing on one page of a spread: the marks that reach onto its left page (0) or right page (1).
 function edOn(a, half) {
   const list = a.ed || [];
@@ -3129,7 +3182,7 @@ function fixedTarget(key, openId) {
 }
 // Everything a send would change, worked out from the layout on the board and the tracker's copy in this browser. Each
 // page in the order knows its place in the book (pos), so lists come out in reading order.
-function sendPlan() {
+function sendPlan(drw) {
   const L = layout(), at = new Map(pages.map((x, i) => [x.id, i])), used = new Set(), order = [];
   for (const e of L.slots) {
     if (e.t === 'ghost') { order.push({ id: null, ghost: true, at: e.at, pos: e.pos }); continue; }
@@ -3148,14 +3201,14 @@ function sendPlan() {
   const art = order.filter(o => { if (!o.it) return false; const k = edFp(o.it, o.half), was = fresh && o.it.tts && (o.half === 1 ? o.it.tts.ed2 : o.it.tts.ed); return !!k && k !== was; });
   // A screenshot counts as sent while the tracker still shows the very file ThumbThumb put there.
   const onTracker = (pg, sha) => !!(pg && pg.pic && sha && pg.pic.sha === sha);
-  const shotOk = (a, entries) => artFp(a) === (a.tts && a.tts.shot) && entries.every(o => o.id && onTracker(byId.get(o.id).p, o.half === 1 ? a.tts.s2 : a.tts.s1));
+  const shotOk = (a, entries) => shotFp(a, drw) === (a.tts && a.tts.shot) && entries.every(o => o.id && onTracker(byId.get(o.id).p, o.half === 1 ? a.tts.s2 : a.tts.s1));
   const open = L.slots.some(e => e.t === 'wrap' && e.part === 'open');
   const shots = [], seenIt = new Set();
   order.forEach(o => {
     if (!o.it || seenIt.has(o.it)) return;
     seenIt.add(o.it);
-    if (!hasArt(o.it)) return;
-    const mine = order.filter(x => x.it === o.it && halfHasArt(o.it, x.half));
+    if (!(drw ? hasArt(o.it) : o.it.pic || (o.it.span === 2 && o.it.pic2))) return;
+    const mine = order.filter(x => x.it === o.it && (drw ? halfHasArt(o.it, x.half) : halfHasArt(Object.assign({}, o.it, { ed: [] }), x.half)));
     if (mine.length && !shotOk(o.it, mine)) shots.push({ it: o.it, entries: mine });
   });
   // Covers, inserts, extras pages and the opening page with something drawn on them, where the tracker has that page.
@@ -3165,7 +3218,7 @@ function sendPlan() {
     const key = (e.t === 'wrap' ? 'w:' : 'x:') + e.id, f = (B.fixed || {})[key];
     if (!hasArt(f) || (key !== 'w:open' && !fixedTarget(key, 'x'))) return;
     const at = fixedTarget(key, 'x'), cur = at.startsWith('ex:') ? (I.ex || {})[at.slice(3)] : (I.xp || []).find(x => x && 'xp:' + x.id === at);
-    const shot = key === 'w:open' || artFp(f) !== (f.tts && f.tts.shot) || !onTracker(cur, f.tts && f.tts.s1), drew = !!edFp(f) && edFp(f) !== (fresh && f.tts && f.tts.ed);
+    const shot = (drw || !!f.pic) && (key === 'w:open' || shotFp(f, drw) !== (f.tts && f.tts.shot) || !onTracker(cur, f.tts && f.tts.s1)), drew = !!edFp(f) && edFp(f) !== (fresh && f.tts && f.tts.ed);
     if (shot || drew) fixed.push({ key, f, shot, drew, label: fixedLabel(key), pos: e.pos });
   });
   return { L, order, moves, adds, off, offNew, art, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
@@ -3194,7 +3247,9 @@ function sendShots(pl, on) {
 // The panel: what each part does, with a yes or no for each, and Keep or Remove for pages off the board.
 function openSend() {
   if (!B || !I) return;
-  ui.send = { parts: { order: true, flags: true, pics: !!lsGet(TOKEN_KEY), keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
+  // Drawings starts off, so screenshots go up without your rough marks unless you ask for them (row 170). This device
+  // remembers your last choice, so a page sent with its drawing doesn't ask to go up again without it next time.
+  ui.send = { parts: { order: true, flags: true, pics: !!lsGet(TOKEN_KEY), drw: lsGet('thumbthumb-send-drw') === '1', keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
   openOver('send');
   renderSend();
 }
@@ -3206,7 +3261,7 @@ function renderSend() {
   const head = `<div class="overhead"><b>Send to the tracker</b><button class="x" data-a="send-close" aria-label="Close" ${S.busy ? 'disabled' : ''} title="Close this panel without sending anything">${ICON.close}</button></div>`;
   if (S.busy) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><span class="spin" aria-hidden="true"></span><b>${esc(S.busy)}</b><p class="fine">Keep this page open. The tracker opens by itself when everything is ready.</p></div></div>`; return; }
   if (S.done) { el.innerHTML = `${head}<div class="overbody sendbody"><div class="sendbusy" role="status"><b>Sent through GitHub</b><p class="fine">Open the tracker app now. It saves a checkpoint, takes in ${esc(lay)} and shows what changed, the same as always. Undo there takes the whole send back.</p><div class="sendgo"><button class="btn blue" data-a="send-close" title="Close this panel and go back to the board">Done</button></div></div></div>`; return; }
-  const pl = sendPlan(), on = S.parts, token = !!lsGet(TOKEN_KEY);
+  const on = S.parts, pl = sendPlan(on.drw), token = !!lsGet(TOKEN_KEY);
   const list = (key, rows) => { const all = S.more[key], shown = all ? rows : rows.slice(0, 6); return `<ul class="sendlist">${shown.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${rows.length > 6 ? `<button class="linkbtn" data-a="send-more" data-v="${key}" title="${all ? 'Show only the first six' : 'Show every line of this list'}">${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`; };
   const toggle = (key, title, sub, can) => tg('send-part', on[key] && can !== false, title, sub).replace('data-a="send-part"', `data-a="send-part" data-v="${key}"${can === false ? ' disabled' : ''}`);
   const sec = (key, title, sub, body, can) => `<section class="sendsec${on[key] && can !== false ? '' : ' off'}">${toggle(key, title, sub, can)}${on[key] && can !== false && body ? `<div class="sendin">${body}</div>` : ''}</section>`;
@@ -3218,13 +3273,15 @@ function renderSend() {
   const flagRows = sendFlags(pl, S), flagN = flagRows.length;
   const shotRows = sendShots(pl, on);
   const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
-  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length ? `Puts ${shotRows.length} ${plural(shotRows.length, 'screenshot')} in the tracker, of the pages as ThumbThumb shows them with your drawings. ${shotRows.length === 1 ? 'It replaces the tracker\'s old screenshot of that page' : 'They replace the tracker\'s old screenshots of those pages'}, and ${shotRows.length === 1 ? 'it shows' : 'they show'} on your public progress page.` : 'Every screenshot in the tracker already matches.';
+  // The word public comes first, since these go on a page anyone can see (row 170).
+  const shotSub = !token ? "This device isn't connected to GitHub, so screenshots can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length ? (shotRows.length === 1 ? "Public: this screenshot shows on your progress page for anyone to see. It takes the place of the tracker's old screenshot of that page." : `Public: these ${shotRows.length} screenshots show on your progress page for anyone to see. They take the place of the tracker's old screenshots of those pages.`) : 'Every screenshot in the tracker already matches.';
+  const drwTg = toggle('drw', 'Drawings', on.drw ? 'What you drew in Sketch & Edit goes on the screenshots, on top of the pictures.' : 'Off sends just the pictures, without what you drew in Sketch & Edit.');
   el.innerHTML = `${head}<div class="overbody sendbody">
     <p class="fine" style="margin-top:0">${isHomeApp() ? `Sends ${esc(lay)} to Issue ${I.n} in the tracker through GitHub. The tracker takes it in the next time you open it, saves a checkpoint first, and Undo there takes the whole send back.` : `Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo there takes the whole send back.`}</p>
     ${sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
     ${offSec}
     ${sec('flags', 'Update flags', flagN ? `Flags ${flagN} ${plural(flagN, 'page')} in the tracker, so you know what to redo in Clip Studio. You mark each one done there.` : 'No page needs a flag right now.', flagRows.length ? list('flags', flagRows) : '')}
-    ${sec('pics', 'Screenshots', shotSub, shotRows.length ? list('pics', shotRows) + toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : '', token)}
+    ${sec('pics', 'Screenshots', shotSub, (shotRows.length ? list('pics', shotRows) : '') + drwTg + (shotRows.length ? toggle('keepOld', 'Keep the old screenshots here', 'Each replaced screenshot of a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : ''), token)}
     ${pl.open ? sec('open', 'Opening page', `Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on ${sideWord(B.opens)} there too.`, '') : ''}
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
     <div class="sendgo"><button class="btn ghost" data-a="send-close" title="Close this panel without sending anything">Cancel</button><button class="btn blue" data-a="send-go" ${sum ? '' : 'disabled'} title="${sum ? `Send ${esc(lay)} to the tracker now. ThumbThumb uploads the screenshots, then opens the tracker, which saves a checkpoint and takes the rest in.` : 'Nothing to send: the tracker already matches this layout.'}">${ICON.send}Send to the tracker</button></div>
@@ -3262,14 +3319,14 @@ async function ghPicPut(path, b64, message) {
 const trackerPicUrl = path => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${PIC_BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`;
 // A page as a tracker screenshot: the trimmed page with its drawing, 1,400 px tall, as a JPEG of a few hundred KB. A
 // spread gives one for each of its pages.
-async function pageShots(a) {
+async function pageShots(a, drw) {
   const W = a.span === 2 ? PAGE_W * 2 : PAGE_W, k = 1400 / PAGE_H;
   const c = document.createElement('canvas');
   c.width = Math.round(W * k); c.height = 1400;
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   g.scale(k, k);
-  await drawPageInto(g, a, 'all');
+  await drawPageInto(g, a, drw ? 'all' : true);
   const half = x0 => { const h = document.createElement('canvas'); h.width = Math.round(PAGE_W * k); h.height = 1400; h.getContext('2d').drawImage(c, Math.round(x0 * k), 0, h.width, 1400, 0, 0, h.width, 1400); return h; };
   const out = (a.span === 2 ? [half(0), half(PAGE_W)] : [c]).map(cv => { let d = cv.toDataURL('image/jpeg', 0.8); if (d.length > 600000) d = cv.toDataURL('image/jpeg', 0.66); const o = { data: d, w: cv.width, h: cv.height }; if (cv !== c) cv.width = cv.height = 0; return o; });
   c.width = c.height = 0;
@@ -3292,12 +3349,13 @@ async function keepOldShots(it, olds, day) {
   if (!v.pic && !v.pic2) return 0;
   const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
   for (let n = 2; names.includes(v.name); n++) v.name = `Tracker screenshot ${n}, ${day}`;
+  it.vk = verK(it);
   it.vers = (it.vers || []).concat(v);
   if (!it.vn) it.vn = 'Version 1';
   return 1;
 }
 const sendSay = e => (e && e.status === 'nokey' ? "This copy of ThumbThumb has no GitHub key, so it can't reach the tracker. Paste your key in Settings, under Syncing your devices." : e && e.status === 0 ? "Couldn't reach GitHub. Try again once you're online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key save the screenshots. Check the key in the tracker's Settings, or turn Screenshots off and send the rest." : e && e.status === 'store' ? "This browser couldn't hold the send for the tracker. Try again, or turn Screenshots off." : "Something went wrong getting the send ready. Nothing changed in the tracker. Try again.");
-/* ---- the sheet calculator under Add ---- */
+/* ---- the sheet calculator, at the top of Layouts of this board ---- */
 // The tracker's own math, so the two always agree: an 11 by 17 sheet folds into 4 pages, and the story and its extras
 // share the story paper.
 const sheetMath = n => { const sheets = Math.ceil(n / 4); return { sheets, fit: sheets * 4, add: sheets * 4 - n }; };
@@ -3310,11 +3368,11 @@ function pcalcSay(v) {
   if (m.add) return `${n} story ${plural(n, 'page')} ${n === 1 ? 'takes' : 'take'} ${m.sheets} ${plural(m.sheets, 'sheet')}, which leaves room for ${m.add} extras ${plural(m.add, 'page')}.`;
   return `${n} story pages fill ${m.sheets} ${plural(m.sheets, 'sheet')} exactly, so there's no room for extras. One more story page would start a ${ordinal(m.sheets + 1)} sheet, with room for 3 extras.`;
 }
-function pcalcHTML() {
+function pcalcHTML(where) {
   if (!I) return '';
   const S = +I.pages || 0, E = (I.xp || []).length, m = sheetMath(S + E);
   const now = S ? `In the tracker, Issue ${I.n} has ${S} story ${plural(S, 'page')}${E ? ` and ${E} extras ${plural(E, 'page')}` : ''}, on ${m.sheets} ${plural(m.sheets, 'sheet')}${m.add ? `, with ${m.add} ${plural(m.add, 'page')} that would print blank` : ''}.` : '';
-  return `<div class="pcalc" role="group" aria-label="Count the sheets"><label for="pcalc-in"><b>Count the sheets</b><small>Story pages</small></label><input id="pcalc-in" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="400" data-f="pcalc" value="${S || ''}" placeholder="0" title="Type a number of story pages to see how many 11 by 17 sheets they take and how many extras pages fit on the last sheet. It's the same math as the tracker's Print tab, and it doesn't change anything.">
+  return `<div class="pcalc${where ? ' ' + where : ''}" role="group" aria-label="Count the sheets"><label for="pcalc-in"><b>Count the sheets</b><small>Story pages</small></label><input id="pcalc-in" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="400" data-f="pcalc" value="${S || ''}" placeholder="0" title="Type a number of story pages to see how many 11 by 17 sheets they take and how many extras pages fit on the last sheet. It's the same math as the tracker's Print tab, and it doesn't change anything.">
     <p class="fine pcsay" aria-live="polite">${esc(pcalcSay(S))}</p>${now ? `<p class="fine">${esc(now)}</p>` : ''}</div>`;
 }
 // On a phone the Add menu spans the screen under the Add button, so none of it runs off the edge.
@@ -3444,7 +3502,8 @@ async function notesCheck() {
 function noteSay(id) {
   const pend = notePending(id), key = noteKey();
   if (isHomeApp() && !key) return "This copy of ThumbThumb has no GitHub key, so its notes can't reach the tracker. Paste your key in Settings, under Syncing your devices.";
-  if (!pend) return 'Same as in the tracker. What you write here goes there too.';
+  // The box itself says notes go to the tracker, so with nothing waiting this line stays empty (Going ahead 4).
+  if (!pend) return '';
   if ((pend.took && pend.took === pend.at) || (pend.gone && pend.sent === pend.at)) return 'The tracker took it in.';
   const x = byId.get(id), cur = x ? String(x.p.note || '') : '', t = String(pend.text || '');
   const both = [String(pend.was || '')].concat(pend.prior || []).includes(cur) || !cur.trim() || t.includes(cur) || cur.includes(t) ? '' : " The tracker's note changed since you started this one, so the tracker will keep both.";
@@ -3483,7 +3542,7 @@ async function doSend() {
   const lay = B.ln || 'Layout 1', sendId = 's' + uid() + uid(), day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   S.err = ''; S.busy = 'Getting the pages ready…'; renderSend();
   try {
-    const pl = sendPlan();
+    const pl = sendPlan(on.drw);
     pl.order.forEach(o => { if (!o.id) o.newId = 'g' + uid() + uid(); });
     const tid = o => o.id || (on.order ? o.newId : '');
     const openId = on.open && pl.open ? 'x' + uid() + uid() : '';
@@ -3495,7 +3554,7 @@ async function doSend() {
       const total = jobs.reduce((n, j) => n + j.targets.length, 0);
       let k = 0;
       for (const j of jobs) {
-        const imgs = await pageShots(j.src);
+        const imgs = await pageShots(j.src, on.drw);
         for (const t of j.targets) {
           S.busy = `Uploading screenshot ${++k} of ${total}…`; renderSend();
           const img = imgs[t.half === 1 ? 1 : 0], path = `pictures/${P.id}/issue-${I.n}/${t.slug}-thumbthumb-${uid()}.jpg`;
@@ -3504,8 +3563,8 @@ async function doSend() {
           if (j.it) pend.tts[j.it.id] = Object.assign(pend.tts[j.it.id] || {}, { [t.half === 1 ? 's2' : 's1']: String(sha).slice(0, 40) });
           if (j.fkey) pend.ftts[j.fkey] = Object.assign(pend.ftts[j.fkey] || {}, { s1: String(sha).slice(0, 40) });
         }
-        if (j.it) pend.tts[j.it.id] = Object.assign(pend.tts[j.it.id] || {}, { shot: artFp(j.it) });
-        if (j.fkey) pend.ftts[j.fkey] = Object.assign(pend.ftts[j.fkey] || {}, { shot: artFp(j.src) });
+        if (j.it) pend.tts[j.it.id] = Object.assign(pend.tts[j.it.id] || {}, { shot: shotFp(j.it, on.drw) });
+        if (j.fkey) pend.ftts[j.fkey] = Object.assign(pend.ftts[j.fkey] || {}, { shot: shotFp(j.src, on.drw) });
       }
       // Once every upload worked, the tracker's old screenshots of story pages become versions here. Doing it last
       // means a send that fails, and then gets tried again, doesn't keep them twice.
@@ -3594,8 +3653,10 @@ const deviceName = () => (lsGet(DEV_NAME) || '').trim().slice(0, 40) || autoDevi
 const devSay = d => (!d ? 'another device' : /^(iPad|iPhone|Android device|Mac|Windows computer|computer)$/.test(d) ? 'the ' + d : String(d).slice(0, 60));
 const andJoin = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} ${plural(m, 'minute')} ago` : new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+// opts.key tries a key that isn't saved yet, for Change the key.
 async function syncFetch(path, opts) {
-  const o = opts || {}, h = Object.assign({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + (lsGet(TOKEN_KEY) || '') }, o.headers || {});
+  const o = Object.assign({}, opts || {}), key = o.key, h = Object.assign({ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + (key || lsGet(TOKEN_KEY) || '') }, o.headers || {});
+  delete o.key;
   if (o.body) h['Content-Type'] = 'application/json';
   try { return await fetch(`https://api.github.com/repos/${SYNC_REPO.owner}/${SYNC_REPO.repo}${path ? '/' + path : ''}`, Object.assign({}, o, { headers: h, cache: 'no-store' })); } catch (e) { throw ghFail(0, 'offline'); }
 }
@@ -3803,7 +3864,8 @@ function syncSetHTML() {
     ${syncCheck ? `<p class="fine synccheck">${esc(syncCheck)}</p>` : ''}
     ${histHTML()}
     <label class="devname"><span><b>This device's name</b><small>What sync calls this copy of ThumbThumb when it asks which board to keep, and in the history.</small></span><input data-f="devname" value="${esc(lsGet(DEV_NAME) || '')}" placeholder="${esc(autoDeviceName())}" maxlength="40" autocomplete="off" title="The name sync uses for this copy of ThumbThumb. Leave it empty to use ${esc(autoDeviceName())}."></label>
-    ${key ? `<div class="btnrow"><button class="btn small ghost" data-a="key-off" title="Take the GitHub key off this device, to paste a new one. Sync stops here until you do. In this browser the tracker uses the same key, so it stops too.">Change the key</button></div>` : ''}
+    ${!key ? '' : keyChange.open ? `<form class="keyform keychange" data-form="ghkey2"><label for="ghkey2"><b>Paste the new key</b><small>ThumbThumb checks that it can reach your thumbthumb repo, then uses it in place of the old one. In this browser the tracker uses it too.</small></label><input id="ghkey2" name="key" type="password" placeholder="Paste the new GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(keyChange.v || '')}" ${keyChange.busy ? 'disabled' : ''} title="Your new GitHub key, the one that starts with github_pat_. It stays on this device and never goes anywhere else."><div class="btnrow"><button class="btn small" type="submit" ${keyChange.busy ? 'disabled' : ''} title="Check that the new key can read and save to your thumbthumb repo. If it can, it takes the old key's place.">Check it and use it</button><button class="btn small ghost" type="button" data-a="key-cancel" ${keyChange.busy ? 'disabled' : ''} title="Keep the key this device has now">Cancel</button><button class="btn small ghost" type="button" data-a="key-off" ${keyChange.busy ? 'disabled' : ''} title="Take the GitHub key off this device with no new one. Sync stops here, and in this browser the tracker stops too.">Take the key off</button></div>${keyChange.say ? `<p class="fine keysay" role="status">${esc(keyChange.say)}</p>` : ''}</form>`
+      : `<div class="btnrow"><button class="btn small ghost" data-a="key-change" title="Paste a new GitHub key. ThumbThumb checks it first, and the old key stays in use until the new one works.">Change the key</button></div>`}
     ${KEY_STEPS}</section>`;
 }
 // The board's versions on GitHub, newest first. Each save there is one version.
@@ -3867,20 +3929,39 @@ async function syncHistBack(sha) {
     syncSoon(600);
   } catch (e) { toast(syncSay(e)); }
 }
+// Whether a key can read and save to the thumbthumb repo: '' when it can, or what's wrong. It saves a tiny file there,
+// sync-check.txt, to be sure.
+async function keyWorks(key) {
+  try {
+    const repo = await syncFetch('', { key });
+    if (repo.status === 404) return "That key can't see the thumbthumb repo yet. In GitHub, give the key access to it, with Contents set to Read and write.";
+    if (repo.status === 401 || repo.status === 403) return 'GitHub turned that key down. It may have run out. Make a new one with the steps below.';
+    if (!repo.ok) return "Couldn't check just now. Try again in a minute.";
+    const was = await syncFetch('contents/sync-check.txt', { key }), sha = was.ok ? (await was.json()).sha : null;
+    const put = await syncFetch('contents/sync-check.txt', { key, method: 'PUT', body: JSON.stringify(Object.assign({ message: 'ThumbThumb checks it can save here', content: textB64(`Last checked from ${deviceName()} on ${new Date().toISOString()}\n`) }, sha ? { sha } : {})) });
+    return put.ok ? '' : put.status === 403 || put.status === 404 ? "That key can see the thumbthumb repo but can't save to it. In GitHub, set the key's Contents to Read and write for that repo." : "Couldn't check just now. Try again in a minute.";
+  } catch (e) { return "Couldn't reach GitHub. Try again once you're online."; }
+}
 async function syncCheckAccess() {
   syncCheck = 'Checking…'; renderSet();
-  try {
-    const repo = await syncFetch('');
-    if (repo.status === 404) syncCheck = "Your key can't see the thumbthumb repo yet. In GitHub, give the key access to it, with Contents set to Read and write.";
-    else if (repo.status === 401 || repo.status === 403) syncCheck = 'GitHub turned the key down. It may have run out. Make a new one with the steps below, then tap Change the key.';
-    else if (!repo.ok) syncCheck = "Couldn't check just now. Try again in a minute.";
-    else {
-      const was = await syncFetch('contents/sync-check.txt'), sha = was.ok ? (await was.json()).sha : null;
-      const put = await syncFetch('contents/sync-check.txt', { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'ThumbThumb checks it can save here', content: textB64(`Last checked from ${deviceName()} on ${new Date().toISOString()}\n`) }, sha ? { sha } : {})) });
-      syncCheck = put.ok ? 'Your key can read and save to the thumbthumb repo. Sync is ready.' : put.status === 403 || put.status === 404 ? "Your key can see the thumbthumb repo but can't save to it. In GitHub, set the key's Contents to Read and write for that repo." : "Couldn't check just now. Try again in a minute.";
-    }
-  } catch (e) { syncCheck = "Couldn't reach GitHub. Try again once you're online."; }
+  const bad = await keyWorks(lsGet(TOKEN_KEY) || '');
+  syncCheck = bad ? bad.replace(/^That key/, 'Your key').replace('turned that key down', 'turned the key down').replace('Make a new one with the steps below.', 'Make a new one with the steps below, then tap Change the key.') : 'Your key can read and save to the thumbthumb repo. Sync is ready.';
   renderSet();
+}
+// Change the key (row 173): paste the new key, ThumbThumb checks it, and only a key that works takes the old one's place.
+let keyChange = { open: false, busy: false, say: '' };
+async function keySwap(v) {
+  if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) { keyChange.say = "That doesn't look like a GitHub key. A key starts with github_pat_."; renderSet(); return; }
+  if (v === lsGet(TOKEN_KEY)) { keyChange.say = 'That is the key this device has now.'; renderSet(); return; }
+  keyChange.busy = true; keyChange.v = v; keyChange.say = 'Checking the new key…'; renderSet();
+  const bad = await keyWorks(v);
+  keyChange.busy = false;
+  if (bad) { keyChange.say = bad + ' The old key is still in use.'; renderSet(); return; }
+  lsSet(TOKEN_KEY, v);
+  keyChange = { open: false, busy: false, say: '' };
+  syncErr = ''; syncCheck = 'The new key works, and this device uses it now.'; histUI.open = false;
+  renderSet(); syncDot(); syncSoon(300);
+  toast('The new key works, and this device uses it now');
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(300); });
 window.addEventListener('online', () => syncSoon(300));
@@ -4778,7 +4859,7 @@ function renderKey() {
   el.innerHTML = keyHTML();
 }
 function keyHTML() {
-  const markLi = m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])} Its maybe: ${esc(MARKS[m].maybe)}.</span></li>`;
+  const markLi = m => `<li><i class="kring" style="--mk:${MARKS[m].color}">${MARK_SIGN[MARKS[m].sign]}</i><span><b>${esc(MARKS[m].name)}</b>${esc(MARK_DESC[m])} As a maybe: ${esc(MARKS[m].maybe)}.</span></li>`;
   const marks = MARK_KINDS.map(([kind, label]) => `<li class="khead"><b>${label}</b></li>${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(markLi).join('')}`).join('');
   return `<div class="overhead"><b>What the signs mean</b><button class="x" data-a="key-toggle" aria-label="Close the key" title="Close the key. What the signs mean, above the board, opens it again.">${ICON.close}</button></div>
     <div class="overbody">
@@ -4903,7 +4984,7 @@ document.addEventListener('keydown', keyCapture, true);
 // new version, renaming or deleting one, or comparing two side by side. The real dropdown sits over the button, so a
 // tap anywhere on it opens the list.
 function verPick(it, where) {
-  const vs = [{ id: 'cur', name: it.vn || 'Version 1' }].concat((it.vers || []).map(v => ({ id: v.id, name: v.name }))), n = vs.length, name = vs[0].name;
+  const vs = verList(it), n = vs.length, name = it.vn || 'Version 1';
   const tip = `Versions of this page. Showing ${name}${n > 1 ? `, one of ${n} versions. Pick another one in the list to show it` : ''}. A version is another try at the page's picture and drawing. The last choice in the list opens the panel to make a new version, rename or delete one, or compare two side by side.`;
   return `<label class="verpick ${where}" title="${esc(tip)}">${ICON.layers}<span class="pkname">${esc(name)}</span>${n > 1 ? `<i class="pkn vb">${esc(verShort(it))}</i>` : ''}${ICON.caret}<select class="versel" data-f="ver-pick"${where === 'ed' ? ' data-ed="1"' : ''} aria-label="${esc(`Versions of this page: showing ${name}`)}">${vs.map(v => `<option value="${esc(v.id)}"${v.id === 'cur' ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}<option value="__more">New version, rename or compare…</option></select></label>`;
 }
@@ -5002,12 +5083,15 @@ function barHTML(L) {
     const st = stagesOn();
     const block = x => {
       const p = x.p, pend = notePending(x.id), val = pend ? pend.text : String(p.note || '');
-      const fx = (p.fx || []).filter(f => f && !f.done && String(f.text || '').trim()).map(f => String(f.text).trim());
+      // Each touch-up says which panel it's on, and the ones on the same panel sit together, the whole page's first (row 140).
+      const pns = Array.isArray(p.pn) ? p.pn : [], pk = f => (f.pl ? pns.findIndex(n => n && n.id === f.pl) : -1);
+      const fx = (p.fx || []).filter(f => f && !f.done && String(f.text || '').trim()).map((f, i) => ({ t: String(f.text).trim(), k: pk(f), i })).sort((a, b) => a.k - b.k || a.i - b.i);
+      const fxWhere = f => (f.k >= 0 ? `Panel ${f.k + 1}` : pns.length ? 'Whole page' : '');
       // One big bar for the whole page, then a small bar for each stage. Tapping any of them opens the page in the tracker.
       const href = esc(trackerPageHref(x)), frac = pageFrac(p), pbar = (f, cls) => `<span class="pbar${cls ? ' ' + cls : ''}" aria-hidden="true"><i style="width:${f >= 1 ? 100 : Math.floor(clamp(f, 0, 1) * 100)}%"></i></span>`;
       const big = `<a class="tbig" href="${href}" title="${esc(`Tracker page ${x.i + 1} is ${fmtPct(frac)} done across all its stages. Tap to open it in the tracker.`)}"><span class="tbl"><b>${linked.length > 1 ? `Tracker page ${x.i + 1}` : 'All stages'}</b><span>${fmtPct(frac)} done</span></span>${pbar(frac, 'big')}</a>`;
       const stages = st.length ? `<div class="tsbars" aria-label="Stages in the tracker">${st.map(s => { const f = sFrac(p, s), sk = skipped(p, s); return `<a class="tsbar${sk ? ' skip' : ''}" href="${href}" style="--sc:${esc(s.color || '#7ed6a0')}" title="${esc(`${s.name}: ${sk ? 'skipped on this page' : f >= 1 ? 'done' : f > 0 ? `started, ${fmtPct(f)} done` : 'not started yet'}. Tap to open this page in the tracker.`)}"><span class="tbl"><span>${esc(s.name)}</span><small>${sk ? 'skipped' : fmtPct(f)}</small></span>${pbar(sk ? 0 : f)}</a>`; }).join('')}</div>` : '';
-      const fxList = fx.length ? `<div class="tfx"><b>${plural(fx.length, 'Touch-up', 'Touch-ups')} to do</b><ul>${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '';
+      const fxList = fx.length ? `<div class="tfx"><b>${plural(fx.length, 'Touch-up', 'Touch-ups')} to do</b><ul>${fx.map(f => `<li>${fxWhere(f) ? `<span class="fxpn">${fxWhere(f)}:</span> ` : ''}${esc(f.t)}</li>`).join('')}</ul></div>` : '';
       return `<section class="tnote" aria-label="Tracker page ${x.i + 1}"><div class="tnbars">${big}${stages}</div><div class="tnbox">
         <label class="tnlab" for="tn-${esc(x.id)}">Notes</label><textarea id="tn-${esc(x.id)}" data-f="tnote" data-p="${esc(x.id)}" rows="2" placeholder="Notes for this page. The tracker shows them too." title="${esc(`Tracker page ${x.i + 1}'s notes. What you write here goes to the tracker, and notes written in the tracker show up here.`)}">${esc(val)}</textarea>
         <p class="fine tnsay" data-say="${esc(x.id)}" aria-live="polite">${esc(noteSay(x.id))}</p>${fxList}</div></section>`;
@@ -5038,20 +5122,19 @@ function barHTML(L) {
   const tops = lockedIn ? (lockedIn === it ? ` It's marked Perfect, don't move, so it can't move until you take that mark off.` : ` It's linked to ${itemLabel(linksNow.m.get(lockedIn.id)).toLowerCase()}, which is marked Perfect, don't move, so they can't move until that mark comes off.`) : '';
   const grpNote = many ? ` It's linked, so ${gw} move together and keep their sides, even if that takes more than one step.` : '';
   const nearTip = d => `Add a blank new page right ${d ? 'after' : 'before'} this one.${many ? ` It's linked, so the new page goes ${d ? 'after' : 'before'} ${gw}, to keep them together.` : ''}`;
+  const grpBox = (name, color, btns, cls) => `<section class="lgrp${cls ? ' ' + cls : ''}" style="--lg:${color}" aria-label="${esc(name)}"><h5>${esc(name)}</h5><div class="bset">${btns}</div></section>`;
   return `<div class="in">${head}<div class="barbody">
-    <div class="bbtns"><div class="bset">
-      <button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place earlier.' + grpNote + tops)}">${ICON.left}Earlier</button>
-      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place later.' + grpNote + tops)}">${ICON.right}Later</button></div><div class="bset">
-      <button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}New page before</button>
-      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}New page after</button></div><div class="bset">${it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`}
-</div></div>
-    <div class="bbtns"><div class="bset">
-      <button class="act" data-a="dup" title="Add a copy of this page, with its picture and drawing, right after it. The copy is a new page that isn't in the tracker.">${ICON.copy}Duplicate page</button>
-      <button class="act" data-a="copy-page" title="Copy this page so you can paste a new copy after another page (Ctrl or Cmd + C)">${ICON.copy}Copy page</button>
+    <div class="lgroups">${grpBox('Move this page', 'var(--bluepale)', `<button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place earlier.' + grpNote + tops)}">${ICON.left}Earlier</button>
+      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc('Move this page one place later.' + grpNote + tops)}">${ICON.right}Later</button>`)}
+      ${grpBox('Add a page', 'var(--mint)', `<button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}New page before</button>
+      <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}New page after</button>
+      <button class="act" data-a="dup" title="Add a copy of this page, with its picture and drawing, right after it. The copy is a new page that isn't in the tracker.">${ICON.copy}Duplicate page</button>`)}
+      ${grpBox(it.span === 2 ? 'Split' : 'Join', 'var(--yellowpale)', it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two separate pages. Each picture and drawing goes to its own side.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into one spread across two facing pages' : 'Make this page a spread that takes up two facing pages'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`)}
+      ${grpBox('Copy and cut', 'var(--lilac)', `<button class="act" data-a="copy-page" title="Copy this page so you can paste a new copy after another page (Ctrl or Cmd + C)">${ICON.copy}Copy page</button>
       <button class="act" data-a="cut-page" ${locked(it) ? 'disabled' : ''} title="${esc('Take this page off so you can paste it after another page. It keeps its tracker page (Ctrl or Cmd + X).' + tops)}">${edIcon.cut}Cut page</button>
-      ${clip ? `<button class="act" data-a="paste-page" title="${esc(clip.cut ? `Put the page you cut right after ${lab}` : `Put a new copy of the page you copied right after ${lab}`)} (Ctrl or Cmd + V)">${edIcon.paste}Paste after</button>` : ''}
-      </div><div class="bset"><button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>
-    </div></div>
+      ${clip ? `<button class="act" data-a="paste-page" title="${esc(clip.cut ? `Put the page you cut right after ${lab}` : `Put a new copy of the page you copied right after ${lab}`)} (Ctrl or Cmd + V)">${edIcon.paste}Paste after</button>` : ''}`)}
+      ${grpBox('Off the board', 'var(--pinkpale)', `<button class="act warn" data-a="del" title="Take this page off the board. It waits in Off the board at the top, so you can put it back.${linked.length ? ' It stays in the tracker either way.' : ''}${many || B.links.some(l => l.k.split('>').includes(it.id)) ? ' Its links wait too, and hold again if the page goes back where it was.' : ''}">${ICON.trash}Delete page</button>`, 'del')}
+    </div>
     ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved out of the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back between its neighbors from the tracker">${ICON.undo}Put it back</button></div>` : ''}
     ${isNew ? `<div class="kinds"><span title="A note for yourself about what this new page is for">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${esc(`Label this new page as ${PLANS[p].toLowerCase()}. Tap again to clear it.`)}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div></div>`;
 }
@@ -5075,7 +5158,6 @@ function applyZoom() {
 function render() {
   const pcIn = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f === 'pcalc' ? document.activeElement.value : null;
   $('#hdr').innerHTML = header();
-  if (pcIn !== null) { const n = $('#hdr [data-f="pcalc"]'); if (n) { n.value = pcIn; pcalcShow(n); try { n.focus({ preventScroll: true }); } catch (e) {} } }
   document.body.classList.toggle('addopen', !!ui.addMenu);
   if (ui.addMenu) fitAddMenu();
   sendDotSoon();
@@ -5099,6 +5181,8 @@ function render() {
   if (ui.over === 'pick') renderPick();
   if (ui.over === 'send') renderSend();
   if (ui.over === 'print') renderPrint();
+  // Count the sheets keeps what you typed, and the cursor, when the board redraws around it.
+  if (pcIn !== null) { const n = $('[data-f="pcalc"]'); if (n) { n.value = pcIn; pcalcShow(n); try { n.focus({ preventScroll: true }); } catch (e) {} } }
 }
 
 /* ================= changes ================= */
@@ -5365,27 +5449,36 @@ function dupSel() {
 const ART_KEYS = ['pic', 'pic2', 'crop', 'crop2', 'ed'];
 function takeArt(it) { const a = {}; ART_KEYS.forEach(k => { if (it[k] !== undefined) a[k] = it[k]; delete it[k]; }); return a; }
 function putArt(it, a) { ART_KEYS.forEach(k => { if (a[k] !== undefined) it[k] = a[k]; }); }
+// The version showing goes back in its place among the others, and the new one comes last.
+function verAdd(it, art, name) {
+  const k = verK(it), vs = it.vers || [], old = Object.assign({ id: 'v' + uid(), name: it.vn || 'Version 1' }, takeArt(it));
+  it.vers = vs.slice(0, k).concat([old], vs.slice(k));
+  putArt(it, art);
+  it.vn = name; it.vk = it.vers.length;
+  return old;
+}
 function verAction(it, v, inEditor) {
   const names = [it.vn || 'Version 1'].concat((it.vers || []).map(x => x.name));
-  const run = (fn, msg) => { if (inEditor) { rrDrop(); fn(); save(); ed.hist = []; ed.redo = []; ed.sel = null; edBuild(); render(); toast(msg); } else change(fn, msg); };
+  // Working with versions keeps Rearrange's copy, even an unchanged one, since you're picking versions on purpose.
+  const run = (fn, msg) => { if (inEditor) { rrDrop(true); fn(); save(); ed.hist = []; ed.redo = []; ed.sel = null; edBuild(); render(); toast(msg); } else change(fn, msg); };
   if (v === 'new' || v === 'blank') {
     if (names.length >= 12) { toast('A page can keep up to 12 versions'); return false; }
     let n = names.length + 1;
     while (names.includes('Version ' + n)) n++;
     const was = it.vn || 'Version 1';
-    run(() => {
-      const copy = v === 'new' ? artOf(it) : {};
-      it.vers = (it.vers || []).concat(Object.assign({ id: 'v' + uid(), name: was }, takeArt(it)));
-      putArt(it, copy);
-      it.vn = 'Version ' + n;
-    }, v === 'new' ? `Made Version ${n} as a copy. ${was} is still there.` : `Made Version ${n}, blank. ${was} is still there.`);
+    run(() => { verAdd(it, v === 'new' ? artOf(it) : {}, 'Version ' + n); }, v === 'new' ? `Made Version ${n} as a copy. ${was} is still there.` : `Made Version ${n}, blank. ${was} is still there.`);
     return true;
   }
   if (v.startsWith('v:')) {
-    const k = (it.vers || []).findIndex(x => x.id === v.slice(2));
-    if (k < 0) return false;
-    const to = it.vers[k];
-    run(() => { const cur = Object.assign({ id: 'v' + uid(), name: it.vn || 'Version 1' }, takeArt(it)); it.vers.splice(k, 1, cur); putArt(it, to); it.vn = to.name; }, `Showing ${to.name}`);
+    const to = (it.vers || []).find(x => x.id === v.slice(2));
+    if (!to) return false;
+    run(() => {
+      const L = verList(it), t = L.findIndex(x => x.id === to.id);
+      if (t < 0) return;
+      const cur = Object.assign({ id: 'v' + uid(), name: it.vn || 'Version 1' }, takeArt(it));
+      it.vers = L.filter((x, i) => i !== t).map(x => (x.cur ? cur : x.art));
+      putArt(it, to); it.vn = to.name; it.vk = t;
+    }, `Showing ${to.name}`);
     return true;
   }
   if (v.startsWith('rename:')) {
@@ -5400,9 +5493,9 @@ function verAction(it, v, inEditor) {
   if (v.startsWith('del:')) {
     const k = (it.vers || []).findIndex(x => x.id === v.slice(4));
     if (k < 0) return false;
-    const gone = it.vers[k].name;
+    const gone = it.vers[k].name, gid = it.vers[k].id;
     if (!confirm(`Delete ${gone}? Its picture and drawing go with it. ${it.vn || 'Version 1'}, the version showing now, stays.${inEditor ? '' : ' Undo brings it back.'}`)) return false;
-    run(() => { it.vers.splice(k, 1); if (!it.vers.length) delete it.vers; }, `Deleted ${gone}`);
+    run(() => { const j = it.vers.findIndex(x => x.id === gid), kk = verK(it); if (j < 0) return; it.vers.splice(j, 1); if (!it.vers.length) { delete it.vers; delete it.vk; } else if (j < kk) it.vk = kk - 1; else it.vk = kk; }, `Deleted ${gone}`);
     return true;
   }
   if (v === 'rename') {
@@ -5417,7 +5510,8 @@ function verAction(it, v, inEditor) {
     if (!it.vers || !it.vers.length) return false;
     if (!confirm(`Delete ${it.vn || 'Version 1'}? Its picture and drawing go with it.${inEditor ? '' : ' Undo brings it back.'}`)) return false;
     const gone = it.vn || 'Version 1';
-    run(() => { takeArt(it); const nx = it.vers.shift(); putArt(it, nx); it.vn = nx.name; if (!it.vers.length) delete it.vers; }, `Deleted ${gone}`);
+    // The one made just before it shows next, or the one after it if it was the first.
+    run(() => { takeArt(it); const kk = verK(it), j = kk > 0 ? kk - 1 : 0, nx = it.vers.splice(j, 1)[0]; putArt(it, nx); it.vn = nx.name; it.vk = j; if (!it.vers.length) { delete it.vers; delete it.vk; } }, `Deleted ${gone}`);
     return true;
   }
   return false;
@@ -5568,9 +5662,11 @@ async function fileOpen(file) {
 
 /* ================= flip through ================= */
 function flipList() { return visibleOpenings(layout()); }
+// Flip through starts at the front cover while the covers show, and at page 1 while they're hidden (row 174). A picked
+// page wins, so it opens right where you're looking.
 function openFlip() {
-  const ops = flipList();
-  let k = ops.findIndex(op => [op.l, op.r, op.wide].some(e => e && e.t === 'story'));
+  const ops = flipList(), cover = B.showCover ? ops.findIndex(op => [op.l, op.r, op.wide].some(e => e && e.t === 'wrap' && e.part === 'cover')) : -1;
+  let k = cover >= 0 ? cover : ops.findIndex(op => [op.l, op.r, op.wide].some(e => e && e.t === 'story'));
   if (sel && sel.kind === 'item') { const j = ops.findIndex(op => [op.l, op.r, op.wide].some(e => e && e.t === 'story' && e.it.id === sel.id)); if (j >= 0) k = j; }
   ui.flip = { k: Math.max(0, k) };
   document.body.classList.add('flipopen');
@@ -5808,7 +5904,8 @@ function openEditor(id) {
 function closeEditor() {
   if (!ui.ed) return;
   edEndAct(true);
-  rrDrop();
+  const r = ed.rr;
+  if (rrDrop()) toast(rrGoneSay(r));
   ed.words = null;
   dropEmptyFixed();
   const now = snapItems();
@@ -5825,7 +5922,8 @@ function edGo(d) {
   const list = edStory(), k = list.findIndex(e => e.it.id === ed.id), nx = list[k + d];
   if (!nx) return;
   edEndAct(true);
-  rrDrop();
+  const r = ed.rr;
+  if (rrDrop()) toast(rrGoneSay(r));
   ed.id = nx.it.id; ed.sel = null; ed.words = null; ed.area = null;
   sel = ed.id.startsWith('f:') ? { kind: 'fixed', key: ed.id.slice(2) } : { kind: 'item', id: ed.id };
   ed.view.fit = true;
@@ -5892,7 +5990,8 @@ function edBuild() {
   const list = edStory(), k = list.findIndex(e => e.it.id === it.id), e = list[k], W = edW(it), col = paperOf(I), fixed = edFixed();
   const paper = !fixed || !e || e.t === 'extra' || e.part === 'open' ? col.story : e.part === 'insert' ? col.insert : col.cover;
   // On an iPad or a computer, every tool stands in the left column, and the right column holds the picked tool's
-  // choices above Layers, which stays put at the bottom.
+  // choices above Layers, which stays put at the bottom. In the top bar, Make it a spread sits on its own, centered
+  // between Rearrange and Keys (row 146), since it's about which pages these are and not this page's art.
   const wide = ed.wide = edWide();
   if (ed.tool === 'hand' && !edHandOK()) ed.tool = 'pen';
   const tools = ed.rr ? rrPanelHTML() : TOOL_GROUPS.map(edGroupHTML).join('');
@@ -5910,7 +6009,7 @@ function edBuild() {
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
       <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
-      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? spreadBtn + rrBtnHTML() : ''}
+      <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? rrBtnHTML() + '<span class="edgap"></span>' + spreadBtn : ''}
       <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keyboard keys.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
       <button class="tbtn icon" data-a="ed-redo" aria-label="Redo" title="${esc(edRedoTip())}">${ICON.redo}</button>`}
@@ -7044,9 +7143,29 @@ const rrIcon = {
   swap: svg(`<rect x="5" y="6" width="16" height="15" rx="2" fill="#8fd6ff" ${sw(2.4)}/><rect x="27" y="27" width="16" height="15" rx="2" fill="#ff8fc1" ${sw(2.4)}/><path d="M26 13h8a4 4 0 0 1 4 4v5M34 19l4 4 4-4M22 35h-8a4 4 0 0 1-4-4v-5M14 29l-4-4-4 4" fill="none" ${sw(2.4)}/>`)
 };
 const rrToolIcon = id => rrIcon[id] || edIcon[id];
-const rrBtnHTML = () => `<button class="tbtn edrrbtn${ed.rr ? ' on' : ''}" data-a="ed-rr" aria-pressed="${!!ed.rr}" title="${esc(ed.rr ? 'Leave Rearrange. Panels you moved stay where they are, as pasted pieces that Move can still shift.' : "Rearrange: move panels around in three steps. Clear whites out what you don't need, Pick finds the panels you tap, and Move lets you drag them while the rest of the page stays put. It copies this page into a new version first, so the page as it is now stays in the version list.")}">${rrIcon.rearr}<span>Rearrange</span></button>`;
-// Leaving Rearrange puts back the tool you had before it.
-function rrDrop() { if (!ed.rr) return; ed.tool = ed.rr.prevTool || 'pen'; ed.rr = null; }
+const rrBtnHTML = () => `<button class="tbtn edrrbtn${ed.rr ? ' on' : ''}" data-a="ed-rr" aria-pressed="${!!ed.rr}" title="${esc(ed.rr ? 'Leave Rearrange. Panels you moved stay where they are, as pasted pieces that Move can still shift.' : "Rearrange: move panels around in three steps. Clear whites out what you don't need, Pick finds the panels you tap, and Move lets you drag them while the rest of the page stays put. It copies this page into a new version first, so the page as it is now stays in the version list. If you leave without changing anything, the copy goes away.")}">${rrIcon.rearr}<span>Rearrange</span></button>`;
+// What a page has on it, to tell whether Rearrange changed anything.
+const artKey = it => JSON.stringify(ART_KEYS.map(k => (it[k] === undefined ? null : it[k])));
+// Leaving Rearrange puts back the tool you had before it. If nothing on the page changed, the copy Rearrange made goes
+// away and the version it copied shows again (row 139), unless keepCopy says to leave it. True when the copy went.
+function rrDrop(keepCopy) {
+  const r = ed.rr;
+  if (!r) return false;
+  ed.tool = r.prevTool || 'pen'; ed.rr = null;
+  const it = edItem();
+  if (keepCopy || !it || it.vn !== r.nm || artKey(it) !== r.start) return false;
+  const j = (it.vers || []).findIndex(x => x.id === r.wasId);
+  if (j < 0) return false;
+  takeArt(it);
+  const back = it.vers.splice(j, 1)[0];
+  putArt(it, back);
+  it.vn = back.name; it.vk = j;
+  if (!it.vers.length) { delete it.vers; delete it.vk; if (!r.hadVn) delete it.vn; }
+  ed.hist = []; ed.redo = []; ed.sel = null; ed.area = null;
+  save();
+  return true;
+}
+const rrGoneSay = r => `Nothing changed, so the ${r.nm} copy is gone and ${r.was} is showing again.`;
 function rrStart() {
   const it = edItem();
   if (!it || ed.rr) return;
@@ -7056,13 +7175,10 @@ function rrStart() {
   let nm = 'Rearranged', n = 2;
   while (names.includes(nm)) nm = 'Rearranged ' + n++;
   edEndAct(true); edWordsDone();
-  const was = it.vn || 'Version 1', copy = artOf(it);
-  it.vers = (it.vers || []).concat(Object.assign({ id: 'v' + uid(), name: was }, takeArt(it)));
-  putArt(it, copy);
-  it.vn = nm;
+  const was = it.vn || 'Version 1', hadVn = !!it.vn, old = verAdd(it, artOf(it), nm);
   save();
   ed.hist = []; ed.redo = []; ed.sel = null; ed.area = null;
-  ed.rr = { step: 'clear', picks: [], pieces: [], prevTool: ed.tool, snap: true, swapFirst: null, was, gut: 0, busy: false, lines: null };
+  ed.rr = { step: 'clear', picks: [], pieces: [], prevTool: ed.tool, snap: true, swapFirst: null, was, nm, wasId: old.id, hadVn, start: artKey(it), gut: 0, busy: false, lines: null };
   ed.tool = ed.wbox ? 'wr' : 'wb';
   // The picture has to show, or Pick couldn't see the panels in it.
   if (edLay.hide.has('pic')) { edLay.hide.delete('pic'); edLaySave(); }
@@ -7109,10 +7225,11 @@ function rrDone() {
   if (!r) return;
   const cut = r.step === 'move' && !!it && r.pieces.some(q => (it.ed || []).some(m => m.id === q.id));
   edEndAct(true);
-  rrDrop();
+  const gone = rrDrop();
   ed.sel = null; ed.area = null;
   edPrefs(); edBuild();
-  toast(cut ? `Done. Each panel is a pasted piece now, so Move can still shift it. ${r.was}, the page as it was, is still in the version list.` : `Left Rearrange. ${r.was}, the page as it was, is still in the version list.`);
+  if (gone) render();
+  toast(gone ? rrGoneSay(r) : cut ? `Done. Each panel is a pasted piece now, so Move can still shift it. ${r.was}, the page as it was, is still in the version list.` : `Left Rearrange. ${r.was}, the page as it was, is still in the version list.`);
 }
 // Undo and Redo can take the cut away or bring it back, so the step follows.
 function rrSync(it) {
@@ -7410,7 +7527,7 @@ function rrPanelHTML() {
   const back = k > 0 ? `<button class="tbtn" data-a="rr-back" title="${esc(RR_BACK[r.step])}">${ICON.left}<span>Back</span></button>` : '';
   const next = r.step === 'move' ? `<button class="tbtn blue" data-a="rr-done" title="Done: leave Rearrange. Each panel stays a pasted piece, so Move can still shift it later.">${ICON.check || ''}<span>Done</span></button>`
     : `<button class="tbtn blue" data-a="rr-next" title="${esc(RR_NEXT[r.step])}"${r.busy ? ' disabled' : ''}><span>Next</span>${ICON.right}</button>`;
-  const stop = r.step === 'move' ? '' : `<button class="tbtn ghost small rrstop" data-a="rr-done" title="${esc(`Stop rearranging without moving any panels. Anything you whited out stays, on this version. ${r.was}, the page as it was, is still in the version list.`)}">Stop</button>`;
+  const stop = r.step === 'move' ? '' : `<button class="tbtn ghost small rrstop" data-a="rr-done" title="${esc(`Stop rearranging without moving any panels. Anything you whited out stays on this copy, and ${r.was} is still in the version list. If nothing changed, the copy goes away and ${r.was} shows again.`)}">Stop</button>`;
   const tools = RR_TOOLS[r.step].map(id => `<button class="edtool" data-a="rr-tool" data-v="${id}" aria-pressed="${ed.tool === id}" title="${esc(`${RR_NAMES[id]}${TOOLS.some(t => t[0] === id) ? inKeys(id) : ''}: ${RR_TIPS[id]}`)}">${rrToolIcon(id)}<span>${RR_NAMES[id]}</span></button>`).join('');
   return `<section class="rrpanel" aria-label="Rearrange">
       <div class="rrhead"><b>Rearrange</b>${stop}</div>
@@ -7753,9 +7870,12 @@ const A = {
   'sync-now': () => syncNow(),
   'sync-hist': () => syncHistOpen(),
   'hist-back': el => syncHistBack(el.dataset.v),
+  'key-change': () => { keyChange = { open: true, busy: false, say: '' }; renderSet(); const i = $('#ghkey2'); if (i) try { i.focus(); } catch (e) {} },
+  'key-cancel': () => { keyChange = { open: false, busy: false, say: '' }; renderSet(); },
   'key-off': () => {
     if (!confirm('Take the GitHub key off this device? Sync stops here until you paste a key again. In this browser the tracker uses the same key, so it stops too.')) return;
     try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    keyChange = { open: false, busy: false, say: '' };
     syncErr = ''; syncCheck = ''; histUI.open = false; renderSet(); syncDot(); toast('The key is off this device');
   },
   'sync-check': () => syncCheckAccess(),
@@ -7763,7 +7883,7 @@ const A = {
   'sync-mine': () => syncResolve('mine'),
   'sync-theirs': () => { if (confirm("Use the other device's board here? This device's changes to this board go away.")) syncResolve('theirs'); },
   'send-close': () => { if (!(ui.send && ui.send.busy)) closeOver(); },
-  'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; renderSend(); },
+  'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; if (k === 'drw') lsSet('thumbthumb-send-drw', S.parts.drw ? '1' : '0'); renderSend(); },
   'send-cut': b => { const S = ui.send; if (!S || S.busy) return; S.cut.set(b.dataset.id, b.dataset.v === '1'); renderSend(); },
   'send-more': b => { const S = ui.send; if (!S) return; S.more[b.dataset.v] = !S.more[b.dataset.v]; renderSend(); },
   'send-go': () => doSend(),
@@ -7885,15 +8005,13 @@ const A = {
   'pick-new': el => pickNew(el.dataset.v),
   'pick-rename': el => pickRename(el.dataset.v),
   'pick-del': el => pickDel(el.dataset.v),
-  'pick-cmp': () => { const p = ui.pick; if (!p) return; const es = pickEntries(); p.cmp = p.cmp || es.length < 2 ? null : [es[0].id, es[1].id]; renderPick(); },
+  'pick-cmp': () => { const p = ui.pick; if (!p) return; const es = pickEntries(), c = es.find(x => x.cur) || es[0], o = es.find(x => x !== c); p.cmp = p.cmp || !o ? null : [c.id, o.id]; renderPick(); },
   'pick-side': el => { const p = ui.pick; if (!p || !p.cmp) return; p.cmp[+el.dataset.s] = el.dataset.v; renderPick(); },
-  // A layout or version card: the first tap picks it, the second tap shows it (or goes back, for the one showing now).
+  // A layout or version card: one tap shows it and closes the panel. The one showing now just closes the panel.
   'pick-tap': el => {
     const p = ui.pick, id = el.dataset.v;
     if (!p) return;
-    if (p.tap === id) { if (id === 'cur') closePick(); else pickShow(id); return; }
-    p.tap = id; renderPick();
-    const c = $(`#pick .pcard.picked`); if (c && c.focus) c.focus({ preventScroll: true });
+    if (id === 'cur') closePick(); else pickShow(id);
   },
   'cmp-size': el => setCmpSize(cmpSize + (+el.dataset.d) * 0.1),
   'link': el => toggleLink(el.dataset.v, el.dataset.t),
@@ -8127,6 +8245,7 @@ document.addEventListener('change', e => {
 // The GitHub key form in Settings.
 document.addEventListener('submit', e => {
   const f = e.target;
+  if (f && f.dataset && f.dataset.form === 'ghkey2') { e.preventDefault(); if (!keyChange.busy) keySwap(String(new FormData(f).get('key') || '').trim()); return; }
   if (!f || !f.dataset || f.dataset.form !== 'ghkey') return;
   e.preventDefault();
   const v = String(new FormData(f).get('key') || '').trim();
@@ -8200,7 +8319,7 @@ function startDrag() {
   document.body.appendChild(ghost);
   drag = { id: it.id, ghost, dx: press.x - r.left, dy: press.y - r.top, x: press.x, y: press.y, to: null };
   grp.forEach(g => { const t = document.querySelector(`.tile.story[data-id="${g.id}"]`); if (t) t.classList.add('lifted'); });
-  sel = { kind: 'item', id: it.id };
+  // A drag doesn't pick the page, so the bar doesn't open over the pages you're arranging (row 169).
   document.body.classList.add('dragmode');
   moveDrag(press.x, press.y);
   scrollRaf = requestAnimationFrame(autoScroll);
@@ -8333,7 +8452,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
   window.addEventListener('scroll', hide, true);
 })();
-window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), book: () => bookSeq(printOpts).map(x => x.label), dummySeq: () => dummyPlan(printOpts).seq.map(x => x.label), dummy: () => dummyPlan(printOpts).sides.map(s => [s.sheet, s.side, s.l.label, s.r.label]), pdfName: k => pdfName(k), print: printOpts, get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), get fixed() { return B && B.fixed; }, pieces: (key, srcs) => impPieces(key, srcs), sets: () => fixedSets(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))) };
+window.__thumbthumb = { cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), book: () => bookSeq(printOpts).map(x => x.label), dummySeq: () => dummyPlan(printOpts).seq.map(x => x.label), dummy: () => dummyPlan(printOpts).sides.map(s => [s.sheet, s.side, s.l.label, s.r.label]), pdfName: k => pdfName(k), print: printOpts, get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), get fixed() { return B && B.fixed; }, pieces: (key, srcs) => impPieces(key, srcs), sets: () => fixedSets(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))), sendPlan: drw => { const p = sendPlan(drw); return { shots: p.shots.map(j => j.entries.map(sendLabel).join(' + ')), fixed: p.fixed.filter(f => f.shot).map(f => f.label) }; } };
 load().then(() => storeInfo(true)).catch(() => {});
 </script>
 </body>
