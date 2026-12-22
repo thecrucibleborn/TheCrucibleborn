@@ -1,10 +1,10 @@
 import { fan, px } from './fan.mjs';
 import { png } from './kit.mjs';
-// G2. The same fan page after midnight, around 1998: winged bunnies flying through space on the wallpaper, a starry strip across the top, lace, wings, and table borders.
+// G2. The same fan page after midnight, around 1998: winged bunnies flying through space on the wallpaper, a starry strip across the top with yellow stars and moons hanging from it, wings, and table borders.
 const K = '#333366', I = '#666699', L = '#9966cc', V = '#ccccff';
 export default fan({ K, I, P: '#9966cc', Q: '#ffccff', A: '#ffffff', V, Y: '#ffccff', btn: '#e6e6ff', tabb: '#ddddff', bar: '#663399', line: L, sel: '#663399', sendc: '#ffccff', sendt: K,
   G: ['#ffddf2', '#d6eaff', '#ffffdd', '#e2d6ff', '#d6f5ea'], S: ['#ffddf2', '#ffffcc', '#d6eaff', '#e2d6ff', '#dcdcf0', '#d6f5ea', '#ffe2d0'], pal: ['#663399', '#9966cc', '#6699cc', '#cc66aa', '#9999cc', '#cc99ff', '#333399', '#663399'],
-  bg: png('bunnyspace'), bgs: '600px 600px', bgc: '#37278a', edge: ['lace', '24px 20px', 20], trim: ['sparkv', 'sparkv'], count: ['#ffccff', '#291c6e', '#4f3fa6', '#9999cc'], set: 'g2', tile: ['#d6eaff', '#ffddf2'],
+  bg: png('bunnyspace'), bgs: '600px 600px', bgc: '#37278a', edge: ['starlace', '72px 20px', 20], trim: ['sparkv', 'sparkv'], count: ['#ffccff', '#291c6e', '#4f3fa6', '#9999cc'], set: 'g2', tile: ['#d6eaff', '#ffddf2'],
   fill: `${png('pearlbead')} 0 50%/18px 18px repeat-x,#fff`, fills: `${png('pearlbead')} 0 50%/9px 9px repeat-x,#fff`, c: { w: '#ffffff', y: '#ffffcc', p: '#ffccee', b: '#ccddff', g: '#ccf0dd', v: '#ccccff', o: '#ffddcc' },
   more: `
 #hdr{background:${png('nightflat')} 50% 0/1200px 128px!important;border-bottom:0!important;${px}}#hdr .htitle,#ed .edtitle{background:${V};border:2px outset #e6e6ff;padding:2px 7px 3px!important}#hdr .htitle b{color:${K}!important}#hdr .htitle small{color:${K}!important}#hdr .csep{color:#ccccff}#ed .edtop{background:${png('nightflat')} 50% 0/1200px 128px!important;${px}}#ed .edname{color:#ffccff!important}

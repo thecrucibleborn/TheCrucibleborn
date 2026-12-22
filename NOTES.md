@@ -998,6 +998,19 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part B, second piece (rows 199 and 201 of the plan doc):
+  - The pop star is a new drawing. `popstar.py` lists his joints as spots on
+    her pose picture (792 by 1356), 7 of its units to a pixel, and the clothes
+    are cut from that body, so an outfit can change without touching the
+    anatomy. His head is bigger than that body's was made for, so the arm with
+    the microphone turns out from the shoulder to make room. The picture is
+    112 by 206 and `--z` in `g4.mjs` sets its size: 1 in ThumbThumb on the
+    iPad, so he never covers a page, and 2 in the tracker.
+  - SWEET BEAUTIFUL ANGEL's wallpaper has no planets, its bunnies are drawn
+    joint by joint too (`night.py`), and stars and moons hang from the top bar
+    where the lace was (`starlace`).
+  - YOUTOPIA's cloud fringe covered the top of the labels above the board on a
+    computer. ThumbThumb uses the tracker's shorter one now (`cloudedge2`).
 - Phase 21, part B, first piece (rows 141 and 193 to 198 and 200 of the plan
   doc):
   - ORIGINAL is called CLASSIC. A device with nothing saved starts in YOUTOPIA
@@ -1056,7 +1069,7 @@ Don't read this top to bottom: search it for the name, key or field you need
   - B&W, RISA and ADULT WOMAN sit on the red graph paper in both apps
     (`GRAPH`), whatever background ORIGINAL has.
   - The pop star in BOI POP is `#skinpal`. A tap changes his outfit.
-    `popstar.py` draws him, and she'd like his anatomy redone some day.
+    `popstar.py` draws him.
   - Rows 186 to 188 were in the first pictures and aren't built yet: her pages
     on the tracker's tiles, a page card that fills the iPad, and Home opening
     on the comic.

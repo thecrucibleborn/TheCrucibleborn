@@ -40,14 +40,13 @@ on the `tracker-data` branch.
 
 1. Edit `src/app.html`.
 2. Run `node build.mjs`.
-3. Copy `dist/index.html` and `dist/sw.js` (and the icons and manifest if
-   they changed) into the `progress/` folder on `main`. For ThumbThumb, copy
-   everything in `dist/thumbthumb/` into `thumbthumb/` (with its `pdfjs/`
-   folder). Both apps load their looks from `looks/` on `main`, so make that
-   folder match `dist/looks/` in the same push. The forwarding page
-   in `dist/thumby/` goes into `thumby/` and rarely changes. Then push `main`.
-   If the Pages run says "try again later", wait a couple of minutes and
-   rerun it.
+3. Run `bash publish.sh ../a/clone/of/main "What changed"`. It copies
+   `dist/` into `progress/` and `thumbthumb/`, makes `looks/` match
+   `dist/looks/`, checks all of it and pushes `main` once. Both apps load their
+   looks from there, so the pages and `looks/` always go up together.
+   The forwarding page in `dist/thumby/` goes into `thumby/` by hand and rarely
+   changes. If the Pages run says "try again later", wait a couple of minutes
+   and rerun it.
 
 ## The print guide page
 

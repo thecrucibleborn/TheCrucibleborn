@@ -28,7 +28,6 @@ for j in range(0,n,40):
 save('pearl',a)
 def strip(name,rows,pal):
     h,w=len(rows),max(map(len,rows)); a=np.zeros((h,w,3)); al=np.zeros((h,w)); stamp(a,[r.ljust(w,'.') for r in rows],0,0,pal,al); save(name,a,al)
-strip('lace',["wwwwwwwwwwww","wwlwwwwwwlww","wwwwwllwwwww","wwwwlwwlwwww","lwwwwllwwwwl",".lwwwwwwwwl.","..llwwwwll..","....llll....","....lppl....",".....ll....."],{'w':'#ffffff','l':'#b7a6ea','p':'#ffd9ec'})
 WING=["....ll.......","..llwwll.....",".lwwwwwwll...","lwwwwwwwwwll.","lwwllwwwwwwwl",".llwwwwwwwwwl","..lwwllwwwwwl","...llwwwwwwl.",".....lwwwwl..","......llll..."]
 strip('wingL',WING,{'l':'#8f86d0','w':'#ffffff'}); strip('wingR',[r[::-1] for r in WING],{'l':'#8f86d0','w':'#ffffff'}); strip('sparkv',SPARK,{'l':'#8f86d0','w':'#ffffff'}); strip('sparkw',SPARK,{'l':'#ffffff','w':'#ffffff'})
 strip('pearlbead',[".llll.","lwwppl","lwpppl","lpppsl","lppssl",".llll."],{'l':'#a99fdc','w':'#ffffff','p':'#f6eefc','s':'#d9cdf4'})

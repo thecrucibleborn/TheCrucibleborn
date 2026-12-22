@@ -23,8 +23,9 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
 2. A new look: copy the closest one, change its colors, and add a line to `LOOKS` in `list.mjs`.
 3. The small pictures in Settings come from `draw/picks.mjs`. Every page in them has to stay blank, since this repo is
    public.
-4. The pop star in BOI POP is `draw/popstar.py`, then `node draw/render.mjs`, then `draw/popstar_pixels.py`, run from
-   `draw/` with an `out/` folder there.
+4. The pop star in BOI POP is `draw/popstar.py`, run from `draw/`. It draws with `draw/doll.py`, a small doll maker that
+   takes soft shapes and turns them into pixels with a few flat tones and one pixel outlines. The bunnies in
+   `draw/night.py` use it too.
 
 A new control in either app needs a look at all ten. `h` is dark, so it finds every pale box in the apps' CSS by itself
 (`pale()` in `kit.mjs`), but its text still needs a check. Anything with an on, picked, warning or saving state has to

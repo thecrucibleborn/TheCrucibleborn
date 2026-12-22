@@ -9,7 +9,7 @@ const grass = `${png('grassedge')} 0 0/288px 32px repeat-x`;
 export default fan({ K, I, P: '#4faf3a', Q: '#fff27a', A: Y, V: '#cdeab0', Y, btn: '#fbfff2', tabb: '#eefadb', bar: '#9ad4fb', line: L, sel: '#ff9e2e', sendc: '#ffcf33', sendt: K,
   G: ['#c6e9ff', '#d2f0a8', '#fff3a6', '#ffe0bd', '#ffd3e4'], S: ['#c6e9ff', '#fff3a6', '#ffd3e4', '#d2f0a8', '#e2e8da', '#ffe0bd', '#e0d4fa'], pal: ['#2f7d3a', '#5cb034', '#e08a1e', '#3d8fd8', '#7cc442', '#f0a52e', '#1f5a2e', '#2f7d3a'],
   bg: `linear-gradient(rgba(255,255,255,.42) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.42) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),${png('meadow')}`, bgs: '100px 100px,100px 100px,20px 20px,20px 20px,1600px 1072px', bgx: 'background-attachment:scroll,scroll,scroll,scroll,fixed!important;background-position:0 0,0 0,0 0,0 0,50% 100%!important;', bgc: '#5cb034',
-  edge: ['cloudedge', '280px 32px', 32], edgeT: ['cloudedge2', '210px 18px', 18], trim: ['daisy', 'daisy'], set: 'g3', tile: ['#c6e9ff', '#d2f0a8'],
+  edge: ['cloudedge2', '210px 18px', 18], trim: ['daisy', 'daisy'], set: 'g3', tile: ['#c6e9ff', '#d2f0a8'],
   fill: `${flowers('daisies')},linear-gradient(#86ccff 0 50%,#62b2f4 50%)`, fills: 'linear-gradient(#86ccff 0 50%,#62b2f4 50%)', fillp: `${flowers('daisiesg')},linear-gradient(#9be05c 0 50%,#6cc03e 50%)`, c: { w: '#ffffff', y: '#ffe14d', p: '#ffb3d0', b: '#8fd4ff', g: '#a4e06a', v: '#d3c4f2', o: '#ffb25c' },
   more: `
 #hdr,#ed .edtop{background:${png('sunbar')} calc(50% + 78px) -16px/1600px 128px repeat-x #fffef6!important;border-bottom:0!important;${px}}body:has(#nav) #hdr{background-position:calc(50% - 80px) -8px!important}
