@@ -78,8 +78,8 @@ ${(t.s || G).map((c, i) => `.chips .chip:nth-child(${i + 1}),.stagelist li:nth-c
 ${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5px 11px;background:${t.paper};border:2px solid ${t.line};color:${t.ink}}button.setup-head{width:100%;margin-left:0;margin-right:0}.setup-head::after{opacity:.35}#main>.foot{width:max-content;margin-left:auto;margin-right:auto}` : ''}
 .panel::before{display:none!important}#sheet .panel{padding-top:14px}
 #mkart{border:2.5px solid ${t.pageLine || t.line}!important}
-.act:disabled,.edundo .tbtn:disabled,.lbtn:disabled{opacity:1!important;background-color:#fff!important;color:color-mix(in srgb,${t.ink} 42%,#fff)!important}.act:disabled svg,.edundo .tbtn:disabled svg,.lbtn:disabled svg{opacity:.42}
-.kbang,.verdemo{background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important}
+.act:disabled,.edundo .tbtn:disabled,.lbtn:disabled{opacity:1!important;background-color:#fff!important;color:color-mix(in srgb,${t.ink} 42%,#fff)!important}.act:disabled svg,.edundo .tbtn:disabled svg,.lbtn:disabled svg{opacity:.42;color:${t.ink}}
+.kring{color:${t.ink}}.kbang,.verdemo{background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important}
 details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}
 .syncheart.s-synced{--hc:${t.heart || t.pick}!important}
 @media(max-width:700px){.mgrid .outkey button small{font-size:11px!important;letter-spacing:-.045em}}

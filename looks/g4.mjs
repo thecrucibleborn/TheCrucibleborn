@@ -47,7 +47,7 @@ ${MAINB}{background:#e23a8e!important;color:${W}!important;border:1px solid ${K}
 .zoomctl{${btn}box-shadow:none!important;opacity:1!important}
 .bar{border:1px solid ${T}!important;background:${W}!important;box-shadow:0 0 0 3px ${W},0 0 0 4px ${L}!important}.bar .fill,.pgfill::before{background:${st('#ffffff', 16)} 2px 50%/20px 16px repeat-x,${Q}!important;border-color:${T}!important}.pbar i{background:${Q}!important}.bar .fill::after{display:none}.pbar{border:1px solid ${T}!important;background:${W}!important}
 .chip,.sic{background:var(--c)!important;border:1px solid ${T}!important}.chip{font-weight:600;font-size:13.2px!important}.xrow,.pill,.secbadge,.srow,.stat,.icard{background:${W}!important;border:1px solid ${L}!important}.pill,.secbadge{border:0!important;background:none!important}.twirl{background:#e2fafe!important;border:1px solid ${T}!important}
-.srow.on{background:#eafbfe!important}.box{border:1px solid ${T}!important}${half(T, W)}.srow.on .box{background:${T}!important;color:${W}!important}
+.srow.on{background:#eafbfe!important}.box{border:1px solid ${T}!important}${half(T, W)}:is(.srow,.check).on .box{background:${T}!important;color:${W}!important}
 .fxbadge,.tabcount,.kfx{background:#e23a8e!important;color:${W}!important;border:0!important}
 #nav{background:${W}!important;border-top:1px solid ${T}!important;box-shadow:inset 0 5px 0 ${Q},0 -4px 0 ${W},0 -5px 0 ${T}!important}#nav .tab.on{background:${T}!important;color:${W}!important}.backdrop{background:rgba(15,78,94,.62)!important}
 .edpage{box-shadow:0 0 0 3px ${W},0 0 0 4px ${T}!important}.syncdot,.sbadge{border:1px solid ${K}!important;background:#c4f5df!important;color:${K}!important}

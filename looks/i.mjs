@@ -35,7 +35,7 @@ ${G.map((g, i) => [['.lgrp[aria-label="Move this page"],.edgroup[aria-label="Pan
 ${PANELS}{background:${WN}!important;border:2px solid ${K}!important}
 .card,.pcard,#bar .in,#sheet .panel,.hero{${win}}#bar .in{padding:10.5px 12.5px 12.5px}#sheet .panel{background:${WN}!important}
 .brow,.brow.open,.pgbar,.minibars{background:#fff!important;border:2px solid #a9b4d8!important}
-${QUIET}{${key}color:${K}!important;font-weight:400!important}.act:disabled,.lbtn:disabled,.edundo .tbtn:disabled{${off}opacity:.62}#bar textarea,.field textarea,.field input,.field select,.addrow input,.stepper input{background:#fff!important;border:2px solid ${K}!important}
+${QUIET}{${key}color:${K}!important;font-weight:400!important}.act:disabled,.lbtn:disabled,.edundo .tbtn:disabled{${off}color:#8189ad!important}#bar textarea,.field textarea,.field input,.field select,.addrow input,.stepper input{background:#fff!important;border:2px solid ${K}!important}
 .act,.golink{font-weight:700!important;font-size:13.4px;letter-spacing:-.04em}.lchip{border:2px dashed ${K}!important;background:#fff!important}
 ${MAINB}{${hot}color:${K}!important;font-weight:700!important}
 .act.warn,.btn.warn{${warn}color:${K}!important}
@@ -52,7 +52,7 @@ ${MAINB}{${hot}color:${K}!important;font-weight:700!important}
 .turnstar{filter:none!important;opacity:1!important}.turnstar:not(.on){filter:grayscale(1) sepia(1) hue-rotate(190deg) saturate(1.6) brightness(.72)!important}
 .bar{border:3px solid ${K}!important;background:${D}!important;box-shadow:0 0 0 2px ${M},0 0 0 4px ${K}!important}.bar .fill,.pgfill::before,.pbar i{background:repeating-linear-gradient(90deg,transparent 0 10px,${D} 10px 13px),linear-gradient(180deg,#f2ffb4 0 26%,${LI} 26% 62%,#94cc2e 62%)!important;border-color:transparent!important}.bar .fill::after{display:none}.pbar{border:2px solid ${K}!important;background:${D}!important}
 .chip{background:${notch(6)},var(--c)!important;border:2px solid ${K}!important;${cut(6)}font-size:12.4px!important;font-weight:700;letter-spacing:-.07em;padding-left:7px!important;padding-right:7px!important}.sic{background:var(--c)!important;border:2px solid ${K}!important}.xrow,.stat,.icard{background:#fff!important;border:2px solid #a9b4d8!important}.pill,.secbadge{border:0!important;background:none!important}.twirl{${on}}
-.srow{${key}}.srow.on{background:none!important}.box{border:2px solid ${K}!important;background:#fff!important}${half(LI)}.srow.on .box{background:${LI}!important;color:${K}!important}
+.srow{${key}}.srow.on{background:none!important}.box{border:2px solid ${K}!important;background:#fff!important}${half(LI)}:is(.srow,.check).on .box{background:${LI}!important;color:${K}!important}
 .fxbadge,.tabcount,.kfx{background:${D}!important;color:${LI}!important;border-color:${K}!important}
 
 #nav{background:linear-gradient(180deg,#fff 0 3px,transparent 3px),${two('#eef1fd', '#d8def4', 52)}!important;border-top:3px solid ${K}!important}#nav::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 3px);height:6px;background:${haz};border-top:3px solid ${K};pointer-events:none}#nav .tab.on{${on}color:${K}!important}.backdrop{background:rgba(28,37,82,.74)!important}

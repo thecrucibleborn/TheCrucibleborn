@@ -30,7 +30,8 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
    (`python3 sky.py 3`), and `draw/header.py`, `draw/counter.py` and `draw/daisies.py` draw all three at once.
 4. RISA's icons are packed in its two inks, so the build packs every set again for each new pair (`PAIRS`).
 5. Look at every screen of a new one with `tests/bench/live.mjs` (`look=g3-2`), scrolling down through Settings and a
-   page's card. White boxes that belong to the apps don't turn, and on a dark page that hides white words.
+   page's card. White boxes that belong to the apps don't turn, and on a dark page that hides white words. Then run its
+   `/icons`, since an icon can vanish the same way and the audit only reads words.
 
 ## Adding things
 

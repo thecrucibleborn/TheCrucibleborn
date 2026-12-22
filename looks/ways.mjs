@@ -58,7 +58,7 @@ ${boxes()}{background-color:#000!important;color:#fff}
 .tile,.tile.fixed .lab,.tile .side,.outkey button i,.mksign,.sdot,.sbadge,.ibadge{color:#000!important}.tile .num,.tile .pctg{color:#fff!important}.tile.sel .pctg,.tile.sel .pctg *{color:#000!important}.turnstar svg [fill]{stroke:#fff}
 .twirl,.ctwirl,details:is(.mini,.tpl)>summary::after,.sechead::after{background-color:#fff!important}.twirl,.ctwirl{color:#000!important}.keychip.on::before{filter:invert(1)}.backdrop{background:rgba(0,0,0,.74)!important}
 .tilekey .kpn,.skins button:not(.on),.pg .dots i:not(.on),.pldots i:not(.on),.tilekey .kdots i:not(.on){background-color:#000!important}:is(.pg .dots,.pldots,.tilekey .kdots) i.part{background:linear-gradient(90deg,#fff 50%,#000 50%)!important}:is(.pg .dots,.pldots) i.na{background:linear-gradient(135deg,#000 40%,#fff 40% 60%,#000 60%)!important}
-.kbang,.verdemo,.act.warn,.btn.warn,html[data-skin] :is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button,.pgchip).on{color:#000!important}
+:is(.srow,.check).on .box,.kbang,.verdemo,.act.warn,.btn.warn,html[data-skin] :is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button,.pgchip).on{color:#000!important}
 ` },
     { name: 'Pink paper', turn: turner([], swap(['#ffffff'], ['#ffdbe6'])), css: `
 ${boxes()}{background-color:#ffdbe6!important}
@@ -69,7 +69,7 @@ ${boxes()}{background-color:#ffdbe6!important}
     { name: 'Green highlighter', turn: turner([[88, 102, 126, 1.25, 1, -.01], [20, 34, 62, 1.35, 1, .01, (L, C) => L > .75], [118, 130, 352, .9], [60, 75, 97, 1.3]]), keep: ['tape', 'tape2'] }] },
   g: { first: 'Strawberry', more: [
     { name: 'Grape', turn: turner([[262, 286, 235, .8, 1, 0, pale], [333, 8, 300, 1, .5], [286, 330, 178, .9, .4, .01, pale], [98, 112, 350, .8, 1, -.05], [190, 225, 100, 1, .5, .02]]) },
-    { name: 'Lemonade', turn: turner([[333, 8, 93, 1.75, .4, .055], [286, 330, 352, .8, .4, .01, pale], [286, 330, 340, .8, .5, 0, dark], [98, 112, 205, .9, 1, -.05], [190, 225, 140, .9, .5]], { '#ff66aa': '#ffc933', '#e23a8e': '#d9468c', '#cc3399': '#e0559b', '#cc3366': '#d99a1c' }) }] },
+    { name: 'Lemonade', turn: turner([[333, 8, 93, 1.75, .4, .055], [286, 330, 352, .8, .4, .01, pale], [286, 330, 340, .8, .5, 0, dark], [98, 112, 205, .9, 1, -.05], [190, 225, 140, .9, .5]], { '#ff66aa': '#ffc933', '#e23a8e': '#d9468c', '#cc3399': '#e0559b', '#cc3366': '#d99a1c' }), css: ':is(.srow,.check).on .box{color:var(--ink)!important}' }] },
   g2: { first: 'Midnight', more: [
     { name: 'Deep sea', turn: turner([[262, 312, 205, .62, .5], [315, 335, 165, .8, .6, .01]]), keep: ['starlace'] },
     { name: 'Baby blue', turn: turner([[262, 312, 258, 1, .4]], { '#37278a': '#a3d2f7', '#46359f': '#b8defa', '#291c6e': '#24477f', '#5b4f96': '#5f86c4', '#b9aef2': '#ffffff' }), keep: ['starlace'], img: { nightflat: turner([], { '#291c6e': '#5a8edb', '#b9aef2': '#ffffff' }) }, css: '#ed .edname{color:#fff!important}' }] },

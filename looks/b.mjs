@@ -43,7 +43,7 @@ ${MAINB}{background:${I}!important;color:#fff!important;border-color:${I}!import
 .bar{border-color:${I}!important}.bar .fill,.pgfill::before{background:${dots(36)}!important;border-color:${I}!important;border-right-width:6px!important}.bar .fill::after{display:none}
 .pbar i{background:${J}!important;border-right:3px solid ${I}}
 .chip,.xrow,.pill,.secbadge,.srow,.stat,.icard,.twirl{border-color:${I}!important}.xrow,.pill,.secbadge,.srow,.stat,.twirl{background:#fff!important}
-${half(J)}.srow.on .box{background:${J}!important;color:${I}!important}
+${half(J)}:is(.srow,.check).on .box{background:${J}!important;color:${I}!important}
 .fxbadge,.tabcount,.kfx{background:${I}!important;color:#fff!important;border-color:#fff!important}
 #nav{border-top:6px solid ${I}!important}.backdrop{background:color-mix(in srgb,${I} 62%,transparent)!important}
 .edpage{box-shadow:0 0 0 2.5px ${I},10px 10px 0 ${J}!important}.syncdot,.sbadge{background:${J}!important;color:${I}!important}

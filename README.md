@@ -105,8 +105,8 @@ as:
 4. `tests/bench/` opens both apps with her real board, read from clones that
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
-   everything if you ask (how to use it is at the top of the file),
-   and `run.sh 27 78` runs the tests. It loads `tests/classic.mjs` first,
+   everything if you ask, and icons that have gone missing (how to use it is
+   at the top of the file), and `run.sh 27 78` runs the tests. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
 5. After publishing, open the live site and use the new thing there once.

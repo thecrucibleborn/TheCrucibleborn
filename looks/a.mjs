@@ -43,7 +43,7 @@ ${MAINB}{background:${K}!important;color:#fff!important;border-color:${K}!import
 .bar{border-color:${K}!important;background:#fff!important}.bar .fill,.pgfill::before{background:${K} ${sparkles} 0 0/44px!important;border-color:${K}!important}.bar .fill::after{display:none}
 .pbar{background:#fff!important}.pbar i{background:${K}!important}
 .chip,.xrow,.pill,.secbadge,.srow,.stat,.sic,.icard,.twirl{background:#fff!important;border-color:${K}!important}
-.srow.on .box{background:${K}!important}.box{border-color:${K}!important}
+:is(.srow,.check).on .box{background:${K}!important}.box{border-color:${K}!important}
 details.tpl.inpop{border:2px solid ${K}!important}details.tpl.inpop>summary{background:#fff;border-bottom:2px solid ${K}}details.tpl.inpop .tplbody{padding-top:12px}
 #nav{border-top:3px solid ${K}!important}#nav .tab{color:${K}}
 .edside{border-color:${K}!important}.edpage{box-shadow:0 0 0 2.5px ${K},0 0 0 7px #fff!important}
@@ -52,7 +52,7 @@ details:is(.mini,.tpl)>summary::after{background-color:#fff!important}.swatch{bo
 /* what a color tells you: which stage, which group, picked, done, saved, waiting to send */
 ${[['Move this page', 't_dot', 48, '#a6defa'], ['Add a page', 't_line', 48, '#9be8c4'], ['Join', 't_dash', 48, '#ffe55c'], ['Split', 't_dash', 48, '#ffe55c'], ['Copy and cut', 't_sand', 96, '#d9c8ff'], ['Off the board', 't_hatch', 48, '#ffb3ae']].map(([n, f, z, c]) => `.lgrp[aria-label="${n}"]{background:${png(f)} 0 0/${z}px,${c}!important;background-blend-mode:multiply!important}`).join('')}.edgroup{background:var(--gc)!important}.edbox{background:#e6d9ff!important}
 .chip,.sic{background:var(--c)!important}#hdr .sdot{background:#ffe55c!important}.sbadge{background:#9be8c4!important}
-.srow.on .box{background:#9be8c4!important;color:#000!important}${half('#9be8c4')}.tile.sel .pctg{background:#ffb3d3!important}.tile .side.wrong{background:#ffe14a!important}.act.warn,.btn.warn{background:#ffd0d0!important}
+:is(.srow,.check).on .box{background:#9be8c4!important;color:#000!important}${half('#9be8c4')}.tile.sel .pctg{background:#ffb3d3!important}.tile .side.wrong{background:#ffe14a!important}.act.warn,.btn.warn{background:#ffd0d0!important}
 .outkey button.on{background:color-mix(in srgb,var(--mk) 22%,#fff)!important}
 .turnstar.on{filter:none!important}
 `,

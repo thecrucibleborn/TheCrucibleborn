@@ -998,6 +998,21 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 21, part B, one more fix after the fourth piece, icons nobody could see:
+  - New pictures for the plan doc showed that Cut page had no scissors in BOI
+    POP and RPG. The bench's audit only reads words, so it got `/icons`, which
+    compares how much of each icon stands out in a look with how much does in
+    CLASSIC. Everything it found had been live since part A.
+  - A done item on the Checklist tab, in the touch-ups and in a cover's list
+    had a white check on a pale box in GIRLY GIRL, SWEET BEAUTIFUL ANGEL and
+    YOUTOPIA, and on a white one in MULTI-PASS. The looks colored a page's
+    stages (`.srow.on .box`) and forgot the lists (`.check.on .box`). One rule
+    does both now, and test76 checks both by contrast. That caught two color
+    ways with a white check on a light box, Negative and Lemonade.
+  - RPG drew the arrow on a page that wants a side white on white.
+  - In a button that's off, `skin.js` picks light or dark lines from the color
+    of the words, and gray words fooled it. The icon has the look's full ink
+    now and fades once.
 - Phase 21, part B, fourth piece (rows 186 to 188 and the icons from row 185):
   - `pagesUp()` in ThumbThumb runs after a sync that went well. It draws each
     page whose picture, crop or drawing changed (`pageFp`) with the same code

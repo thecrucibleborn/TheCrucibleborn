@@ -88,16 +88,22 @@ for (const [l, n] of [['h', 'RPG'], ['', 'CLASSIC']]) { const { ctx, open } = aw
 }
 // ---- the boxes on a page's card ----
 {
-  const { ctx, open } = await device(IPAD, data, pick('')), tr = await open(TR + '/pg/1'), bad = [], blank = [];
-  // How many of the squares in the middle of a box are a color of their own. An empty box has none.
-  const marks = async n => { const b = (await tr.locator('#sheet [data-a="stage-toggle"] .box').nth(n).screenshot()).toString('base64'); return tr.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const q = i.width >> 2, d = x.getImageData(q, q, q * 2, q * 2).data; let k = 0; for (let j = 0; j < d.length; j += 4) if (Math.abs(d[j] - d[0]) + Math.abs(d[j + 1] - d[1]) + Math.abs(d[j + 2] - d[2]) > 40) k++; return k; }, b); };
+  const lists = { ...data, projects: data.projects.map(p => ({ ...p, checklist: [{ id: 'script', name: 'Script written' }, { id: 'print', name: 'Print run done' }] })) };
+  const { ctx, open } = await device(IPAD, lists, pick('')), tr = await open(TR + '/pg/1'), bad = [], blank = [];
+  // How many of the squares in the middle of a box stand out from the box. An empty one has none, and neither does a white check on a pale box.
+  const show = async (p, q, n) => { const b = (await p.locator(q).nth(n).screenshot()).toString('base64'); return p.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const q = i.width >> 2, d = x.getImageData(q, q, q * 2, q * 2).data, lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }, L = j => .2126 * lin(d[j]) + .7152 * lin(d[j + 1]) + .0722 * lin(d[j + 2]), z = L(0); let k = 0; for (let j = 0; j < d.length; j += 4) { const v = L(j); if ((Math.max(v, z) + .05) / (Math.min(v, z) + .05) > 1.6) k++; } return k; }, b); };
+  const marks = n => show(tr, '#sheet [data-a="stage-toggle"] .box', n), list = await open(TR), bad2 = [];
+  await list.locator('.tabbtn').last().click(); await W(list, 400); await list.locator('[data-a="check"]').first().click(); await W(list, 400);
   for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l ? [0, 1, 2] : [0]) {
     await tr.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tr, 450);
     const one = [await marks(0), await marks(3)]; await tr.locator('#sheet [data-a="stage-toggle"]').nth(3).click(); await W(tr, 450); const two = await marks(3); await tr.locator('#sheet [data-a="stage-toggle"]').nth(3).click(); await W(tr, 450); const three = await marks(3);
     if (one[0] < 20 || one[1] || two < 20 || three) bad.push([l || 'CLASSIC', w, ...one, two, three]);
+    await list.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(list, 450);
+    const done = await show(list, '[data-a="check"] .box', 0), not = await show(list, '[data-a="check"] .box', 1); if (done < 20 || not) bad2.push([l || 'CLASSIC', w, done, not]);
     blank.push(...await tr.evaluate(l => [...document.querySelectorAll('svg')].filter(s => !s.firstChild && !/^rgba\(.*, 0\)$/.test(getComputedStyle(s).color)).map(s => l + ' ' + (s.closest('[data-a]') || s.parentElement).outerHTML.slice(0, 90)), l || 'CLASSIC'));
   }
   ok('a checked stage has a check in its box and an unchecked one is empty, in every look and color way', !bad.length, bad);
+  ok('the Checklist tab does the same', !bad2.length, bad2);
   ok('and no other icon goes missing', !blank.length, blank);
   await ctx.close();
 }
