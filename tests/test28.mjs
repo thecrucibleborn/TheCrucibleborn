@@ -204,7 +204,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   await openSet(page);
   await page.locator('#set [data-a="file-save"]').click();
   const dl = await dlP;
-  const path = '/home/claude/cbp/shots/thumby-board.json';
+  const path = '/tmp/thumby-board.json';
   await dl.saveAs(path);
   const fs = await import('node:fs');
   const saved = JSON.parse(fs.readFileSync(path, 'utf8'));

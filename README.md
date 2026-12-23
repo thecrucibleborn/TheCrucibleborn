@@ -111,7 +111,10 @@ as:
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
    `safari.py` brings a PDF into ThumbThumb in Safari's engine, since she works on an iPad and Chrome opens big
    pictures in a way Safari can't.
-5. After publishing, open the live site and use the new thing there once.
+5. GitHub runs 27 and up by itself on every push here (`.github/workflows/tests.yml`), in about 7 minutes. Push,
+   check the run passed, then publish. It uses made-up data and can't see her pages, so the bench still matters.
+   Tests can't write to a folder that only exists in one workspace. Use `/tmp`.
+6. After publishing, open the live site and use the new thing there once.
 
 ## Finding more
 
