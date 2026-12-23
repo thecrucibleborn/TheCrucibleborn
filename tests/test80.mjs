@@ -286,6 +286,7 @@ for (const [dev, name] of [[IPAD, 'an iPad'], [PHONE, 'a phone'], [COMP, 'a comp
     await until(p, async () => !!await text(p, '#send .senderr'), 20000); const took = Date.now() - t0;
     ok(`on ${name}, a view-only copy says so right away`, await text(p, '#send .senderr') === 'The tracker in this browser is a view-only copy. Connect it with your GitHub key in its Settings, then send again. Open the tracker' && took < 9000, [took, await text(p, '#send .senderr')]);
     ok('and the panel scrolls to it', await p.evaluate(() => { const r = document.querySelector('#send .senderr').getBoundingClientRect(); return [r.top + 6, r.bottom - 6].every(y => { const e = document.elementFromPoint(r.left + 12, y); return !!e && !!e.closest('.senderr'); }); }), await p.evaluate(() => { const r = document.querySelector('#send .senderr').getBoundingClientRect(), s = document.querySelector('#send'); return [r.top, r.bottom, innerHeight, s.scrollTop, s.scrollHeight, s.clientHeight]; }));
+    ok("its link is the color of the words around it", await p.evaluate(() => { const e = document.querySelector('#send .senderr'); return getComputedStyle(e.querySelector('a')).color === getComputedStyle(e).color; }));
     ok('the send is gone from the browser, and so is the hidden tracker', await until(p, async () => !await p.evaluate(() => localStorage.getItem('thumbthumb-send')) && !await p.locator('.trkframe').count(), 5000));
     await ctx.close();
   }
