@@ -29,7 +29,7 @@ page.on('dialog', d => d.accept());
 const W = ms => page.waitForTimeout(ms || 200);
 const click = async sel => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await l.click(); };
 await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(900);
-const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click()]);
+const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click().then(() => page.locator('#imp [data-a="imp-pick"]').click())]);
 await chooser.setFiles([FIX + 'page.jpg', FIX + 'page-crop.jpg', FIX + 'page.jpg']); await W(800);
 await page.locator('#imp [data-a="imp-go"]').click();
 for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }

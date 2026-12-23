@@ -998,6 +998,52 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 15, bringing pages in (rows 150, 151 and 172 of the plan doc):
+  - Row 151. `needsPages()` and `pdfBtn()` in the tracker put Add pages from a
+    PDF at the right end of the Progress bar and Book map line. She picked that
+    spot, had both kinds of image count (a page screenshot, or a picture from
+    ThumbThumb in `pgs`), and left the one-tap send out, since pages reach the
+    tracker by themselves after a sync and a send would make them public. An
+    issue with no story pages doesn't get it, because pictures from ThumbThumb
+    come over by page id and there are none yet. A device with no key can't
+    see them, so it doesn't either. The button's margins cancel out, so nothing
+    under it moves on the iPad or a computer.
+  - The link ends in `/add`. `goToPg()` in ThumbThumb opens `startImport()`,
+    which shows what works best (`impBestHTML()`, row 150) with a Pick files
+    button, since a page can't open the file picker by itself. She picked that
+    screen for Add, then Pictures, too. A new picture for one page (`pic-new`)
+    still goes straight to the picker.
+  - Big PDFs. `pdfPages()` reads the list at the end of the file, finds each
+    page's JPEG and hands back slices of the file, and `impOpen()` lets the
+    browser open and shrink one at a time (`impTurn()`). It only takes pages
+    built the way Clip Studio builds them: one JPEG that fills the page, in RGB
+    or gray. Anything else goes to pdf.js through `pdfDoc()`, which gives it
+    the parts it asks for. `fileHash()` names a file over 32 MB from its size
+    and 33 bits of it, so nothing reads the whole file.
+  - A 358 MB test PDF of 21 pages at 6,071 by 8,598, before and after: in
+    Safari's engine 142 seconds and 2.7 GB at most, now 22 seconds and 0.8 GB.
+    In Chrome 1.1 GB, now under half of that. `pdfPages()` also ran on her real
+    479 MB export, on her Mac: 21 of 21 pages in 0.15 seconds. Nobody has
+    tried it on a real iPad yet.
+  - What didn't work: closing pdf.js and opening it again every few pages to
+    free memory. In Safari's engine the old copy hangs around and it used a
+    gigabyte more. Shrinking with `createImageBitmap`'s own resize looks the
+    same as opening the page whole and shrinking that, checked on her
+    screentones in both engines, and takes half the memory.
+  - Step 2 of Add pictures used to be skipped when the first picture took more
+    than 80 ms to open. It waits for it now.
+  - Row 172. The crop says the trim size (`TRIM_IN`, `sizeSay()`), in two
+    sentences at most. Each guide dash has a white edge from four drop shadows,
+    which follow the dashes where a box shadow wouldn't. The guides are placed
+    from inside the box's own edge, so they sat 2.5 px too far in, and
+    `cropDraw()` takes that off now.
+  - The looks take every box shadow off, and the shade around the crop is one,
+    so it had been gone in all nine since phase 21, in the tracker's crop too.
+    `kit.mjs` leaves `.cropbox` and `.cropframe` alone now.
+  - `test79.mjs` covers it. In the bench, `start`, `step1`, `step2` and their
+    phone and computer versions show the new screens, `safari.py` brings a PDF
+    in with Safari's engine, and `bigpdf.py` makes a big one from her pages.
+    The fake GitHub remembers what gets saved now, for each screen.
 - Phase 21, part B, one more fix after the fourth piece, icons nobody could see:
   - New pictures for the plan doc showed that Cut page had no scissors in BOI
     POP and RPG. The bench's audit only reads words, so it got `/icons`, which

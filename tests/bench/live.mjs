@@ -1,17 +1,21 @@
 // Keeps the built apps open on many screens at once and photographs them in any look. dist/ has to be served on 8765.
 //   bash start.sh plain,marks,issue        opens those screens (names are the keys of S), then prints live up
 //   curl 'localhost:9200/shot?look=g4&screens=plain'     a picture in OUT. look o is CLASSIC, g3-2 is YOUTOPIA's second color way, icons=ham swaps the set
+//   curl 'localhost:9200/shot?screens=plain'     the same as it stands, after something you changed with /eval, since a look draws the page again
 //   curl 'localhost:9200/audit?look=g4&screens=plain'    text that's hard to read or doesn't fit
 //   curl 'localhost:9200/audit?look=g4&screens=set&all=1'     the same, scrolling down through everything
 //   curl 'localhost:9200/icons?look=g4&screens=layout'    icons that show less than half of what they show in CLASSIC
 //   curl -d 'document.title' 'localhost:9200/eval?screen=plain'     runs a line in the page
 //   curl localhost:9200/quit
+// step1 and step2 bring in a PDF, so start those with PDF=/a/file/outside/this/repo.pdf in front.
 // Opening everything takes most of the memory here, so don't run the tests at the same time.
 import http from 'node:http'; import fs from 'node:fs'; import { openTT, openTracker, IPAD, PHONE, COMP } from './harness.mjs';
 const OUT = process.env.OUT || '/home/claude/work/shots'; fs.mkdirSync(OUT, { recursive: true });
 const P = {}, only = (process.env.ONLY || '').split(',').filter(Boolean);
 const tap = async (p, s, w = 450) => { await p.locator(s).first().click({ timeout: 6000 }); await p.waitForTimeout(w); };
 const pick = async (p, k = 9) => tap(p, `#board .tile.story[data-k="${k}"]`);
+// Brings in a PDF of hers, for the screens that need one: PDF=/a/file/outside/this/repo.pdf. It stops on step 1, or goes on to the crop.
+const bring = async (p, on) => { await p.setInputFiles('#picfile', process.env.PDF); await p.waitForFunction(() => document.querySelectorAll('#imp .ipg img').length > 7 && [...document.querySelectorAll('#imp .lookopts i')].every(i => i.style.backgroundImage), null, { timeout: 60000 }); if (on) { await p.click('#imp [data-a="imp-go"]'); await p.waitForSelector('#crop .cropstage', { timeout: 60000 }); } await p.waitForTimeout(400); };
 const S = {
   plain: async () => openTT(IPAD),
   marks: async () => { const p = await openTT(IPAD); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
@@ -27,6 +31,15 @@ const S = {
   print: async () => { const p = await openTT(IPAD); await tap(p, '[data-a="print-open"]', 1500); return p; },
   flip: async () => { const p = await openTT(IPAD); await tap(p, '[data-a="flip-open"]', 1200); return p; },
   imp: async () => { const p = await openTT(IPAD); await tap(p, '[data-a="pics-add"]', 900).catch(() => {}); return p; },
+  start: async () => openTT(IPAD, '3/add'),
+  step1: async () => { const p = await openTT(IPAD, '3/add'); await bring(p); return p; },
+  step2: async () => { const p = await openTT(IPAD, '3/add'); await bring(p, 1); return p; },
+  pstart: async () => openTT(PHONE, '3/add'),
+  pstep1: async () => { const p = await openTT(PHONE, '3/add'); await bring(p); return p; },
+  pstep2: async () => { const p = await openTT(PHONE, '3/add'); await bring(p, 1); return p; },
+  cstart: async () => openTT(COMP, '3/add'),
+  cstep2: async () => { const p = await openTT(COMP, '3/add'); await bring(p, 1); return p; },
+  pcrop: async () => { const p = await openTT(PHONE); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="crop-open"]', 1200); return p; },
   crop: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="crop-open"]', 1200); return p; },
   sketch: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="draw"]', 1300); return p; },
   words: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="draw"]', 1300); await tap(p, '#ed [data-a="ed-words"],#ed .edtool[data-v="words"],#ed .edtool[data-v="text"],#ed .edtool[data-v="balloon"]').catch(() => {}); return p; },
@@ -36,6 +49,9 @@ const S = {
   notesT: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn:nth-child(3)', 900); return p; },
   card: async () => openTracker(IPAD, '#/p/crucibleborn/i/1/pg/4'),
   card2: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1/pg/4'); await p.evaluate(() => { const e = document.querySelector('#sheet .panel'); e.scrollTop = 900; }); return p; },
+  noshot: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1/pg/4'); await tap(p, '#sheet [data-a="ptab"][data-t="pic"]', 900); return p; },
+  pnoshot: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1/pg/4'); await tap(p, '#sheet [data-a="ptab"][data-t="pic"]', 900); return p; },
+  shotT: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1/pg/1'); await tap(p, '#sheet [data-a="ptab"][data-t="pic"]', 1200); return p; },
   home: async () => openTracker(IPAD, ''),
   proj: async () => openTracker(IPAD, '#/p/crucibleborn'),
   tset: async () => openTracker(IPAD, '#/settings'),
@@ -49,6 +65,9 @@ const S = {
   pset2: async () => openTracker(PHONE, '#/settings'),
   comp: async () => { const p = await openTT(COMP); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
   ctr: async () => openTracker(COMP, '#/p/crucibleborn/i/1'),
+  issue3: async () => openTracker(IPAD, '#/p/crucibleborn/i/3'),
+  pissue3: async () => openTracker(PHONE, '#/p/crucibleborn/i/3'),
+  ctr3: async () => openTracker(COMP, '#/p/crucibleborn/i/3'),
   tiles: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('.pages').scrollIntoView(); scrollBy(0, -190); }); return p; },
   ptiles: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('.pages').scrollIntoView(); scrollBy(0, -170); }); return p; },
   phome: async () => openTracker(PHONE, ''),
@@ -65,7 +84,7 @@ http.createServer(async (q, r) => {
   const url = new URL(q.url, 'http://x'), g = k => url.searchParams.get(k);
   try {
     const list = (g('screens') || Object.keys(P).join(',')).split(',').filter(s => P[s]);
-    if (url.pathname === '/shot') { const out = []; for (const s of list) { await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const f = `${OUT}/L_${g('look')}${g('icons') ? '-' + g('icons') : ''}_${s}.png`; await P[s].screenshot({ path: f }); out.push(f); } r.end(out.join('\n') + '\n'); }
+    if (url.pathname === '/shot') { const out = []; for (const s of list) { if (g('look')) await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const f = `${OUT}/L_${g('look') || 'asis'}${g('icons') ? '-' + g('icons') : ''}_${s}.png`; await P[s].screenshot({ path: f }); out.push(f); } r.end(out.join('\n') + '\n'); }
     else if (url.pathname === '/audit') { const out = []; for (const s of list) { await wear(P[s], g('look'), g('icons') || ''); if (g('y')) { await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])'); e ? e.scrollTo(0, y) : scrollTo(0, y); }, +g('y')); await P[s].waitForTimeout(150); } const res = new Set(); let y = g('all') ? 0 : -1, more = true; while (more) { if (y >= 0) { more = await P[s].evaluate(y => { const e = document.querySelector('#sheet .panel') || document.querySelector('.over:not([hidden])') || document.scrollingElement, h = e.clientHeight * .8; e.scrollTo(0, y * h); return e.scrollTop + e.clientHeight < e.scrollHeight - 4; }, y++); await P[s].waitForTimeout(60); } else more = false;
       const b64 = (await P[s].screenshot()).toString('base64'); for (const x of await P[s].evaluate(`(${audit})(${JSON.stringify(b64)})`)) res.add(x); } if (res.size) out.push(`${g('look')} ${s}`, ...[...res].map(x => '   ' + x)); } r.end((out.join('\n') || `${g('look')}: clean`) + '\n'); }
     else if (url.pathname === '/icons') { const out = []; for (const s of list) { first[s] = first[s] || new Map((await seen(s, 'o')).map(v => [v[0], v[1]])); const bad = (await seen(s, g('look'))).filter(v => { const was = first[s].has(v[0]) ? first[s].get(v[0]) : .08; return was >= .04 && v[1] < Math.max(.04, was * .5) && !/^\[(mark|turn) /.test(v[2]); }); if (bad.length) out.push(`${g('look')} ${s}`, ...bad.map(v => `   ${(v[1] * 100).toFixed(0)}% of ${((first[s].get(v[0]) || 0) * 100).toFixed(0)}% ${v[2]} at ${v[3]}`)); } r.end((out.join('\n') || `${g('look')}: clean`) + '\n'); }

@@ -45,7 +45,7 @@ const pickNum = async (page, n) => { await page.keyboard.press('Escape'); await 
 const tileOf = async (page, n) => page.locator(`#board .tile.story[data-id="${await idOf(page, n)}"]`);
 const toastText = async page => (await page.locator('#toast').textContent()).trim();
 async function addPictures(page, files) {
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click().then(() => page.locator('#imp [data-a="imp-pick"]').click())]);
   await chooser.setFiles(files.map(f => FIX + f)); await W(page, 800);
   await page.locator('#imp [data-a="imp-go"]').click();
   for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }

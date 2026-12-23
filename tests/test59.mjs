@@ -124,7 +124,7 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
   // the insert splits itself, from Add > Pictures
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#hdr [data-a="add-menu"]').click(); await W(page, 200);
-  await imp(page, `${DIR}/insert.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click());
+  await imp(page, `${DIR}/insert.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click().then(() => page.locator('#imp [data-a="imp-pick"]').click()));
   await page.locator('#imp input[name="impmode"][value="fixed"]').check(); await W(page, 300);
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('w:title'); await W(page, 400);
   for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
@@ -140,7 +140,7 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
   // the extras, with one page too many
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('#hdr [data-a="add-menu"]').click(); await W(page, 200);
-  await imp(page, `${DIR}/extras.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click());
+  await imp(page, `${DIR}/extras.pdf`, () => page.locator('#hdr [data-a="pics-add"]').click().then(() => page.locator('#imp [data-a="imp-pick"]').click()));
   await page.locator('#imp input[name="impmode"][value="fixed"]').check(); await W(page, 300);
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('x:c1'); await W(page, 400);
   for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);

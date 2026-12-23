@@ -580,6 +580,10 @@ details.psec .btn.big,details.psec .alldone{margin-bottom:12px}
 .heroseg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:12px;padding:3px;background:#fff;border:2px solid var(--ink);border-radius:99px}
 .heroseg button{padding:6px 14px;font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:none;border:none;border-radius:99px;cursor:pointer;white-space:nowrap}
 .heroseg button.on{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+/* Beside the switch, the button is centered on it and adds no height, so nothing under it moves when it comes and goes. */
+.herorow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px}
+.pdfbtn{margin:6px 0 -6px}
+@media(max-width:560px){.pdfbtn{margin:12px 0 0}}
 .heromap{margin-top:16px;padding:14px 12px 12px;background:#fff;border:2px solid var(--ink);border-radius:18px}
 .mp{overflow:hidden}
 .mp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background-image:linear-gradient(45deg,var(--pink) 16.67%,var(--yellow) 16.67% 33.33%,var(--blue) 33.33% 50%,var(--pink) 50% 66.67%,var(--yellow) 66.67% 83.33%,var(--blue) 83.33%);background-size:14px 14px;border-top:2px solid var(--ink);opacity:.95}
@@ -1005,6 +1009,7 @@ html:has(body.sheet-open),body.sheet-open{overscroll-behavior-x:none}
 @media (pointer:coarse){
 .crumb{display:inline-flex;align-items:center;min-height:36px}
 .heroseg button{min-height:36px}
+.pdfbtn{min-height:36px}
 .plib{gap:10px}
 .ppill{gap:9px;padding:4px 4px 4px 9px}
 .ppill .x{width:36px;height:36px;margin-left:3px}
@@ -2526,7 +2531,7 @@ function viewIssue(iss) {
   return `${banner()}<section class="card hero">
       ${P.titles ? `<input class="title-in" data-f="title" data-i="${iss.n}" value="${esc(iss.title)}" placeholder="Add a title for Issue ${iss.n}" maxlength="80" enterkeyhint="done" aria-label="Issue title">` : ''}
       <div class="hero-top"><span class="status">${esc(statusText(iss, S))}</span><span class="pct-big">${fmtPct1(S.pct)}</span></div>
-      <div class="heroseg" role="tablist"><button class="${heroView === 'bar' ? 'on' : ''}" data-a="hero-view" data-v="bar" role="tab" aria-selected="${heroView === 'bar'}">Progress bar</button><button class="${heroView === 'map' ? 'on' : ''}" data-a="hero-view" data-v="map" role="tab" aria-selected="${heroView === 'map'}">Book map</button></div>
+      <div class="herorow"><div class="heroseg" role="tablist"><button class="${heroView === 'bar' ? 'on' : ''}" data-a="hero-view" data-v="bar" role="tab" aria-selected="${heroView === 'bar'}">Progress bar</button><button class="${heroView === 'map' ? 'on' : ''}" data-a="hero-view" data-v="map" role="tab" aria-selected="${heroView === 'map'}">Book map</button></div>${pdfBtn(iss)}</div>
       ${heroView === 'map' ? `<div class="heromap">${mapHTML(iss, c, pm)}</div>` : heroBar(S.pct, hexOf(c.cover), () => issueMinis(iss, S))}
       ${state.settings.deadlines ? deadlineBlock(iss, S) : ''}
     </section>
@@ -2612,6 +2617,11 @@ const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length +
 const ttHref = iss => `../thumbthumb/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
 // From a page's screenshot: ThumbThumb opens with that page picked. Other pages open the issue's board.
 const ttPageHref = d => `../thumbthumb/#/p/${encodeURIComponent(d.pid)}/i/${d.n}${d.kind === 'page' ? `/pg/${d.id + 1}` : ''}`;
+// The way in for a whole issue's pages (row 151): it opens ThumbThumb's Add pictures on this issue. It goes away once
+// every story page has an image, whether it came over from ThumbThumb or it's a page screenshot. Seeing the ones from
+// ThumbThumb takes the GitHub key, so a device with no key doesn't get the button.
+const needsPages = iss => !sync.viewOnly && !!sync.token && iss.pg.some(p => !p.pic && !pgHas(P.id, iss.n, p.id));
+const pdfBtn = iss => (needsPages(iss) ? `<a class="btn ghost small pdfbtn" href="${esc(ttHref(iss))}/add">Add pages from a PDF</a>` : '');
 // The button for ThumbThumb sits on an issue's top bar, and at the left end of a page's card, where it opens that page.
 // It carries ThumbThumb's Home Screen icon. The build puts a small copy of the icon in place of the word below.
 const APP_TT = '__APPICON_TT__';
@@ -3146,7 +3156,7 @@ function picBody(d, pic) {
       <p class="fine">${busy ? 'Saving the new screenshot…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole screenshot${pic.crop ? ', past the crop line' : ''}.`}</p>
       ${edit && !busy ? `<div class="notebar">${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
   }
-  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `<div class="notebar">${pick('Add a page screenshot')}</div><p class="fine">Pick a screenshot or photo of this page. It's saved to GitHub, so it shows up on your other devices, and anyone who opens your public progress page can see it.</p>`;
+  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `<div class="notebar">${pick('Add a page screenshot')}</div><p class="fine">Pick a screenshot or photo of this page. It's saved to GitHub, so it shows up on your other devices, and anyone who opens your public progress page can see it. A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.</p>`;
   return `<p class="fine" style="margin-top:0">To add a screenshot of this page, connect this device to GitHub in Settings first.</p>`;
 }
 // Under a page's script: how far over your word limit it is, with a switch to stop flagging this page.
@@ -4044,7 +4054,8 @@ document.addEventListener('click', e => {
   if (!isHomeApp()) return;
   const a = e.target.closest && e.target.closest('a[href^="../thumbthumb/"]');
   if (!a) return;
-  e.preventDefault(); e.stopPropagation(); toast(SWITCH_TT);
+  const add = /\/i\/(\d+)\/add$/.exec(a.getAttribute('href'));
+  e.preventDefault(); e.stopPropagation(); toast(add ? `ThumbThumb is its own app on your Home Screen. Open it there, pick Issue ${add[1]}, then tap Add and Pictures.` : SWITCH_TT);
 }, true);
 // The Home Screen icon changes now and then. A Home Screen app keeps its old icon until it's added again, so the
 // tracker's Home Screen app says so once for each new icon. Raise ICON_V when the icon changes.
@@ -6534,6 +6545,7 @@ const TIP_RULES = [
   ['a.pcard', el => `Open ${tipText(el.querySelector('b, h3, .pname') || el)}: its issues and how far along they are.`],
   ['a.icard, a.book, a.pnum', el => { const m = /\/i\/(\d+)/.exec(el.getAttribute('href') || ''); return `Open Issue ${m ? m[1] : ''}: its pages, script, print plan and checklist.${el.classList.contains('book') ? ' The book shows its paper colors.' : ''}`; }],
   ['a.appbtn', el => `${el.getAttribute('aria-label') || 'Open ThumbThumb'}, the pacing board.`],
+  ['a.pdfbtn', () => "Open Add pictures in ThumbThumb, to bring in all of this issue's pages at once. This button goes away once every story page has an image."],
   ['a.ttpage', el => (/Back to/.test(tipText(el)) ? 'Go back to ThumbThumb.' : 'Open this page in ThumbThumb, the pacing board.')],
   ['.guidelink a', () => 'Open your full print guide in a new tab.'],
   ['.picbox a', () => 'Open the whole screenshot in a new tab.'],

@@ -172,7 +172,7 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   await page.locator('#ed [data-a="ed-done"]').first().click().catch(() => {}); await W(page, 400);
   if (await page.locator('#ed').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await W(page, 300); }
   // guides in Crop
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#hdr [data-a="add-menu"]').click().then(() => page.locator('.addmenu [data-a="pics-add"]').click())]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#hdr [data-a="add-menu"]').click().then(() => page.locator('.addmenu [data-a="pics-add"]').click()).then(() => page.locator('#imp [data-a="imp-pick"]').click())]);
   await chooser.setFiles(`${DIR}/tall.png`); await W(page, 1200);
   if (await page.locator('#imp [data-a="imp-go"]').count()) { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 60 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); } }
   await page.keyboard.press('Escape'); await W(page, 150);

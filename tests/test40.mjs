@@ -75,7 +75,7 @@ ok('Settings has a sync section, off to start', /Syncing your devices/.test(awai
 await click(A.page, '#set [data-a="sync-check"]'); await W(A.page, 800);
 ok('Check access saves a tiny file and says sync is ready', /can read and save to the thumbthumb repo/.test(await A.page.locator('#set .synccheck').textContent()) && repo.has('sync-check.txt'));
 await click(A.page, '#set [data-a="set-close"]'); await W(A.page);
-const [chooser] = await Promise.all([A.page.waitForEvent('filechooser'), A.page.locator('.card.hello [data-a="pics-add"]').click()]);
+const [chooser] = await Promise.all([A.page.waitForEvent('filechooser'), A.page.locator('.card.hello [data-a="pics-add"]').click().then(() => A.page.locator('#imp [data-a="imp-pick"]').click())]);
 await chooser.setFiles([FIX + 'page.jpg', FIX + 'page-crop.jpg']); await W(A.page, 800);
 await A.page.locator('#imp [data-a="imp-go"]').click();
 for (let i = 0; i < 80 && !(await A.page.locator('#imp').isHidden()); i++) await W(A.page, 250); for (let j = 0; j < 60 && !(await A.page.locator('#crop:not([hidden]) .cropstep').count()); j++) await A.page.waitForTimeout(100); if (await A.page.locator('#crop:not([hidden]) .cropstep').count()) { await A.page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await A.page.waitForTimeout(250); }

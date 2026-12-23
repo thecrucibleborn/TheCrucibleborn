@@ -66,7 +66,7 @@ const keys = page => page.evaluate(() => window.__thumbthumb.picKeys());
 async function pick(page, files, button) {
   // 'menu' means the Pictures choice under Add at the top.
   if (button === 'menu') { await page.locator('#hdr [data-a="add-menu"]').click(); await page.waitForTimeout(150); button = '.addmenu [data-a="pics-add"]'; }
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator(button).first().click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator(button).first().click().then(() => (/pics-add/.test(button) ? page.locator('#imp [data-a="imp-pick"]').click() : null))]);
   await chooser.setFiles(files);
 }
 async function waitDone(page, n) {

@@ -40,7 +40,7 @@ const pickNum = async (page, n) => { const id = await idOf(page, n); await click
 const tab = async (page, t) => { await click(page, `#bar [data-a="bartab"][data-v="${t}"]`); await W(page, 200); };
 const box = (page, sel) => page.locator(sel).first().boundingBox();
 async function addPictures(page) {
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.card.hello [data-a="pics-add"]').click().then(() => page.locator('#imp [data-a="imp-pick"]').click())]);
   await chooser.setFiles([FIX + 'page.jpg', FIX + 'page.jpg']); await W(page, 800);
   await page.locator('#imp [data-a="imp-go"]').click();
   for (let i = 0; i < 80 && !(await page.locator('#imp').isHidden()); i++) await W(page, 250); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); }

@@ -47,7 +47,8 @@ export function kit(t) {
   const G = t.g, grp = (s, k, prop) => `${s}{${prop}:${G[k]}!important}`, dc = n => { const a = hexes((t.s || G)[n]); return a[a.length >> 1]; };
   return `
 *,*::before,*::after{border-radius:0!important}
-*:where(:not(.tile,.edstage,.edpage,.pg)){box-shadow:none!important}
+*:where(:not(.tile,.edstage,.edpage,.pg,.cropbox,.cropframe)){box-shadow:none!important}
+.cropbox{box-shadow:0 0 0 9999px rgba(18,18,22,.5)!important}.cropframe{box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(18,18,22,.45)!important}
 :root,html[data-look],html[data-look="red"]{--r:0px;--sh:none;--ink:${t.ink};--ink2:${t.ink2};--b:2.5px solid ${t.line};--hot:${t.hot};--pink:${t.hot};--pinkpale:${t.pale};--blue:${t.paper};--bluedeep:${t.ink};--bluepale:${t.pale};--yellow:${t.pick};--yellowpale:${t.pale};--gold:${t.pick};--cream:${t.paper};--mint:${t.pale};--lilac:${t.pale}}
 body,button:not(.fontnow,.tfont),input,select,textarea,output{font-family:${t.body}!important}
 body{color:${t.ink}}
