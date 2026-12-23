@@ -48,7 +48,7 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
   const one = pages();
   ok('each page with a picture gets two, a small one and a big one', one.length === 6 && ['p-1', 'p-2', 'p-3'].every(id => one.filter(f => f.startsWith(id + '.')).length === 2 && one.some(f => f.startsWith(id + '.') && f.endsWith('-s.jpg'))), one);
   const size = async f => { const b = repo.get('pages/crucibleborn/issue-1/' + f); return tt.evaluate(async b => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + b; await i.decode(); return i.naturalHeight; }, b); };
-  ok('1,400 pixels tall for the card and 372 for the tile', await size(one.find(f => /^p-1.*\d\w*\.jpg$/.test(f) && !f.endsWith('-s.jpg'))) === 1400 && await size(one.find(f => /^p-1.*-s\.jpg$/.test(f))) === 372);
+  ok('1,400 pixels tall for the card and 372 for the tile', await size(one.find(f => f.startsWith('p-1.') && !f.endsWith('-s.jpg'))) === 1400 && await size(one.find(f => /^p-1.*-s\.jpg$/.test(f))) === 372);
   asked.length = 0; await tt.reload(); await W(tt, 4000);
   ok('opening it again puts nothing up', !asked.some(a => /^(PUT|DELETE) pages/.test(a)), asked);
   await tt.evaluate(() => { const t = window.__thumbthumb; t.board.items[1].ed[0].x = 150; t.board.items[2].pic = null; delete t.board.items[2].pic; t.saveNow && t.saveNow(); }); await tt.reload(); await W(tt, 1000);
