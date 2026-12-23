@@ -30,6 +30,7 @@ jobs:
         run: |
           sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /opt/npm-tools --no-audit --no-fund playwright@1.63.0 sharp@0.35.5
+          python3 -m pip install --break-system-packages -q pillow numpy
           google-chrome --version
       - run: node build.mjs
       - name: Run a quarter of the tests
@@ -42,7 +43,7 @@ jobs:
               c=0; timeout 300 node --import ./tests/classic.mjs "tests/test$n.mjs" > out.txt 2>&1 || c=$?
               echo "$n try $try exit=$c pass=$(grep -c '^PASS' out.txt) fail=$(grep -c '^FAIL' out.txt)"
               [ "$c" = 0 ] && break
-              grep '^FAIL\|Error' out.txt | head -8 | cut -c1-300 || true
+              grep '^FAIL' out.txt | head -8 | cut -c1-400 || true; tail -25 out.txt | cut -c1-300
             done
             [ "$c" = 0 ] || bad="$bad $n"
           done
