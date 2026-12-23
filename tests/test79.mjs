@@ -147,7 +147,7 @@ const count = () => { const real = Blob.prototype.arrayBuffer; window.READ = [];
   const g = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('#crop .cropbox'), s = r('#crop .gsafe'), l = r('#crop .gbleed'), i = b.width / 6.625; return { safe: (s.left - b.left) / i, safeB: (b.bottom - s.bottom) / i, bleed: (b.left - l.left) / i, bleedT: (b.top - l.top) / i }; });
   ok('the safe area is a quarter inch inside the trim and the bleed an eighth outside it', Math.abs(g.safe - .25) < .012 && Math.abs(g.safeB - .25) < .012 && Math.abs(g.bleed - .125) < .012 && Math.abs(g.bleedT - .125) < .012, g);
   const bad = [];
-  for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l ? [0, 1, 2] : [0]) {
+  for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l === 'g3' ? [0, 1, 2, 3] : l ? [0, 1, 2] : [0]) {
     await p.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(p, 200);
     const s = await p.evaluate(() => { const c = q => getComputedStyle(document.querySelector(q)); return { dim: /9999px/.test(c('#crop .cropbox').boxShadow), edge: [c('#crop .gsafe').filter, c('#crop .gbleed').filter].every(f => (f.match(/drop-shadow\(rgb\(255, 255, 255\)/g) || []).length === 4), dash: c('#crop .gsafe').borderTopStyle }; });
     if (!s.dim || !s.edge || s.dash !== 'dashed') bad.push([l, w, s]);

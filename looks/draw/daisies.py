@@ -1,4 +1,5 @@
-# The flowers on YOUTOPIA's progress bar: white, pink, yellow and lavender, the colors in its meadow. python3 daisies.py from this folder.
+# The flowers on YOUTOPIA's progress bar, and the bed of them that fills a page's tile: white, pink, yellow and lavender, the
+# colors in its meadow. python3 daisies.py from this folder.
 from PIL import Image
 D=["..ww.ww..",".wwwwwww.","wwwyyywww","wwyyyyyww",".wyyoyyw.","wwyyyyyww","wwwyyywww",".wwwwwww.","..ww.ww.."]
 S=["..oo.oo..",".o.....o.","o.......o","o.......o",".o.....o.","o.......o","o.......o",".o.....o.","..oo.oo.."]
@@ -16,4 +17,20 @@ def strip(name,edge=None,cell=11):
                     x=k*cell+i
                     if p[x,j][3]==0 and j>0 and p[x,j-1][3]==255 and p[x,j-1]!=hx(edge): p[x,j]=hx(edge)
     im.save('../img/'+name+'.png'); print(name,im.size)
-for n,a,b in (('','#4f8fd6','#4da033'),('-2','#c9607e','#6d8552'),('-3','#33418c','#254a50')): strip('daisies'+n,a); strip('daisiesg'+n,b)      # noon, sunset, night
+# Two rows, the second one half a flower over, so it tiles both ways without lining up in columns.
+def bed(name,edge,cell=11):
+    w=cell*len(KINDS); im=Image.new('RGBA',(w,cell*2),(0,0,0,0)); p=im.load()
+    for row,(dx,order) in enumerate(((0,(0,1,2,3)),(6,(2,3,0,1)))):
+        for k,f in enumerate(order):
+            for j,r in enumerate(D):
+                for i,c in enumerate(r):
+                    if c!='.': p[(k*cell+i+1+dx)%w,row*cell+j+1]=hx(dict(zip('wyo',KINDS[f]))[c])
+    q=im.copy().load()
+    for j in range(1,cell*2):       # the same darker line under the petals
+        for i in range(w):
+            if q[i,j][3]==0 and q[i,j-1][3]==255: p[i,j]=hx(edge)
+    im.save('../img/'+name+'.png'); print(name,im.size)
+# noon, sunset, night, and the pink field, which has noon's sky
+for n,sky,field in (('','#4f8fd6','#4da033'),('-2','#c9607e','#6d8552'),('-3','#33418c','#254a50'),('-4',None,'#c668ad')):
+    if sky: strip('daisies'+n,sky)
+    bed('flowerbed'+n,field)

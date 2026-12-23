@@ -1,12 +1,13 @@
 # Our own sky: two blues with a dot screen between them, and tall clouds shaded in three flat tones, over a meadow. Drawn at 400 by 268, shown at 4 times that.
-# python3 sky.py draws it at noon, sky.py 2 at sunset and sky.py 3 at night, from the same shapes.
+# python3 sky.py draws it at noon, sky.py 2 at sunset, sky.py 3 at night and sky.py 4 at noon in a pink field, from the same shapes.
 import sys
 import numpy as np
 from PIL import Image
 S='../img/'; W,H=400,268; HZ=184; WAY=int(sys.argv[1]) if len(sys.argv)>1 else 1; END='' if WAY==1 else f'-{WAY}'
 NOON=['#fdfff6','#bdd8f4','#9fc9f1','#8abdee', '#d6f2bd','#c5eaa6','#b2de93', '#c3eb9f','#afdf87','#9bd175', '#afe088','#9ad372','#87c561','#79b956', '#c0ea9c','#c9eead','#a8db82', '#ffffff','#fff6b8','#ffd9ea','#e8dcff','#ffe07a']
 LIGHT={2:['#ffe9c8','#ffc0a8','#e29ab8','#c084c0', '#e6cd8c','#d3bd7a','#bcac6e', '#c2b768','#a8a65e','#8f9558', '#9ba65c','#839657','#6d8552','#5d764c', '#bcbb6c','#d6c67e','#949f5c', '#fff3dc','#ffe08a','#ffb9d0','#dcbcf2','#ff9d5c'],
-       3:['#b2bdf2','#8a97da','#6c79c6','#5866b2', '#4f8590','#457888','#3b6a7c', '#40757a','#376770','#2e5966', '#346462','#2c575a','#254a50','#1e3d46', '#549186','#5f9c92','#437c74', '#f4f6ff','#fff2a0','#ffc6e6','#cfbeff','#ffe07a']}
+       3:['#b2bdf2','#8a97da','#6c79c6','#5866b2', '#4f8590','#457888','#3b6a7c', '#40757a','#376770','#2e5966', '#346462','#2c575a','#254a50','#1e3d46', '#549186','#5f9c92','#437c74', '#f4f6ff','#fff2a0','#ffc6e6','#cfbeff','#ffe07a'],
+       4:NOON[:4]+['#fde3f6','#fad3ee','#f4c1e5', '#fbcdea','#f6bbe2','#eda9d6', '#f7bde3','#f0aad8','#e597cb','#da8bc1', '#fbd0ec','#fcdcf2','#f3b8e0']+NOON[17:]}
 MAP=dict(zip(NOON,LIGHT.get(WAY,NOON))); hx=lambda h:np.array([int(MAP.get(h,h)[i:i+2],16) for i in (1,3,5)],float)
 yy,xx=np.mgrid[0:H,0:W].astype(float)
 def bayer(n):
@@ -17,7 +18,7 @@ B8=np.tile(bayer(8),(H//8+1,W//8+1))[:H,:W]
 def noise(beta,seed,sx=1.,sy=1.,rot=0.):
     r=np.random.default_rng(seed); n=512; f=np.fft.fftfreq(n); fx,fy=np.meshgrid(f,f); c,s=np.cos(rot),np.sin(rot); u=(fx*c+fy*s)*sx; v=(-fx*s+fy*c)*sy; k=np.hypot(u,v); k[0,0]=1; a=np.fft.ifft2(np.fft.fft2(r.normal(size=(n,n)))/k**beta).real; a=a[:H,:W]; a=(a-a.mean())/a.std(); return a
 img=np.where((np.clip((yy-14)/112,0,1)>B8)[...,None],hx('#86bdee'),hx('#699fe1'))
-if WAY>1:                  # a sky with more steps in it, and stars at night. The sun and the moon hang from the top bar (header.py), so there's only ever one.
+if WAY in (2,3):           # a sky with more steps in it, and stars at night. The sun and the moon hang from the top bar (header.py), so there's only ever one.
     C=[None,None,['#6f5cc0','#9a6fcb','#cf82be','#f598a0','#ffb98c','#ffdc9c'],['#151b4c','#1a2258','#222d6c','#2e3b82','#40509c','#5667b6']][WAY]; q=np.clip((yy-20)/165,0,.9999)*(len(C)-1); i=np.floor(q).astype(int); i=i+((q-i)>B8); img=np.array([hx(c) for c in C])[np.clip(i,0,len(C)-1)]; r=np.random.default_rng(3)
     if WAY==2:
         d=np.hypot(xx-200,yy-150)
@@ -112,14 +113,7 @@ if WAY==3:                 # fireflies
         for i,j in ((1,0),(-1,0),(0,1),(0,-1)): img[y+j,x+i]=img[y+j,x+i]*.6+hx('#b8e07a')*.4
     img=img.round()
 Image.fromarray(img.clip(0,255).astype(np.uint8)).save(S+f'meadow{END}.png')
-# the strip under the top bar and the grass on top of panels, on the same chunky grid
-w,h=70,8; Y2,X2=np.mgrid[0:h,0:w].astype(float); a=np.zeros((h,w,4),np.uint8); r=np.random.default_rng(12); P=[(x*w/8+r.uniform(-2,2),r.uniform(-1.4,.8),r.uniform(3.8,6.2)) for x in range(8)]
-def put(grow,dy,col):
-    m=np.zeros((h,w),bool)
-    for cx,cy,R in P:
-        for o in (-w,0,w): m|=((X2-cx-o)**2+((Y2-cy-dy)*1.1)**2)<(R*grow)**2
-    a[m]=(*[int(v) for v in hx(col)],255)
-put(1.2,.9,'#9fc9f1'); put(1.08,0,'#bdd8f4'); put(.94,-1.1,'#fdfff6'); Image.fromarray(a).save(S+f'cloudedge{END}.png')
+# the grass on top of panels, on the same chunky grid
 w,h=72,8; a=np.zeros((h,w,4),np.uint8); Y2,X2=np.mgrid[0:h,0:w].astype(float); r=np.random.default_rng(5); P=[(x*w/9+r.uniform(-2,2),h+r.uniform(-.6,1.),r.uniform(4.6,7.)) for x in range(9)]; pc=lambda c:(*[int(v) for v in hx(c)],255)
 def put2(grow,dy,dx,col):
     for cx,cy,R in P:
@@ -129,6 +123,3 @@ for x,k in ((7,'#ffffff'),(26,'#fff6b8'),(43,'#ffd9ea'),(61,'#ffffff')):
     for i,j in ((1,0),(-1,0),(0,1),(0,-1)): a[4+j,x+i]=pc(k)
     a[4,x]=pc('#ffe07a')
 Image.fromarray(a).save(S+f'grassedge{END}.png')
-w,h=70,6; Y2,X2=np.mgrid[0:h,0:w].astype(float); a=np.zeros((h,w,4),np.uint8); r=np.random.default_rng(12); P=[(x*w/8+r.uniform(-2,2),r.uniform(-1.4,.2),r.uniform(3.2,4.6)) for x in range(8)]
-put(1.2,.6,'#9fc9f1'); put(1.05,0,'#bdd8f4'); put(.9,-.9,'#fdfff6'); Image.fromarray(a).save(S+f'cloudedge2{END}.png')
-

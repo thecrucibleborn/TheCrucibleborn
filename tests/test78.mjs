@@ -69,6 +69,22 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
   ok('the pictures are kept here, so the next visit downloads none', (await tile(0)).art && !asked.some(x => /\.jpg$/.test(x)), asked);
   ok('they still show with no connection', await (async () => { await ctx.route('https://api.github.com/**', r => r.abort()); await tr.reload(); await W(tr, 1300); const t = await tile(0); await ctx.unroute('https://api.github.com/**'); await ctx.route('https://api.github.com/**', gh); return t.art; })());
 
+  // ---- Fill, Page art or Both ----
+  const sw = () => tr.evaluate(() => [...document.querySelectorAll('[data-a="tshow"]')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join()), pick = async v => { await tr.locator(`[data-a="tshow"][data-v="${v}"]`).click(); await W(tr, 500); }, mine = () => tr.evaluate(() => window.__cbp.state.settings.tiles);
+  ok('the switch sits right above the tiles, on Page art', await sw() === 'Fill,Page art*,Both' && await tr.evaluate(() => { const s = document.querySelector('.tshow').getBoundingClientRect(), t = document.querySelector('.pages').getBoundingClientRect(); return t.top - s.bottom > 0 && t.top - s.bottom < 40; }), await sw());
+  await pick('fill'); const f1 = await tile(0);
+  ok('Fill puts the plain tiles back', !f1.art && f1.fill && !f1.corner && f1.count === '2/4' && await sw() === 'Fill*,Page art,Both', f1);
+  await pick('both'); const b1 = await tile(0), b4 = await tile(3), see = k => tr.evaluate(k => { const f = document.querySelectorAll('.pg')[k].querySelector('.pgfill'); return +getComputedStyle(f).opacity; }, k);
+  ok('Both puts the fill over the art, see-through, and leaves a page with no picture alone', b1.art && b1.fill && b1.corner && await see(0) > .3 && await see(0) < .8 && !b4.art && b4.fill && await see(3) === 1, [b1, b4]);
+  await tr.reload(); await W(tr, 1500);
+  ok('this device remembers it, and nothing about it syncs', await sw() === 'Fill,Page art,Both*' && (await tile(0)).fill && await mine() === true);
+  await tr.locator('[data-a="pview"][data-v="list"]').click(); await W(tr, 400); const inPanels = await sw(); await tr.locator('[data-a="pview"][data-v="grid"]').click(); await W(tr, 400);
+  ok('Panels has no tiles, so it has no switch', inPanels === '');
+  await tr.goto(SITE + '#/settings'); await W(tr, 700); if (await tr.locator('[data-sec="s-features"].closed').count()) { await tr.locator('[data-sec="s-features"] .sechead').click(); await W(tr); }
+  const set = tr.locator('[data-a="set-toggle"][data-k="tiles"]'), on = async () => (await set.getAttribute('aria-checked')) === 'true', was = await on(); await set.click(); await W(tr); const off = [await on(), await mine()]; await set.click(); await W(tr);
+  await tr.goto(SITE + '#/p/crucibleborn/i/1'); await W(tr, 900);
+  ok('Pages on the tiles in Settings turns the art off and on again here', was && !off[0] && off[1] === false && await mine() === true && await sw() === 'Fill,Page art*,Both', [was, off, await sw()]);
+
   // ---- the card ----
   await tr.locator('#main .pages .pg').first().click(); await W(tr, 700);
   const card = () => tr.evaluate(() => { const p = document.querySelector('#sheet .panel'), r = p.getBoundingClientRect(), a = document.querySelector('.pgpic img'), s = document.querySelector('.pgside'), q = a && a.getBoundingClientRect(), z = s && s.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), wide: p.classList.contains('wide'), tall: q ? Math.round(q.height) : 0, sharp: a ? a.naturalHeight : 0, left: q && z ? q.right <= z.left : false, title: p.querySelector('h3').textContent, over: s ? s.scrollHeight > s.clientHeight : false }; });
@@ -111,13 +127,14 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
   const { ctx, open } = await device(PHONE, GH); asked.length = 0; const ph = await open('#/p/crucibleborn/i/1', 2500);
   await ph.locator('#main .pages .pg').first().click(); await W(ph, 700);
   ok('on the phone the tiles show pages and the card keeps its one column, with no big picture downloaded', await ph.evaluate(() => document.querySelectorAll('.pgart img').length === 2 && getComputedStyle(document.querySelector('.pgpic')).display === 'none') && !asked.some(x => /\.jpg$/.test(x) && !/-s\.jpg$/.test(x)), asked);
+  ok('a plain tile keeps its number clear of the panel count', await ph.evaluate(async () => { document.querySelector('#sheet [data-a="sheet-close"]').click(); document.querySelector('[data-a="tshow"][data-v="fill"]').click(); await new Promise(r => setTimeout(r, 400)); const t = document.querySelector('.pg'), n = t.querySelector('.num').getBoundingClientRect(), c = t.querySelector('.pncount').getBoundingClientRect(); return n.top >= c.bottom - 1; }));
   ok('the stage dots fit on one row', await ph.evaluate(() => { const t = [...document.querySelectorAll('.pg .dots')][0], y = [...t.children].map(i => Math.round(i.getBoundingClientRect().top)); return new Set(y).size === 1; }));
   await ctx.close();
 }
 {
   const { ctx, open } = await device(COMP, {}); asked.length = 0; const v = await open('#/p/crucibleborn/i/1', 2000);
   await v.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; localStorage.setItem('crucibleborn-progress-v1-pages', JSON.stringify({ 'crucibleborn:1': { 'p-1': 'x' } })); location.hash = '#/'; }); await W(v, 500); await v.evaluate(() => { location.hash = '#/p/crucibleborn/i/1'; }); await W(v, 700);
-  ok('a visitor sees the plain tiles, and nothing gets asked of the private repo', await v.evaluate(() => document.querySelectorAll('.pg').length === 4 && !document.querySelector('.pgart') && document.querySelectorAll('.pgfill').length === 4) && !asked.length, asked);
+  ok('a visitor sees the plain tiles with no switch, and nothing gets asked of the private repo', await v.evaluate(() => document.querySelectorAll('.pg').length === 4 && !document.querySelector('.pgart') && !document.querySelector('.tshow') && document.querySelectorAll('.pgfill').length === 4) && !asked.length, asked);
   await v.locator('#main .pages .pg').first().click(); await W(v, 500);
   ok('and the card and Home they had', await v.evaluate(() => { const w = document.querySelector('#sheet .panel').getBoundingClientRect().width; location.hash = '#/'; return w < 600; }) && (await W(v, 600), await v.evaluate(() => !document.querySelector('.pcard.comic') && !!document.querySelector('.hero'))));
   await ctx.close();

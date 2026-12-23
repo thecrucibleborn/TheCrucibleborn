@@ -1,5 +1,5 @@
-// Color ways: every look comes in three. The first is the look as it's written in its own file. The other two are made
-// here by moving its colors. A color keeps how light it is and only turns to another hue, so words stay as easy to read.
+// Color ways: every look comes in three, and YOUTOPIA in four. The first is the look as it's written in its own file. The
+// others are made here by moving its colors. A color keeps how light it is and only turns to another hue, so words stay as easy to read.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { PNGS, pale as boxes } from './kit.mjs';
 const sharp = createRequire('/opt/npm-tools/node_modules/')('sharp'), here = path.dirname(new URL(import.meta.url).pathname);
@@ -31,6 +31,7 @@ async function picture(d64, name, k, w) {
   return (await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png({ palette: seen.size < 250, compressionLevel: 9 }).toBuffer()).toString('base64');
 }
 // The same look in other colors. w: turn, the pictures to leave alone (keep), rules for one picture (img), more CSS at the end.
+// A look that exports make() can be turned from another version of itself, named in base.
 export async function recolor(look, k, w) {
   const fonts = [], pics = new Map(); let css = look.css.replace(/url\(data:font[^)]*\)/g, m => `@@F${fonts.push(m) - 1}@@`);
   for (const [, d] of css.matchAll(/url\(data:image\/png;base64,([^)]+)\)/g)) if (!pics.has(d)) pics.set(d, await picture(d, PNGS.get(d), k, w));
@@ -46,7 +47,7 @@ export async function inks(set, [I, J]) {
   return out;
 }
 /* ---- the ways ---- */
-// Two for every look, after its own colors. first is what those are called next to these two.
+// Two for every look, and three for YOUTOPIA, after its own colors. first is what those are called next to them.
 const plain = h => h, dark = (L, C) => L < .62, pale = (L, C) => L >= .62;
 const swap = (from, to) => { const m = {}; from.forEach((f, i) => { m[f] = to[i]; }); return m; };
 export const WAYS = {
@@ -73,10 +74,12 @@ ${boxes()}{background-color:#ffdbe6!important}
   g2: { first: 'Midnight', more: [
     { name: 'Deep sea', turn: turner([[262, 312, 205, .62, .5], [315, 335, 165, .8, .6, .01]]), keep: ['starlace'] },
     { name: 'Baby blue', turn: turner([[262, 312, 258, 1, .4]], { '#37278a': '#a3d2f7', '#46359f': '#b8defa', '#291c6e': '#24477f', '#5b4f96': '#5f86c4', '#b9aef2': '#ffffff' }), keep: ['starlace'], img: { nightflat: turner([], { '#291c6e': '#5a8edb', '#b9aef2': '#ffffff' }) }, css: '#ed .edname{color:#fff!important}' }] },
-  // Times of day. The skies and the city are drawn again for each one, and the picture's name ends in -2 or -3.
+  // Times of day. The skies and the city are drawn again for each one, and the picture's name ends in -2 or -3. Sunset and Night
+  // come from YOUTOPIA's green boxes (base), so the pink ones Zach picked for Noon leave them alone. Cotton Candy is Noon in a pink field.
   g3: { first: 'Noon', more: [
-    { name: 'Sunset', turn: turner([[112, 156, 20, .72, .5, 0, dark], [112, 156, 48, .8, .6, 0, pale], [230, 255, 20, 1, .5, -.02, (L, C) => C > .07], [85, 111, 82, 1, .8]], { '#fffef6': '#ffe9c8', '#7cc442': '#839657', '#6cc03e': '#6d8552', '#a4e06a': '#9ba65c', '#9be05c': '#a8a65e' }) },
-    { name: 'Night', turn: turner([[112, 156, 276, .85, .4, 0, dark], [112, 156, 280, .5, .5, 0, pale], [230, 255, 272, 1.15, .5, -.34, (L, C) => C > .07]], { '#fffef6': '#b2bdf2', '#7cc442': '#346462', '#6cc03e': '#2c575a', '#a4e06a': '#3f7a74', '#9be05c': '#3f7a74' }), css: '#hdr .csep{color:#dfe4ff!important}#ed .edtitle,#ed .edname{background:#e9ecff;padding:1px 7px!important}' }] },
+    { name: 'Sunset', base: 'green', turn: turner([[112, 156, 20, .72, .5, 0, dark], [112, 156, 48, .8, .6, 0, pale], [230, 255, 20, 1, .5, -.02, (L, C) => C > .07], [85, 111, 82, 1, .8]], { '#fffef6': '#ffe9c8', '#7cc442': '#839657', '#6cc03e': '#6d8552', '#a4e06a': '#9ba65c', '#9be05c': '#a8a65e', '#ffe9a6': '#ff9a6c', '#699fe1': '#6f5cc0', '#87c561': '#6d8552' }) },
+    { name: 'Night', base: 'green', turn: turner([[112, 156, 276, .85, .4, 0, dark], [112, 156, 280, .5, .5, 0, pale], [230, 255, 272, 1.15, .5, -.34, (L, C) => C > .07]], { '#fffef6': '#b2bdf2', '#7cc442': '#346462', '#6cc03e': '#2c575a', '#a4e06a': '#3f7a74', '#9be05c': '#3f7a74', '#ffe9a6': '#1a2258', '#699fe1': '#151b4c', '#87c561': '#254a50' }), css: '#hdr .csep{color:#dfe4ff!important}#ed .edtitle,#ed .edname{background:#e9ecff;padding:1px 7px!important}' },
+    { name: 'Cotton Candy', turn: turner([], { '#79c257': '#eaa0d8', '#9be05c': '#ffc2ea', '#6cc03e': '#f29ad6', '#87c561': '#e597cb' }) }] },
   g4: { first: 'Aqua', more: [
     { name: 'Strawberry', turn: turner([[195, 240, 354, 2.1, .6, 0, (L, C) => L < .7 && L > .5], [195, 240, 352, 1.45, .6], [335, 360, 208, .8, .5, -.07, (L, C) => L < .66], [335, 360, 208, .75, .5, .04], [0, 5, 208, .75, .5]]) },
     { name: 'Lime', turn: turner([[195, 240, 130, 1.5, .5, .01], [160, 180, 215, 1, .5]]) }] },

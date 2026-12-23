@@ -1,7 +1,7 @@
 // Round six, phase 2C: every tool in the left column with the picked tool's choices above Layers on the right, Layers
 // staying put, one Whiteout tool with Brush and Box, a hint for every tool, Snap straight for panel lines, 15 degree
 // steps for turning pieces, see-through lasso dots, and an eraser that takes what it starts on, rubbing out bits of
-// pasted pieces. Makes its own data.
+// pasted pieces and, since test 81, of everything else but words. Makes its own data.
 import { createRequire } from 'node:module';
 const require = createRequire('/opt/npm-tools/node_modules/');
 const { chromium, devices } = require('playwright');
@@ -158,19 +158,21 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   ok('the Eraser explains what it takes', /never the page art/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /skips locked layers/.test(et), et);
   await tool(page, 'eraser');
   await dragU(page, [[300, 220], [300, 380]]);
-  ok('starting on nothing, it takes the stroke it crosses', (await ids(page)) === 'm1,m2,m3,m4,m5');
+  const kinds = async () => { const m = await marks(page); return m.map(x => (x.id.length === 2 ? x.id : x.t) + (x.er ? '*' : '')).sort().join(','); };   // a star has a part rubbed out, and a bare kind is what a cut left on the far side
+  ok('starting on nothing, it cuts the stroke it crosses', (await kinds()) === 'm0,m1,m2,m3,m4,m5,pen', await kinds());
   await dragU(page, [[500, 440], [500, 560]]);
-  ok('and a panel line', (await ids(page)) === 'm2,m3,m4,m5');
+  ok('and a panel line', (await kinds()) === 'line,m0,m1,m2,m3,m4,m5,pen', await kinds());
   await dragU(page, [[500, 800], [40, 800]]);
-  ok('and a panel border, starting inside the panel', (await ids(page)) === 'm3,m4,m5');
+  ok('and a panel border, starting inside the panel', (await kinds()) === 'line,m0,m1,m2*,m3,m4,m5,pen', await kinds());
   await dragU(page, [[250, 1190], [250, 1215]]);
-  ok('starting on a stroke drawn over a white box takes the stroke and leaves the box', (await ids(page)) === 'm3,m4');
-  await dragU(page, [[250, 1150], [250, 1250]]);
-  ok('starting on the white box takes the white box', (await ids(page)) === 'm3');
+  ok('starting on a stroke drawn over a white box cuts the stroke and leaves the box', (await kinds()) === 'line,m0,m1,m2*,m3,m4,m5,pen,pen', await kinds());
+  await page.evaluate(() => { window.__thumbthumb.ed.rubbed = null; });
+  await dragU(page, [[130, 1130], [370, 1130]]);
+  ok('starting on the white box carves the white box', (await kinds()) === 'line,m0,m1,m2*,m3,m4*,m5,pen,pen', await kinds());
   await dragU(page, [[700, 1200], [720, 1210]]);
-  ok('and starting on a balloon takes the balloon', (await ids(page)) === '');
+  ok('and starting on a balloon takes the balloon', (await kinds()) === 'line,m0,m1,m2*,m4*,m5,pen,pen', await kinds());
   for (let i = 0; i < 6; i++) { await page.keyboard.press('Control+z'); await W(page, 80); }
-  ok('Undo brings each of them back', (await ids(page)) === 'm0,m1,m2,m3,m4,m5', await ids(page));
+  ok('Undo brings each of them back', (await kinds()) === 'm0,m1,m2,m3,m4,m5', await kinds());
   await page.locator('#ed .edlaylist [data-a="ed-lay-lock"][data-v="panel"]').click(); await W(page, 120);
   await dragU(page, [[500, 440], [500, 560]]);
   ok('a locked layer stays safe from the eraser', (await ids(page)) === 'm0,m1,m2,m3,m4,m5');
@@ -248,7 +250,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   }
   ok("on a phone Snap straight leaves its line of explanation for hover and hold", await page.locator('#ed .edopts [data-a="ed-snap"] small').isHidden() && /level or upright/.test(await page.locator('#ed .edopts [data-a="ed-snap"]').getAttribute('title')));
   await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').click(); await W(page, 120);
-  ok('the phone keeps a short eraser hint', (await page.locator('#ed .edopts .edhint').textContent()) === 'Rubs out what you start on, never the page art.');
+  ok('the phone keeps a short eraser hint', (await page.locator('#ed .edopts .edhint').textContent()) === 'Rubs out the part you go over, never the page art.');
   await page.screenshot({ path: '/tmp/tt49/phone-eraser-final.png' });
   await ctx.close();
 }

@@ -826,6 +826,12 @@ button.mb:active{transform:translate(1px,1px)}
 .pg.arton .sticker{top:auto;right:auto;bottom:-10px;left:-10px}
 .pg.arton .pncount{top:auto;bottom:20px;right:3px}
 .pg.arton .dots{bottom:4px}
+/* on a phone, a plain tile's number sits under its panel count instead of behind it */
+@media(max-width:699px){.pg:not(.arton) .num:has(~ .pncount){margin-top:22px}}
+/* Both: the fill, see-through over the art, and the switch right above the tiles */
+.pg.both .pgfill{inset:0 0 17px;border-radius:5.5px 5.5px 0 0;opacity:.55;mix-blend-mode:multiply}
+.tilerow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:-4px 0 14px}.tilerow .hint{flex:1 1 300px;margin:0}
+.heroseg.tshow{grid-template-columns:repeat(3,auto);margin:0}.heroseg.tshow button{padding:6px 11px;font-size:13.5px}
 .pgpic{display:none}
 @media(min-width:1000px) and (min-aspect-ratio:1/1){
   #sheet .panel.wide{display:grid;grid-template:auto minmax(0,1fr)/min(calc((100vh - 142px)*.646),50vw) minmax(0,1fr);grid-template-columns:min(calc((100dvh - 142px)*.646),50vw) minmax(0,1fr);column-gap:16px;width:min(1400px,calc(100vw - 48px));height:calc(100vh - 48px);height:calc(100dvh - 48px);max-height:none;padding-bottom:14px;overflow:hidden}
@@ -2502,6 +2508,11 @@ const oldPview = lsGet(KEY + '-pview');
 let pageView = PVIEWS.includes(oldPview) ? oldPview : 'grid';
 if (oldPview === 'script' && curTab === 'pages') curTab = 'script';
 if (curTab === 'panels') { curTab = 'pages'; pageView = 'list'; }
+// What the page tiles show: how full they are, the page art, or both. The switch over the tiles is this device's own pick, and
+// a device that never picked goes by Pages on the tiles in Settings.
+const TSHOWS = ['fill', 'art', 'both'];
+let tileShow = TSHOWS.includes(lsGet(KEY + '-tshow')) ? lsGet(KEY + '-tshow') : '';
+const tileNow = () => tileShow || (state.settings.tiles ? 'art' : 'fill');
 // Version 10 folded the Book tab into Pages (cover, insert and extras) and Print (page count and sheets).
 if (curTab === 'book') curTab = 'pages';
 if (!TABS.some(t => t[0] === curTab)) curTab = 'pages';
@@ -2588,13 +2599,15 @@ function storyCard(iss, S, pm) {
   const chips = `<div class="chips tap">${S.counts.map(x => { const on = !!f && f.id === x.s.id; return `<button class="chip${on ? ' on' : ''}" style="--c:${x.s.color}" data-a="chip-filter" data-i="${iss.n}" data-s="${x.s.id}" aria-pressed="${on}">${ICON[x.s.icon]}${esc(x.s.name)} <b>${x.n}/${iss.pages}</b></button>`; }).join('')}</div>`;
   const ex = S.counts.find(x => x.n < iss.pages) || S.counts[0];
   const hint = ex ? `<p class="hint">Tap a stage, like ${esc(ex.s.name)} ${ex.n}/${iss.pages}, to highlight the pages that still need it.</p>` : '';
+  // Fill, Page art or Both, for a device that can see her pages.
+  const tnow = tileNow(), tsw = view !== 'list' && iss.pg.some(p => pgHas(P.id, iss.n, p.id)) ? `<div class="heroseg tshow" role="group" aria-label="What the tiles show">${[['fill', 'Fill'], ['art', 'Page art'], ['both', 'Both']].map(([v, l]) => `<button class="${tnow === v ? 'on' : ''}" data-a="tshow" data-v="${v}" aria-pressed="${tnow === v}">${l}</button>`).join('')}</div>` : '';
   const note = f ? `<div class="filternote">${miss ? `Highlighting the ${miss === 1 ? 'page that still needs' : `${miss} pages that still need`} ${esc(stageLow(f))}.` : `Every page has ${esc(stageLow(f))} now!`}</div>` : '';
   const tiles = iss.pg.map((p, i) => pageTile(iss, p, i, st, f)).join('') +
     Array.from({ length: pm.add }, () => '<div class="pg filler" aria-hidden="true"><span class="num">+</span></div>').join('');
   // Pages: tap a page to check things off. Panels: type how many panels each page has.
   const vtab = (v, label) => `<button class="${view === v ? 'on' : ''}" data-a="pview" data-v="${v}" role="tab" aria-selected="${view === v}">${label}</button>`;
   const tools = `<div class="heroseg" role="tablist" aria-label="What to show">${vtab('grid', 'Pages')}${vtab('list', 'Panels')}</div>`;
-  const body = `${chips}${hint}${note}
+  const body = `${chips}${tsw ? `<div class="tilerow">${hint}${tsw}</div>` : hint}${note}
     ${view === 'list' ? pageList(iss, S, f) : `<div class="pages${f ? ' filtering' : ''}">${tiles}</div>${tileKey(iss, st)}`}
     ${f ? `<div class="btnrow"><button class="btn small" data-a="chip-filter" data-i="${iss.n}" data-s="${f.id}">Stop highlighting</button></div>` : ''}
     ${sync.viewOnly ? '' : `<div class="cntmini">${countRow(iss, 'story')}${fillAsk(iss)}</div>`}
@@ -2685,9 +2698,9 @@ function pageTile(iss, p, i, st, f) {
   const pnGlyph = '<svg viewBox="0 0 10 13"><rect x=".8" y=".8" width="8.4" height="11.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M.8 6.5h8.4M5 .8v5.7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
   const ph = hexOf(colorsOf(iss).story);
   const tt = p.tt && !sync.viewOnly;
-  const art = state.settings.tiles && pgHas(P.id, iss.n, p.id);
-  return `<button class="pg${art ? ' arton' : ''}${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(stageLow(now.s))} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
-    ${art ? `<span class="pgart" data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}"></span>` : `<span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>`}
+  const show = tileNow(), art = show !== 'fill' && pgHas(P.id, iss.n, p.id), both = art && show === 'both';
+  return `<button class="pg${art ? ' arton' : ''}${both ? ' both' : ''}${all ? ' done' : ''}${hit ? ' hit' : ''}${tt ? ' flagged' : ''}" style="${ph ? `--paper:${ph}` : ''}" data-a="page" data-i="${iss.n}" data-p="${i}" aria-label="Page ${i + 1}, ${fmtPct(fr)} done${fxOpen ? `, ${fxOpen} ${plural(fxOpen, 'touch-up')} left` : ''}${now && !all ? `, ${esc(stageLow(now.s))} on ${now.n} of ${p.pn.length} panels` : ''}${p.note ? ', has notes' : ''}${tt ? `, to update: ${ttShort(p.tt)}` : ''}">
+    ${art ? `<span class="pgart" data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}"></span>` : ''}${art && !both ? '' : `<span class="pgfill${fr <= 0 ? ' zero' : ''}" style="--f:${(clamp(fr, 0, 1) * 100).toFixed(1)}%"></span>`}
     <span class="num">${i + 1}</span>${last && !art ? `<span class="ic">${ICON[last.icon]}</span>` : ''}
     <span class="dots">${st.map(s => { if (skipped(p, s)) return '<i class="na"></i>'; const fs = sFrac(p, s); return `<i class="${fs >= 1 ? 'on' : fs > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length && !all ? `<span class="pncount" aria-hidden="true">${now ? `<i>${ICON[now.s.icon]}</i>${now.n}/${p.pn.length}` : `${p.pn.length}${pnGlyph}`}</span>` : ''}
     ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}${tt ? `<span class="ttflag" title="${esc('To update in Clip Studio: ' + ttShort(p.tt))}">${TT_ICON}</span>` : ''}</button>`;
@@ -2955,7 +2968,7 @@ function viewSettings() {
       <div class="toggles">
         ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Set a target date for each issue and see a countdown, plus whether you\'re on pace.')}
         ${tg('set-toggle', s.hours, 'Hour tracking', 'data-k="hours"', 'Log time on each page and see totals.')}
-        ${tg('set-toggle', s.tiles, 'Pages on the tiles', 'data-k="tiles"', "Shows each page's art from ThumbThumb on the Pages tab. Only your devices with your GitHub key can see it. Everyone else gets the plain tiles.")}
+        ${tg('set-toggle', tileNow() !== 'fill', 'Pages on the tiles', 'data-k="tiles"', "Shows each page's art from ThumbThumb on the Pages tab. Only your devices with your GitHub key can see it. Everyone else gets the plain tiles.")}
         ${tg('set-toggle', s.comic, 'Home opens on your comic', 'data-k="comic"', 'Puts your comic at the top of Home, with a piece of one of its pages. Off puts the greeting back on top.')}
         ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'Shows a little burst when you finish a page.')}
         ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Covers the moving stripes, the wiggles and the hops. Turning it off keeps everything still, confetti included.')}
@@ -4936,7 +4949,7 @@ function render() {
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything. They can pick a look,
 // since that stays on their own device.
-const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #main select, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -5196,6 +5209,7 @@ const A = {
     toast(n ? `${n} ${plural(n, 'touch-up')} added from your notes` : 'Those are already touch-ups', 1);
   },
   'hero-more': () => { heroMore = !heroMore; lsSet(KEY + '-heromore', heroMore ? '1' : '0'); render(); },
+  'tshow': el => { tileShow = TSHOWS.includes(el.dataset.v) ? el.dataset.v : ''; lsSet(KEY + '-tshow', tileShow); render(); },
   'pview': el => { pageView = PVIEWS.includes(el.dataset.v) ? el.dataset.v : 'grid'; lsSet(KEY + '-pview', pageView); render(); },
   'chip-filter': el => {
     const n = +el.dataset.i, iss = P.issues[n - 1], s = stageById(el.dataset.s);
@@ -5423,7 +5437,7 @@ const A = {
     state.projects.forEach(pr => pr.issues.forEach(i => ['cover', 'story', 'insert'].forEach(k => { if (i.colors[k] === id) i.colors[k] = null; })));
     commit();
   },
-  'set-toggle': el => { const k = el.dataset.k; state.settings[k] = !state.settings[k]; commit(); },
+  'set-toggle': el => { const k = el.dataset.k; if (k === 'tiles') { state.settings.tiles = tileNow() === 'fill'; tileShow = ''; lsDel(KEY + '-tshow'); } else state.settings[k] = !state.settings[k]; commit(); },
   'stg-toggle': el => { const s = stageById(el.dataset.s); s.on = !s.on; if (!P.stages.some(z => z.on)) { s.on = true; toast('Keep at least one stage on', 1); } commit(); },
   'stg-up': el => { moveIn(P.stages, el.dataset.s, -1); commit(); },
   'stg-down': el => { moveIn(P.stages, el.dataset.s, 1); commit(); },
@@ -6368,6 +6382,7 @@ const TIPS = {
     const m = /(\d+)\/(\d+)/.exec(tipText(el.querySelector('b')));
     return tipOn(el) ? `The pages that still need ${s} are highlighted. Tap to stop highlighting them.` : `Highlight the pages that still need ${s}.${m ? ` ${m[1]} of ${m[2]} pages${iss ? ` in Issue ${iss.n}` : ''} have it so far.` : ''}`;
   },
+  'tshow': el => `${{ fill: 'Fill: each tile fills up from the bottom as its page gets done.', art: "Page art: each tile shows its page's art.", both: 'Both: the page art, with the fill see-through on top of it.' }[el.dataset.v]} This device remembers which one you pick.`,
   'pview': el => (el.dataset.v === 'list' ? 'Panels: a row for each page with its panel count, so you can set panels quickly.' : 'Pages: a tile for each story page, filled in as it gets done.'),
   'page': el => {
     const n = tipPage(el);

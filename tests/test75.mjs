@@ -83,7 +83,8 @@ await tt.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tt, 400); aw
 // with a page picked on the board and a page's card open in the tracker, so what they hold gets checked too
 await tt.locator('#board .tile.story').first().click(); await W(tt, 500); await tt.locator('#bar [data-v="outlines"]').first().click(); await W(tt, 400); await tr.locator('#main .pages .pg').first().click(); await W(tr, 600);
 const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];
-for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of [0, 1, 2]) {
+const WAYS = l => (l === 'g3' ? [0, 1, 2, 3] : l ? [0, 1, 2] : [0]);   // YOUTOPIA has a fourth color way, Cotton Candy
+for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of WAYS(l)) {
   await tt.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tt, 450); await W(tr, 450);
   for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l}-${w + 1} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
 }
@@ -99,7 +100,7 @@ await tr.goto(SITE + '#/settings'); await tr.reload(); await W(tr, 900);
 await tap(tr, '[data-sec="s-skin"] .sechead');
 ok("the tracker's Settings has the same two lists", await tr.locator('[data-sec="s-skin"] [data-a="skin-look"]').count() === 10 && await tr.locator('[data-sec="s-skin"] [data-a="skin-icons"]').count() === 16);
 const plainPick = [], faint = [];
-for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of l ? [0, 1, 2] : [0]) {
+for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of WAYS(l)) {
   await tr.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tr, 500);
   if (!(await tr.evaluate(l => { const b = v => { const c = getComputedStyle(document.querySelector(`[data-a="skin-look"][data-v="${v}"]`)); return c.backgroundColor + c.borderImageSource; }; return b(l) !== b(l === 'a' ? 'b' : 'a'); }, l))) plainPick.push([l, w]);
   const c = await tr.evaluate(() => { const L = s => { const [r, g, b] = s.match(/[\d.]+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; }; return Math.min(...[...document.querySelectorAll('.skins button')].filter(b => getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)').map(b => { const k = getComputedStyle(b), x = L(k.color), y = L(k.backgroundColor); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); })); });

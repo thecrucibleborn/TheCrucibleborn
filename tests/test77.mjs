@@ -1,4 +1,4 @@
-// Phase 21, part B: every look but CLASSIC has three color ways, picked in Settings in either app. Each look remembers
+// Phase 21, part B: every look but CLASSIC has three color ways, and YOUTOPIA has four, picked in Settings in either app. Each look remembers
 // its own, both apps change together, nothing moves and no words change, and RISA's icons follow its inks. test75 and
 // test76 check that what's picked, marked, done or wrong stands out in all of them. Makes its own data.
 process.env.START_LOOK = '1';
@@ -22,9 +22,9 @@ const ALL = ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i'];
 const tt = await open('thumbthumb/#/p/crucibleborn/i/1'), tr = await open('#/p/crucibleborn/i/1');
 await tt.locator('[data-a="set-open"]').first().click(); await W(tt, 500);
 const list = p => p.evaluate(() => [...document.querySelectorAll('[data-a="skin-way"]')].map(b => [b.textContent, b.classList.contains('on'), b.title.length > 20]));
-ok("ThumbThumb's Settings lists three color ways, the first one picked", JSON.stringify(await list(tt)) === '[["Noon",true,true],["Sunset",false,true],["Night",false,true]]', await list(tt));
+ok("ThumbThumb's Settings lists YOUTOPIA's four color ways, the first one picked", JSON.stringify(await list(tt)) === '[["Noon",true,true],["Sunset",false,true],["Night",false,true],["Cotton Candy",false,true]]', await list(tt));
 const noon = await css(tt); await tt.locator('[data-a="skin-way"][data-v="2"]').click(); await W(tt, 900); await W(tr, 500);
-ok('a pick changes the colors in both apps, with Settings still open', await css(tt) !== noon && await css(tr) === await css(tt) && JSON.stringify((await list(tt)).map(x => x[1])) === '[false,false,true]' && !(await tt.evaluate(() => document.getElementById('set').hidden)));
+ok('a pick changes the colors in both apps, with Settings still open', await css(tt) !== noon && await css(tr) === await css(tt) && JSON.stringify((await list(tt)).map(x => x[1])) === '[false,false,true,false]' && !(await tt.evaluate(() => document.getElementById('set').hidden)));
 await tt.reload(); await W(tt, 1200);
 ok('and stays after a reload', await css(tt) === await css(tr) && (await saved(tt)).way.g3 === 2, await saved(tt));
 
@@ -44,7 +44,7 @@ const words = p => p.evaluate(() => [...document.querySelectorAll('#hdr,#main,#n
 const moved = [], same = [], said = [], pal = [];
 for (const l of ALL) {
   const seen = [], first = {};
-  for (const n of [0, 1, 2]) {
+  for (const n of l === 'g3' ? [0, 1, 2, 3] : [0, 1, 2]) {
     const done = await tt.evaluate(([l, n]) => SKIN.set({ look: l, icons: '', way: { [l]: n } }), [l, n]); await tt.evaluate(() => document.fonts.ready.then(() => 0)); await W(tt, 450); await W(tr, 450);
     if (!done) same.push([l, n, 'did not load']);
     seen.push(await css(tr));
@@ -57,9 +57,9 @@ for (const l of ALL) {
     }
     if (l === 'g4') { const a = await tt.locator('#skinpal img').getAttribute('src'); await tt.locator('#skinpal').click(); await W(tt, 400); pal.push(a !== await tt.locator('#skinpal img').getAttribute('src')); await tt.locator('#skinpal').click(); await W(tt, 300); }
   }
-  if (new Set(seen).size !== 3) same.push(l);
+  if (new Set(seen).size !== seen.length) same.push(l);
 }
-ok('all nine looks have three sets of colors', !same.length, same);
+ok('every color way has its own set of colors', !same.length, same);
 ok('nothing moves from one color way to the next', !moved.length, moved);
 ok('and no words change', !said.length, said);
 ok('the pop star still changes outfits in each of his', pal.length === 3 && pal.every(Boolean), pal);

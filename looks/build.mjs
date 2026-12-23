@@ -10,12 +10,12 @@ export async function buildLooks(out) {
   const once = css => { const n = {}; (css.match(/url\(data:image[^)]+\)/g) || []).forEach(u => { n[u] = (n[u] || 0) + 1; }); let k = 0, vars = ''; for (const u in n) if (n[u] > 1 && u.length > 400) { vars += `--sk${k}:${u};`; css = css.split(u).join(`var(--sk${k++})`); } return (vars ? `:root{${vars}}` : '') + css.replace(/\n/g, ''); };
   const looks = [], url = n => png(n).slice(4, -1);
   const pack = (key, L) => { const { pxface, ...cfg } = L.cfg; return put(`${key}.js`, `SKIN.data[${JSON.stringify(key)}]={bar:${JSON.stringify(L.bar)},css:${JSON.stringify(once(L.css))},cfg:${JSON.stringify(cfg)}` + (L.face ? `,face:${L.face.toString()}` : '') + (pxface ? `,pxface:function(px,cx,cy,s,n,ink){${pxface}}` : '') + (L.pal ? `,pal:${JSON.stringify(L.pal.map(url))}` : '') + '};\n'); };
-  // Each look, and the same look in its other two color ways (ways.mjs): a.js, a-2.js and a-3.js.
+  // Each look, and the same look in its other color ways (ways.mjs): a.js, a-2.js and a-3.js.
   for (const [id, name, set] of LOOKS) {
     if (!id) { looks.push(['', name, '', '', 0, []]); continue; }
     const M = await import(`./${id}.mjs`), L = M.default, ways = [[(WAYS[id] || { first: PAIRS[0][0] }).first, pack(id, L)]];
     if (L.two) for (const [k, [n, pair]] of PAIRS.entries()) { if (pair) ways.push([n, pack(`${id}-${k + 1}`, M.make(pair))]); }
-    else for (const [k, w] of WAYS[id].more.entries()) ways.push([w.name, pack(`${id}-${k + 2}`, await recolor(L, k + 2, w))]);
+    else for (const [k, w] of WAYS[id].more.entries()) ways.push([w.name, pack(`${id}-${k + 2}`, await recolor(w.base ? M.make(w.base) : L, k + 2, w))]);
     looks.push([id, name, set, ways[0][1], L.two ? 1 : 0, ways]);
   }
   const icons = (id, two) => put(`icons-${id}${two ? '-2' : ''}.js`, `SKIN.icons[${JSON.stringify(id + (two ? '-b' : ''))}]=${fs.readFileSync(path.join(here, `icons/${id}${two ? '_b' : ''}.json`), 'utf8')};\n`);

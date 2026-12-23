@@ -279,7 +279,7 @@ const setSlider = (page, sel, v) => page.locator(sel).evaluate((el, v) => { el.v
   const eop = '#ed .edright .edopts input[data-f="ed-eop"]';
   ok("the eraser's choices have an Opacity slider, at 100% to start", await page.locator(eop).count() === 1 && await page.locator(eop).inputValue() === '100');
   const tip = await page.locator('#ed .edright .edopts label.slide:has(input[data-f="ed-eop"])').getAttribute('title');
-  ok('the slider explains that it fades pasted pieces and leaves the rest alone', /How much the eraser takes off a pasted piece\. 100% rubs it out all the way, and lower fades it, a little more with each stroke\. Pen strokes, lines, boxes and balloons still come off whole\./.test(tip), tip);
+  ok('the slider explains that it fades things and what still comes off whole', /How much the eraser takes off\. 100% rubs it out all the way, and lower fades it, a little more with each stroke\. Balloons and text boxes still come off whole\./.test(tip), tip);
   ok("the eraser's hint mentions fading", /or fades it when Opacity is under 100%/.test(await page.locator('#ed .edright .edopts .edhint').textContent()));
   const order = await page.locator('#ed .edright .edopts input[type="range"]').evaluateAll(els => els.map(e => e.dataset.f));
   ok('Opacity comes before Size, the way the pen has them', JSON.stringify(order) === '["ed-eop","ed-px"]', order);
@@ -302,9 +302,9 @@ const setSlider = (page, sel, v) => page.locator(sel).evaluate((el, v) => { el.v
     return { x: r.left + e.view.tx + x * e.view.z, y: r.top + e.view.ty + y * e.view.z };
   }, [pc.x + pc.w / 2, cy]);
   await page.screenshot({ path: SHOTS + '/eraser-soft-ipad.png', clip: { x: shown.x - 160, y: shown.y - 140, width: 320, height: 280 } });
-  // pen strokes still come off whole
+  // a pen stroke fades the same way
   await dragU(page, [[300, 260], [300, 340]]);
-  ok('a pen stroke still comes off whole at 50%', !(await marks(page)).some(m => m.id === 'm0'));
+  ok('a pen stroke fades at 50% too', (await marks(page)).some(m => m.id === 'm0' && m.er && m.er[0].o === 0.5));
   // on a canvas: half gone where it was rubbed once, a quarter left where it was rubbed twice
   await dragU(page, [[pc.x + pc.w / 2 - 20, cy], [pc.x + pc.w / 2 + 20, cy]]);
   pm = (await marks(page)).find(m => m.id === pc.id);

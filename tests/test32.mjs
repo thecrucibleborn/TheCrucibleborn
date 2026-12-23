@@ -87,20 +87,21 @@ async function drag(page, a, b, steps = 8) {
   ok('text boxes and balloons keep their words', words.length === 2 && words[0].v === 'Hymni wakes up' && words[0].b === 0 && words[1].v === 'Hello?' && words[1].b === 1);
   ok('a tap makes a balloon of a usual size', words[1].w === 320 && words[1].h === 200);
   ok('the words show on the page', (await page.locator('#ed .edink text tspan').allTextContents()).join(' ').toUpperCase().replace(/I/g, 'L').includes('HYMNL WAKES UP'));
-  // the eraser takes strokes, and since round six panel lines and borders too
+  // the eraser cuts strokes where it crosses them, and panel lines and borders too (test 81 covers it)
   const before = (await marks(page)).length;
   await page.keyboard.press('e'); await drag(page, [0.35, 0.15], [0.35, 0.3]);
   m = await marks(page);
-  ok('the eraser takes a stroke it crosses', m.length === before - 1 && !m.some(x => x.t === 'pen' && x.c === '#3d2b56'));
+  ok('the eraser cuts a stroke it crosses', m.length === before + 1 && m.filter(x => x.t === 'pen' && x.c === '#3d2b56').length === 2, m.map(x => [x.t, x.c]));
   await drag(page, [0.12, 0.57], [0.85, 0.57]);
   m = await marks(page);
-  ok('and a panel line it crosses, leaving the box it started inside', m.length === before - 2 && !m.some(x => x.t === 'line') && m.some(x => x.t === 'box'));
+  const cut = m.filter(x => x.t === 'line').slice(-1)[0];
+  ok('and the end of a panel line, leaving the box it started inside', cut && cut.p[1] > ln.p[1] + 15 && cut.p[3] === ln.p[3] && m.some(x => x.t === 'box' && !x.er), [ln && ln.p, cut && cut.p]);
   await page.keyboard.press('Control+z'); await W(page, 100);
-  ok('Ctrl + Z in the editor brings the line back', (await marks(page)).length === before - 1);
+  ok('Ctrl + Z in the editor brings the line back', (await marks(page)).some(x => x.t === 'line' && x.p[1] === ln.p[1]) && (await marks(page)).length === before + 1);
   await page.keyboard.press('Control+z'); await W(page, 100);
   ok('and again brings the stroke back', (await marks(page)).length === before);
   await page.keyboard.press('Control+Shift+z'); await W(page, 100);
-  ok('and Ctrl + Shift + Z takes it again', (await marks(page)).length === before - 1);
+  ok('and Ctrl + Shift + Z cuts it again', (await marks(page)).length === before + 1);
   await page.keyboard.press('Control+z'); await W(page, 100);
   // moving and resizing
   await page.keyboard.press('o');
