@@ -580,6 +580,10 @@ details.psec .btn.big,details.psec .alldone{margin-bottom:12px}
 .heroseg{display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:12px;padding:3px;background:#fff;border:2px solid var(--ink);border-radius:99px}
 .heroseg button{padding:6px 14px;font:inherit;font-size:14px;font-weight:650;color:var(--ink);background:none;border:none;border-radius:99px;cursor:pointer;white-space:nowrap}
 .heroseg button.on{background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink)}
+/* Beside the switch, the button is centered on it and adds no height, so nothing under it moves when it comes and goes. */
+.herorow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px}
+.pdfbtn{margin:6px 0 -6px}
+@media(max-width:560px){.pdfbtn{margin:12px 0 0}}
 .heromap{margin-top:16px;padding:14px 12px 12px;background:#fff;border:2px solid var(--ink);border-radius:18px}
 .mp{overflow:hidden}
 .mp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background-image:linear-gradient(45deg,var(--pink) 16.67%,var(--yellow) 16.67% 33.33%,var(--blue) 33.33% 50%,var(--pink) 50% 66.67%,var(--yellow) 66.67% 83.33%,var(--blue) 83.33%);background-size:14px 14px;border-top:2px solid var(--ink);opacity:.95}
@@ -1005,6 +1009,7 @@ html:has(body.sheet-open),body.sheet-open{overscroll-behavior-x:none}
 @media (pointer:coarse){
 .crumb{display:inline-flex;align-items:center;min-height:36px}
 .heroseg button{min-height:36px}
+.pdfbtn{min-height:36px}
 .plib{gap:10px}
 .ppill{gap:9px;padding:4px 4px 4px 9px}
 .ppill .x{width:36px;height:36px;margin-left:3px}
@@ -1036,7 +1041,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=2ebf8c15",0,[["Black ink","a.js?v=2ebf8c15"],["Negative","a-2.js?v=f45d4068"],["Pink paper","a-3.js?v=b46c5715"]]],["b","RISA","","b.js?v=dcc35119",1,[["Mint and burgundy","b.js?v=dcc35119"],["Lemon and violet","b-2.js?v=8629112a"],["Bubblegum and pine","b-3.js?v=497b568c"]]],["c","ADULT WOMAN","","c.js?v=0f087c3c",0,[["Yellow highlighter","c.js?v=0f087c3c"],["Pink highlighter","c-2.js?v=69e5c11f"],["Green highlighter","c-3.js?v=9c812df7"]]],["g","GIRLY GIRL","g","g.js?v=34de4fee",0,[["Strawberry","g.js?v=34de4fee"],["Grape","g-2.js?v=a39d6488"],["Lemonade","g-3.js?v=e68755d1"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=0053b1ca",0,[["Midnight","g2.js?v=0053b1ca"],["Deep sea","g2-2.js?v=09b25bf2"],["Baby blue","g2-3.js?v=0d86a520"]]],["g3","YOUTOPIA","tutu","g3.js?v=05c5ffaf",0,[["Noon","g3.js?v=05c5ffaf"],["Sunset","g3-2.js?v=1e8c6125"],["Night","g3-3.js?v=90d71783"]]],["g4","BOI POP","tutu","g4.js?v=4b8dace1",0,[["Aqua","g4.js?v=4b8dace1"],["Strawberry","g4-2.js?v=f97cb0e9"],["Lime","g4-3.js?v=efb4230f"]]],["h","RPG","party","h.js?v=a445c156",0,[["Spring","h.js?v=a445c156"],["Fall","h-2.js?v=8fb35a2a"],["Winter","h-3.js?v=37307bee"]]],["i","MULTI-PASS","bots","i.js?v=b4e03a6d",0,[["Night","i.js?v=b4e03a6d"],["Sunrise","i-2.js?v=6b328be5"],["Day","i-3.js?v=4c16c1c5"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=872ca7f0",0,[["Black ink","a.js?v=872ca7f0"],["Negative","a-2.js?v=93e4cce9"],["Pink paper","a-3.js?v=176a1706"]]],["b","RISA","","b.js?v=d84e32df",1,[["Mint and burgundy","b.js?v=d84e32df"],["Lemon and violet","b-2.js?v=99ff87ac"],["Bubblegum and pine","b-3.js?v=0f7cceee"]]],["c","ADULT WOMAN","","c.js?v=e9329c50",0,[["Yellow highlighter","c.js?v=e9329c50"],["Pink highlighter","c-2.js?v=b7b57403"],["Green highlighter","c-3.js?v=8159c266"]]],["g","GIRLY GIRL","g","g.js?v=a0250b86",0,[["Strawberry","g.js?v=a0250b86"],["Grape","g-2.js?v=4f94613d"],["Lemonade","g-3.js?v=d06411e7"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=358ba5ce",0,[["Midnight","g2.js?v=358ba5ce"],["Deep sea","g2-2.js?v=82f0f756"],["Baby blue","g2-3.js?v=07b9f0ab"]]],["g3","YOUTOPIA","tutu","g3.js?v=a3268872",0,[["Noon","g3.js?v=a3268872"],["Sunset","g3-2.js?v=fcdd1186"],["Night","g3-3.js?v=ff4b7175"]]],["g4","BOI POP","tutu","g4.js?v=ef037315",0,[["Aqua","g4.js?v=ef037315"],["Strawberry","g4-2.js?v=e7fa0a56"],["Lime","g4-3.js?v=b0444a04"]]],["h","RPG","party","h.js?v=78b01b78",0,[["Spring","h.js?v=78b01b78"],["Fall","h-2.js?v=ae98af1a"],["Winter","h-3.js?v=bf4214d7"]]],["i","MULTI-PASS","bots","i.js?v=604d5880",0,[["Night","i.js?v=604d5880"],["Sunrise","i-2.js?v=df9100b8"],["Day","i-3.js?v=37a15ce9"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
   const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=492489fe",["icons-tutu-2.js?v=adf98133","icons-tutu-22.js?v=535043f9","icons-tutu-23.js?v=2509c620"]],["g3b","Tutu","Tutu","icons-g3b.js?v=2b181448",["icons-g3b-2.js?v=2ca37870","icons-g3b-22.js?v=29ad1ddd","icons-g3b-23.js?v=cacdc391"]],["tab","Mary","Mary","icons-tab.js?v=8d14eb19",["icons-tab-2.js?v=ddb918f1","icons-tab-22.js?v=8eca4a44","icons-tab-23.js?v=2efa5b26"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=805c2a94",["icons-duo-2.js?v=bd45ad68","icons-duo-22.js?v=5e652dc1","icons-duo-23.js?v=4ca27c35"]],["g","Calico kitten","a calico kitten","icons-g.js?v=4f0534d3",["icons-g-2.js?v=7b891785","icons-g-22.js?v=3f75b883","icons-g-23.js?v=e8a79c84"]],["g3","Puppy","a puppy","icons-g3.js?v=92a9b3c9",["icons-g3-2.js?v=c57432f4","icons-g3-22.js?v=4b0f464b","icons-g3-23.js?v=14fe11ed"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=38aa0013",["icons-g2-2.js?v=83d3159f","icons-g2-22.js?v=d7bd53f1","icons-g2-23.js?v=286192ce"]],["ham","Hamster","a hamster","icons-ham.js?v=3d8b2a1a",["icons-ham-2.js?v=1903e45a","icons-ham-22.js?v=d7a163d0","icons-ham-23.js?v=ced64f54"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=8868fa8a",["icons-bear-2.js?v=f6b76e11","icons-bear-22.js?v=26eba2e9","icons-bear-23.js?v=2273c7eb"]],["peng","Penguin","a penguin","icons-peng.js?v=f4db4041",["icons-peng-2.js?v=d4a8eaf9","icons-peng-22.js?v=711d2dee","icons-peng-23.js?v=db95063b"]],["frog","Frog","a frog","icons-frog.js?v=a3ea1bc7",["icons-frog-2.js?v=4e3581fa","icons-frog-22.js?v=8c75d313","icons-frog-23.js?v=2b1d5c96"]],["pop","Pop star","the pop star","icons-pop.js?v=898c36af",["icons-pop-2.js?v=08401270","icons-pop-22.js?v=64132257","icons-pop-23.js?v=7178a091"]],["party","Adventuring party","an adventuring party","icons-party.js?v=59dee799",["icons-party-2.js?v=8dbd687e","icons-party-22.js?v=3707df1b","icons-party-23.js?v=d34f183e"]],["bots","Little robots","little robots","icons-bots.js?v=25167846",["icons-bots-2.js?v=24ea848e","icons-bots-22.js?v=2d3d6ed3","icons-bots-23.js?v=b4470304"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = ["pick-looks.jpg?v=088d53c2","pick-icons.png?v=472753e7","pick-ways.jpg?v=6b1aac49"];   // the small pictures in Settings
   const START = 'g3';        // the look a device wears until somebody picks one there
@@ -2785,7 +2790,7 @@ function viewIssue(iss) {
   return `${banner()}<section class="card hero">
       ${P.titles ? `<input class="title-in" data-f="title" data-i="${iss.n}" value="${esc(iss.title)}" placeholder="Add a title for Issue ${iss.n}" maxlength="80" enterkeyhint="done" aria-label="Issue title">` : ''}
       <div class="hero-top"><span class="status">${esc(statusText(iss, S))}</span><span class="pct-big">${fmtPct1(S.pct)}</span></div>
-      <div class="heroseg" role="tablist"><button class="${heroView === 'bar' ? 'on' : ''}" data-a="hero-view" data-v="bar" role="tab" aria-selected="${heroView === 'bar'}">Progress bar</button><button class="${heroView === 'map' ? 'on' : ''}" data-a="hero-view" data-v="map" role="tab" aria-selected="${heroView === 'map'}">Book map</button></div>
+      <div class="herorow"><div class="heroseg" role="tablist"><button class="${heroView === 'bar' ? 'on' : ''}" data-a="hero-view" data-v="bar" role="tab" aria-selected="${heroView === 'bar'}">Progress bar</button><button class="${heroView === 'map' ? 'on' : ''}" data-a="hero-view" data-v="map" role="tab" aria-selected="${heroView === 'map'}">Book map</button></div>${pdfBtn(iss)}</div>
       ${heroView === 'map' ? `<div class="heromap">${mapHTML(iss, c, pm)}</div>` : heroBar(S.pct, hexOf(c.cover), () => issueMinis(iss, S))}
       ${state.settings.deadlines ? deadlineBlock(iss, S) : ''}
     </section>
@@ -2871,6 +2876,11 @@ const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length +
 const ttHref = iss => `../thumbthumb/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
 // From a page's screenshot: ThumbThumb opens with that page picked. Other pages open the issue's board.
 const ttPageHref = d => `../thumbthumb/#/p/${encodeURIComponent(d.pid)}/i/${d.n}${d.kind === 'page' ? `/pg/${d.id + 1}` : ''}`;
+// The way in for a whole issue's pages (row 151): it opens ThumbThumb's Add pictures on this issue. It goes away once
+// every story page has an image, whether it came over from ThumbThumb or it's a page screenshot. Seeing the ones from
+// ThumbThumb takes the GitHub key, so a device with no key doesn't get the button.
+const needsPages = iss => !sync.viewOnly && !!sync.token && iss.pg.some(p => !p.pic && !pgHas(P.id, iss.n, p.id));
+const pdfBtn = iss => (needsPages(iss) ? `<a class="btn ghost small pdfbtn" href="${esc(ttHref(iss))}/add">Add pages from a PDF</a>` : '');
 // The button for ThumbThumb sits on an issue's top bar, and at the left end of a page's card, where it opens that page.
 // It carries ThumbThumb's Home Screen icon. The build puts a small copy of the icon in place of the word below.
 const APP_TT = '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" fill="#ffe55c"/><g transform="rotate(-7 256 262)"><rect x="128" y="62" width="256" height="352" rx="36" fill="#fff" stroke="#3d2b56" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><rect x="162" y="98" width="88" height="82" rx="16" fill="#8fd6ff" stroke="#3d2b56" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="98" width="88" height="82" rx="16" fill="#ff8fc1" stroke="#3d2b56" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><rect x="162" y="192" width="188" height="62" rx="16" fill="#9be8c4" stroke="#3d2b56" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="228" cy="318" r="12.25" fill="#3d2b56"/><circle cx="284" cy="318" r="12.25" fill="#3d2b56"/><circle cx="224.15" cy="313.8" r="4.2" fill="#fff"/><circle cx="280.15" cy="313.8" r="4.2" fill="#fff"/><path d="M242.7 334.1 Q256 348.1 269.3 334.1" fill="none" stroke="#3d2b56" stroke-width="11.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="205.6" cy="336.9" rx="16.1" ry="10.15" fill="#ff7fb6" opacity=".55"/><ellipse cx="306.4" cy="336.9" rx="16.1" ry="10.15" fill="#ff7fb6" opacity=".55"/></g><polygon points="74,50 84.16,72.02 108.24,74.88 90.43,91.34 95.16,115.12 74,103.28 52.84,115.12 57.57,91.34 39.76,74.88 63.84,72.02" fill="#8fd6ff" stroke="#3d2b56" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-14 74 86)"/><polygon points="450,220 458.46,238.35 478.53,240.73 463.7,254.45 467.63,274.27 450,264.4 432.37,274.27 436.3,254.45 421.47,240.73 441.54,238.35" fill="#8fd6ff" stroke="#3d2b56" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" transform="rotate(10 450 250)"/><polygon points="88,406 95.34,421.9 112.73,423.97 99.87,435.86 103.28,453.03 88,444.48 72.72,453.03 76.13,435.86 63.27,423.97 80.66,421.9" fill="#8fd6ff" stroke="#3d2b56" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" transform="rotate(18 88 432)"/></svg>';
@@ -3405,7 +3415,7 @@ function picBody(d, pic) {
       <p class="fine">${busy ? 'Saving the new screenshot…' : `Added ${fmtDay(pic.at)}. Tap it to see the whole screenshot${pic.crop ? ', past the crop line' : ''}.`}</p>
       ${edit && !busy ? `<div class="notebar">${pic.w && pic.h ? '<button class="btn ghost small" data-a="crop-open">Crop</button>' : ''}${pick('Replace')}<button class="btn ghost small" data-a="pic-del">Remove</button></div>` : ''}`;
   }
-  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `<div class="notebar">${pick('Add a page screenshot')}</div><p class="fine">Pick a screenshot or photo of this page. It's saved to GitHub, so it shows up on your other devices, and anyone who opens your public progress page can see it.</p>`;
+  if (edit) return busy ? '<p class="fine" style="margin-top:0">Saving the screenshot…</p>' : `<div class="notebar">${pick('Add a page screenshot')}</div><p class="fine">Pick a screenshot or photo of this page. It's saved to GitHub, so it shows up on your other devices, and anyone who opens your public progress page can see it. A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.</p>`;
   return `<p class="fine" style="margin-top:0">To add a screenshot of this page, connect this device to GitHub in Settings first.</p>`;
 }
 // Under a page's script: how far over your word limit it is, with a switch to stop flagging this page.
@@ -4303,7 +4313,8 @@ document.addEventListener('click', e => {
   if (!isHomeApp()) return;
   const a = e.target.closest && e.target.closest('a[href^="../thumbthumb/"]');
   if (!a) return;
-  e.preventDefault(); e.stopPropagation(); toast(SWITCH_TT);
+  const add = /\/i\/(\d+)\/add$/.exec(a.getAttribute('href'));
+  e.preventDefault(); e.stopPropagation(); toast(add ? `ThumbThumb is its own app on your Home Screen. Open it there, pick Issue ${add[1]}, then tap Add and Pictures.` : SWITCH_TT);
 }, true);
 // The Home Screen icon changes now and then. A Home Screen app keeps its old icon until it's added again, so the
 // tracker's Home Screen app says so once for each new icon. Raise ICON_V when the icon changes.
@@ -6793,6 +6804,7 @@ const TIP_RULES = [
   ['a.pcard', el => `Open ${tipText(el.querySelector('b, h3, .pname') || el)}: its issues and how far along they are.`],
   ['a.icard, a.book, a.pnum', el => { const m = /\/i\/(\d+)/.exec(el.getAttribute('href') || ''); return `Open Issue ${m ? m[1] : ''}: its pages, script, print plan and checklist.${el.classList.contains('book') ? ' The book shows its paper colors.' : ''}`; }],
   ['a.appbtn', el => `${el.getAttribute('aria-label') || 'Open ThumbThumb'}, the pacing board.`],
+  ['a.pdfbtn', () => "Open Add pictures in ThumbThumb, to bring in all of this issue's pages at once. This button goes away once every story page has an image."],
   ['a.ttpage', el => (/Back to/.test(tipText(el)) ? 'Go back to ThumbThumb.' : 'Open this page in ThumbThumb, the pacing board.')],
   ['.guidelink a', () => 'Open your full print guide in a new tab.'],
   ['.picbox a', () => 'Open the whole screenshot in a new tab.'],
