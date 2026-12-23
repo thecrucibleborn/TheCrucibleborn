@@ -163,6 +163,7 @@ await page.locator('#ed [data-a="ed-done"]').click(); await W(page, 700);
 ok("the board's tile shows the gap", await page.evaluate(() => !!document.querySelector('#board .tile.story[data-k="0"] svg mask path')));
 await page.reload(); await W(page, 900);
 ok('a reload keeps every cut', JSON.stringify(await marks(page)) === JSON.stringify(m), await marks(page));
+{ const many = Array.from({ length: 400 }, (_, i) => ({ w: 20, p: [100 + i, 100, 100 + i, 400] })), keep = await marks(page); await put(page, [{ id: 'w', t: 'wr', x: 100, y: 100, w: 800, h: 400, er: many }]); await page.evaluate(() => window.__thumbthumb.saveNow()); await page.reload(); await W(page, 900); ok('and so does whiteout that got rubbed hundreds of times', (await marks(page))[0].er.length === 400); await page.evaluate(async k => { const T = window.__thumbthumb; T.board.items[0].ed = k; await T.saveNow(); }, keep); await page.reload(); await W(page, 900); }
 px = await onCanvas(page, [[500, 400], [500, 300], [500, 800], [300, 800]]);
 ok('what printing and a Send draw has them too', near(px[0], GREEN) && near(px[1], WHITE) && near(px[2], GREEN) && near(px[3], INK), px);
 await ctx.close();

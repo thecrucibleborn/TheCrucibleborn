@@ -1951,7 +1951,7 @@ const PENS = ['#3d2b56', '#e8343b', '#ff8a1f', '#ffd21f', '#2fb45a', '#2f86e8', 
 // edShift and edResize bring them along.
 function normRubs(list, share) {
   const u = share ? 1e4 : 10, to = (v, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, lo, hi) * u) / u : null);
-  return (Array.isArray(list) ? list : []).slice(0, 300).map(q => {
+  return (Array.isArray(list) ? list : []).slice(0, 2000).map(q => {
     const p = (Array.isArray(q && q.p) ? q.p : []).slice(0, 4000).map(v => (share ? to(v, -1, 2) : to(v, -400, 3600))).filter(v => v != null);
     if (p.length % 2) p.pop();
     const w = q ? (share ? to(q.w, 0.001, 2) : to(q.w, 1, 800)) : null;

@@ -998,6 +998,46 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Her December 23 list, YOUTOPIA, the eraser and the page tiles (no row
+  numbers, it came with the prompt for phase 17):
+  - YOUTOPIA's boxes are #fcacee, which she picked over #f2bcf5. It's too pale
+    for words, so `INKS` in `looks/g3.mjs` has darker shades of it for the
+    outlines, the small text and the text. Sunset and Night are made from the
+    green inks (`base: 'green'` in `ways.mjs`), so their boxes didn't change.
+    She liked the pink field in one of my pictures, so it became a fourth color
+    way, Cotton Candy. A look can have any number of them now. `SKIN.counts()`
+    says how many, and Settings sizes its columns by the longest row.
+  - The background is a layer of its own (`body::before`, fixed), because iPads
+    ignore `background-attachment: fixed`. It runs 120 pixels past the screen
+    at both ends, sky above and grass below, for the bounce at the end of a
+    scroll. BOI POP and MULTI-PASS still use the setting iPads ignore. She said
+    to leave the other looks alone, so she gets asked.
+  - The bar's cloud border is gone. A mask fades the bar out from under the
+    title to 18 pixels past its bottom edge. Starting the fade any higher let
+    the words scrolling behind it show through next to the title.
+  - She wanted one small font, like DotGothic16 but wider and thicker, and no
+    third one. `draw/dot.py` makes DotYou from it, a regular and a bold. The
+    big titles keep Coral Pixels in its own colors. The percent, the page
+    numbers and the small group names have a second palette (`--calm`) in two
+    shades of plum. Safari's engine for Linux doesn't draw custom palettes at
+    all, but it reads the rule, and her iPad's screenshot shows the first one
+    working.
+  - The eraser carves. A mark keeps what was rubbed out of it in `er`, a list of
+    strokes with a size and a strength. The page draws them as an SVG mask and a
+    canvas cuts them out, so printing, a Send and a copy match the page. A line
+    thinner than the eraser gets cut in two instead, when Opacity is 100%.
+    Whatever a stroke starts on is all it takes: the drawing, the whiteout or a
+    pasted piece. Right after it rubs out a line, the next stroke there stays
+    with the drawing for five seconds, so the whiteout under it is safe. Words
+    still come off whole. A copy of ThumbThumb from before this drops `er` when
+    it saves, so a device that hasn't updated can bring the rubbed part back.
+  - The page tiles have a Fill, Page art or Both switch right above them. Each
+    device remembers its own pick (`-tshow`), and nothing about it syncs, so
+    `SCHEMA` stays 22. Pages on the tiles in Settings clears the pick here.
+    Visitors don't see it. YOUTOPIA fills a tile with rows of flowers
+    (`flowerbed.png`), and the book map too. On a phone a plain tile's page
+    number sat behind its panel count in most looks, so it moved down.
+  - `test81.mjs` covers the eraser and YOUTOPIA, and test78 the switch.
 - Phase 16, the two apps working together (rows 152 to 157 of the plan doc).
   `shared/both.js` is new: one `BOTH` object the build puts in both pages.
   - Row 152. Every link to the other app says Switch to ThumbThumb or Switch
