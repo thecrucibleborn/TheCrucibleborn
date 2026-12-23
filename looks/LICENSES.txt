@@ -8,6 +8,7 @@ klee-one: Copyright 2020 The Klee Project Authors (https://github.com/fontworks-
 yusei-magic: Copyright 2020 The Yusei Magic Project Authors (https://github.com/tanukifont/YuseiMagic)
 coral-pixels: Copyright 2024 The Coral Pixels Project Authors (https://github.com/tanukifont/Coral-Pixels)
 dotgothic16: Copyright 2020 The DotGothic16 Project Authors (https://github.com/fontworks-fonts/DotGothic16/)
+dotyou: DotGothic16 with thicker lines, wider letters and closer spacing, made for YOUTOPIA by draw/dot.py. Same copyright and license as DotGothic16.
 arimo: Copyright 2020 The Arimo Project Authors (https://github.com/googlefonts/arimo) Arimo-Italic[wght].ttf: Copyright 2020 The Arimo Project Authors (https://github.com/googlefonts/arimo)
 michroma: Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 jacquard-24: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
