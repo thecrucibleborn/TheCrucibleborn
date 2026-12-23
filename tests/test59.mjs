@@ -67,8 +67,8 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
   await tile(page, 'w:fc').click(); await W(page, 250);
   const t = await page.evaluate(() => ({ tabs: [...document.querySelectorAll('#bar .bartab')].map(b => b.textContent.trim()), b: document.querySelector('#bar .barhead b').textContent, s: document.querySelector('#bar .barhead small').textContent }));
   ok('a picked cover gets an Art tab and a Marks tab', t.tabs.join('|') === 'Art|Marks', t);
-  ok('the bar names it and says which page it is', t.b === 'Cover' && /Right-hand page · front cover/.test(t.s), t);
-  ok('Art has the versions, Sketch & Edit and Add a picture', await page.locator('#bar select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && /Add a picture/.test(await page.locator('#bar [data-a="pic-new"]').textContent()));
+  ok('the bar names it and says which page it is', t.b === 'Front cover' && t.s === 'Right-hand page', t);
+  ok('Art has the versions, Sketch & Edit and Add page art', await page.locator('#bar select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && /Add page art/.test(await page.locator('#bar [data-a="pic-new"]').textContent()));
   ok('and says it stays where it is', /Covers, inserts and extras stay where they are, so they can't move or become spreads\./.test(await page.locator('#bar .barnote').textContent()));
   const untitled = await page.evaluate(() => [...document.querySelectorAll('#bar button, #bar select')].filter(b => { const t = b.closest('[title]'); return !(t && t.title.trim()); }).map(b => b.outerHTML.slice(0, 80)));
   ok('every control in the bar explains itself', untitled.length === 0, untitled);
@@ -99,16 +99,16 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
 
   // a cover from two wide sheets, from the bar
   await imp(page, `${DIR}/cover-sheet.pdf`, () => page.locator('#bar [data-a="pic-new"]').click());
-  ok('Add a picture on the cover starts on the cover', (await page.locator('#imp input[name="impmode"][value="fixed"]').isChecked()) && (await page.locator('#imp select[data-f="imp-fixed"]').inputValue()) === 'w:fc');
+  ok('Add page art on the cover starts on the cover', (await page.locator('#imp input[name="impmode"][value="fixed"]').isChecked()) && (await page.locator('#imp select[data-f="imp-fixed"]').inputValue()) === 'w:fc');
   for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
   const plan = await planText(page);
   ok('the plan says the two wide sheets fold into the four cover pages', /Front cover gets page 1, right half/.test(plan) && /Inside front cover gets page 2, left half/.test(plan) && /Inside back cover gets page 2, right half/.test(plan) && /Back cover gets page 1, left half/.test(plan), plan);
   ok('and that each half goes on its own page', /A wide page holds two pages side by side/.test(await page.locator('#imp').textContent()));
-  ok('the button counts the four pages that get a picture', /Add 4 pictures/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
+  ok('the button counts the four pages that get page art', /Add 4 pages of art/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
   await go(page);
   const pics = {}; for (const k of ['w:fc', 'w:ifc', 'w:ibc', 'w:bc']) pics[k] = ((await F(page, k)) || {}).pic || '';
   ok('the halves land on the right cover pages', /-1-s-r$/.test(pics['w:fc']) && /-2-s-l$/.test(pics['w:ifc']) && /-2-s-r$/.test(pics['w:ibc']) && /-1-s-l$/.test(pics['w:bc']), pics);
-  ok('and say so, with Undo', /4 pictures went on the cover\. Undo takes them back\./.test(said), said);
+  ok('and say so, with Undo', /4 pages of art went on the cover\. Undo takes them back\./.test(said), said);
   ok('the new picture shows on the cover tile', await tile(page, 'w:fc').locator('.art, img, svg image').count() > 0);
   const half = await page.evaluate(async id => { const p = await window.__thumbthumb.pic(id); return p ? p.w / p.h : 0; }, pics['w:fc']);
   ok('each half is a tall page, not the whole sheet', half > 0.6 && half < 1, half);
@@ -129,7 +129,7 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('w:title'); await W(page, 400);
   for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
   const ip = await planText(page);
-  ok('the insert plan puts the four pages in order', /Insert page 1 gets page 1/.test(ip) && /Insert page 2 gets page 2/.test(ip) && /Insert page 3 gets page 3/.test(ip) && /Insert page 4 gets page 4/.test(ip), ip);
+  ok('the insert plan puts the four pages in order', /Title page gets page 1/.test(ip) && /Pattern 1 gets page 2/.test(ip) && /Letter from the artist gets page 3/.test(ip) && /Pattern 2 gets page 4/.test(ip), ip);
   await go(page);
   const ins = {}; for (const k of ['w:title', 'w:blank', 'w:letter', 'w:ins4']) ins[k] = ((await F(page, k)) || {}).pic || '';
   ok('a 4-page insert splits itself: pages 1 and 2 in front, 3 and 4 at the end', /-1-s$/.test(ins['w:title']) && /-2-s$/.test(ins['w:blank']) && /-3-s$/.test(ins['w:letter']) && /-4-s$/.test(ins['w:ins4']), ins);
@@ -144,11 +144,11 @@ const planText = async page => { for (let i = 0; i < 40 && (await page.locator('
   await page.locator('#imp input[name="impmode"][value="fixed"]').check(); await W(page, 300);
   await page.locator('#imp select[data-f="imp-fixed"]').selectOption('x:c1'); await W(page, 400);
   for (let i = 0; i < 20 && !(await page.locator('#imp .impstrip figure').count()); i++) await W(page, 200);
-  ok('the button counts only the two that fit', /Add 2 pictures/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
-  ok('the plan says the last page has nowhere to go', /The last picture has no page to go on, since there are 2 extras pages\./.test(await page.locator('#imp').textContent()), await page.locator('#imp').textContent());
+  ok('the button counts only the two that fit', /Add 2 pages of art/.test(await page.locator('#imp [data-a="imp-go"]').textContent()));
+  ok('the plan says the last page has nowhere to go', /The last one has no page to go on, since there are 2 extras pages\./.test(await page.locator('#imp').textContent()), await page.locator('#imp').textContent());
   await go(page);
   ok('two pictures go on the two extras pages', /-1-s$/.test(((await F(page, 'x:c1')) || {}).pic || '') && /-2-s$/.test(((await F(page, 'x:c2')) || {}).pic || ''));
-  ok("and it says the last one didn't fit", /2 pictures went on the extras\. The last one didn't fit\. Undo takes them back\./.test(said), said);
+  ok("and it says the last one didn't fit", /2 pages of art went on the extras\. The last one didn't fit\. Undo takes them back\./.test(said), said);
   await page.keyboard.press('Control+z'); await W(page, 400);
   ok('Undo takes them back', !(await F(page, 'x:c1')) && !(await F(page, 'x:c2')));
 

@@ -1,4 +1,4 @@
-// Phase 15, bringing pages in (rows 150, 151 and 172): the tracker's Add pages from a PDF button, the screen Add pictures
+// Phase 15, bringing pages in (rows 150, 151 and 172): the tracker's Add pages from a PDF button, the screen Add page art
 // opens on, big PDFs read a piece at a time, and the crop screen in every look. Makes its own data and its own PDFs, laid
 // out the way Clip Studio lays out an export. The pages are plain colors.
 process.env.START_LOOK = '1';
@@ -37,8 +37,8 @@ const W = (p, ms) => p.waitForTimeout(ms || 350);
 {
   const { ctx, open } = await device(IPAD, GH), p = await open('#/p/crucibleborn/i/1', 1800), btn = p.locator('.hero .pdfbtn');
   ok('an issue with a page that has no image has the button, in the progress card', await btn.count() === 1 && await btn.textContent() === 'Add pages from a PDF', await btn.count());
-  ok("it goes to ThumbThumb's Add pictures on that issue", await btn.getAttribute('href') === '../thumbthumb/#/p/crucibleborn/i/1/add');
-  ok('it says what it does, and that it goes away', await btn.getAttribute('title') === "Open Add pictures in ThumbThumb, to bring in all of this issue's pages at once. This button goes away once every story page has an image.");
+  ok("it goes to ThumbThumb's Add page art on that issue", await btn.getAttribute('href') === '../thumbthumb/#/p/crucibleborn/i/1/add');
+  ok('it says what it does, and that it goes away', await btn.getAttribute('title') === "Open Add page art in ThumbThumb, to bring in all of this issue's pages at once. This button goes away once every story page has art.");
   const still = l => p.evaluate(async l => { await SKIN.set({ look: l, icons: '', way: {} }); await new Promise(r => setTimeout(r, 250)); const b = document.querySelector('.pdfbtn'), y = () => document.querySelector('.tabs').getBoundingClientRect().top, a = y(), h = b.getBoundingClientRect().height; b.style.display = 'none'; const z = y(); b.style.display = ''; return { by: Math.abs(a - z), h }; }, l), bad = [];
   for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) { const r = await still(l); if (r.by > .5 || r.h < 36) bad.push([l, r]); }
   ok('nothing under it moves when it comes and goes, and it is tall enough to tap, in every look', !bad.length, bad);
@@ -46,19 +46,19 @@ const W = (p, ms) => p.waitForTimeout(ms || 350);
   for (const id of ['p-1', 'p-3']) for (const e of ['', '-s']) repo.set(`pages/crucibleborn/issue-1/${id}.aaa.bbb${e}.jpg`, Buffer.from(PX));
   await ctx.close();
   const d2 = await device(IPAD, GH), p2 = await d2.open('#/p/crucibleborn/i/1', 2500);
-  ok('once every page has an image, from ThumbThumb or as a screenshot, it is gone', await p2.locator('.pdfbtn').count() === 0 && await p2.locator('.hero .heroseg').count() === 1);
+  ok('once every page has an image, from ThumbThumb or added on its card, it is gone', await p2.locator('.pdfbtn').count() === 0 && await p2.locator('.hero .heroseg').count() === 1);
   await d2.ctx.close();
   const d3 = await device(COMP, {}), p3 = await d3.open('#/p/crucibleborn/i/2'); ok('a device with no GitHub key has no button', await p3.locator('.pdfbtn').count() === 0); await d3.ctx.close();
   const d4 = await device(IPAD, GH, () => Object.defineProperty(navigator, 'standalone', { get: () => true })), p4 = await d4.open('#/p/crucibleborn/i/2', 1800);
   await p4.locator('.pdfbtn').click(); await W(p4, 500);
-  ok('from the Home Screen app it says where to go in ThumbThumb', /\/i\/2$/.test(p4.url()) && await p4.evaluate(() => document.body.textContent.includes('ThumbThumb is its own app on your Home Screen. Open it there, pick Issue 2, then tap Add and Pictures.')));
+  ok('from the Home Screen app it says where to go in ThumbThumb', /\/i\/2$/.test(p4.url()) && await p4.evaluate(() => document.body.textContent.includes('Swipe up from the bottom edge and tap ThumbThumb in the Dock, or open it from the Home Screen. It opens Add page art on Issue 2.')));
   await d4.ctx.close();
 }
 // ---- the tracker's own picture says what works best (row 150) ----
 {
   const { ctx, open } = await device(PHONE, GH), p = await open('#/p/crucibleborn/i/2/pg/1', 1800); await p.locator('#sheet .ctab[data-t="pic"]').click(); await W(p);
   const t = await p.locator('#sheet .notebar + .fine').first().textContent();
-  ok('Add a page screenshot says which files work and what size is plenty', t.endsWith('A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.') && t.startsWith("Pick a screenshot or photo of this page. It's saved to GitHub"), t);
+  ok('Add page art says which files work and what size is plenty', t.endsWith('A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.') && t.startsWith("Pick an image or photo of this page. It's saved to GitHub"), t);
   await ctx.close();
 }
 
@@ -88,13 +88,13 @@ const count = () => { const real = Blob.prototype.arrayBuffer; window.READ = [];
 {
   const { ctx, open } = await device(IPAD, { ...GH, 'thumbthumb-sync': '0' }, count), p = await open('thumbthumb/#/p/crucibleborn/i/2/add'), asked = []; p.on('request', r => asked.push(r.url()));
   const body = () => p.locator('#imp .overbody').textContent(), note = await p.locator('#imp .impbest').textContent();
-  ok("the tracker's link opens Add pictures on that issue, before any file is picked", (await body()).startsWith('Issue 2 · 3 pages on the board') && await p.locator('#imp .impstrip').count() === 0, await body());
+  ok("the tracker's link opens Add page art on that issue, before any file is picked", (await body()).startsWith('Issue 2 · 3 pages on the board') && await p.locator('#imp .impstrip').count() === 0, await body());
   ok('the address goes back to the board, so a reload opens the board', /#\/p\/crucibleborn\/i\/2$/.test(p.url()), p.url());
   ok('it says which files work, the size that comes in with its crop ready, and how many pixels are plenty', ['One PDF of the whole issue, or a PNG or JPEG for each page.', 'Pages that are 6 7/8 × 10 1/2 inches, which is your trim plus 1/8 inch of bleed on every side, have the crop ready in step 2.', '300 ppi is plenty, since the board keeps pages 1,600 pixels tall, or 2,400 with Most detail.'].every(s => note.includes(s)), note);
   ok("with sync off it says the tracker won't get the pages", (await body()).includes("Sync is off on this device, so the tracker won't get these pages. You can turn it on in Settings, under Syncing your devices."));
   await p.locator('#imp [data-a="imp-close"]').click(); await W(p); ok('closing it shows the board', await p.locator('#imp').isHidden() && await p.locator('#board .tile.story').count() === 3);
   await p.locator('#hdr [data-a="add-menu"]').click(); await W(p, 150); await p.locator('.addmenu [data-a="pics-add"]').click(); await W(p);
-  ok('Add, then Pictures, opens the same screen and closes the menu', await p.locator('#imp .impbest').count() === 1 && await p.locator('.addmenu').count() === 0);
+  ok('Add, then Page art, opens the same screen and closes the menu', await p.locator('#imp .impbest').count() === 1 && await p.locator('.addmenu').count() === 0);
   const pick = async f => { const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('#imp [data-a="imp-pick"]').click()]); await fc.setFiles(f); await p.waitForFunction(() => document.querySelector('#imp .impstrip, #imp .note'), null, { timeout: 30000 }).catch(() => {}); };
   const thumbs = n => p.waitForFunction(n => document.querySelectorAll('#imp .impstrip img').length >= n && [...document.querySelectorAll('#imp .lookopts i')].every(i => i.style.backgroundImage), n, { timeout: 30000 }).then(() => true, () => false);
   const go = async () => { await p.locator('#imp [data-a="imp-go"]').click(); await p.waitForSelector('#crop .cropstage', { timeout: 60000 }).catch(() => {}); await W(p); };
@@ -111,7 +111,7 @@ const count = () => { const real = Blob.prototype.arrayBuffer; window.READ = [];
 
   // ---- the crop screen (row 172) ----
   const step = await p.locator('#crop .cropstep').textContent(), sentences = s => s.split(/[.!?](?:\s|$)/).filter(x => x.trim()).length;
-  ok('step 2 says the trim size in two sentences', step === "3 pictures went in, and Undo takes them back. Now line the box up with the trim on page 1, which is 6 5/8 × 10 1/4 inches, with the bleed in pink dashes and the safe area in blue." && sentences(step) === 2, step);
+  ok('step 2 says the trim size in two sentences', step === "3 pages of art went in, and Undo takes them back. Now line the box up with the trim on page 1, which is 6 5/8 × 10 1/4 inches, with the bleed in pink dashes and the safe area in blue." && sentences(step) === 2, step);
   await p.locator('#crop .cropbtns [data-a="crop-close"]').click(); await W(p);
   await p.locator('#hdr [data-a="add-menu"]').click(); await p.locator('.addmenu [data-a="pics-add"]').click(); await W(p); await pick(BIG); await thumbs(3); await go(); await p.locator('#crop .cropbtns [data-a="crop-close"]').click(); await W(p);
   ok('the same file again finds the pictures it made before', JSON.stringify((await keys()).sort()) === JSON.stringify(first.sort()));
@@ -142,7 +142,7 @@ const count = () => { const real = Blob.prototype.arrayBuffer; window.READ = [];
   const { ctx, open } = await device(IPAD, { 'thumbthumb-sync': '0' }), p = await open('thumbthumb/#/p/crucibleborn/i/2/add'); await p.locator('#picfile').setInputFiles(SMALL); await p.waitForSelector('#imp [data-a="imp-go"]'); await W(p, 1500); await p.locator('#imp [data-a="imp-go"]').click(); await p.waitForSelector('#crop .cropstage'); await p.locator('#crop .cropbtns [data-a="crop-close"]').click(); await W(p);
   await p.locator('#board .tile.story[data-k="1"]').click(); await W(p, 200); await p.locator('#bar [data-a="bartab"][data-v="art"]').click(); await W(p, 200); await p.locator('#bar [data-a="crop-open"]').click(); await W(p, 600);
   const t = await p.locator('#crop .cropbody > .fine').first().textContent();
-  ok('two sentences, with the trim size and nothing about Shift', t === "There's no crop yet, so page 2 shows its whole picture. Drag the box onto the trim, which is 6 5/8 × 10 1/4 inches, and size it with the corner handle or the slider.", t);
+  ok('two sentences, with the trim size and nothing about Shift', t === "There's no crop yet, so page 2 shows all of its art. Drag the box onto the trim, which is 6 5/8 × 10 1/4 inches, and size it with the corner handle or the slider.", t);
   await p.locator('#crop input[data-f="cropsize"]').evaluate(e => { e.value = 600; e.dispatchEvent(new Event('input', { bubbles: true })); }); await W(p);
   const g = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('#crop .cropbox'), s = r('#crop .gsafe'), l = r('#crop .gbleed'), i = b.width / 6.625; return { safe: (s.left - b.left) / i, safeB: (b.bottom - s.bottom) / i, bleed: (b.left - l.left) / i, bleedT: (b.top - l.top) / i }; });
   ok('the safe area is a quarter inch inside the trim and the bleed an eighth outside it', Math.abs(g.safe - .25) < .012 && Math.abs(g.safeB - .25) < .012 && Math.abs(g.bleed - .125) < .012 && Math.abs(g.bleedT - .125) < .012, g);

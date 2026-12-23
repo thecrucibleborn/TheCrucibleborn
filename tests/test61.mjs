@@ -69,13 +69,13 @@ const setOpts = async (page, o) => { await page.evaluate(o => { Object.assign(wi
   ok("with more than one layout, the layout's name goes on the end", /^\d\d_\d\d_\d\d_TheCrucibleborn_Issue_1_Dummy_Layout 1\.pdf$/.test(withLay), withLay);
   // the book in order, and what each switch leaves out
   let book = await page.evaluate(() => window.__thumbthumb.book());
-  ok('the book runs cover to cover in order', book.join() === 'Front cover,Inside front cover,Insert page 1,Insert page 2,Page 1,Page 2,Page 3,Page 4,Page 5,Page 6,Page 7,Page 8,Compendium,Insert page 3,Insert page 4,Inside back cover,Back cover', book);
+  ok('the book runs cover to cover in order', book.join() === 'Front cover,Inside front cover,Title page,Pattern 1,Page 1,Page 2,Page 3,Page 4,Page 5,Page 6,Page 7,Page 8,Compendium,Letter from the artist,Pattern 2,Inside back cover,Back cover', book);
   await setOpts(page, { covers: false, extras: false });
   book = await page.evaluate(() => window.__thumbthumb.book());
-  ok('covers off leaves out the four cover pages, and extras off leaves out the compendium page, while the inserts stay', book.length === 12 && !book.some(b => /cover|Compendium/.test(b)) && book.includes('Insert page 1') && book.includes('Insert page 4'), book);
+  ok('covers off leaves out the four cover pages, and extras off leaves out the compendium page, while the inserts stay', book.length === 12 && !book.some(b => /cover|Compendium/.test(b)) && book.includes('Title page') && book.includes('Pattern 2'), book);
   await setOpts(page, { extras: true, inserts: false });
   book = await page.evaluate(() => window.__thumbthumb.book());
-  ok('inserts off leaves out the four insert pages', book.length === 9 && !book.some(b => /Insert/.test(b)), book);
+  ok('inserts off leaves out the four insert pages', book.length === 9 && !book.some(b => /Title|Pattern|Letter/.test(b)), book);
   await setOpts(page, { inserts: true, tpage: false });
   // a title page comes first when the covers stay out
   await openPrint(page);
@@ -140,7 +140,7 @@ const setOpts = async (page, o) => { await page.evaluate(o => { Object.assign(wi
   const about = await page.locator('#print .fine').first().textContent();
   ok('the dummy says how many pages and sheets, and that blank pages fill out the last sheet', /20 pages, 3 of them blank, on 5 sheets/.test(about) && /keep each page on the side/.test(about) && /short edge/.test(about), about);
   const plan = await page.evaluate(() => window.__thumbthumb.dummy());
-  const want = [[1, 'front', 'Back cover', 'Front cover'], [1, 'back', 'Inside front cover', 'Inside back cover'], [2, 'front', 'Insert page 4', 'Insert page 1'], [2, 'back', 'Insert page 2', 'Insert page 3'],
+  const want = [[1, 'front', 'Back cover', 'Front cover'], [1, 'back', 'Inside front cover', 'Inside back cover'], [2, 'front', 'Pattern 2', 'Title page'], [2, 'back', 'Pattern 1', 'Letter from the artist'],
     [3, 'front', 'Blank page', 'Page 1'], [3, 'back', 'Page 2', 'Blank page'], [4, 'front', 'Blank page', 'Page 3'], [4, 'back', 'Page 4', 'Compendium'], [5, 'front', 'Page 8', 'Page 5'], [5, 'back', 'Page 6', 'Page 7']];
   ok('the pages pair up the way a folded stack reads, with the blank pages after the story and before the inserts at the back', JSON.stringify(plan) === JSON.stringify(want), plan);
   r = await make(page);
@@ -149,8 +149,8 @@ const setOpts = async (page, o) => { await page.evaluate(o => { Object.assign(wi
   await setOpts(page, { covers: false });
   const plan2 = await page.evaluate(() => window.__thumbthumb.dummy());
   const seq2 = await page.evaluate(() => window.__thumbthumb.dummySeq());
-  ok('with the covers out, the title page leads with a blank back, so page 1 still faces insert page 2 on the right', seq2.slice(0, 5).join() === 'Title page,Blank page,Insert page 1,Insert page 2,Page 1' && seq2.length === 16 && seq2[13] === 'Blank page' && seq2[14] === 'Insert page 3', seq2);
-  ok('and the sheets pair up from there', plan2.length === 8 && plan2[0][2] === 'Insert page 4' && plan2[0][3] === 'Title page' && plan2[7][2] === 'Page 4' && plan2[7][3] === 'Page 5', plan2);
+  ok('with the covers out, the title page leads with a blank back, so page 1 still faces insert page 2 on the right', seq2.slice(0, 5).join() === 'Title page,Blank page,Title page,Pattern 1,Page 1' && seq2.length === 16 && seq2[13] === 'Blank page' && seq2[14] === 'Letter from the artist', seq2);
+  ok('and the sheets pair up from there', plan2.length === 8 && plan2[0][2] === 'Pattern 2' && plan2[0][3] === 'Title page' && plan2[7][2] === 'Page 4' && plan2[7][3] === 'Page 5', plan2);
   await setOpts(page, { covers: true, inserts: false, tpage: false });
   const seq3 = await page.evaluate(() => window.__thumbthumb.dummySeq());
   ok('with the inserts out, page 1 still lands on the right, after the inside front cover', seq3.slice(0, 3).join() === 'Front cover,Inside front cover,Page 1' && seq3.length % 4 === 0, seq3);

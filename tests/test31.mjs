@@ -72,7 +72,7 @@ async function pick(page, files, button) {
 async function waitDone(page, n) {
   for (let i = 0; i < 120; i++) { if (await page.locator('#imp').isHidden()) break; await W(page, 250); }
   if (!(await page.locator('#imp').isHidden())) return false;
-  // Phase 12: the crop opens as step 2 of Add pictures. These checks skip it.
+  // Phase 12: the crop opens as step 2 of Add page art. These checks skip it.
   for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await W(page, 100);
   if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await W(page, 250); }
   return true;
@@ -83,7 +83,7 @@ async function waitDone(page, n) {
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   ok('a board with no pictures says how to add them', await page.locator('.card.hello [data-a="pics-add"]').count() === 1);
   await page.locator('#hdr [data-a="add-menu"]').click(); await W(page, 150);
-  ok('Add at the top has Pictures too', await page.locator('.addmenu [data-a="pics-add"]').count() === 1);
+  ok('Add at the top has Page art too', await page.locator('.addmenu [data-a="pics-add"]').count() === 1);
   await page.keyboard.press('Escape'); await W(page, 150);
   await pick(page, DIR + '/thumbs.pdf', '.card.hello [data-a="pics-add"]');
   await W(page, 1500);
@@ -98,7 +98,7 @@ async function waitDone(page, n) {
   ok('the tiles show them', await page.locator('#board .tile.story.hasart .art img').count() === 6 && (await page.locator('#board .tile.story .art img').first().getAttribute('src')).startsWith('blob:'));
   ok('the hello card goes away', await page.locator('.card.hello').count() === 0);
   await openSet(page);
-  ok('and Settings says how many pictures are here', (await page.locator('#set .fine', { hasText: 'pictures on this device' }).textContent()).startsWith('6 pictures on this device'));
+  ok('and Settings says how many files of page art are here', (await page.locator('#set .fine', { hasText: 'files on this device' }).textContent()).startsWith('6 files on this device'));
   await closeSet(page);
   // The same file again reuses the pictures.
   await pick(page, DIR + '/thumbs.pdf', 'menu');
@@ -140,12 +140,12 @@ async function waitDone(page, n) {
   await tab(page, 'art');
   await page.locator('#bar [data-a="crop-open"]').click(); await W(page, 300);
   await page.locator('#crop [data-a="crop-none"]').click(); await W(page, 300);
-  ok('Show the whole picture works for one page', (await board(page)).items[2].crop === 'all');
+  ok('Show all of the page art works for one page', (await board(page)).items[2].crop === 'all');
   // New pages after page 6, one of them wide
   await page.locator('#board .tile.story[data-k="5"]').click(); await W(page);
   await pick(page, [DIR + '/extra-2.png', DIR + '/extra-1.png'], 'menu');
   await W(page, 900);
-  ok('pictures come in by file name', (await page.locator('#imp .impline').textContent()).includes('2 files · 2 pictures'));
+  ok('pictures come in by file name', (await page.locator('#imp .impline').textContent()).includes('2 files · 2 pages'));
   await page.locator('#imp input[name="impmode"][value="after"]').check(); await W(page);
   ok('As new pages starts after the picked page', (await page.locator('#imp select[data-f="imp-after"]').inputValue()) === '5');
   await page.locator('#imp [data-a="imp-go"]').click(); await waitDone(page);
@@ -173,7 +173,7 @@ async function waitDone(page, n) {
   await page.locator(`#board .tile.story[data-id="${b.items[4].id}"]`).click(); await W(page);
   await tab(page, 'art');
   await page.locator('#bar [data-a="pic-off"]').click(); await W(page, 300);
-  ok('Take the picture off works', !(await board(page)).items[4].pic);
+  ok('Take the page art off works', !(await board(page)).items[4].pic);
   await page.keyboard.press('Control+z'); await W(page, 300);
   ok('and Undo puts it back', !!(await board(page)).items[4].pic);
   // Flip through uses the big pictures

@@ -16,6 +16,9 @@ const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('_
 // The looks and icon sets go in dist/looks/, next to both apps, and skin.js goes in each app's page.
 const looks = await buildLooks(path.join(dist, 'looks'));
 const skin = h => { if (h.split('__SKIN__').length !== 2) throw new Error('__SKIN__ should show up once'); return h.replace('__SKIN__', () => looks.js); };
+// shared/both.js goes in both pages too: page names, page sizes, and switching between the two Home Screen apps.
+const bothJs = fs.readFileSync(path.join(root, 'shared/both.js'), 'utf8');
+const both = h => { if (h.split('__BOTH__').length !== 2) throw new Error('__BOTH__ should show up once'); return h.replace('__BOTH__', () => bothJs); };
 // index.html gets written further down, once the icons are drawn, since its ThumbThumb button carries ThumbThumb's icon.
 // ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
 const ttDist = path.join(dist, 'thumbthumb');
@@ -134,8 +137,8 @@ await sharp(ttBuf, { density: 300 }).resize(512, 512).flatten({ background: '#ff
 // Each app's button for the other one carries a small copy of the other app's Home Screen icon, without the dots.
 const miniIcon = (bg, art) => `<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" fill="${bg}"/>${art}</svg>`.replace(/\s*\n\s*/g, '');
 for (const [k, h] of [['TT', html], ['TRACKER', ttHtml]]) if (h.split(`__APPICON_${k}__`).length !== 2) throw new Error(`__APPICON_${k}__ should show up once`);
-fs.writeFileSync(path.join(dist, 'index.html'), skin(html).replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
-fs.writeFileSync(path.join(ttDist, 'index.html'), skin(ttHtml).replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
+fs.writeFileSync(path.join(dist, 'index.html'), both(skin(html)).replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
+fs.writeFileSync(path.join(ttDist, 'index.html'), both(skin(ttHtml)).replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
 fs.writeFileSync(path.join(ttDist, 'manifest.webmanifest'), JSON.stringify({
   name: 'ThumbThumb',
   short_name: 'ThumbThumb',

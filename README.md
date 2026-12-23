@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test79.mjs` make up their own data, so they run without them.
+  `test80.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -33,6 +33,10 @@ on the `tracker-data` branch.
   `thumby/`. The build also writes `dist/thumby/`, a page that forwards to the
   new address (keeping the issue in the link) and a service worker that clears
   the old offline copy.
+- `shared/both.js` is what both apps have to agree on: what each cover, insert and
+  extras page is called (whole and short), the page sizes, and the note one Home
+  Screen app leaves for the other when you switch. `build.mjs` puts it into both
+  pages where they say `__BOTH__`.
 - `looks/` has the looks, color ways and icon sets both apps can wear, picked in
   Settings under Look and icons. Its own README covers how they work and how to add one.
 
@@ -67,8 +71,8 @@ as:
 
 ## How it fits together
 
-- Two apps, one file each. The tracker is `src/app.html` (about 6,500 lines)
-  and ThumbThumb is `thumbthumb/app.html` (about 8,500). Each is HTML, CSS
+- Two apps, one file each. The tracker is `src/app.html` (about 6,700 lines)
+  and ThumbThumb is `thumbthumb/app.html` (about 8,800). Each is HTML, CSS
   and JavaScript in one file with no framework.
 - Tracker data lives in `progress.json` on the public `tracker-data` branch.
   `SCHEMA` in `src/app.html` is 22. Bump it whenever the shape of the data
@@ -80,8 +84,10 @@ as:
   there, in `pages/`, and the tracker shows those on its tiles, cards and Home.
   Her unpublished art never goes in the public repo.
 - ThumbThumb reads the tracker's copy (same site, same localStorage, or GitHub)
-  and writes to it only through Send, which shows a preview first. Tiles point
-  at tracker pages by page `id`.
+  and writes to it only through Send, which shows a preview first. In a browser
+  Send opens the tracker in a hidden frame and shows what changed itself. From
+  the Home Screen it goes through `sends/` in the private repo. Tiles point at
+  tracker pages by page `id`.
 - The GitHub key and the Google Doc link stay in each browser's localStorage,
   never in code or in `progress.json`. The tracker uses `crucibleborn-progress-v1`
   and keys starting with it. ThumbThumb's keys all start with `thumbthumb-`.
@@ -97,7 +103,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test79.mjs`. Run 27 to 79 before publishing, and go by the exit code: a
+   `test80.mjs`. Run 27 to 80 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -106,11 +112,12 @@ as:
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
    everything if you ask, and icons that have gone missing (how to use it is
-   at the top of the file), and `run.sh 27 79` runs the tests. It loads `tests/classic.mjs` first,
+   at the top of the file), and `run.sh 27 80` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
    `safari.py` brings a PDF into ThumbThumb in Safari's engine, since she works on an iPad and Chrome opens big
-   pictures in a way Safari can't.
+   pictures in a way Safari can't. `both.py` runs a Send, the way to the tracker and back, and the Home Screen
+   switch in that engine too.
 5. GitHub runs 27 and up by itself on every push here (`.github/workflows/tests.yml`), in about 7 minutes. Push,
    check the run passed, then publish. It uses made-up data and can't see her pages, so the bench still matters.
    Tests can't write to a folder that only exists in one workspace. Use `/tmp`.

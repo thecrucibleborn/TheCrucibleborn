@@ -998,6 +998,66 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 16, the two apps working together (rows 152 to 157 of the plan doc).
+  `shared/both.js` is new: one `BOTH` object the build puts in both pages.
+  - Row 152. Every link to the other app says Switch to ThumbThumb or Switch
+    to the tracker when it runs from the Home Screen. A tap says how to switch
+    and calls `BOTH.leave(to, go)`, which saves
+    `sends/switch.json` in the private repo: which app, the address from the #
+    on, the time and the kind of device. The other app calls `BOTH.arrive()`
+    when it starts and each time it comes to the front. It looks three times
+    over about four seconds, takes a note once, only for ten minutes and only
+    on the same kind of device, and stops looking if she touches the screen.
+    `leave` sends with `keepalive`, so it finishes after the app is gone. With
+    no key it only says how to switch.
+  - Both apps read `/ex/<id>` (a cover or insert page) and `/xp/<id>` (an extras
+    page) after an issue's address, next to `/pg/<n>`. In a browser those links
+    open the page too.
+  - Row 153. `BOTH.names(P, iss)` gives every page around the story its whole
+    and short name, and both apps ask it. Pages with the same name get numbers
+    (she picked Pattern 1 and Pattern 2). On the board `fitLabs()` swaps in the
+    short one when a word would break or the name takes over three lines, and
+    the smallest tiles show names now too. `BOTH.said()` is a name in the middle
+    of a sentence. The pacing cards keep the words from her own card sheets.
+  - Row 154. `infoAt` is when GitHub's copy was saved, or 0 when ThumbThumb can
+    see the tracker's own save. After a day the bar under a picked page says
+    Tracker info from Dec 6. It's the date of the last change that synced.
+  - Row 155. She picked Page art for a picture of a comic page and kept Pages
+    and Panels. Page art doesn't take an s, so a count says pages of art or
+    files of page art. The tracker's tab is Print run and keeps the id `print`.
+    ThumbThumb's color section says where the paper colors are.
+  - Row 156. The size is still `trimW` and `trimH`, two strings of inches, so
+    `SCHEMA` stays 22. `BOTH.SIZES` is the list she picked, and Custom opens the
+    two boxes. In ThumbThumb `usePage()` sets the page's shape and how many
+    units an inch has. `sizeTag()` adds the size to a page's fingerprints, and
+    adds nothing for a US comic, so what was sent before still matches. A crop
+    saved at another size keeps its top left corner and width (`cropAs()`). A
+    page too big for 11 by 17 makes a smaller dummy, and the panel says how much
+    smaller.
+  - Row 157. A Send in the browser puts the tracker in a hidden frame at
+    `/send`. The tracker leaves what changed in `thumbthumb-sent`, and
+    ThumbThumb shows it with Undo the send, Open in the tracker and Done. The
+    frame stays until the panel closes, since the undo is the tracker's own
+    (`__cbp.undoSend`). `sendUndo()` puts the board's own record back too. In
+    the frame (`FRAMED`) the tracker loads no page pictures and takes in no
+    notes or other sends, so the send is always the last thing to undo.
+  - Going from ThumbThumb to the tracker and back could leave ThumbThumb empty
+    in Safari's engine. Leaving started a save, Safari kept that page around
+    with the save unfinished, and the next page waited on it for good. Leaving
+    only saves when something changed now (`saveLeft()`), and opening a board
+    saves what a send linked up right away.
+  - The looks wiped the arrow off the tracker's dropdowns, since it was a
+    background. `pickBox()` draws it as an icon. And tapping the second of the
+    two size boxes lost the tap, because saving the first one drew Settings
+    again. Those two only change the line under them now.
+  - A class called `sw` on the tracker's ThumbThumb button picked up the color
+    swatch's size and squashed it. test80 checks that the words fit.
+  - `test80.mjs` covers all of it with two pretend devices and one pretend
+    GitHub. In the bench, `HOME(IPAD)` runs an app like it does from the Home
+    Screen (`hplain`, `hbar`, `hcover`, `hsent`, `hissue`, `hcard` and the phone's), and
+    `sent` and `psent` stop right after a Send. `both.py` runs the
+    Send, the switch and the way back in Safari's engine, with a pretend GitHub
+    on another address. Nobody has tried them on a real iPad yet.
 - Phase 15, bringing pages in (rows 150, 151 and 172 of the plan doc):
   - Row 151. `needsPages()` and `pdfBtn()` in the tracker put Add pages from a
     PDF at the right end of the Progress bar and Book map line. She picked that

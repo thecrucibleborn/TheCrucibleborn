@@ -197,9 +197,9 @@ for (const [name, dev] of [['iPad held sideways', IPAD], ['computer', COMPUTER]]
   await tap(page, '#hdr [data-a="send-open"]'); await W(page, 400);
   const sw = page.locator('#send [data-a="send-part"][data-v="drw"]');
   ok('Send has a Drawings switch under Screenshots, off to start', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'false');
-  ok('the Screenshots line starts with Public', /Public: this screenshot shows on your progress page/.test(await page.locator('#send').textContent()));
+  ok('the Page art line starts with Public', /Public: this page art shows on your progress page/.test(await page.locator('#send').textContent()));
   await sw.click(); await W(page, 300);
-  ok('turning Drawings on counts the drawn page too', /Public: these 2 screenshots/.test(await page.locator('#send').textContent()));
+  ok('turning Drawings on counts the drawn page too', /Public: the art for these 2 pages/.test(await page.locator('#send').textContent()));
   await ctx.close();
 }
 

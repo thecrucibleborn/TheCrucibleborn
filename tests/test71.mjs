@@ -64,13 +64,13 @@ const picOf = (b, k) => (b.items[k] || {}).pic;
 {
   const { ctx, page } = await open(devices['iPad Pro 11 landscape']);
   await feed(page, 3);
-  ok('Add pictures says it is step 1 of 2, with cropping next', /Step 1 of 2: where the pictures go and how they look\. Cropping comes next\./.test(await page.locator('#imp .impstep').textContent()));
+  ok('Add page art says it is step 1 of 2, with cropping next', /Step 1 of 2: where the page art goes and how it looks\. Cropping comes next\./.test(await page.locator('#imp .impstep').textContent()));
   const caps = async () => page.locator('#imp .impstrip figcaption').allTextContents();
   for (let i = 0; i < 30 && (await caps()).length < 3; i++) await W(page, 200);
   ok('a strip shows each picture with the page it lands on', JSON.stringify(await caps()) === '["Page 1","Page 2","Page 3"]', await caps());
   const alts = async () => JSON.stringify(await page.locator('#imp .impstrip [role="listitem"] img').evaluateAll(es => es.map(e => e.alt)));
-  for (let i = 0; i < 30 && !/the picture","[^"]+the picture","[^"]+the picture/.test(await alts()); i++) await W(page, 200);
-  ok('each picture in the strip is named for screen readers', await alts() === '["Page 1.png, the picture","Page 2.png, the picture","Page 3.png, the picture"]');
+  for (let i = 0; i < 30 && !/the page art","[^"]+the page art","[^"]+the page art/.test(await alts()); i++) await W(page, 200);
+  ok('each picture in the strip is named for screen readers', await alts() === '["Page 1.png, the page art","Page 2.png, the page art","Page 3.png, the page art"]');
   for (let i = 0; i < 30 && (await page.locator('#imp .impstrip img').count()) < 3; i++) await W(page, 200);
   ok('each one is a small picture of the page coming in', await page.locator('#imp .impstrip img').count() === 3);
   await page.locator('#imp input[value="after"]').check(); await W(page, 300);
@@ -82,7 +82,7 @@ const picOf = (b, k) => (b.items[k] || {}).pic;
   ok("switching between the choices keeps each one's own page", await page.locator('#imp select[data-f="imp-on"]').inputValue() === '0' && await page.locator('#imp select[data-f="imp-after"]').inputValue() === '2' && JSON.stringify(await caps()) === '["Page 1","Page 2","Page 3"]', [await page.locator('#imp select[data-f="imp-on"]').inputValue(), await caps()]);
   // shorter words, the long ones kept for hover and hold
   const smalls = await page.locator('#imp label.radio small').allTextContents();
-  ok('each choice has one short line under it', smalls[0] === 'A page that already has a picture gets the new one.' && smalls[1] === 'A wide picture becomes a spread.' && smalls[2] === 'Fills the cover, then the insert, in the order they sit in the book.', smalls);
+  ok('each choice has one short line under it', smalls[0] === 'A page that already has art gets the new art.' && smalls[1] === 'A wide one becomes a spread.' && smalls[2] === 'Fills the cover, then the insert, in the order they sit in the book.', smalls);
   ok('the cover choice keeps its whole explanation for hover and hold', /the cover goes front, inside front, inside back, back, and the insert's first two pages go in front of the story/.test(await page.locator('#imp label.radio:has(input[value="fixed"])').getAttribute('title')));
   // the look choice
   const look = page.locator('#imp .implook');
@@ -96,16 +96,16 @@ const picOf = (b, k) => (b.items[k] || {}).pic;
   ok('picking a look marks it and this device remembers it', await look.locator('button.on[data-v="graphic"]').count() === 1 && await page.evaluate(() => localStorage.getItem('thumbthumb-piclook')) === 'graphic');
   await look.locator('button[data-v="smooth"]').click(); await W(page, 200);
   // the note and the buttons
-  ok('with sync off, the note says the pictures stay on this device', /^Sync is off on this device, so these pictures stay here\./.test(await page.locator('#imp .impfoot .fine').textContent()));
+  ok('with sync off, the note says the page art stays on this device', /^Sync is off on this device, so this page art stays here\./.test(await page.locator('#imp .impfoot .fine').textContent()));
   ok('the Add button sits in a footer that stays at the bottom', await page.locator('#imp .impfoot [data-a="imp-go"]').count() === 1 && await page.locator('#imp .impfoot').evaluate(e => getComputedStyle(e).position) === 'sticky');
   await page.screenshot({ path: SHOTS + '/ipad-panel.png' });
   // step 2: the crop and the guides
   await page.locator('#imp [data-a="imp-go"]').click();
   for (let i = 0; i < 60 && !(await page.locator('#crop:not([hidden])').count()); i++) await W(page, 200);
   await W(page, 300);
-  ok('after the pictures go in, the crop opens as step 2 of 2', (await page.locator('#crop .overhead b').textContent()) === 'Add pictures, step 2 of 2' && await page.locator('#imp:not([hidden])').count() === 0);
+  ok('after the pictures go in, the crop opens as step 2 of 2', (await page.locator('#crop .overhead b').textContent()) === 'Add page art, step 2 of 2' && await page.locator('#imp:not([hidden])').count() === 0);
   const step = await page.locator('#crop .cropstep').textContent();
-  ok('it says what went in and what to check, on the first page', step === '3 pictures went in, and Undo takes them back. Now line the box up with the trim on page 1, which is 6 5/8 × 10 1/4 inches, with the bleed in pink dashes and the safe area in blue.', step);
+  ok('it says what went in and what to check, on the first page', step === '3 pages of art went in, and Undo takes them back. Now line the box up with the trim on page 1, which is 6 5/8 × 10 1/4 inches, with the bleed in pink dashes and the safe area in blue.', step);
   ok('the guides are open, drawn on the box, and every single page is picked', await page.locator('#crop details.cropguides[open]').count() === 1 && await page.locator('#crop .cropbox .gsafe').count() === 1 && await page.locator('#crop .cropbox .gbleed').count() === 1 && await page.locator('#crop [data-a="crop-mode"][data-v="all"].on').count() === 1);
   const box = await page.locator('#crop .cropbox').evaluate(e => ({ l: parseFloat(e.style.left), t: parseFloat(e.style.top), w: parseFloat(e.style.width), h: parseFloat(e.style.height) }));
   ok('a page that came in with its bleed starts with the box on the trim', Math.abs(box.l - 0.125 / 6.875 * 100) < 0.2 && Math.abs(box.t - 0.125 / 10.5 * 100) < 0.2 && Math.abs(box.w - 6.625 / 6.875 * 100) < 0.2, box);
@@ -159,7 +159,7 @@ const picOf = (b, k) => (b.items[k] || {}).pic;
 {
   const { ctx, page } = await open({ viewport: { width: 1280, height: 900 } }, { 'thumbthumb-sync': '1', [KEY + '-github-key']: 'github_pat_' + 'x'.repeat(30) });
   await feed(page, 2);
-  ok('with sync on, the note says the pictures reach your other devices', (await page.locator('#imp .impfoot .fine').textContent()) === 'Sync is on, so these pictures reach your other devices too.');
+  ok('with sync on, the note says the page art reaches your other devices', (await page.locator('#imp .impfoot .fine').textContent()) === 'Sync is on, so this page art reaches your other devices too.');
   await ctx.close();
 }
 ok('no errors', errs.length === 0, errs);

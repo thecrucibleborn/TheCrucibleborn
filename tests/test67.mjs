@@ -38,7 +38,7 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   if (await page.locator('[data-sec="s-home"].closed').count()) { await sec.locator('[data-a="sec-toggle"]').click(); await W(page, 300); }
   const text = (await sec.textContent()).replace(/\s+/g, ' ');
   ok('with steps for adding each app', /thecrucibleborn\.com\/progress/.test(text) && /thecrucibleborn\.com\/thumbthumb/.test(text) && (await sec.locator('ol.steps').count()) === 3 && /Add to Home Screen/.test(text));
-  ok('and for adding one again after a new icon, saying what to save first', /Remove App/.test(text) && /GitHub key/.test(text) && /web app link/.test(text) && /pictures stay only on the device/.test(text));
+  ok('and for adding one again after a new icon, saying what to save first', /Remove App/.test(text) && /GitHub key/.test(text) && /web app link/.test(text) && /page art stays only on the device/.test(text));
   const help = sec.locator('details[data-pkey="newicon"]');
   ok('those steps sit in a folded help box that says they are optional', await help.count() === 1 && !(await help.evaluate(d => d.open)) && /This is optional/.test(await help.textContent()));
   ok('no new icon note in a browser tab', !/New icon/.test(text));
@@ -57,7 +57,7 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   ok('saying so once is enough: it counts as seen', await page.evaluate(k => localStorage.getItem(k + '-iconseen'), KEY) === '2');
   const url = page.url();
   await page.locator('a[href^="../thumbthumb/"]').first().click(); await W(page, 400);
-  ok('a link to ThumbThumb says how to switch apps and stays put', page.url() === url && /ThumbThumb is its own app on your Home Screen/.test(await toastText(page)) && /Dock/.test(await toastText(page)));
+  ok('a link to ThumbThumb says how to switch apps and stays put', page.url() === url && /^Swipe up from the bottom edge and tap ThumbThumb/.test(await toastText(page)) && /Dock/.test(await toastText(page)));
   await page.goto(SITE + '#/settings'); await W(page, 800);
   const sec = page.locator('[data-sec="s-home"]');
   ok('Settings has no badge pushing you to do it', !/New icon/.test(await sec.textContent()) && await sec.locator('[data-a="icon-seen"]').count() === 0);
@@ -71,9 +71,9 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   const url = page.url();
   const hl = page.locator('#hdr a.hlink[href^="../progress/"]');
-  ok('the header link to the tracker explains itself as a Home Screen app', /its own app on your Home Screen/.test(await hl.getAttribute('title')));
+  ok('the header link to the tracker explains itself as a Home Screen app', /^Switch to the tracker\. It opens on the same issue/.test(await hl.getAttribute('title')));
   await hl.click(); await W(page, 400);
-  ok('and tapping it says how to switch apps instead of leaving', page.url() === url && /The tracker is its own app on your Home Screen/.test(await toastText(page)));
+  ok('and tapping it says how to switch apps instead of leaving', page.url() === url && /^Swipe up from the bottom edge and tap the tracker in the Dock/.test(await toastText(page)));
   await ctx.close();
 }
 const svg = readFileSync(new URL('../icon.svg', import.meta.url), 'utf8');

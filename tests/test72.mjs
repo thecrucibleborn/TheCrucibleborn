@@ -118,7 +118,7 @@ const iss = (page, n) => page.evaluate(n => JSON.parse(JSON.stringify(window.__c
   await page.evaluate(() => { const b = document.querySelector('[data-a="extra"]'); if (b) b.click(); });
   await W(page, 500);
   const cbtn = page.locator('#sheet .sh-head a.appbtn');
-  ok("a cover page's card has the ThumbThumb button too, for the issue's board", await cbtn.count() === 1 && (await cbtn.getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
+  ok("a cover page's card has the ThumbThumb button too, for that page", await cbtn.count() === 1 && /^\.\.\/thumbthumb\/#\/p\/crucibleborn\/i\/1\/(ex|xp)\/\w+$/.test(await cbtn.getAttribute('href')));
   await page.keyboard.press('Escape'); await W(page, 300);
   // Checklist tab: Mark done for a touch-up on one page
   await page.locator('.tabbtn[data-t="list"]').click(); await W(page, 400);

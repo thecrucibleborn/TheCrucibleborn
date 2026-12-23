@@ -155,7 +155,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
 
   // the eraser takes what it starts on
   const et = await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').getAttribute('title');
-  ok('the Eraser explains what it takes', /never the picture/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /skips locked layers/.test(et), et);
+  ok('the Eraser explains what it takes', /never the page art/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /skips locked layers/.test(et), et);
   await tool(page, 'eraser');
   await dragU(page, [[300, 220], [300, 380]]);
   ok('starting on nothing, it takes the stroke it crosses', (await ids(page)) === 'm1,m2,m3,m4,m5');
@@ -248,7 +248,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   }
   ok("on a phone Snap straight leaves its line of explanation for hover and hold", await page.locator('#ed .edopts [data-a="ed-snap"] small').isHidden() && /level or upright/.test(await page.locator('#ed .edopts [data-a="ed-snap"]').getAttribute('title')));
   await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').click(); await W(page, 120);
-  ok('the phone keeps a short eraser hint', (await page.locator('#ed .edopts .edhint').textContent()) === 'Rubs out what you start on, never the picture.');
+  ok('the phone keeps a short eraser hint', (await page.locator('#ed .edopts .edhint').textContent()) === 'Rubs out what you start on, never the page art.');
   await page.screenshot({ path: '/tmp/tt49/phone-eraser-final.png' });
   await ctx.close();
 }

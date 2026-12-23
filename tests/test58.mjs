@@ -49,7 +49,7 @@ const typeIn = async (page, v) => { const i = page.locator('#pick [data-f="pcalc
   ok('Layouts of this board starts with the sheet calculator', await box.count() === 1 && await p.locator('#pick .overbody > .pcalc:first-child').count() === 1 && /Count the sheets/.test(await box.textContent()));
   const inp = p.locator('#pick [data-f="pcalc"]');
   ok("it starts on the issue's story page count", (await inp.inputValue()) === '8');
-  ok('and explains itself', /how many 11 by 17 sheets they take and how many extras pages fit on the last sheet\. It's the same math as the tracker's Print tab/.test(await inp.getAttribute('title')));
+  ok('and explains itself', /how many 11 by 17 sheets they take and how many extras pages fit on the last sheet\. It's the same math as the tracker's Print run tab/.test(await inp.getAttribute('title')));
   ok('8 pages fill 2 sheets exactly, so it says what one more page would make room for', (await say(p)) === "8 story pages fill 2 sheets exactly, so there's no room for extras. One more story page would start a 3rd sheet, with room for 3 extras.", await say(p));
   ok('it names what the tracker has now, extras and blank pages too', /In the tracker, Issue 1 has 8 story pages and 2 extras pages, on 3 sheets, with 2 pages that would print blank\./.test(await box.textContent()), await box.textContent());
   ok('21 pages take 6 sheets with room for 3 extras', (await typeIn(p, 21)) === '21 story pages take 6 sheets, which leaves room for 3 extras pages.');

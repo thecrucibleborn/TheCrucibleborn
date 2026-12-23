@@ -63,9 +63,11 @@ async function context(dev, withKey) {
 const W = (page, ms) => page.waitForTimeout(ms || 200);
 const click = async (page, sel) => { const l = page.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await l.click(); };
 const Bd = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__thumbthumb.board)));
-const trk = page => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state.projects[0].issues[0])));
+const trk = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)).projects[0].issues[0], KEY);
 const slots = page => page.evaluate(() => window.__thumbthumb.layout().slots.filter(s => s.t === 'story' || s.t === 'ghost' || s.part === 'open' || (s.t === 'extra' && s.pos < 6)).map(s => (s.t === 'story' ? `${s.num}:${s.it.ref || 'new'}${s.it.ref2 ? '+' + s.it.ref2 : ''}` : s.t === 'ghost' ? `${s.num}:ghost` : s.t === 'extra' ? `extra@${s.pos}` : `open@${s.pos}`)));
 const panelText = async page => (await page.locator('#send').textContent()).replace(/\s+/g, ' ');
+// Since phase 16 (row 157) a send in the browser stays in ThumbThumb, and its panel shows what changed.
+const lands = page => until(page, async () => /is in the tracker now\./.test(await panelText(page)) && /thumbthumb/.test(page.url()), 30000);
 const until = async (page, fn, ms) => { for (let t = 0; t < (ms || 15000); t += 250) { if (await fn()) return true; await W(page, 250); } return false; };
 // A board to send: page 5 first, page 4 off the board, a new page after page 3, pages 6 and 7 made into a spread (it
 // lands on a right-hand spot, so a blank page has to go in front of it), drawings on pages 1, 2 and the spread's right
@@ -119,7 +121,7 @@ async function setUp(page) {
   ok('Drawings starts off', await page.locator('#send [data-a="send-part"][data-v="drw"]').getAttribute('aria-checked') === 'false');
   await click(page, '#send [data-a="send-part"][data-v="drw"]'); await W(page);
   t = await panelText(page);
-  ok('five screenshots, covers and the opening page included', /Public: these 5 screenshots show on your progress page/.test(t), t.match(/Public: [^.]*\./));
+  ok('five screenshots, covers and the opening page included', /Public: the art for these 5 pages shows on your progress page/.test(t), t.match(/Public: [^.]*\./));
   ok('the opening page is offered', /Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on a left-hand page there too\./.test(t));
   ok('Keep the old screenshots is on', await page.locator('#send [data-a="send-part"][data-v="keepOld"]').getAttribute('aria-checked') === 'true');
   if (SHOTS) await page.screenshot({ path: SHOTS + 'send-ipad-panel.png' });
@@ -132,16 +134,15 @@ async function setUp(page) {
   // GitHub turns the key down: nothing changes anywhere.
   gh.fail = 401;
   await click(page, '#send [data-a="send-go"]');
-  ok('a failed upload says why', await until(page, async () => (await page.locator('#send .senderr').count()) > 0, 20000) && /GitHub didn't let your key save the screenshots/.test(await page.locator('#send .senderr').textContent()));
+  ok('a failed upload says why', await until(page, async () => (await page.locator('#send .senderr').count()) > 0, 20000) && /GitHub didn't let your key save the page art/.test(await page.locator('#send .senderr').textContent()));
   let b = await Bd(page);
   ok('a failed send leaves the board as it was', !b.pend && b.items.length === 7 && !b.items.some(i => i.vers) && !(await page.evaluate(() => localStorage.getItem('thumbthumb-send'))), { pend: b.pend, n: b.items.length });
   ok('the panel is still there to try again', await page.locator('#send [data-a="send-go"]').isEnabled() && (await panelText(page)).includes(`${before} pages move`));
   // The second try works.
   gh.fail = 0;
   await click(page, '#send [data-a="send-go"]');
-  const landed = await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000);
-  ok('the tracker opens and takes the send in', landed, page.url());
-  if (SHOTS) await page.screenshot({ path: SHOTS + 'send-ipad-tracker.png' });
+  ok('the tracker takes the send in, and ThumbThumb stays open', await lands(page), page.url());
+  if (SHOTS) await page.screenshot({ path: SHOTS + 'send-ipad-done.png' });
   const pics = gh.puts.filter(p => p.path.startsWith('pictures/'));
   ok('five screenshots went up to the pictures branch', pics.length === 5 && pics.every(p => p.branch === 'tracker-pictures' && /-thumbthumb-\w+\.jpg$/.test(p.path)), pics);
   ok('they are named for their pages', ['page-02-', 'page-03-', 'page-08-', '/fc-', '/open-'].every(n => pics.some(p => p.path.includes(n))), pics.map(p => p.path));
@@ -162,9 +163,9 @@ async function setUp(page) {
   ok('the opening page is an extras page in front of page 1, with its screenshot and flag', open && open.place === 'before' && /\/open-thumbthumb-/.test(open.pic.path) && open.tt && open.tt.art === 1, open);
   ok('the front cover has its screenshot and flag', iss.ex.fc && /\/fc-thumbthumb-/.test(iss.ex.fc.pic.path) && iss.ex.fc.tt.art === 1, iss.ex.fc);
   ok('the issue knows which send it took', /^s\w+$/.test(iss.ttSent || ''));
-  const sum = (await page.locator('#sheet .ttsum').textContent()).replace(/\s+/g, ' ');
-  ok('the summary says what changed', /pages moved/.test(sum) && /Added 2 new pages/.test(sum) && /Cut flag/.test(sum) && /opening page/.test(sum) && /5 new screenshots/.test(sum) && !/big moment/.test(sum), sum);
-  await click(page, '#sheet .btnrow [data-a="sheet-close"]'); await W(page, 300);
+  const sum = (await page.locator('#send .sendlist').textContent()).replace(/\s+/g, ' ');
+  ok('the summary says what changed', /pages moved/.test(sum) && /Added 2 new pages/.test(sum) && /Cut flag/.test(sum) && /opening page/.test(sum) && /New page art on 5 pages/.test(sum) && !/big moment/.test(sum), sum);
+  await click(page, '#send .sendgo a'); await until(page, async () => (await page.locator('.ttcard .ttn').count()) > 0); await W(page, 300);
   ok('the Pages tab lists all twelve pages to update', /12/.test(await page.locator('.ttcard .ttn').textContent()));
   ok('flagged pages carry the blue badge', await page.locator('.pg.flagged .ttflag').count() === 10, await page.locator('.pg.flagged .ttflag').count());
   // Back to ThumbThumb: new pages link up, and each page remembers what it sent.
@@ -178,7 +179,7 @@ async function setUp(page) {
   ok("the opening page's drawing moved onto the tracker's opening page", ok2.length === 2 && ok2.includes('w:fc') && ok2.includes('x:' + open.id) && b.fixed['x:' + open.id].tts.ed, ok2);
   ok('the page kept at the end is remembered', JSON.stringify(b.kept) === '["g4"]' && b.cut.includes('g4'), [b.kept, b.cut]);
   const v2 = b.items.find(i => i.ref === 'g2').vers || [], v6 = b.items.find(i => i.ref === 'g6').vers || [];
-  ok("the tracker's old screenshot became a version", v2.length === 1 && /^Tracker screenshot, /.test(v2[0].name) && v2[0].pic && !v2[0].pic2, v2);
+  ok("the tracker's old screenshot became a version", v2.length === 1 && /^Tracker page art, /.test(v2[0].name) && v2[0].pic && !v2[0].pic2, v2);
   ok('on a spread it sits on the right page', v6.length === 1 && v6[0].pic2 && !v6[0].pic, v6);
   ok("a screenshot ThumbThumb made isn't kept again", !(b.items.find(i => i.ref === 'g1').vers || []).length);
   const keys = await page.evaluate(() => window.__thumbthumb.picKeys());
@@ -186,7 +187,7 @@ async function setUp(page) {
   // Nothing new to send now.
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('a second look finds nothing to send', /The tracker already has these pages in this order\./.test(t) && /No page needs a flag right now\./.test(t) && /Every screenshot in the tracker already matches\./.test(t) && await page.locator('#send [data-a="send-go"]').isDisabled(), t);
+  ok('a second look finds nothing to send', /The tracker already has these pages in this order\./.test(t) && /No page needs a flag right now\./.test(t) && /The page art in the tracker already matches\./.test(t) && await page.locator('#send [data-a="send-go"]').isDisabled(), t);
   ok('the kept page is still listed, already at the end', /Stays at the end of the issue, where an earlier send put it\./.test(t));
   // Remove it now.
   await click(page, '#send .sendoff [data-a="send-cut"][data-v="0"]'); await W(page);
@@ -194,43 +195,41 @@ async function setUp(page) {
   ok("an old kept page gets no new flag", /No page needs a flag right now\./.test(await panelText(page)));
   const putsBefore = gh.puts.length;
   await click(page, '#send [data-a="send-go"]');
-  ok('the second send lands', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
+  ok('the second send lands', await lands(page));
   ok('it uploaded no screenshots', gh.puts.slice(putsBefore).every(p => !p.path.startsWith('pictures/')));
   iss = await trk(page);
   ok('the removed page is gone and the order held', iss.pg.length === 9 && !iss.pg.some(p => p.id === 'g4') && iss.pg[0].id === 'g5', iss.pg.map(p => p.id));
-  ok('the summary says it removed the page', /Removed 1 page/.test(await page.locator('#sheet .ttsum').textContent()));
+  ok('the summary says it removed the page', /Removed 1 page/.test(await page.locator('#send .sendlist').textContent()));
   // One more drawing: the next send knows it's just that page.
-  await click(page, '#sheet a.ttpage');
-  ok('Back to ThumbThumb opens the same issue', await until(page, async () => /\/thumbthumb\/#\/p\/crucibleborn\/i\/1$/.test(page.url())), page.url());
-  await W(page, 1200);
+  await click(page, '#send [data-a="send-close"]'); await W(page, 600);
   b = await Bd(page);
   ok('the board forgot the removed page', !b.cut.includes('g4') && !(b.kept || []).length && !b.pend, [b.cut, b.kept]);
   await page.evaluate(async () => { const B = window.__thumbthumb.board; B.items.find(i => i.ref === 'g8').ed = [{ id: 'ez1', t: 'pen', c: '#000', s: 12, p: [100, 100, 500, 500] }]; await window.__thumbthumb.saveNow(); });
   await page.reload(); await W(page, 1000);
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('after one more drawing, only that page is flagged and shot', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this screenshot shows on your progress page/.test(t), t);
-  // Send it, then Undo the send in the tracker: ThumbThumb knows the tracker doesn't have it.
+  ok('after one more drawing, only that page is flagged and shot', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this page art shows on your progress page/.test(t), t);
+  // Send it, then Undo the send: the tracker doesn't have it, and ThumbThumb knows.
   await click(page, '#send [data-a="send-go"]');
-  ok('the third send lands', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
-  await click(page, '#sheet [data-a="tt-undo"]'); await W(page, 500);
+  ok('the third send lands', await lands(page));
+  await click(page, '#send [data-a="send-undo"]'); await W(page, 700);
   iss = await trk(page);
   ok('Undo the send takes it back in the tracker', !(iss.pg.find(p => p.id === 'g8').tt || {}).art && iss.pg.find(p => p.id === 'g8').pic === undefined, iss.pg.find(p => p.id === 'g8'));
-  await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 1200);
-  ok("the Send button says the last send isn't in the tracker", /waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && /you undid it/.test(await page.locator('#hdr .sendbtn').getAttribute('title')));
+  await page.reload(); await W(page, 1200);
+  ok('nothing is left waiting, and Send counts the page again', !/waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && /1 page has changes the tracker doesn't have yet/.test(await page.locator('#hdr .sendbtn').getAttribute('title')) && !(await Bd(page)).pend, await page.locator('#hdr .sendbtn').getAttribute('title'));
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('after the undo, the next send flags that page again and puts its screenshot back', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this screenshot shows on your progress page/.test(t), t);
+  ok('after the undo, the next send flags that page again and puts its screenshot back', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this page art shows on your progress page/.test(t), t);
   await click(page, '#send [data-a="send-go"]');
-  ok('sending it again lands', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
-  await click(page, '#sheet a.ttpage'); await until(page, async () => /\/thumbthumb\//.test(page.url())); await W(page, 1200);
+  ok('sending it again lands', await lands(page));
+  await click(page, '#send [data-a="send-close"]'); await W(page, 600);
   ok('now the send is in, and the button is back to normal', !/waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && !(await Bd(page)).pend);
   // A screenshot swapped in the tracker by hand gets put back on the next send.
   await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); const p = d.projects[0].issues[0].pg.find(x => x.id === 'g1'); p.pic = { path: 'pictures/crucibleborn/issue-1/page-02-byhand.jpg', sha: 'byhand', w: 900, h: 1400, at: 5 }; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
   await page.reload(); await W(page, 1000);
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
-  ok('a screenshot changed in the tracker by hand gets replaced again', /Public: this screenshot shows on your progress page/.test(t) && /Page 2/.test(t.split('Screenshots')[1] || '') && /No page needs a flag right now\./.test(t), t);
+  ok('a screenshot changed in the tracker by hand gets replaced again', /Public: this page art shows on your progress page/.test(t) && /Page 2/.test(t.split('Page art')[1] || '') && /No page needs a flag right now\./.test(t), t);
   await click(page, '#send [data-a="send-close"]'); await W(page);
   // Going back in time in the tracker to before this layout's last send: every drawing gets flagged again.
   await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.projects[0].issues[0].ttSent = 'sOLDSEND'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
@@ -253,14 +252,14 @@ async function setUp(page) {
   const box = await page.locator('#send').boundingBox(), vh = page.viewportSize().height;
   ok('on a phone the panel comes up from the bottom', box && box.y > vh * 0.2 && box.x === 0, box);
   const t = await panelText(page);
-  ok("with no key, Screenshots says why it's off, as a line with no switch", /This device isn't connected to GitHub, so screenshots can't go up\./.test(t) && await page.locator('#send [data-a="send-part"][data-v="pics"]').count() === 0 && await page.locator('#send .sendnone').count() >= 1);
+  ok("with no key, Screenshots says why it's off, as a line with no switch", /This device isn't connected to GitHub, so page art can't go up\./.test(t) && await page.locator('#send [data-a="send-part"][data-v="pics"]').count() === 0 && await page.locator('#send .sendnone').count() >= 1);
   ok('Send stays at the bottom of the panel', await (async () => { const g = await page.locator('#send .sendgo').boundingBox(); return g && g.y + g.height <= vh + 1 && g.y > vh * 0.6; })());
   if (SHOTS) await page.screenshot({ path: SHOTS + 'send-phone-panel.png' });
   await click(page, '#send [data-a="send-go"]');
-  ok('sending without screenshots still works', await until(page, async () => /\/progress\//.test(page.url()) && (await page.locator('#sheet .ttsum').count()) > 0, 30000));
+  ok('sending without page art still works', await lands(page));
   const iss = await trk(page);
   ok('the order went over, with no screenshots', iss.pg.length === 10 && iss.pg[0].id === 'g5' && !gh.puts.some(p => p.path.startsWith('pictures/')) && iss.pg.find(p => p.id === 'g2').pic.path.endsWith('page-02-old2.jpg'));
-  if (SHOTS) await page.screenshot({ path: SHOTS + 'send-phone-tracker.png' });
+  if (SHOTS) await page.screenshot({ path: SHOTS + 'send-phone-done.png' });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 1200);
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   ok('flags sent without screenshots are remembered too', /No page needs a flag right now\./.test(await panelText(page)), await panelText(page));

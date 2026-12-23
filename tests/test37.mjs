@@ -227,13 +227,13 @@ async function addPictures(page, files) {
   ok('a spread with its picture on the right survives a reload', await page.evaluate(id => { const it = window.__thumbthumb.board.items.find(i => i.id === id); return it.span === 2 && !it.pic && !!it.pic2; }, id3));
   // the covers, inserts and extras
   await click(page, '#board .tile.fixed[data-k="w:fc"]'); await W(page);
-  ok('the cover can be picked', (await page.locator('#bar .barhead b').textContent()) === 'Cover');
+  ok('the cover can be picked', (await page.locator('#bar .barhead b').textContent()) === 'Front cover');
   await click(page, '#bar [data-a="draw"]'); await W(page, 500);
-  ok('Sketch & Edit opens on the cover, with versions now but no spreads', (await page.locator('#ed .edtitle').textContent()).trim() === 'Cover' && await page.locator('#ed .verpick').count() === 1 && await page.locator('#ed [data-a="ed-spread"]').isDisabled());
+  ok('Sketch & Edit opens on the cover, with versions now but no spreads', (await page.locator('#ed .edtitle').textContent()).trim() === 'Front cover' && await page.locator('#ed .verpick').count() === 1 && await page.locator('#ed [data-a="ed-spread"]').isDisabled());
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
   await drag([[200, 400], [800, 500]]);
   await page.keyboard.press('PageDown'); await W(page, 400);
-  ok('Page Down goes on to the inside cover', (await page.locator('#ed .edtitle').textContent()).trim() === 'Inside cover');
+  ok('Page Down goes on to the inside front cover', (await page.locator('#ed .edtitle').textContent()).trim() === 'Inside front cover');
   await click(page, '#ed [data-a="ed-done"]'); await W(page, 400);
   let fx = (await Bd(page)).fixed;
   ok('the cover keeps its drawing and the empty inside cover keeps nothing', fx['w:fc'] && fx['w:fc'].ed.length === 1 && !fx['w:ifc']);

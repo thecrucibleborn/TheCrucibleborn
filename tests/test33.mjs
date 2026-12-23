@@ -84,7 +84,7 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   ok('the extras switch hides them', !(await boardText()).includes('Compendium') && await page.evaluate(() => window.__thumbthumb.board.showExtras === false));
   const side1 = await page.evaluate(() => window.__thumbthumb.layout().slots.filter(e => e.t === 'story').map(e => e.side).join(''));
   ok('hiding them keeps every page on the same side', side0 === side1, [side0, side1]);
-  ok('the cover switch is separate', await page.evaluate(() => window.__thumbthumb.board.showWrap !== false) && (await boardText()).includes('Cover'));
+  ok('the cover switch is separate', await page.evaluate(() => window.__thumbthumb.board.showWrap !== false) && (await boardText()).includes('Front cover'));
   await page.locator('#set [data-a="extras-toggle"]').click(); await W(page);
   await closeSet(page);
 

@@ -54,7 +54,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   const { ctx, page } = await context({ ...devices['iPhone 13'], deviceScaleFactor: 1 }, { '-tab': 'pages', '-pview': 'script' });
   const M = sel => page.locator('#main ' + sel);
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 800);
-  ok('four tabs: Pages, Script, Print and Checklist', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Script', 'Print', 'Checklist']));
+  ok('four tabs: Pages, Script, Print run and Checklist', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Script', 'Print run', 'Checklist']));
   ok('the Script view you left open becomes the Script tab', await page.locator('.tabbtn[data-t="script"].on').count() === 1 && await M('.sec[data-sec="i-script"]').count() === 1);
   ok('the Script tab has the whole script tools and the format key', await M('.imptext[data-i="1"]').count() === 1 && await M('details.mini[data-pkey="fmtkey"]').count() === 1 && await M('.pickgrid [data-a="script-page"]').count() === 4);
   ok('its badge counts the pages with a script', (await M('.sec[data-sec="i-script"] .secbadge').textContent()) === '1/4 pages');
@@ -144,7 +144,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 600);
   await page.evaluate(() => { window.__cbp.sync.viewOnly = true; window.__cbp.sync.loaded = true; });
   await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 500);
-  ok('a visitor gets three tabs and lands on Pages', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Print', 'Checklist']) && await page.locator('.tabbtn[data-t="pages"].on').count() === 1);
+  ok('a visitor gets three tabs and lands on Pages', JSON.stringify((await page.locator('.tabs .tabbtn').allTextContents()).map(t => t.replace(/\d+$/, ''))) === JSON.stringify(['Pages', 'Print run', 'Checklist']) && await page.locator('.tabbtn[data-t="pages"].on').count() === 1);
   ok('and no ThumbThumb button or whole-issue card', await page.locator('a.appbtn').count() === 0 && await page.locator('#main .sec[data-sec="i-tools"]').count() === 0);
   await ctx.close();
 }

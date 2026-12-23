@@ -9,7 +9,7 @@
 //   curl localhost:9200/quit
 // step1 and step2 bring in a PDF, so start those with PDF=/a/file/outside/this/repo.pdf in front.
 // Opening everything takes most of the memory here, so don't run the tests at the same time.
-import http from 'node:http'; import fs from 'node:fs'; import { openTT, openTracker, IPAD, PHONE, COMP } from './harness.mjs';
+import http from 'node:http'; import fs from 'node:fs'; import { openTT, openTracker, IPAD, PHONE, COMP, HOME } from './harness.mjs';
 const OUT = process.env.OUT || '/home/claude/work/shots'; fs.mkdirSync(OUT, { recursive: true });
 const P = {}, only = (process.env.ONLY || '').split(',').filter(Boolean);
 const tap = async (p, s, w = 450) => { await p.locator(s).first().click({ timeout: 6000 }); await p.waitForTimeout(w); };
@@ -65,6 +65,9 @@ const S = {
   pset2: async () => openTracker(PHONE, '#/settings'),
   comp: async () => { const p = await openTT(COMP); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
   ctr: async () => openTracker(COMP, '#/p/crucibleborn/i/1'),
+  map: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '[data-a="hero-view"][data-v="map"]', 700); return p; },
+  pmap: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1'); await tap(p, '[data-a="hero-view"][data-v="map"]', 700); return p; },
+  run: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn[data-t="print"]', 900); return p; },
   issue3: async () => openTracker(IPAD, '#/p/crucibleborn/i/3'),
   pissue3: async () => openTracker(PHONE, '#/p/crucibleborn/i/3'),
   ctr3: async () => openTracker(COMP, '#/p/crucibleborn/i/3'),
@@ -72,6 +75,19 @@ const S = {
   ptiles: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('.pages').scrollIntoView(); scrollBy(0, -170); }); return p; },
   phome: async () => openTracker(PHONE, ''),
   chome: async () => openTracker(COMP, ''),
+  // The same apps as Home Screen apps, and a Send in the browser once it's done.
+  hplain: async () => openTT(HOME(IPAD)),
+  hbar: async () => { const p = await openTT(HOME(IPAD)); await pick(p); await tap(p, '#bar [data-v="layout"]'); return p; },
+  hcover: async () => { const p = await openTT(HOME(IPAD)); await tap(p, '#board .tile.fixed[data-k="w:fc"]'); return p; },
+  hsent: async () => { const p = await openTT(HOME(IPAD)); await tap(p, '[data-a="send-open"]', 900); await tap(p, '#send [data-a="send-go"]', 9000); return p; },
+  hissue: async () => openTracker(HOME(IPAD), '#/p/crucibleborn/i/1'),
+  hcard: async () => openTracker(HOME(IPAD), '#/p/crucibleborn/i/1/pg/4'),
+  phplain: async () => openTT(HOME(PHONE)),
+  phbar: async () => { const p = await openTT(HOME(PHONE)); await pick(p); await tap(p, '#bar [data-v="layout"]'); return p; },
+  phissue: async () => openTracker(HOME(PHONE), '#/p/crucibleborn/i/1'),
+  phcard: async () => openTracker(HOME(PHONE), '#/p/crucibleborn/i/1/pg/4'),
+  sent: async () => { const p = await openTT(IPAD); await tap(p, '[data-a="send-open"]', 900); await tap(p, '#send [data-a="send-go"]', 9000); return p; },
+  psent: async () => { const p = await openTT(PHONE); await tap(p, '[data-a="send-open"]', 900); await tap(p, '#send [data-a="send-go"]', 9000); return p; },
   ccard: async () => openTracker(COMP, '#/p/crucibleborn/i/1/pg/2'),
 };
 const names = Object.keys(S).filter(n => !only.length || only.includes(n)); let next = 0;

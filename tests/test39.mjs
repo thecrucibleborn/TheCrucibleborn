@@ -72,7 +72,7 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   // Since phase 14 (row 148) the Layout tab's buttons sit in labeled boxes, each its own color.
   ok(`${tag}: the Layout tab has its buttons in five colored groups`, await page.locator('#bar .lgroups .lgrp').count() === 5 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar .lgrp')).backgroundColor) === 'rgb(223, 243, 255)');
   await tab(page, 'art');
-  ok(`${tag}: the Art tab says what the page has`, /^No picture yet, nothing drawn\.$/.test((await page.locator('#bar .barnote').textContent()).trim()));
+  ok(`${tag}: the Art tab says what the page has`, /^No page art yet, nothing drawn\.$/.test((await page.locator('#bar .barnote').textContent()).trim()));
   if (SHOTS) await page.screenshot({ path: SHOTS + `r3-${tag}-bar.png` });
   // ---- Sketch & Edit ----
   await click(page, '#bar [data-a="draw"]'); await W(page, 900);
