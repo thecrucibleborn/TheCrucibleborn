@@ -4105,7 +4105,7 @@ async function doSend() {
   const S = ui.send;
   if (!S || S.busy || !B || !I) return;
   const on = Object.assign({}, S.parts), token = lsGet(TOKEN_KEY) || '';
-  if (isHomeApp() && !token) { S.err = sendSay({ status: 'nokey' }); renderSend(); return; }
+  if (isHomeApp() && !token) { S.err = sendSay({ status: 'nokey' }); renderSend(); errShow('#send'); return; }
   if (!token) on.pics = false;
   const lay = B.ln || 'Layout 1', sendId = 's' + uid() + uid(), day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   S.err = S.fix = ''; S.busy = 'Getting the pages ready…'; renderSend();
@@ -4173,11 +4173,16 @@ async function doSend() {
     S.busy = '';
     if (r.ok) { S.done = r; refreshLocal(); }
     else { S.err = SEND_WHY[r.why] || SEND_WHY.late; S.fix = r.why === 'gone' ? '' : trackerHref() + (r.why === 'late' ? '/send' : ''); }
-    renderSend();
+    renderSend(); errShow('#send');
   } catch (e) {
     S.busy = ''; S.err = sendSay(e);
-    renderSend();
+    renderSend(); errShow('#send');
   }
+}
+// What went wrong sits above a panel's buttons, which can be below what shows, so the panel scrolls to it.
+function errShow(sel) {
+  const el = $(sel), e = el && el.querySelector('.senderr');
+  if (e) el.scrollTop += e.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientHeight / 2;
 }
 
 /* ---- the tracker, out of sight ----
@@ -4223,7 +4228,7 @@ function trackerBye() {
 function sendUndo() {
   const S = ui.send, c = trkIn(), k = S && S.back;
   if (!S || !S.done) return;
-  if (!c || !c.undoSend()) { S.err = "The tracker changed since then, so this can't undo it anymore. Use the checkpoint instead."; renderSend(); return; }
+  if (!c || !c.undoSend()) { S.err = "The tracker changed since then, so this can't undo it anymore. Use the checkpoint instead."; renderSend(); errShow('#send'); return; }
   if (k && k.lid === B.lid) {
     // The opening page's drawing goes back to the board's own opening page, and pages the send deleted from the tracker
     // are off the board again.
@@ -5208,7 +5213,7 @@ async function doPrint() {
       : o.csize === '4x6' ? `Made ${r.count} pacing ${plural(r.count, 'card')}, one on each page${o.cbig ? ', each with its back' : ''}` : `Made ${r.count} pacing ${plural(r.count, 'card')} on ${o.cbig ? r.sheets.length / 2 : r.sheets.length} ${plural(o.cbig ? r.sheets.length / 2 : r.sheets.length, 'sheet')}${o.cbig ? ', fronts and backs' : ''}`);
   } catch (e) {
     S.busy = ''; S.err = e && e.message === 'empty' ? 'There are no pages to print in this layout yet.' : "The PDF didn't come out. Try again, or turn Drawings off if the pages are very full.";
-    renderPrint();
+    renderPrint(); errShow('#print');
   }
 }
 
