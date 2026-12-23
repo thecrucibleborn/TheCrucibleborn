@@ -25,7 +25,7 @@ const paper = 'linear-gradient(rgba(255,255,255,.42) 1px,transparent 1px),linear
 const SKY = '#699fe1', FIELD = '#87c561', OVER = 120, pic = png('meadow');
 const still = `body{background-image:none!important}body::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:-${OVER}px;bottom:-${OVER}px;pointer-events:none;${px}background:${paper.replace(/\),/g, ')|').split('|').map((g, i) => `${g} 0 0/${cells.split(',')[i]}`).join(',')},${pic} 50% calc(100% - ${OVER}px)/1600px 1072px repeat-x,linear-gradient(${SKY} 50%,${FIELD} 50%)}.edstage,#flip{background-color:${SKY}!important;background-repeat:repeat,repeat,repeat,repeat,repeat-x!important}`;
 // The letters of the small font sit closer together than DotGothic16's (draw/dot.py), so the bar and the chips don't squeeze them.
-const loose = '#hdr .tbtn,#hdr .hlink,#hdr .laypick,#hdr .issuepick{letter-spacing:-.01em}.chip{letter-spacing:-.01em!important}.edlaylist .lname b{letter-spacing:-.055em;word-spacing:-.15em}';
+const loose = '#hdr .tbtn,#hdr .hlink,#hdr .laypick,#hdr .issuepick{letter-spacing:-.01em}.chip{letter-spacing:-.01em!important}.edlaylist .lname b{letter-spacing:-.07em}@media(max-width:700px){.mgrid .outkey button small{font-size:10.8px!important;letter-spacing:-.075em!important}#bar .bartab{letter-spacing:-.04em}}';
 // The top bar's sky starts to thin out under the title and is gone DROP under the bar, before the first thing on the page. Any
 // sooner, and the words scrolling behind it show through next to the title.
 const DROP = 18, LONG = 38, thin = `linear-gradient(#000 calc(100% - ${LONG}px),rgba(0,0,0,.82) calc(100% - ${LONG - 10}px),rgba(0,0,0,.34) calc(100% - 13px),transparent)`, sky = `${png('sunbar')} calc(50% + 78px) -16px/1600px 128px repeat-x #fffef6`;
@@ -43,7 +43,7 @@ ${still}
 #ed .edtop{background:${sky}!important;border-bottom:0!important;${px}}#hdr{background:none!important;border-bottom:0!important}
 #hdr::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:-${DROP}px;pointer-events:none;background:${sky};${px}-webkit-mask:${thin};mask:${thin}}body:has(#nav) #hdr::before{background-position:calc(50% - 80px) -8px}
 .pct-big{font-size:0!important;text-align:right}.pct-big small{margin-top:15px;font-size:13px}.hcs{display:inline-flex;box-sizing:content-box;justify-content:center;align-items:center;width:172px;height:72px;margin:-16px -8px -13px 0;background:${png('numcloud')} 50%/172px 72px no-repeat;${px}}.hc{all:unset;font-family:"Coral"!important;font-size:36px;line-height:1;margin-top:7px}@media(max-width:700px){.hcs{margin:-10px -10px -6px 0;zoom:.86}}
-#hdr .htitle b,#hdr .htitle{text-shadow:0 0 0 #fff}#hdr .logo{background:none}#hdr .htitle small{color:${K}}#hdr .htitle{padding:2px 6px;background:rgba(255,255,255,.82)}
+#hdr .htitle b,#hdr .htitle{text-shadow:0 0 0 #fff}#hdr .logo{background:none}#hdr .htitle small{color:${K}}#hdr .htitle{padding:2px 6px;background:rgba(255,255,255,.82)}.edtitlewrap{background:rgba(255,255,255,.82);outline:4px solid rgba(255,255,255,.82)}
 .tile.fixed{background:color-mix(in srgb,var(--c) 45%,#fff)!important}.tile,.tile.fixed,.pg{border-color:${T}!important}
 #bar .in{position:relative;border-color:${L}!important}#bar .in::before{content:"";position:absolute;left:-6px;right:-6px;top:-34px;height:32px;background:${grass};${px}pointer-events:none}
 #nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:${grass};${px}pointer-events:none}#nav{border-top:0!important;box-shadow:0 -3px 0 #79c257!important}

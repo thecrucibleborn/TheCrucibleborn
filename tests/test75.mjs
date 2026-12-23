@@ -82,11 +82,11 @@ const states = p => p.evaluate(() => {
 await tt.evaluate(() => SKIN.set({ look: '', icons: '' })); await W(tt, 400); await W(tr, 500);
 // with a page picked on the board and a page's card open in the tracker, so what they hold gets checked too
 await tt.locator('#board .tile.story').first().click(); await W(tt, 500); await tt.locator('#bar [data-v="outlines"]').first().click(); await W(tt, 400); await tr.locator('#main .pages .pg').first().click(); await W(tr, 600);
-const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];
+const plain = { tt: await states(tt), tr: await states(tr) }, flat = [], papers = [];   // YOUTOPIA's background is a layer of its own, so it can stay put
 const WAYS = l => (l === 'g3' ? [0, 1, 2, 3] : l ? [0, 1, 2] : [0]);   // YOUTOPIA has a fourth color way, Cotton Candy
 for (const l of ['a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) for (const w of WAYS(l)) {
   await tt.evaluate(([l, w]) => SKIN.set({ look: l, icons: '', way: { [l]: w } }), [l, w]); await W(tt, 450); await W(tr, 450);
-  for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l}-${w + 1} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => getComputedStyle(document.body).backgroundImage.slice(0, 60))]); }
+  for (const [n, p] of [['tt', tt], ['tr', tr]]) { const now = await states(p); for (const k in now) if (!now[k] && plain[n][k]) flat.push(`${l}-${w + 1} ${n} ${k}`); papers.push([l, n, await p.evaluate(() => [getComputedStyle(document.body), getComputedStyle(document.body, '::before')].map(c => c.backgroundImage).find(b => b !== 'none') || 'none').then(b => b.slice(0, 60))]); }
 }
 ok('picked, marked, wrong and warning things still stand out in every look and color way', Object.keys(plain.tt).length > 9 && Object.keys(plain.tr).length > 5 && !flat.length, flat);
 await tr.keyboard.press('Escape'); await W(tr, 300); if (await tr.locator('#sheet.open').count()) { await tr.locator('#sheet [data-a="sheet-close"]').last().click(); await W(tr, 300); } await tt.keyboard.press('Escape'); await W(tt, 400);
