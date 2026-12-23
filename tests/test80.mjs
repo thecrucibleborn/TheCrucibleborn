@@ -270,6 +270,27 @@ for (const [dev, name] of [[IPAD, 'an iPad'], [PHONE, 'a phone'], [COMP, 'a comp
   r = await tryIt(hub(gone), { [KEY + '-sync']: JSON.stringify({ sha: 'before', dirty: true }) });
   ok('two versions of the progress: it says to pick one, links to the tracker, and changes nothing', r[0] === 'The tracker has two versions of your progress, and you have to pick one before it can take anything in. Pick one there, then send again. Open the tracker' && r[1] === '../progress/#/p/crucibleborn/i/1' && r[2] === 1 && r[4] === 'g1,g2,g3,g4,g5,g6,g7,g8', r);
 }
+// ---- a visitor's copy, with no key and no progress of its own ----
+// Only the live address makes the tracker view only, so both apps are served from it here.
+{
+  const LIVE = 'https://www.thecrucibleborn.com/', h = hub(make());
+  for (const [dev, name] of [[IPAD, 'an iPad'], [PHONE, 'a phone']]) {
+    const { ctx, open } = await device(dev, h, { key: '' });
+    await ctx.route(LIVE + '**', r => { const f = new URL(r.request().url()).pathname.replace(/^\/progress\//, '/').slice(1); return r.fulfill({ path: DIST + (f.endsWith('/') || !f ? f + 'index.html' : f) }); });
+    const p = await open('manifest.webmanifest', 100); await p.goto(LIVE + 'thumbthumb/#/p/crucibleborn/i/1');
+    await until(p, async () => await p.locator('#board .tile.story[data-id]').count() === 8);
+    // Taking a page out of the middle moves the rest, so the panel is long enough to scroll.
+    await p.evaluate(async () => { const T = window.__thumbthumb; T.board.items.push(T.board.items.shift()); await T.saveNow(); }); await p.reload(); await W(p, 1500);
+    await click(p, '[data-a="send-open"]'); await W(p); await p.evaluate(() => { document.querySelector('#send').scrollTop = 0; });
+    const t0 = Date.now(); await p.evaluate(() => document.querySelector('#send [data-a="send-go"]').click());
+    await until(p, async () => !!await text(p, '#send .senderr'), 20000); const took = Date.now() - t0;
+    ok(`on ${name}, a view-only copy says so right away`, await text(p, '#send .senderr') === 'The tracker in this browser is a view-only copy. Connect it with your GitHub key in its Settings, then send again. Open the tracker' && took < 9000, [took, await text(p, '#send .senderr')]);
+    ok('and the panel scrolls to it', await p.evaluate(() => { const r = document.querySelector('#send .senderr').getBoundingClientRect(); return [r.top + 6, r.bottom - 6].every(y => { const e = document.elementFromPoint(r.left + 12, y); return !!e && !!e.closest('.senderr'); }); }), await p.evaluate(() => { const r = document.querySelector('#send .senderr').getBoundingClientRect(), s = document.querySelector('#send'); return [r.top, r.bottom, innerHeight, s.scrollTop, s.scrollHeight, s.clientHeight]; }));
+    ok('the send is gone from the browser, and so is the hidden tracker', await until(p, async () => !await p.evaluate(() => localStorage.getItem('thumbthumb-send')) && !await p.locator('.trkframe').count(), 5000));
+    await ctx.close();
+  }
+  ok('nothing went to GitHub', !h.log.length, h.log);
+}
 // ---- a Send from the Home Screen, then the switch ----
 {
   const h = hub(make()), TT = await device(IPAD, h, { home: true }), TR = await device(IPAD, h, { home: true, data: make() }), p = await TT.open('thumbthumb/#/p/crucibleborn/i/1', 2500);

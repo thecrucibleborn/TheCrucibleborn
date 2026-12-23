@@ -3913,7 +3913,8 @@ function ttTakeBack() {
 // Runs once the first pull is done, when ThumbThumb opened the tracker to send. Then it looks for sends left on GitHub.
 function ttStart() {
   ttNotesLocal();
-  if (ttWanted && sync.viewOnly) { const pkg = ttPending(); if (pkg) { ttSay(pkg.id, { why: 'view' }); lsDel(TT_SEND); } }
+  // A view-only copy can't take a send in. ThumbThumb says so when it's the one asking.
+  if (ttWanted && sync.viewOnly) { const pkg = ttPending(); if (pkg) { ttSay(pkg.id, { why: 'view' }); lsDel(TT_SEND); if (!FRAMED) toast('This copy is view only', 1); } }
   if (!ttWanted || sync.viewOnly) { ttRemote(); return; }
   ttWanted = false;
   const pkg = ttPending();
@@ -6251,7 +6252,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 // Which drawings an icon set can stand in for.
 SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels', 'scene', 'sync', 'booklet'].map(k => [k, ICON[k]]))));
 $('#undo').innerHTML = `${ICON.undo}<span>Undo</span>`;
-if (sync.viewOnly) { render(); viewerLoad(); }
+if (sync.viewOnly) { render(); viewerLoad(); ttStart(); }
 else {
   saveNow();
   undo.base = snap();

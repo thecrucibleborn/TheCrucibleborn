@@ -1052,6 +1052,13 @@ Don't read this top to bottom: search it for the name, key or field you need
     again. Those two only change the line under them now.
   - A class called `sw` on the tracker's ThumbThumb button picked up the color
     swatch's size and squashed it. test80 checks that the words fit.
+  - The first publish got one thing wrong that only showed on the live site. A
+    browser with no key and no progress of its own gets a view-only tracker
+    there, and nothing here made one. A Send waited 45 seconds for an answer,
+    because the tracker skipped `ttStart()` when it was view only. The reason
+    it gave sat under the buttons, out of sight, so `errShow()` scrolls the
+    Send and Print panels to it. test80 serves both apps from the live address
+    now to check this.
   - `test80.mjs` covers all of it with two pretend devices and one pretend
     GitHub. In the bench, `HOME(IPAD)` runs an app like it does from the Home
     Screen (`hplain`, `hbar`, `hcover`, `hsent`, `hissue`, `hcard` and the phone's), and
