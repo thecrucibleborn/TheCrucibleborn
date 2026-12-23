@@ -2995,7 +2995,7 @@ function setgrpBadges() { document.querySelectorAll('.setgrp-badge').forEach(el 
 // How to put each app on the Home Screen, and how to add one again when its icon changes.
 function homeCard() {
   const add = (name, where) => `<li>Open <b>${where}</b> in Safari.</li><li>Tap the Share button, the square with the arrow pointing up.</li><li>Tap Add to Home Screen, check that the name says ${name}, and tap Add.</li>`;
-  return sec('s-home', ICON.star, 'Home Screen apps', `<p class="fine" style="margin-top:0">The tracker and ThumbThumb are two apps on your Home Screen. One can't open the other, so Switch to ThumbThumb and Switch to the tracker tell you to switch from the Dock or the Home Screen. The app you switch to opens on the same issue and page.</p>
+  return sec('s-home', ICON.star, 'Home Screen apps', `<p class="fine" style="margin-top:0">The tracker and ThumbThumb are two apps on your Home Screen. One can't open the other, so Switch to ThumbThumb and Switch to the tracker tell you to switch from the Dock or the Home Screen. The app you switch to opens on the same issue and page, as long as both apps have your GitHub key.</p>
     <h4 class="homeh">Add the tracker</h4><ol class="steps">${add('Tracker', 'thecrucibleborn.com/progress')}</ol>
     <h4 class="homeh">Add ThumbThumb</h4><ol class="steps">${add('ThumbThumb', 'thecrucibleborn.com/thumbthumb')}</ol>
     ${miniTwirl('newicon', 'Help: getting a new app icon', `<p class="fine">This is optional, and the old icon works fine. The Home Screen keeps it until you delete the app and add it again. Deleting it also clears what that app kept on this device, so do these first.</p>

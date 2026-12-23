@@ -619,6 +619,7 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 .senderr{margin:10px 0;padding:9px 12px;font-size:14.5px;line-height:1.4;background:var(--pinkpale);border:2px solid var(--ink);border-radius:12px}
 .sendgo{position:sticky;bottom:calc(-18px - var(--safe-b));z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:14px -16px calc(-18px - var(--safe-b));padding:12px 16px calc(var(--safe-b) + 14px);background:var(--cream);border-top:2px solid rgba(61,43,86,.12)}
 .sendgo .btn{white-space:nowrap}
+.sendgo.three{gap:7px}.sendgo.three .btn{padding-left:13px;padding-right:13px}
 .trkframe{position:fixed;left:-3000px;top:0;width:1024px;height:768px;border:0;visibility:hidden;pointer-events:none}
 .sendgo .btn[disabled]{opacity:.5;cursor:default;box-shadow:none}
 .sendbusy{display:flex;flex-direction:column;align-items:center;gap:10px;padding:44px 10px;text-align:center}
@@ -3427,7 +3428,7 @@ function sendDoneHTML(S, lay) {
     <ul class="sendlist">${S.done.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
     <p class="fine">Undo the send puts Issue ${I.n} in the tracker back the way it was.${lsGet(TOKEN_KEY) ? ` After you close this, the checkpoint "${esc(S.done.cp)}" can do the same, under Go back in time in the tracker.` : ''}</p>
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
-    <div class="sendgo"><button class="btn ghost" data-a="send-undo" title="Take the whole send back. Issue ${I.n} in the tracker goes back to how it was before it.">Undo the send</button>${go}${done}</div>`;
+    <div class="sendgo three"><button class="btn ghost" data-a="send-undo" title="Take the whole send back. Issue ${I.n} in the tracker goes back to how it was before it.">Undo the send</button>${go}${done}</div>`;
 }
 function renderSend() {
   const el = $('#send'), S = ui.send;
