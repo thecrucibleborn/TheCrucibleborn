@@ -1,0 +1,49 @@
+# Builds both apps and runs tests 27 and up on every push to tracker-source. They make up their own data, so nothing of
+# hers is here. New tests get picked up by their number. A test that fails runs once more, and one that needed that says so.
+name: Tests
+on:
+  push:
+    branches: [tracker-source]
+    paths-ignore: ['**.md', 'guide/**', 'old/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      TZ: America/Chicago
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get Playwright and sharp, where the tests and the build look for them
+        run: |
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /opt/npm-tools --no-audit --no-fund playwright@1.63.0 sharp@0.35.5
+          google-chrome --version
+      - run: node build.mjs
+      - name: Run a quarter of the tests
+        run: |
+          (cd dist && nohup python3 -m http.server 8765 > /dev/null 2>&1 &)
+          sleep 2; bad=""
+          for n in $(ls tests | sed -n 's/^test\([0-9]*\)\.mjs$/\1/p' | sort -n); do
+            [ "$n" -ge 27 ] && [ $((n % 4)) = "${{ matrix.part }}" ] || continue
+            for try in 1 2; do
+              c=0; timeout 300 node --import ./tests/classic.mjs "tests/test$n.mjs" > out.txt 2>&1 || c=$?
+              echo "$n try $try exit=$c pass=$(grep -c '^PASS' out.txt) fail=$(grep -c '^FAIL' out.txt)"
+              [ "$c" = 0 ] && break
+              grep '^FAIL\|Error' out.txt | head -8 | cut -c1-300 || true
+            done
+            [ "$c" = 0 ] || bad="$bad $n"
+          done
+          [ -z "$bad" ] || { echo "Failed:$bad"; exit 1; }
