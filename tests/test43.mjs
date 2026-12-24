@@ -101,7 +101,7 @@ const closeSheet = async page => { await click(page, '#sheet button[data-a="shee
   for (const t of ['pages', 'script', 'print', 'list']) {
     await click(page, `[data-a="tab"][data-t="${t}"]`, 400);
     await openAll(page);
-    await page.evaluate(() => document.querySelectorAll('#main [data-a="bk-toggle"][aria-expanded="false"]').forEach(b => b.click()));
+    await page.evaluate(() => { const n = document.querySelector('#main .fxname[aria-expanded="false"]'); if (n) n.click(); });
     await W(page, 200);
     await scan(page, 'issue tab ' + t);
   }
@@ -123,12 +123,13 @@ const closeSheet = async page => { await click(page, '#sheet button[data-a="shee
   await closeSheet(page);
   // sheets that open from the issue
   await click(page, '[data-a="tab"][data-t="pages"]', 400); await openAll(page);
-  for (const [sel, name] of [['[data-a="bulk"]', 'catch up'], ['[data-a="rs-open"]', 'go back in time'], ['[data-a="clr-open"][data-scope="issue"]', 'clear this issue'], ['[data-a="xp-open"]', 'extras page'], ['#main [data-a="extra"]', 'cover or insert page'], ['#main [data-a="pe-open"]', 'edit a page'], ['[data-a="find-sheet"]', 'find']]) {
+  for (const [sel, name] of [['[data-a="bulk"]', 'catch up'], ['[data-a="rs-open"]', 'go back in time'], ['[data-a="clr-open"][data-scope="issue"]', 'clear this issue'], ['[data-a="xp-open"]', 'extras page'], ['#main [data-a="extra"]', 'cover or insert page'], ['[data-a="find-sheet"]', 'find']]) {
     if (!(await click(page, sel, 600))) { ok(`${name} opens`, false); continue; }
     if (name === 'find') { await page.locator('#sheet [data-f="sfind"]').fill('convent'); await W(page, 400); }
     if (name === 'go back in time') { await W(page, 600); await scan(page, name); if (await click(page, '#sheet [data-a="rs-pick"]', 700)) await scan(page, 'a save'); }
     await page.evaluate(() => document.querySelectorAll('#sheet details:not([open])').forEach(d => { d.open = true; }));
     await scan(page, name);
+    if (name === 'cover or insert page') { ok('edit a page opens', await click(page, '#sheet [data-a="pe-open"]', 500)); await scan(page, 'edit a page'); }
     await closeSheet(page);
   }
   await click(page, '[data-a="tab"][data-t="list"]', 400); await openAll(page);

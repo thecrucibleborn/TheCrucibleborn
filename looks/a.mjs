@@ -48,7 +48,7 @@ details.tpl.inpop{border:2px solid ${K}!important}details.tpl.inpop>summary{back
 #nav{border-top:3px solid ${K}!important}#nav .tab{color:${K}}
 .edside{border-color:${K}!important}.edpage{box-shadow:0 0 0 2.5px ${K},0 0 0 7px #fff!important}
 .backdrop{background:rgba(0,0,0,.55)!important}.sbadge,.syncdot{border-color:${K}!important;background:#fff!important}
-details:is(.mini,.tpl)>summary::after{background-color:#fff!important}.swatch{border-color:${K}!important}.fxbadge,.tabcount,.kfx{background:${K}!important;color:#fff!important;border-color:${K}!important}
+details:is(.mini,.tpl)>summary::after{background-color:#fff!important}.swatch{border-color:${K}!important}mark{background:${K}!important;color:#fff!important}.fxbadge,.tabcount,.kfx{background:${K}!important;color:#fff!important;border-color:${K}!important}
 /* what a color tells you: which stage, which group, picked, done, saved, waiting to send */
 ${[['Move this page', 't_dot', 48, '#a6defa'], ['Add a page', 't_line', 48, '#9be8c4'], ['Join', 't_dash', 48, '#ffe55c'], ['Split', 't_dash', 48, '#ffe55c'], ['Copy and cut', 't_sand', 96, '#d9c8ff'], ['Off the board', 't_hatch', 48, '#ffb3ae']].map(([n, f, z, c]) => `.lgrp[aria-label="${n}"]{background:${png(f)} 0 0/${z}px,${c}!important;background-blend-mode:multiply!important}`).join('')}.edgroup{background:var(--gc)!important}.edbox{background:#e6d9ff!important}
 .chip,.sic{background:var(--c)!important}#hdr .sdot{background:#ffe55c!important}.sbadge{background:#9be8c4!important}

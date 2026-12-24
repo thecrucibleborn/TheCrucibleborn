@@ -72,7 +72,7 @@ await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(1000);
 
 // ---- Step-back check comes back out ----
 let st = await S();
-ok('the save moves up to the newest version', st.v === 22, st.v);
+ok('the save moves up to the newest version', st.v === 23, st.v);
 ok('seven stages: Spot blacks stays, BG goes in after it, and Step-back check is gone', JSON.stringify(st.projects[0].stages.map(s => s.id)) === JSON.stringify(['thumbs', 'pencils', 'letters', 'inks', 'blacks', 'bg', 'tones']), st.projects[0].stages.map(s => s.id));
 const [q1, q2] = st.projects[0].issues[0].pg;
 ok('its checks and Not needed marks go with it, and the other checks stay', !q1.d.stepback && q1.d.thumbs && !q2.sk.stepback && q2.d.thumbs && !q1.pn[0].d.stepback && q1.pn[0].d.pencils, [q1.d, q2.sk, q1.pn[0].d]);
@@ -165,8 +165,11 @@ await close();
 
 // ---- Rename on the Checklist tab ----
 await page.locator('.tabbtn[data-t="list"]').tap(); await W(400);
-const grp = t => page.locator('#main .fxgroup').filter({ has: page.locator('.fxtop b', { hasText: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }) });
-ok('every open group has a Rename button', await page.locator('#main .fxgroup').count() > 0 && await page.locator('#main .fxgroup [data-a="fx-rename"]').count() === await page.locator('#main .fxgroup').count());
+const grp = t => page.locator('#main .fxgroup').filter({ has: page.locator('.fxname', { hasText: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$') }) });
+// Since phase 17 each group is one line, and tapping its name shows its buttons.
+const openGrp = async t => { await grp(t).locator('.fxname').tap(); await W(200); };
+await openGrp('Add Hymni chin');
+ok('an open group has a Rename button, one group at a time', await page.locator('#main .fxgroup').count() > 1 && await page.locator('#main .fxgroup [data-a="fx-rename"]').count() === 1);
 await grp('Add Hymni chin').locator('[data-a="fx-rename"]').tap(); await W(400);
 ok('Rename opens with the words filled in', (await head()) === 'Rename a touch-up' && await page.locator('#sheet input[data-f="fxrename"]').inputValue() === 'Add Hymni chin');
 ok('it says where the words are now', (await page.locator('#sheet .panel > .fine').first().textContent()).includes('on pages 2 and 3'), await page.locator('#sheet .panel > .fine').first().textContent());
@@ -179,13 +182,14 @@ i1 = await iss(1);
 ok('Rename changes every page in the issue', has(i1.pg[1], "Add Hymni's chin") && has(i1.pg[2], "Add Hymni's chin") && !i1.pg.some(p => has(p, 'Add Hymni chin')));
 ok('and leaves Issue 2 alone with the switch off', has((await iss(2)).pg[0], 'Add Hymni chin'));
 ok('a note says how many pages changed', (await toastText()).includes('Changed on 2 pages'));
-ok('the card shows one group for the new words', await grp("Add Hymni's chin").count() === 1 && (await grp("Add Hymni's chin").locator('.fxtop span').textContent()) === '2 left' && await grp('Add Hymni chin').count() === 0);
+ok('the card shows one group for the new words', await grp("Add Hymni's chin").count() === 1 && (await grp("Add Hymni's chin").locator('.fxleft').textContent()) === '2 left' && await grp('Add Hymni chin').count() === 0);
 await openPage(1, 3);
 sg = await sugg();
 ok('Issue 1 stops suggesting the old words, and they wait under From other issues', !sg.here.includes('+ Add Hymni chin') && sg.other.includes('+ Add Hymni chin') && sg.here.includes("+ Add Hymni's chin"), sg);
 await close();
 
 await page.locator('.tabbtn[data-t="list"]').tap(); await W(400);
+await openGrp('Add sigils');
 await grp('Add sigils').locator('[data-a="fx-rename"]').tap(); await W(400);
 ok('Add sigils is on 3 pages here', (await page.locator('#sheet form[data-form="fxrename"] button[type="submit"]').textContent()) === 'Rename on 3 pages');
 await page.locator('#sheet .tg[data-a="fxr-all"]').tap(); await W(300);
@@ -206,6 +210,7 @@ await close();
 await page.locator('.tabbtn[data-t="list"]').tap(); await W(400);
 await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(600);
 await page.locator('.tabbtn[data-t="list"]').tap(); await W(400);
+await openGrp('Eye highlight');
 await grp('Eye highlight').locator('[data-a="fx-rename"]').tap(); await W(400);
 await page.locator('#sheet input[data-f="fxrename"]').fill('Eye highlights'); await W(200);
 ok('it warns before two touch-ups become one', (await page.locator('#sheet .fxrnote').textContent()).includes('Renaming puts the two together'));

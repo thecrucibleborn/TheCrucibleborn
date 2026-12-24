@@ -127,7 +127,7 @@ m = await marks(page);
 ok("a line the whiteout hides doesn't get cut", m.some(x => x.id === 'under' && x.p[2] === 700) && m.filter(x => x.p && x.p[1] === 500).length === 2, m);
 await put(page, [pen('a', [300, 300, 700, 300]), { id: 't', t: 'text', x: 600, y: 700, w: 300, h: 200, v: 'Hey', b: 1 }]);
 await rub(page, [[750, 800], [760, 810]]);
-ok('a balloon still comes off whole', (await marks(page)).map(x => x.id).join() === 'a');
+m = await marks(page); ok('a balloon gets carved too, and the drawing stays whole', m.map(x => x.id).join() === 'a,t' && m[1].er && m[1].er.length === 1 && !m[0].er, m);
 await put(page, sketch); await page.locator('#ed .edlaylist [data-a="ed-lay-lock"][data-v="white"]').click(); await W(page, 100);
 await rub(page, [[240, 400], [760, 400]], 12);
 ok('locked whiteout stays whole', !(await marks(page))[0].er);
@@ -142,7 +142,7 @@ await rub(page, [[300, 800], [700, 800]]); px = await onCanvas(page, [[500, 800]
 ok('and whiteout too', near(px[0], [128, 213, 128], 8), px);
 await slide(page, 'ed-eop', 100);
 const tip = await page.locator('#ed .edopts label.slide:has(input[data-f="ed-eop"])').getAttribute('title');
-ok('the slider says what still comes off whole', /^Opacity|^How much the eraser takes off\. /.test(tip) && /Balloons and text boxes still come off whole\./.test(tip), tip);
+ok('the slider says what it does', /^Opacity|^How much the eraser takes off\. /.test(tip) && !/off whole/.test(tip), tip);
 
 // ================= moving and sizing =================
 await put(page, [{ ...box }]); await rub(page, [[300, 400], [700, 400]], 14);

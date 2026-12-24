@@ -104,7 +104,7 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
 
   // ---- the switches ----
   await tr.goto(SITE + '#/settings'); await W(tr, 700); if (await tr.locator('[data-sec="s-features"].closed').count()) { await tr.locator('[data-sec="s-features"] .sechead').click(); await W(tr); }
-  ok('both switches start on', await tr.evaluate(() => ['tiles', 'comic'].every(k => document.querySelector(`[data-a="set-toggle"][data-k="${k}"]`).getAttribute('aria-checked') === 'true') && window.__cbp.state.v === 22));
+  ok('both switches start on', await tr.evaluate(() => ['tiles', 'comic'].every(k => document.querySelector(`[data-a="set-toggle"][data-k="${k}"]`).getAttribute('aria-checked') === 'true') && window.__cbp.state.v === 23));
   const same = await tr.evaluate(async () => { const bad = [], icon = k => document.querySelector(`[data-sec="${k}"] .sectitle svg`).innerHTML, heart = document.createElement('div');
     for (const look of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) { await SKIN.set({ look }); await new Promise(r => setTimeout(r, 500)); const set = ['s-sync', 's-tpl', 's-reset'].map(icon); if (new Set(set).size < 3 || set.some(x => x.length < 60) || set.includes(document.querySelector('.syncheart svg').innerHTML)) bad.push(look || 'CLASSIC'); } await SKIN.set({ look: '' }); return bad; });
   ok('Sync, Cover and insert pages and Start over each have an icon of their own, in every look', !same.length, same);

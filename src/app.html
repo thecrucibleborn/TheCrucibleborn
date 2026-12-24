@@ -220,12 +220,25 @@ svg{display:block}
 .fxsugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .fxsugg .chipbtn{padding:6px 11px;font-size:13.5px;background:#fff}
 .fxsugg .chipbtn.on{background:var(--yellow)}
-.fxgroup{padding:10px 12px 12px;margin-top:10px;background:var(--pinkpale);border:2px solid var(--ink);border-radius:16px}
-.fxgroup:first-of-type{margin-top:0}
-.fxtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.fxtop b{font-size:16px;font-weight:650}
-.fxtop span{flex:none;font-size:13px;color:var(--ink2)}
+.fxhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.fxhead .fine{flex:1 1 240px;margin:0}.fxhead .heroseg{margin:0}.fxhead .heroseg button{padding:6px 11px;font-size:13.5px}
 .fxpages,.pickgrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* a touch-up on one line: its name, its pages and how many are left. Each page number takes taps from the whole line's height */
+.fxgroup{padding:0 8px 0 10px;background:var(--pinkpale);border:2px solid var(--ink)}
+.fxgroup + .fxgroup{margin-top:-2px}
+.fxgroup:first-child{border-radius:12px 12px 0 0}.fxgroup:last-child{border-radius:0 0 12px 12px}.fxgroup:only-child{border-radius:12px}
+.fxgroup[data-a]{cursor:pointer}
+.fxgroup.fxshow{background:#fff}
+.fxgroup .btnrow{margin:2px 0 9px}
+.fxtop{display:flex;align-items:center;gap:8px;min-height:34px;padding:2px 0}
+.fxname{flex:0 1 auto;min-width:0;max-width:62%;padding:4px 0;font:inherit;font-size:15px;font-weight:650;line-height:1.2;color:var(--ink);text-align:left;background:none;border:0;cursor:inherit;overflow-wrap:anywhere}
+.fxtop .fxpages{flex:1 1 0;gap:5px;margin:0}
+.fxtop .pgchip{position:relative;min-width:31px;height:27px;padding:0 4px;font-size:13.5px;border-radius:8px}
+.fxtop .pgchip::after{content:"";position:absolute;inset:-6px -3px}
+.fxleft{flex:none;font-size:13px;color:var(--ink2)}
+.fxgroup .twirl{width:24px;height:24px}.fxgroup .twirl svg{width:14px;height:14px}
+.fxgroup:not(.fxshow) .twirl{transform:rotate(-90deg);background:var(--yellow)}
+@media(max-width:699px){.fxlong .fxtop{flex-wrap:wrap;padding-bottom:5px}.fxlong .fxname{flex:1 1 40%;max-width:none}.fxlong .fxpages{order:3;flex:1 0 100%}}
 .pgchip{min-width:38px;height:38px;padding:0 6px;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;cursor:pointer}
 .pgchip.on{background:var(--hot);color:#fff}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
@@ -540,7 +553,7 @@ body.viewonly input:disabled,body.viewonly textarea:disabled{opacity:.75}
 .secbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease}
 .sec.closed .secbody{grid-template-rows:0fr}
 .secinner{min-height:0;overflow:hidden;visibility:visible;transition:visibility 0s}
-.sec.closed .secinner,.brow:not(.open) .secinner{visibility:hidden;transition:visibility 0s linear .3s}
+.sec.closed .secinner{visibility:hidden;transition:visibility 0s linear .3s}
 .secpad{padding:0 16px 16px}
 .tabs{position:sticky;top:var(--hdr-h,110px);z-index:15;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;margin:0 0 16px;padding:4px;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh)}
 .tabbtn{padding:9px 4px;font:inherit;font-size:14.5px;font-weight:650;color:var(--ink);background:none;border:none;border-radius:99px;cursor:pointer;white-space:nowrap}
@@ -569,14 +582,6 @@ body.viewonly input:disabled,body.viewonly textarea:disabled{opacity:.75}
 .pgbar .bar.big{flex:1;min-width:0;margin:0 0 0 4px}
 .pgpct{flex:none;min-width:58px;font-size:22px;font-weight:700;line-height:1;text-align:right}
 details.psec .btn.big,details.psec .alldone{margin-bottom:12px}
-.brow{margin-bottom:7px;background:#fff;border:2px solid var(--ink);border-radius:14px}
-.brow > .xrow{margin:0;border:none;background:none}
-.brow .twirl{width:16px;height:16px;transition:transform .25s ease}
-.brow:not(.open) .twirl{transform:rotate(-90deg)}
-.brow .secbody{grid-template-rows:0fr}
-.brow.open .secbody{grid-template-rows:1fr}
-.brow.open{background:var(--bluepale)}
-.browbody{padding:0 10px 12px}
 .items.mini .check{padding:6px 10px;font-size:15px}
 .items.mini .box{width:24px;height:24px;border-radius:8px}
 .items.mini .box svg{width:15px;height:15px}
@@ -739,9 +744,7 @@ button.mp:active{transform:translate(1px,1px)}
 .twirl svg{width:17px;height:17px}
 .sec.closed .twirl{transform:rotate(-90deg);background:var(--yellow)}
 .card.sec.closed{background:var(--pinkpale)}
-.brow .twirl{width:30px;height:30px}
-.brow .twirl svg{width:17px;height:17px}
-.brow:not(.open) .twirl{transform:rotate(-90deg);background:var(--yellow)}
+.xrow .twirl{transform:rotate(-90deg);background:var(--yellow)}
 .morebtn .twirl{width:30px;height:30px}
 .morebtn .twirl svg{width:17px;height:17px}
 .morebtn[aria-expanded="true"] .twirl{transform:none}
@@ -839,6 +842,7 @@ button.mb:active{transform:translate(1px,1px)}
   .pgpic{display:block;min-height:0}
   .pgpic>span{display:block;width:100%;max-height:100%;aspect-ratio:var(--trim,.646);overflow:hidden;background:#fff;border:var(--b);border-radius:14px}
   .pgpic img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 0}
+  .pgpic>.noart{position:relative;display:grid;place-items:center;color:#2b1d3f;background:var(--c)}.noart b{padding:0 20px;font-size:19px;font-weight:650;text-align:center;opacity:.6}.noart img{position:absolute;left:0;top:0;max-width:none;background:#fff}
   .pgside{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 4px 12px 0}
 }
 .pcard.comic{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:0;min-height:clamp(210px,24vw,280px);margin-bottom:18px;padding:0;overflow:hidden}
@@ -882,7 +886,7 @@ button.mb:active{transform:translate(1px,1px)}
 .dangerrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:2px dashed rgba(61,43,86,.3)}
 .dangerfine{text-align:right;margin-top:8px}
 .btn.warn{background:#ff8a8a}
-.typechips button .usual{font-weight:500;color:var(--ink2)}
+.typechips button .usual{font-weight:500;color:var(--ink2)}.typechips button.on .usual{color:inherit}
 
 .swrow.two{grid-template-columns:repeat(2,1fr)}
 .swbtn.noins{justify-content:center;min-height:62px;color:var(--ink2);background:repeating-linear-gradient(45deg,#fff 0 5px,var(--lilac) 5px 10px);border-style:dashed}
@@ -1238,7 +1242,7 @@ function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; w
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
 // reloads into the new layout. Version 20 adds update flags from ThumbThumb (tt) on pages, covers, inserts and extras.
 // Version 21 adds the BG stage.
-const SCHEMA = 22;
+const SCHEMA = 23;
 // The Print run tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1319,7 +1323,7 @@ function normPage(p) {
     return { id: String(x.id || uid()), d: pd };
   });
   const ids = new Set(pn.map(x => x.id));
-  const fx = (Array.isArray(p.fx) ? p.fx : []).filter(i => i && i.text).slice(0, 120).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done, pl: i.pl && ids.has(String(i.pl)) ? String(i.pl) : null }));
+  const fx = (Array.isArray(p.fx) ? p.fx : []).filter(i => i && i.text).slice(0, 120).map(i => ({ id: String(i.id || uid()), text: String(i.text).slice(0, 80), done: !!i.done, pl: i.pl && ids.has(String(i.pl)) ? String(i.pl) : null, ...(+i.t > 0 ? { t: Math.round(+i.t) } : {}) }));
   // sk marks stages a page doesn't need (a silent page with no lettering). They count as done.
   const sk = {};
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
@@ -2191,14 +2195,22 @@ const fxKey = t => String(t).trim().toLowerCase();
 const fxOpenCount = iss => iss.pg.reduce((a, p) => a + p.fx.filter(f => !f.done).length, 0);
 function fxGroups(iss) {
   const m = new Map();
+  let at = 0;
   iss.pg.forEach((p, i) => p.fx.forEach(f => {
     const k = fxKey(f.text);
     if (!m.has(k)) m.set(k, { key: k, text: f.text, open: [], done: [] });
     const pk = f.pl ? p.pn.findIndex(x => x.id === f.pl) : -1;
-    m.get(k)[f.done ? 'done' : 'open'].push({ i, pl: f.pl || null, label: pk >= 0 ? `${i + 1}.${pk + 1}` : String(i + 1) });
+    m.get(k)[f.done ? 'done' : 'open'].push({ i, pk, pl: f.pl || null, t: f.t || 0, at: at++, label: pk >= 0 ? `${i + 1}.${pk + 1}` : String(i + 1) });
   }));
-  return [...m.values()];
+  const all = [...m.values()];
+  all.forEach(g => { g.t = Math.max(...g.open.map(o => o.t), 0); g.at = Math.max(...g.open.map(o => o.at), -1); g.open.sort((a, b) => a.i - b.i || a.pk - b.pk); });
+  return all;
 }
+// The two orders for the Checklist tab. By page goes by the first page and panel that still needs it. Newest goes by the
+// last one you added. Touch-ups from before version 23 have no date, so those count as newer the later they sit in the
+// issue, since they got added page by page.
+let fxSort = lsGet(KEY + '-fxsort') === 'new' ? 'new' : 'page';
+const fxOrder = gs => gs.sort(fxSort === 'new' ? (a, b) => b.t - a.t || b.at - a.at : (a, b) => a.open[0].i - b.open[0].i || a.open[0].pk - b.open[0].pk);
 // How many times each touch-up is used across the project.
 // How often each touch-up shows up, how often in this issue, and in how many issues.
 function fxCounts(iss) {
@@ -2239,7 +2251,7 @@ function addFx(p, text, pl) {
   const k = fxKey(text);
   pl = pl || null;
   if (!k || p.fx.some(f => !f.done && (f.pl || null) === pl && fxKey(f.text) === k)) return false;
-  p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false, pl });
+  p.fx.push({ id: uid(), text: text.trim().slice(0, 80), done: false, pl, t: Date.now() });
   noteFx(text);
   return true;
 }
@@ -2376,8 +2388,8 @@ function header(r) {
       const iss = P.issues[r.n - 1];
       trail.push(here('Issue ' + iss.n));
       title = iss.title && P.titles ? esc(iss.title) : 'Issue ' + iss.n;
-      const canFind = !sync.viewOnly && P.issues.some(x => x.pg.some(p => p.script || String(p.note || '').trim()));
-      right = `<div class="hnav">${iss.pages ? ttAppBtn(ttHref(iss), 'Open this issue in ThumbThumb') : ''}${canFind ? `<button class="hbtn find" data-a="find-sheet" data-i="${iss.n}" aria-label="Find in the scripts and notes">${ICON.search}</button>` : ''}${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.chevR}</a>` : '<span class="hbtn off"></span>'}</div>`;
+      const canFind = !sync.viewOnly && P.issues.some(x => x.pg.some(canFindIn));
+      right = `<div class="hnav">${iss.pages ? ttAppBtn(ttHref(iss), 'Open this issue in ThumbThumb') : ''}${canFind ? `<button class="hbtn find" data-a="find-sheet" data-i="${iss.n}" aria-label="Find in the scripts, notes and touch-ups">${ICON.search}</button>` : ''}${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.chevR}</a>` : '<span class="hbtn off"></span>'}</div>`;
     }
   }
   return `<div class="crow"><nav class="crumbs" aria-label="You are here">${trail.join(sep)}</nav>${syncHeart()}</div><div class="hrow"><div class="htitle">${title}</div>${right}</div>`;
@@ -2648,12 +2660,16 @@ function fxCard(iss) {
   if (!iss.pages) return '';
   const groups = fxGroups(iss), open = groups.filter(g => g.open.length), done = groups.filter(g => !g.open.length);
   const left = open.reduce((a, g) => a + g.open.length, 0);
-  const rows = open.map(g => `<div class="fxgroup"><div class="fxtop"><b>${esc(g.text)}</b><span>${g.open.length} left</span></div>
-      <div class="fxpages">${g.open.map(o => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${o.i}"${o.pl ? ` data-pl="${o.pl}"` : ''} aria-label="Open page ${o.i + 1}">${o.label}</button>`).join('')}</div>
-      <div class="btnrow" style="margin-top:8px"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">${g.open.length === 1 ? 'Mark done' : 'Done on all these pages'}</button><span class="btnpair"><button class="btn small ghost" data-a="fx-rename" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Rename</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}">Remove</button></span></div></div>`).join('');
-  const body = `${open.length ? rows : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Touch-ups are little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once with the button below. Any page that still has one shows a pink number on the Pages tab.'}</p>`}
+  // Each one is a line with its name, its pages and how many are left (row 136). Tapping it shows its buttons, one line at a
+  // time. A view-only copy has no buttons to show, so its lines don't open.
+  const see = sync.viewOnly;
+  const rows = fxOrder(open).map(g => { const k = esc(encodeURIComponent(g.key)), on = !see && ui.fxOpen === g.key, a = see ? '' : ` data-a="fx-fold" data-k="${k}"`; return `<div class="fxgroup${on ? ' fxshow' : ''}${g.open.length > 2 ? ' fxlong' : ''}"${a}><div class="fxtop">${see ? `<span class="fxname">${esc(g.text)}</span>` : `<button class="fxname"${a} aria-expanded="${on}">${esc(g.text)}</button>`}
+      <span class="fxpages">${g.open.map(o => `<button class="pgchip" data-a="page" data-i="${iss.n}" data-p="${o.i}"${o.pl ? ` data-pl="${o.pl}"` : ''} aria-label="Open page ${o.i + 1}">${o.label}</button>`).join('')}</span><span class="fxleft">${g.open.length} left</span>${see ? '' : `<span class="twirl" aria-hidden="true">${ICON.down}</span>`}</div>
+      ${on ? `<div class="btnrow"><button class="btn small" data-a="fx-group-done" data-i="${iss.n}" data-k="${k}">${g.open.length === 1 ? 'Mark done' : 'Done on all these pages'}</button><span class="btnpair"><button class="btn small ghost" data-a="fx-rename" data-i="${iss.n}" data-k="${k}">Rename</button><button class="btn small ghost" data-a="fx-group-del" data-i="${iss.n}" data-k="${k}">Remove</button></span></div>` : ''}</div>`; }).join('');
+  const key = open.some(g => g.open.some(o => o.pl)) ? '<p class="fine">A number like 4.2 means page 4, panel 2.</p>' : '';
+  const sort = open.length > 1 ? `<div class="heroseg" role="group" aria-label="Which order the touch-ups go in">${[['page', 'By page'], ['new', 'Newest']].map(([v, l]) => `<button class="${fxSort === v ? 'on' : ''}" data-a="fx-sort" data-v="${v}" aria-pressed="${fxSort === v}">${l}</button>`).join('')}</div>` : '';
+  const body = `${open.length ? `${key || sort ? `<div class="fxhead">${key}${sort}</div>` : ''}<div class="fxlist">${rows}</div>` : `<p class="fine" style="margin-top:0">${groups.length ? 'Every touch-up is checked off!' : 'Touch-ups are little things to remember on certain pages, like eye highlights or sigils on robes. Add them from a page, or to several pages at once with the button below. Any page that still has one shows a pink number on the Pages tab.'}</p>`}
     ${done.length ? `<p class="fine">Finished. Tap one to rename it.</p><div class="fxsugg fxdone">${done.map(g => `<button class="chipbtn" data-a="fx-rename" data-i="${iss.n}" data-k="${esc(encodeURIComponent(g.key))}" aria-label="Rename ${esc(g.text)}">${esc(g.text)}</button>`).join('')}</div>` : ''}
-    ${groups.some(g => g.open.some(o => o.pl)) ? '<p class="fine">A number like 4.2 means page 4, panel 2.</p>' : ''}
     <div class="btnrow"><button class="btn blue small" data-a="fx-bulk" data-i="${iss.n}">Add a touch-up to several pages</button></div>`;
   return sec('i-fx', ICON.brush, 'Touch-ups', body, { badge: left ? `${left} left` : '' });
 }
@@ -2672,11 +2688,6 @@ function pageList(iss, S, f) {
   return `<p class="hint">Type how many panels each page has. Splash pages can stay at 0. Tap a page number to open that page.</p>
     <ul class="plist${f ? ' filtering' : ''}">${rows}</ul>
     ${empty ? `<form class="fillrow" data-form="pnfill" data-i="${iss.n}"><span>Give each page with no panels this many:</span><input name="pn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="40" placeholder="5" aria-label="Number of panels"><button class="btn small" type="submit">Set</button><small>${empty === 1 ? 'This only changes the one page that has no panels yet.' : `This only changes the ${empty} pages that have no panels yet.`} Pages that already have panels stay the way they are.</small></form>` : ''}`;
-}
-function xpRow(iss, x) {
-  const t = ptype(x.type), pill = spPill(x);
-  const sub = t && t.name !== x.name ? t.name : '';
-  return `<button class="xrow" data-a="xp-open" data-i="${iss.n}" data-x="${x.id}"><span class="sw page" style="--c:${hexOf(colorsOf(iss).story) || '#fff'}"></span><span class="xname">${esc(xpName(iss, x))}${sub ? `<span class="xsub">${esc(sub)}</span>` : ''}</span>${x.note ? '<span class="inlinedot" aria-label="has notes"></span>' : ''}<span class="pill ${pill.cls}">${pill.label}</span></button>`;
 }
 // One line under the tiles names their signs, the way What the signs mean does in ThumbThumb. It only names the signs
 // that this issue's tiles show.
@@ -2705,18 +2716,14 @@ function pageTile(iss, p, i, st, f) {
     <span class="dots">${st.map(s => { if (skipped(p, s)) return '<i class="na"></i>'; const fs = sFrac(p, s); return `<i class="${fs >= 1 ? 'on' : fs > 0 ? 'part' : ''}"></i>`; }).join('')}</span>${p.pn.length && !all ? `<span class="pncount" aria-hidden="true">${now ? `<i>${ICON[now.s.icon]}</i>${now.n}/${p.pn.length}` : `${p.pn.length}${pnGlyph}`}</span>` : ''}
     ${all ? `<span class="sticker">${ICON.star}</span>` : ''}${p.note ? '<span class="notedot"></span>' : ''}${fxOpen ? `<span class="fxbadge" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${fxOpen}</span>` : ''}${tt ? `<span class="ttflag" title="${esc('To update in Clip Studio: ' + ttShort(p.tt))}">${TT_ICON}</span>` : ''}</button>`;
 }
+// A cover, insert or extras page in the list. Tapping it opens its card, the same as a story page's tile (row 165).
 function bookRow(iss, kind, id) {
   const c = colorsOf(iss);
   let p, name, sub, hex;
   if (kind === 'tpl') { const t = P.extras.find(x => x.id === id); p = tplPage(iss, t); name = p.name; sub = SLOT[t.id] + (p.ov ? ` · changed for Issue ${iss.n}` : ''); hex = hexOf(t.part === 'cover' ? c.cover : c.insert); }
   else { const x = xpOf(iss, id), t = ptype(x.type); p = x; name = xpName(iss, x); sub = t && t.name !== x.name ? t.name : 'Extras page'; hex = hexOf(c.story); }
-  const key = 'row:' + id, open = secOpen(key, false), pill = spPill(p);
-  const list = p.items.length
-    ? `<ul class="items mini">${p.items.map(i => `<li><button class="check${i.done ? ' on' : ''}" data-a="bk-item" data-i="${iss.n}" data-kind="${kind}" data-x="${id}" data-it="${i.id}" aria-pressed="${i.done}"><span class="box">${ICON.check}</span><span class="ctext">${esc(i.text)}</span></button></li>`).join('')}</ul>`
-    : `<div class="seg">${['To do', 'Working on it', 'Done'].map((l, k) => `<button class="segb s${k}${p.s === k ? ' on' : ''}" data-a="bk-status" data-i="${iss.n}" data-kind="${kind}" data-x="${id}" data-v="${k}">${l}</button>`).join('')}</div>`;
-  return `<div class="brow${open ? ' open' : ''}">
-    <button class="xrow" data-a="bk-toggle" data-k="${key}" aria-expanded="${open}"><span class="sw page${hex ? '' : ' none'}" style="--c:${hex || '#fff'}"></span><span class="xname">${esc(name)}<span class="xsub">${esc(sub)}</span></span>${p.note ? '<span class="inlinedot" aria-label="has notes"></span>' : ''}<span class="pill ${pill.cls}">${pill.label}</span><span class="twirl">${ICON.down}</span></button>
-    <div class="secbody"><div class="secinner"><div class="browbody">${list}<div class="rowbtns"><button class="btn ghost small" data-a="${kind === 'tpl' ? 'extra' : 'xp-open'}" data-i="${iss.n}" data-x="${id}">Notes &amp; more</button><button class="btn blue small end" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div></div></div></div></div>`;
+  const pill = spPill(p);
+  return `<button class="xrow" data-a="${kind === 'tpl' ? 'extra' : 'xp-open'}" data-i="${iss.n}" data-x="${id}"><span class="sw page${hex ? '' : ' none'}" style="--c:${hex || '#fff'}"></span><span class="xname">${esc(name)}<span class="xsub">${esc(sub)}</span></span>${p.note ? '<span class="inlinedot" aria-label="has notes"></span>' : ''}<span class="pill ${pill.cls}">${pill.label}</span><span class="twirl" aria-hidden="true">${ICON.down}</span></button>`;
 }
 function bookCard(iss, c, pm, S) {
   const row = id => bookRow(iss, 'tpl', id), ins = hasIns(iss);
@@ -3715,7 +3722,8 @@ function trimAround(line, q, n) {
   const start = Math.max(0, Math.min(at - Math.floor(n / 3), line.length - n));
   return (start ? '…' : '') + line.slice(start, start + n).trim() + (start + n < line.length ? '…' : '');
 }
-// Looks through each page's script and its notes. Script lines know their panel.
+// Looks through each page's script, its notes and its touch-ups. Script lines know their panel, and a touch-up that's on a few
+// panels of one page comes up once, with all of them.
 function findHits(q, issues) {
   q = q.trim().toLowerCase();
   const hits = [];
@@ -3727,6 +3735,17 @@ function findHits(q, issues) {
       if (line.toLowerCase().includes(q)) hits.push({ n: x.n, p: i, line: line.trim(), mark });
     });
     String(p.note || '').split('\n').forEach(line => { if (line.toLowerCase().includes(q)) hits.push({ n: x.n, p: i, line: line.trim(), mark: 'notes', note: true }); });
+    const fx = new Map();
+    p.fx.forEach(f => {
+      if (!f.text.toLowerCase().includes(q)) return;
+      const k = `${f.done ? 1 : 0}|${fxKey(f.text)}`, pk = f.pl ? p.pn.findIndex(z => z.id === f.pl) : -1;
+      if (!fx.has(k)) fx.set(k, { line: f.text, done: f.done, on: [] });
+      fx.get(k).on.push({ pk, pl: f.pl });
+    });
+    [...fx.values()].sort((a, b) => a.done - b.done).forEach(h => {
+      h.on.sort((a, b) => a.pk - b.pk);
+      hits.push({ n: x.n, p: i, line: h.line, mark: `${h.on.filter(o => o.pk >= 0).map(o => `P${o.pk + 1}, `).join('')}${h.done ? 'touch-up, done' : 'touch-up'}`, fx: true, pl: h.on[0].pl || '' });
+    });
   }));
   return hits;
 }
@@ -3734,16 +3753,17 @@ function findRes(iss) {
   const q = scriptFind.q.trim();
   if (q.length < 2) return '';
   const hits = findHits(q, scriptFind.all ? P.issues : [iss]);
-  if (!hits.length) return `<p class="fine">No "${esc(q)}" in ${scriptFind.all ? 'any script or page notes' : `Issue ${iss.n}'s script or page notes`}.</p>`;
+  if (!hits.length) return `<p class="fine">No "${esc(q)}" in ${scriptFind.all ? 'any script, page notes or touch-ups' : `Issue ${iss.n}'s script, page notes or touch-ups`}.</p>`;
   const pages = new Set(hits.map(h => `${h.n}:${h.p}`)).size, shown = hits.slice(0, 80);
-  return `<p class="fine">${hits.length} ${plural(hits.length, 'line')} on ${pages} ${plural(pages, 'page')}. Tap one to open the page.</p>
-    <ul class="findlist">${shown.map(h => `<li><button data-a="find-open" data-i="${h.n}" data-p="${h.p}"${h.note ? ' data-note="1"' : ''}><b>${scriptFind.all ? `Issue ${h.n}, page ${h.p + 1}` : `Page ${h.p + 1}`}${h.mark ? ` · ${h.mark}` : ''}</b><span>${hiMark(trimAround(h.line, q, 110), q)}</span></button></li>`).join('')}</ul>
+  return `<p class="fine">${hits.length} ${plural(hits.length, 'match', 'matches')} on ${pages} ${plural(pages, 'page')}. Tap one to open the page.</p>
+    <ul class="findlist">${shown.map(h => `<li><button data-a="find-open" data-i="${h.n}" data-p="${h.p}"${h.note ? ' data-note="1"' : ''}${h.fx ? ` data-fx="1" data-pl="${h.pl}"` : ''}><b>${scriptFind.all ? `Issue ${h.n}, page ${h.p + 1}` : `Page ${h.p + 1}`}${h.mark ? ` · ${h.mark}` : ''}</b><span>${hiMark(trimAround(h.line, q, 110), q)}</span></button></li>`).join('')}</ul>
     ${hits.length > shown.length ? `<p class="fine">And ${hits.length - shown.length} more. A longer word narrows it down.</p>` : ''}`;
 }
+const canFindIn = p => !!(p.script || String(p.note || '').trim() || p.fx.length);
 // The Find sheet opens from the magnifier next to the issue arrows, so it's there from any tab.
 function sheetFind(iss) {
-  const others = P.issues.some(x => x !== iss && x.pg.some(p => p.script || String(p.note || '').trim()));
-  return `<div class="sh-head"><span class="hspace"></span><h3>Find<small>${scriptFind.all ? 'Every issue' : `Issue ${iss.n}`}, scripts and page notes</small></h3>${closeBtn}</div>
+  const others = P.issues.some(x => x !== iss && x.pg.some(canFindIn));
+  return `<div class="sh-head"><span class="hspace"></span><h3>Find<small>${scriptFind.all ? 'Every issue' : `Issue ${iss.n}`}, scripts, page notes and touch-ups</small></h3>${closeBtn}</div>
     <div class="field findfield" style="margin-top:0"><span>A name or a word</span>
     <input type="search" data-f="sfind" data-i="${iss.n}" value="${esc(scriptFind.q)}" placeholder="Like Toll" autocomplete="off" spellcheck="false" enterkeyhint="search">
     ${others ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', `data-i="${iss.n}"`, '')}</div>` : ''}
@@ -4549,7 +4569,7 @@ function fxList(p, pl, k) {
   const row = f => (ed && ed.id === f.id && !sync.viewOnly
     ? `<li class="fxediting"><form class="addrow fxedit" data-form="fxedit" data-it="${f.id}"><input name="ftext" data-f="fxedit" value="${esc(ed.text)}" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="New words for this touch-up"><button class="btn small" type="submit">Save</button><button class="btn small ghost" type="button" data-a="fx-edit-cancel">Cancel</button></form>
       <p class="fine">This changes it on ${pl ? 'this panel' : 'this page'} only. To change it on every page, use Rename under Touch-ups on the Checklist tab.</p></li>`
-    : `<li><div class="check fxrow${f.done ? ' on' : ''}"><button class="fxtick" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}" aria-label="${esc(f.text)}${f.done ? ', done' : ''}"><span class="box">${ICON.check}</span></button><button class="ctext fxwords" data-a="fx-edit" data-it="${f.id}" aria-label="Change the words: ${esc(f.text)}">${esc(f.text)}</button></div><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`);
+    : `<li><div class="check fxrow${f.done ? ' on' : ''}"><button class="fxtick" data-a="fx-toggle" data-it="${f.id}" aria-pressed="${f.done}" aria-label="${esc(f.text)}${f.done ? ', done' : ''}"><span class="box">${ICON.check}</span></button><button class="ctext fxwords" data-a="fx-edit" data-it="${f.id}" aria-label="Change the words: ${esc(f.text)}">${hiMark(f.text, ui.find)}</button></div><button class="x" data-a="fx-del" data-it="${f.id}" aria-label="Remove ${esc(f.text)}">${ICON.close}</button></li>`);
   return `${items.length ? `<ul class="items fx">${items.map(row).join('')}</ul>` : ''}
     <form class="addrow" data-form="fx"${kk}><input name="ftext" placeholder="${pl ? 'Touch-up for this panel' : 'Like eye highlights'}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn small" type="submit">Add</button></form>
     ${sugg.length ? miniTwirl('sugg', 'Suggested touch-ups', `<div class="fxsugg">${sugg.map(t => `<button class="chipbtn" data-a="fx-quick" data-t="${esc(t)}"${kk}>+ ${esc(t)}</button>`).join('')}</div>`, sugg.length) : ''}
@@ -4620,29 +4640,42 @@ function noteBlock(key, f, value, placeholder, o) {
 const listCnt = p => (p.items.length ? `${p.items.filter(t => t.done).length} of ${p.items.length} done` : ['To do', 'Working on it', 'Done'][p.s] || '');
 const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue small" data-a="pe-open" data-i="${iss.n}" data-kind="${kind}" data-x="${id}">Edit page</button></div>
   ${dangerRow(`<button class="btn warn small" data-a="clr-open" data-scope="xpage" data-kind="${kind}" data-x="${id}">Clear this page</button>`, kind === 'xp' ? `<button class="btn warn small" data-a="del-open" data-kind="xp" data-x="${id}">Delete this page</button>` : '')}`;
+// The left half of a cover, insert or extras page's card on a wide screen (row 165): the page from ThumbThumb's board, or
+// the page art added here, or until there's either, a blank sheet in the page's paper color.
+function cardHalf(iss, p, hex, name) {
+  const pic = p.pic, c = pic && pic.w && pic.h ? pic.crop : null;
+  const inside = pgHas(P.id, iss.n, p.id) ? `<span data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}" data-big="1"></span>`
+    : `<span class="noart" style="--c:${hex || '#fff'}${onColor(hex)}"><b>${esc(name)}</b>${pic ? `<img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Page art for ${esc(name)}"${c ? ` style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%;height:auto"` : ''}>` : ''}</span>`;
+  return [`<div class="pgpic">${inside}</div><div class="pgside">`, '</div>'];
+}
 function sheetExtra(iss, xid) {
   const t = P.extras.find(e => e.id === xid), p = tplPage(iss, t);
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
+  const [half, end] = cardHalf(iss, p, pp && pp.hex, p.name);
   return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
-    ${ttBox(iss, 'ex', t.id, iss.ex[t.id])}
+    ${half}${ttBox(iss, 'ex', t.id, iss.ex[t.id])}
     ${pageBar(spFrac(p), hexOf(c.cover), cardTabs(picDesc(), p, false))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
     ${hoursSec(p.h, 'xhours')}
     ${psec('notes', 'Notes', noteBlock(`x:${P.id}:${iss.n}:${t.id}`, 'xnote', p.note, 'Ideas, copy, reminders', { bare: true }), notesCnt(p.note))}
-    ${editBtn(iss, 'tpl', t.id)}`;
+    ${editBtn(iss, 'tpl', t.id)}${end}`;
 }
 function sheetXPage(iss, id) {
-  const x = xpOf(iss, id);
+  const x = xpOf(iss, id), [half, end] = cardHalf(iss, x, hexOf(colorsOf(iss).story), xpName(iss, x));
   return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
-    ${ttBox(iss, 'xp', x.id, x)}
+    ${half}${ttBox(iss, 'xp', x.id, x)}
     ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), cardTabs(picDesc(), x, false))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
       <form class="addrow" data-form="xpitem"><input name="itext" placeholder="Add a step" maxlength="80" autocomplete="off"><button class="btn small" type="submit">Add</button></form>`, listCnt(x))}
     ${hoursSec(x.h, 'xphours')}
     ${psec('notes', 'Notes', noteBlock(`xp:${P.id}:${iss.n}:${x.id}`, 'xpnote', x.note, 'Word count, sources, ideas', { bare: true }), notesCnt(x.note))}
-    ${editBtn(iss, 'xp', x.id)}`;
+    ${editBtn(iss, 'xp', x.id)}${end}`;
 }
+// What a page can turn into on Edit page. The front and back covers get the kinds of cover. An inside cover or an insert page
+// can hold a letters page or a pinup, so those get the extras kinds. A cover that's already one of the others keeps its button.
+const COVER_KINDS = BOTH.COVERS;
+const kindsFor = (t, cur) => (t.id === 'fc' || t.id === 'bc' ? COVER_KINDS.concat(P.ptypes.filter(z => z.id === cur)) : P.ptypes);
 // Edit page: what a cover, insert or extras page is. Changes to cover and insert pages stay with this issue.
 function sheetPEdit(iss) {
   const s = ui.sheet;
@@ -4659,7 +4692,7 @@ function sheetPEdit(iss) {
   const t = P.extras.find(z => z.id === s.x), e = iss.ex[t.id], ov = e && e.ov, cur = ov ? ov.type : null;
   return `<div class="sh-head">${back}<h3>Edit page<small>${esc(SLOT[t.id])}, Issue ${iss.n}</small></h3>${closeBtn}</div>
     <label class="field" style="margin-top:0"><span>Name</span><input data-f="pename" value="${esc(ov ? ov.name : t.name)}" maxlength="60" autocomplete="off"></label>
-    <div class="field"><span>What kind of page</span><div class="typechips"><button class="${cur ? '' : 'on'}" data-a="pe-type" data-t="">${esc(t.name)} <span class="usual">(usual)</span></button>${P.ptypes.map(z => `<button class="${cur === z.id ? 'on' : ''}" data-a="pe-type" data-t="${z.id}">${esc(z.name)}</button>`).join('')}</div></div>
+    <div class="field"><span>What kind of page</span><div class="typechips"><button class="${cur ? '' : 'on'}" data-a="pe-type" data-t="">${esc(t.name)} <span class="usual">(usual)</span></button>${kindsFor(t, cur).map(z => `<button class="${cur === z.id ? 'on' : ''}" data-a="pe-type" data-t="${z.id}">${esc(z.name)}</button>`).join('')}</div></div>
     <p class="fine">This only changes Issue ${iss.n}. To change this page in every issue, go to Settings, under Cover and insert pages.</p>
     ${ov ? `<div class="btnrow"><button class="btn ghost small" data-a="pe-type" data-t="">Go back to the usual ${esc(t.name)}</button></div>` : ''}
     <div class="pebtn"><button class="btn" data-a="pe-done">Done</button></div>`;
@@ -4949,7 +4982,7 @@ function render() {
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything. They can pick a look,
 // since that stays on their own device.
-const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'bk-toggle', 'bk-step', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'fx-sort', 'bk-step', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #main select, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -5294,13 +5327,13 @@ const A = {
       return;
     }
     if (id === cur) return;
-    const pt = ptype(id);
+    const pt = kindsFor(t, id).find(z => z.id === id), said = pt && `a ${pt.name}${COVER_KINDS.includes(pt) ? '' : ' page'}`;
     if (!pt) return;
     const busy = e.ov ? e.ov.items.some(i => i.done) : Object.keys(e.c || {}).length > 0;
-    if (busy && !confirm(`Make this a ${pt.name} page? Its checklist starts over.`)) return;
+    if (busy && !confirm(`Make this ${said}? Its checklist starts over.`)) return;
     e.ov = { type: pt.id, name: pt.name, items: pt.items.map(text => ({ id: uid(), text, done: false })) };
     commit();
-    toast(`Now a ${pt.name} page`, 1);
+    toast(`Now ${said}`, 1);
   },
   'inserts-toggle': el => { const iss = P.issues[el.dataset.i - 1]; if (!iss) return; iss.inserts = !hasIns(iss); commit(); toast(hasIns(iss) ? `Issue ${iss.n} has an insert again` : `Issue ${iss.n} has no insert now`, 1); },
   'undo': () => undoStep(),
@@ -5476,14 +5509,6 @@ const A = {
   },
   'set-cur': el => { useProject(el.dataset.p); render(); },
   'hero-view': el => { heroView = el.dataset.v === 'map' ? 'map' : 'bar'; lsSet(KEY + '-hero', heroView); render(); },
-  'bk-toggle': el => {
-    const row = el.closest('.brow'), key = el.dataset.k;
-    if (!row) return;
-    const open = row.classList.toggle('open');
-    el.setAttribute('aria-expanded', open);
-    secState[key] = open;
-    lsSet(KEY + '-sections', JSON.stringify(secState));
-  },
   'bk-step': el => {
     const iss = curIss(), seq = bookSeq(iss), k = seq.findIndex(e => e.type === ui.sheet.type && e.x === ui.sheet.x), nx = seq[k + (+el.dataset.d)];
     if (!nx) return;
@@ -5492,36 +5517,6 @@ const A = {
     renderSheet(false);
     $('#sheet .panel').scrollTop = 0;
     slideIn(+el.dataset.d);
-  },
-  'bk-item': el => {
-    const iss = P.issues[el.dataset.i - 1], kind = el.dataset.kind, id = el.dataset.x, it = el.dataset.it, before = stats(iss).pct;
-    let page, text, now;
-    if (kind === 'tpl') {
-      const t = P.extras.find(z => z.id === id);
-      now = tplToggle(iss, t, it);
-      if (now == null) return;
-      page = tplPage(iss, t); text = (page.items.find(i => i.id === it) || {}).text;
-    } else {
-      const x = xpOf(iss, id), i = x && x.items.find(z => z.id === it);
-      if (!i) return;
-      i.done = now = !i.done;
-      if (now) logAdd(iss.n, `xi:${id}:${it}`); else logRemove(iss.n, `xi:${id}:${it}`);
-      page = x; text = i.text;
-    }
-    commit();
-    if (now) cheer(iss, before, spFinished(page) ? `${page.name} is finished!` : `${text}: done`, spFinished(page) ? 2 : 1);
-  },
-  'bk-status': el => {
-    const iss = P.issues[el.dataset.i - 1], kind = el.dataset.kind, id = el.dataset.x, v = +el.dataset.v, before = stats(iss).pct;
-    const target = kind === 'tpl' ? exOf(iss, id) : xpOf(iss, id);
-    if (!target || target.s === v) return;
-    const was = target.s;
-    target.s = v;
-    const key = (kind === 'tpl' ? 'x:' : 'xs:') + id;
-    if (v === 2) logAdd(iss.n, key);
-    if (was === 2) logRemove(iss.n, key);
-    commit();
-    if (v === 2) cheer(iss, before, 'Page finished!', 2);
   },
   'setgrp-fold': el => {
     const g = el.dataset.g, box = el.closest('.setgrp');
@@ -5658,16 +5653,19 @@ const A = {
   },
   'find-sheet': el => { openSheet({ type: 'find', i: +el.dataset.i }); setTimeout(() => { const f = $('#sheet [data-f="sfind"]'); if (f && !scriptFind.q) try { f.focus(); } catch (e) {} }, 80); },
   'find-all': () => { scriptFind.all = !scriptFind.all; if (ui.sheet && ui.sheet.type === 'find') renderSheet(false); else render(); },
-  // A search result opens its page with the Script tab showing and the word marked.
+  // A search result opens its page with the Script tab showing and the word marked. A touch-up opens its panel, or the page's
+  // own touch-ups.
   'find-open': el => {
     ui.find = scriptFind.q.trim();
-    if (el.dataset.note) psecState.notes = true; else psecState.ptab = 'script';
+    const pl = el.dataset.pl || null;
+    if (el.dataset.fx) psecState[pl ? 'panels' : 'fx'] = true; else if (el.dataset.note) psecState.notes = true; else psecState.ptab = 'script';
     lsSet(KEY + '-psec', JSON.stringify(psecState));
     const find = ui.find;
-    openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: null });
+    openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: pl });
     ui.find = find;
     renderSheet(false);
-    setTimeout(() => { const m = $('#sheet .ctabbody mark') || $('#sheet mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
+    const fx = !!el.dataset.fx;
+    setTimeout(() => { const m = (fx && $('#sheet .fxwords mark')) || $('#sheet .ctabbody mark') || $('#sheet mark'); if (m) m.scrollIntoView({ block: 'center' }); }, 60);
   },
   // A page number on the Script tab opens that page with its script showing.
   'script-page': el => {
@@ -5842,6 +5840,16 @@ const A = {
   'fx-all': () => { ui.sheet.sel = curIss().pg.map((_, i) => i); renderSheet(false); },
   'fx-none': () => { ui.sheet.sel = []; renderSheet(false); },
   'fx-fill': el => { ui.sheet.text = el.dataset.t; renderSheet(false); },
+  // Opens one touch-up's buttons and closes the last one. What you tapped stays where it is on the screen.
+  'fx-fold': el => {
+    const k = decodeURIComponent(el.dataset.k), at = () => { const g = [...document.querySelectorAll('.fxgroup')].find(x => decodeURIComponent(x.dataset.k) === k); return g ? g.getBoundingClientRect().top : 0; }, was = at();
+    ui.fxOpen = ui.fxOpen === k ? null : k;
+    const f = document.activeElement && document.activeElement.classList.contains('fxname');
+    render();
+    window.scrollBy(0, at() - was);
+    if (f) { const b = $(`.fxname[data-k="${el.dataset.k}"]`); if (b) b.focus({ preventScroll: true }); }
+  },
+  'fx-sort': el => { fxSort = el.dataset.v === 'new' ? 'new' : 'page'; lsSet(KEY + '-fxsort', fxSort); render(); },
   'fx-group-done': el => {
     const iss = P.issues[el.dataset.i - 1], k = decodeURIComponent(el.dataset.k);
     let n = 0;
@@ -6356,7 +6364,7 @@ const TIP_TABS = {
 const TIP_GOTO = { 'i-script': 'the Script section on the Script tab', 'i-count': 'Pages and sheets on the Print run tab', 'i-story': 'the story pages on the Pages tab', 'i-book': 'the cover, insert and extras on the Pages tab', 'i-check': 'the checklist on the Checklist tab', 'i-paper': 'the paper colors on the Print run tab' };
 const TIPS = {
   'sync-info': () => syncTip(),
-  'find-sheet': () => 'Find words in the scripts and notes of your pages. Tap to open the search.',
+  'find-sheet': () => 'Find words in the scripts, notes and touch-ups of your pages. Tap to open the search.',
   'undo': () => 'Undo the last change you made in the tracker.',
   'hero-more': () => (heroMore ? 'Hide the thin bar for each stage under the big progress bar.' : 'Show a thin bar for each stage under the big progress bar, so you can see how far along each one is.'),
   'hero-view': el => (el.dataset.v === 'map' ? "Show the issue as a book map: each sheet of paper, with its pages colored by paper and filled in as they're done." : 'Show how far along this issue is as one big progress bar.'),
@@ -6391,11 +6399,8 @@ const TIPS = {
     if (el.classList.contains('ttopen')) return `Open ${tipText(el.querySelector('b')) || 'this page'} to see what to update in Clip Studio.`;
     return `Open page ${n}'s card.`;
   },
-  'xp-open': el => { const row = !el.querySelector('.xname') && el.closest('.brow'); return `Open ${tipName(row ? row.querySelector('.xrow') : el)}: its steps, notes and page art.`; },
-  'bk-toggle': el => (el.getAttribute('aria-expanded') === 'true' ? `Fold up the steps for ${tipName(el)}.` : `Show the steps for ${tipName(el)}, so you can check them off.`),
-  'bk-item': el => `${tipText(el.querySelector('.ctext'))}: ${tipOn(el) ? 'checked off. Tap to uncheck it.' : 'tap to check it off.'}`,
-  'bk-status': el => `Mark this page as ${TIP_STATUS[+el.dataset.v] || tipText(el)}.${tipOn(el) ? ' It is set that way now.' : ''}`,
-  'extra': el => { const row = el.closest('.brow'); return `Open ${row ? tipName(row.querySelector('.xrow')) : 'this page'}: its steps, notes, page art and more.`; },
+  'xp-open': el => `Open ${el.querySelector('.xname') ? tipName(el) : 'this page'}: its steps, notes and page art.`,
+  'extra': el => `Open ${el.querySelector('.xname') ? tipName(el) : 'this page'}: its steps, notes, page art and more.`,
   'extra-status': el => `Mark this page as ${TIP_STATUS[+el.dataset.v] || tipText(el)}.${tipOn(el) ? ' It is set that way now.' : ''}`,
   'pe-open': () => "Change this page itself: rename it, or give it a different set of steps for this issue only.",
   'pe-back': () => 'Go back to the page without changing anything else.',
@@ -6434,6 +6439,8 @@ const TIPS = {
   'xp-trim': el => `Take away ${el.dataset.c} blank extras ${plural(+el.dataset.c, 'page')}, so the last sheet isn't mostly empty. Extras with anything on them stay.`,
   'pages-step': el => (+el.dataset.d < 0 ? 'One fewer story page. It comes off the end of the issue.' : 'One more story page, added at the end of the issue.'),
   'xp-step': el => (+el.dataset.d < 0 ? 'One fewer extras page. A blank one goes first.' : 'One more extras page, added after the story.'),
+  'fx-fold': el => { const n = el.querySelector('.fxname') || el; return n.getAttribute('aria-expanded') === 'true' ? 'Fold this touch-up back up.' : 'Show the buttons for this touch-up: mark it done, rename it or remove it.'; },
+  'fx-sort': el => (el.dataset.v === 'new' ? 'Newest: the touch-up you added last goes first.' : 'By page: the touch-ups go in order of the first page that still needs them.'),
   'fx-group-done': el => (/Mark done/.test(el.textContent) ? 'Check off this touch-up.' : 'Check off this touch-up on every page that still has it.'),
   'fx-rename': el => (el.classList.contains('chipbtn') ? `Change the words of the finished touch-up ${tipQ(tipText(el))}, on every page that has it.` : 'Change the words of this touch-up on every page in this issue, or in every issue.'),
   'fx-group-del': () => 'Take this touch-up off every page in this issue. It asks first.',
@@ -6521,7 +6528,7 @@ const TIPS = {
 };
 // Fields, links and folds that have no data-a.
 const TIP_F = {
-  sfind: 'Type the words to find. It looks through page scripts and notes as you type.',
+  sfind: 'Type the words to find. It looks through page scripts, notes and touch-ups as you type.',
   fxedit: 'The new words for this touch-up, on this page. Press Save to keep them.',
   clrword: 'Type CLEAR here. The button below unlocks once you do.',
   eraseword: 'Type ERASE here. The button below unlocks once you do.',

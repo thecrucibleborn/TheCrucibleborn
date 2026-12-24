@@ -83,6 +83,7 @@ ${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5p
 .kring{color:${t.ink}}.kbang,.verdemo{background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important}
 details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}
 .syncheart.s-synced{--hc:${t.heart || t.pick}!important}
+.pgpic>.noart{background:var(--c)!important}
 @media(max-width:700px){.mgrid .outkey button small{font-size:11px!important;letter-spacing:-.045em}}
 ${states(t)}`;
 }

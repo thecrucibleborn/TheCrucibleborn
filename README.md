@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test81.mjs` make up their own data, so they run without them.
+  `test82.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -34,7 +34,7 @@ on the `tracker-data` branch.
   new address (keeping the issue in the link) and a service worker that clears
   the old offline copy.
 - `shared/both.js` is what both apps have to agree on: what each cover, insert and
-  extras page is called (whole and short), the page sizes, and the note one Home
+  extras page is called (whole and short), the kinds of cover, the page sizes, and the note one Home
   Screen app leaves for the other when you switch. `build.mjs` puts it into both
   pages where they say `__BOTH__`.
 - `looks/` has the looks, color ways and icon sets both apps can wear, picked in
@@ -75,13 +75,13 @@ as:
   and ThumbThumb is `thumbthumb/app.html` (about 8,800). Each is HTML, CSS
   and JavaScript in one file with no framework.
 - Tracker data lives in `progress.json` on the public `tracker-data` branch.
-  `SCHEMA` in `src/app.html` is 22. Bump it whenever the shape of the data
+  `SCHEMA` in `src/app.html` is 23. Bump it whenever the shape of the data
   changes, so an older copy left open somewhere reloads.
 - ThumbThumb boards live in the browser's IndexedDB (`thumby` database, kept
   under the old name) and sync through the private repo
   `thecrucibleborn/thumbthumb` (`boards/crucibleborn/issue-N.json` plus the
   pictures). After a sync ThumbThumb also puts a picture of each changed page
-  there, in `pages/`, and the tracker shows those on its tiles, cards and Home.
+  there, covers and extras included, in `pages/`, and the tracker shows those on its tiles, cards and Home.
   Her unpublished art never goes in the public repo.
 - ThumbThumb reads the tracker's copy (same site, same localStorage, or GitHub)
   and writes to it only through Send, which shows a preview first. In a browser
@@ -103,7 +103,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test81.mjs`. Run 27 to 81 before publishing, and go by the exit code: a
+   `test82.mjs`. Run 27 to 82 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -112,7 +112,7 @@ as:
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
    everything if you ask, and icons that have gone missing (how to use it is
-   at the top of the file), and `run.sh 27 81` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen. It loads `tests/classic.mjs` first,
+   at the top of the file), and `run.sh 27 82` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
    `safari.py` brings a PDF into ThumbThumb in Safari's engine, since she works on an iPad and Chrome opens big

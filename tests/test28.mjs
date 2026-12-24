@@ -56,7 +56,7 @@ const closeSet = async page => { const b = page.locator('#set [data-a="set-close
   const S = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__cbp.state)));
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 900);
   let st = await S();
-  ok('the tracker moves up to version 22', st.v === 22, st.v);
+  ok('the tracker moves up to version 23', st.v === 23, st.v);
   ok('pages saved before ids get ones made from the issue and their place', JSON.stringify(st.projects[0].issues[0].pg.map(p => p.id)) === JSON.stringify(['giss1-1', 'giss1-2', 'giss1-3', 'giss1-4', 'giss1-5', 'giss1-6']) && JSON.stringify(st.projects[0].issues[1].pg.map(p => p.id)) === '["giss2-1","giss2-2"]', st.projects[0].issues[0].pg.map(p => p.id));
   ok('an issue with pages has a ThumbThumb button on the top bar', (await page.locator('#hdr .hnav a.appbtn').getAttribute('href')) === '../thumbthumb/#/p/crucibleborn/i/1');
   ok("it carries ThumbThumb's icon, and the Pages tab has no big blue card", await page.locator('#hdr a.appbtn .appic svg').count() === 1 && await page.locator('#main a.ttlink').count() === 0);

@@ -279,7 +279,7 @@ const setSlider = (page, sel, v) => page.locator(sel).evaluate((el, v) => { el.v
   const eop = '#ed .edright .edopts input[data-f="ed-eop"]';
   ok("the eraser's choices have an Opacity slider, at 100% to start", await page.locator(eop).count() === 1 && await page.locator(eop).inputValue() === '100');
   const tip = await page.locator('#ed .edright .edopts label.slide:has(input[data-f="ed-eop"])').getAttribute('title');
-  ok('the slider explains that it fades things and what still comes off whole', /How much the eraser takes off\. 100% rubs it out all the way, and lower fades it, a little more with each stroke\. Balloons and text boxes still come off whole\./.test(tip), tip);
+  ok('the slider explains that it fades things', /How much the eraser takes off\. 100% rubs it out all the way, and lower fades it, a little more with each stroke\.$/.test(tip), tip);
   ok("the eraser's hint mentions fading", /or fades it when Opacity is under 100%/.test(await page.locator('#ed .edright .edopts .edhint').textContent()));
   const order = await page.locator('#ed .edright .edopts input[type="range"]').evaluateAll(els => els.map(e => e.dataset.f));
   ok('Opacity comes before Size, the way the pen has them', JSON.stringify(order) === '["ed-eop","ed-px"]', order);

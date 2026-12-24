@@ -43,8 +43,8 @@ What both apps can wear, picked in Settings under Look and icons. Nothing here m
    to `SETS` in `list.mjs`. A new drawing for every set: add its name to `NAMES` there, draw it in `make()` in
    `pets.py`, `party.py` and `bots.py`, pack, and name the app's own icon in `SKIN.names`.
 2. A new look: copy the closest one, change its colors, add a line to `LOOKS` in `list.mjs`, and give it two more color
-   ways in `ways.mjs`. If a picture has to stay put while the page scrolls, make it a fixed `body::before` the way `g3.mjs`
-   does, because iPads ignore `background-attachment: fixed`.
+   ways in `ways.mjs`. If a picture has to stay put while the page scrolls, make it a fixed `body::before` the way `g3.mjs`,
+   `g4.mjs` and `i.mjs` do, because iPads ignore `background-attachment: fixed`.
 3. The small pictures in Settings come from `draw/picks.mjs`. Every page in them has to stay blank, since this repo is
    public.
 4. The pop star in BOI POP is `draw/popstar.py`, run from `draw/`. It draws with `draw/doll.py`, a small doll maker that

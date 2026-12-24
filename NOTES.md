@@ -998,6 +998,47 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 17, the tracker's bigger changes (rows 136, 161 and 165 of the plan
+  doc), plus her two answers about the looks and the eraser. `test82.mjs`
+  covers all of it.
+  - Rows 136 and 161, touch-ups on the Checklist tab (`fxCard`). Each one is a
+    line: `.fxname`, its page numbers in `.fxpages`, and `.fxleft`. Tapping the
+    line (`fx-fold`) opens its buttons, one line at a time, kept in
+    `ui.fxOpen` until the tracker closes, and the page scrolls by however much
+    the line moved, so it stays under her finger. She picked one under the
+    other over two columns. On a phone, a touch-up on three pages or more puts
+    its numbers under its name (`fxlong`). The open one's class is `fxshow`,
+    because every look clears the box off anything with the class `open`.
+  - The two orders are in `fxOrder`, and the pick stays on the device in
+    `crucibleborn-progress-v1-fxsort`. She wanted By page first. Version 23
+    (`SCHEMA`) gives a new touch-up a `t`, the time it was added. Older ones
+    have none, so Newest sorts those by where they sit, last page first. That
+    matches the order they were made in, going by the saves on `tracker-data`.
+  - The search (`findHits`) looks through touch-ups too. The same words on a few
+    panels of one page come up once, and tapping one opens its first panel
+    with the words marked. A done one says so.
+  - Row 165: `bookRow` is a button that opens the card, and nothing unfolds in
+    the list, so `bk-toggle`, `bk-item` and `bk-status` are gone. `cardHalf`
+    draws the left half of a cover, insert or extras card on a wide screen:
+    ThumbThumb's picture of it, the page art added in the tracker, or a blank
+    sheet in its paper color (`.noart`, which keeps that color in every look).
+    A story page with no picture still opens the small card.
+  - ThumbThumb puts up pictures of those pages too now (`pagesWant`), named by
+    their own ids, like `fc.<what's on it>.<when>.jpg`, on their paper color.
+  - Kinds of cover are `COVERS` in `shared/both.js`: Wraparound, Variant and
+    Sketch, each with its own steps. Edit page offers them on the front and back
+    covers (`kindsFor`). The inside covers and the insert keep the extras
+    kinds, which was her pick. A cover that's already a Map keeps that button.
+  - The eraser carves balloons and text boxes. They're a kind of their own to it
+    (`words` in `eraseKind`), and only the top one gets rubbed. `er` stays on
+    the mark when its words change. A copy of ThumbThumb from before this drops
+    `er` from words when it loads a board.
+  - BOI POP and MULTI-PASS have their picture on a fixed `body::before`, like
+    YOUTOPIA, since iPads ignore `background-attachment: fixed`. Sketch & Edit
+    and Flip through don't scroll, so theirs stayed the way they were.
+  - Two old bugs turned up in the look check: a found word had no highlight in
+    B&W and couldn't be read in RPG, and (usual) on Edit page was faint in RPG
+    and Negative.
 - Her December 23 list, YOUTOPIA, the eraser and the page tiles (no row
   numbers, it came with the prompt for phase 17):
   - YOUTOPIA's boxes are #fcacee, which she picked over #f2bcf5. It's too pale

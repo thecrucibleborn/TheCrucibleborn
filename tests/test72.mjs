@@ -122,7 +122,8 @@ const iss = (page, n) => page.evaluate(n => JSON.parse(JSON.stringify(window.__c
   await page.keyboard.press('Escape'); await W(page, 300);
   // Checklist tab: Mark done for a touch-up on one page
   await page.locator('.tabbtn[data-t="list"]').click(); await W(page, 400);
-  const groups = await page.locator('.fxgroup').evaluateAll(gs => gs.map(g => [g.querySelector('.fxtop b').textContent, g.querySelector('[data-a="fx-group-done"]').textContent]));
+  const groups = [];
+  for (const t of await page.locator('.fxname').allTextContents()) { await page.locator('.fxname', { hasText: t }).first().click(); await W(page, 120); groups.push([t, await page.locator('.fxgroup [data-a="fx-group-done"]').textContent()]); }
   ok('a touch-up on one page says Mark done, on several pages Done on all these pages', groups.some(([t, b]) => t === 'Fix hands' && b === 'Mark done') && groups.some(([t, b]) => t === 'Add sigils' && b === 'Done on all these pages'), groups);
   // Clear this issue starts with nothing picked
   await page.locator('.tabbtn[data-t="pages"]').click(); await W(page, 400);

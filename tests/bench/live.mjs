@@ -16,6 +16,7 @@ const tap = async (p, s, w = 450) => { await p.locator(s).first().click({ timeou
 const pick = async (p, k = 9) => tap(p, `#board .tile.story[data-k="${k}"]`);
 // Brings in a PDF of hers, for the screens that need one: PDF=/a/file/outside/this/repo.pdf. It stops on step 1, or goes on to the crop.
 const bring = async (p, on) => { await p.setInputFiles('#picfile', process.env.PDF); await p.waitForFunction(() => document.querySelectorAll('#imp .ipg img').length > 7 && [...document.querySelectorAll('#imp .lookopts i')].every(i => i.style.backgroundImage), null, { timeout: 60000 }); if (on) { await p.click('#imp [data-a="imp-go"]'); await p.waitForSelector('#crop .cropstage', { timeout: 60000 }); } await p.waitForTimeout(400); };
+const fixups = async dev => { const p = await openTracker(dev, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn[data-t="list"]', 500); await tap(p, '.fxgroup:nth-child(3) .fxname', 200).catch(() => {}); await p.evaluate(() => { document.querySelector('[data-sec="i-fx"]').scrollIntoView(); scrollBy(0, -170); }); return p; };
 const S = {
   plain: async () => openTT(IPAD),
   marks: async () => { const p = await openTT(IPAD); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
@@ -89,6 +90,17 @@ const S = {
   sent: async () => { const p = await openTT(IPAD); await tap(p, '[data-a="send-open"]', 900); await tap(p, '#send [data-a="send-go"]', 9000); return p; },
   psent: async () => { const p = await openTT(PHONE); await tap(p, '[data-a="send-open"]', 900); await tap(p, '#send [data-a="send-go"]', 9000); return p; },
   ccard: async () => openTracker(COMP, '#/p/crucibleborn/i/1/pg/2'),
+  // The Checklist tab with one of its touch-ups open, the search, and the cards of a cover, an insert page and Edit page on a cover.
+  check: async () => fixups(IPAD),
+  pcheck: async () => fixups(PHONE),
+  ccheck: async () => fixups(COMP),
+  find: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '[data-a="find-sheet"]'); await p.locator('#sheet [data-f="sfind"]').fill('add'); await p.waitForTimeout(300); return p; },
+  cover: async () => openTracker(IPAD, '#/p/crucibleborn/i/1/ex/fc'),
+  pcover: async () => openTracker(PHONE, '#/p/crucibleborn/i/1/ex/fc'),
+  ccover: async () => openTracker(COMP, '#/p/crucibleborn/i/1/ex/fc'),
+  insert: async () => openTracker(IPAD, '#/p/crucibleborn/i/1/ex/letter'),
+  cedit: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1/ex/fc'); await p.evaluate(() => { document.querySelector('#sheet [data-a="pe-open"]').click(); }); await p.waitForTimeout(300); return p; },
+  book: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await p.evaluate(() => { document.querySelector('[data-sec="i-book"]').scrollIntoView(); scrollBy(0, -170); }); return p; },
 };
 const names = Object.keys(S).filter(n => !only.length || only.includes(n)); let next = 0;
 const still = p => p.evaluate(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'; document.head.append(s); });

@@ -10,8 +10,10 @@ const btn = `background:${W}!important;border:1px solid ${T}!important;box-shado
 export default {
   bar: Q, icons: 'tutu', pal: ['pal_star', 'pal_street'],
   css: [400, 500, 600, 700].map(w => font('Ari', 'arimo', w)).join('') + font('Mic', 'michroma') + kit(t) + `
-body,.edstage{background-repeat:no-repeat,repeat,repeat,repeat,repeat,repeat!important;background-attachment:fixed,scroll,scroll,scroll,scroll,scroll!important}
-body,.edstage{${bg(264, 216, 30)}}body:has(#nav){background-size:330px 270px,100px 100px,100px 100px,20px 20px,20px 20px,400px 400px!important;background-position:-22px calc(100% - 56px),0 0,0 0,0 0,0 0,0 0!important}
+.edstage{background-repeat:no-repeat,repeat,repeat,repeat,repeat,repeat!important;background-attachment:fixed,scroll,scroll,scroll,scroll,scroll!important;${bg(264, 216, 30)}}
+/* the stars in the corner stay put while the page scrolls. iPads ignore background-attachment: fixed, so on the page they're a layer of their own, the way g3.mjs does its meadow */
+body{background-image:${lines},${png('y2ktile')}!important;background-size:100px 100px,100px 100px,20px 20px,20px 20px,400px 400px!important}
+body::before{content:"";position:fixed;z-index:-1;left:-22px;bottom:-30px;width:264px;height:216px;pointer-events:none;background:${png('y2kcorner')} 0 0/100% 100% no-repeat}body:has(#nav)::before{bottom:56px;width:330px;height:270px}
 #hdr,#ed .edtop{background:${png('y2khead')} 100% 0/600px 120px!important;border:0!important;border-bottom:2px solid ${W}!important;box-shadow:0 4px 0 ${T},0 5px 0 ${W}!important}
 #hdr .htitle b,#hdr .htitle{font-size:18px!important;line-height:1.15;color:${K}!important;text-shadow:1.5px 1.5px 0 ${W}!important}#hdr .htitle small{font-family:"Ari"!important;font-weight:600;font-size:12px;letter-spacing:.02em;color:${K}!important;text-shadow:none}#hdr .htitle b{letter-spacing:-.06em}#ed .edtitle{font-size:16px;color:${K}!important;text-shadow:1.5px 1.5px 0 ${W}!important}#ed .edname{color:${K}!important;font-weight:600}.csep{color:${W}}
 ${TOP}{${btn}font-weight:600!important;font-size:13.6px!important}

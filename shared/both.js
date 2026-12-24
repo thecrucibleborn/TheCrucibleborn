@@ -12,12 +12,17 @@ const BOTH = (() => {
      so no two pages of an issue are ever called the same thing. */
   const FRONT = ['fc', 'ifc', 'title', 'blank'], BACK = ['letter', 'ins4', 'ibc', 'bc'], INSERTS = ['title', 'blank', 'letter', 'ins4'];
   const USUAL = { fc: 'Front cover', ifc: 'Inside front cover', title: 'Title page', blank: 'Pattern', letter: 'Letter from the artist', ins4: 'Pattern', ibc: 'Inside back cover', bc: 'Back cover' };
+  // What a front or back cover can be on Edit page, besides the usual one, each with its own steps.
+  const INDD = 'Formatted for InDesign', COVERS = [
+    { id: 'wraparound', name: 'Wraparound cover', short: 'Wrap', items: ['Series logo', 'Issue number', 'Art across the back and front', 'Your name', 'Price', INDD] },
+    { id: 'variant', name: 'Variant cover', short: 'Variant', items: ['Series logo', 'Issue number', 'Variant art', "Cover artist's name", 'Price', INDD] },
+    { id: 'sketchcover', name: 'Sketch cover', short: 'Sketch', items: ['Series logo', 'Issue number', 'Blank space to draw in', 'Price', INDD] }];
   // The short form, for a tile too small for the whole name: Inside front, Title, Letter, Comp 1. A page still called
   // what its type is called uses the type's own short name. Any other name keeps its first two words, up to a small
   // word like of or from, without cover or page at the end. A long word gets cut.
   const SMALL = /^(a|an|the|of|from|to|and|&|for|with|in|on|by|or|at)$/i;
   function shortOf(P, name, type) {
-    const t = type && (P.ptypes || []).find(x => x && x.id === type);
+    const t = type && COVERS.concat(P.ptypes || []).find(x => x && x.id === type);
     if (t && t.short && low(t.name) === low(name)) return cap(String(t.short));
     let w = String(name).trim().split(/\s+/);
     while (w.length > 1 && SMALL.test(w[0])) w.shift();
@@ -43,7 +48,7 @@ const BOTH = (() => {
     return out;
   }
   // A page's name in the middle of a sentence: the front cover, but Pattern 1 and Aereth Abilities stay as they are.
-  const said = name => (name !== 'Pattern' && (name === 'Opening page' || Object.values(USUAL).includes(name)) ? 'the ' + name.toLowerCase() : name);
+  const said = name => (name !== 'Pattern' && (name === 'Opening page' || Object.values(USUAL).concat(COVERS.map(c => c.name)).includes(name)) ? 'the ' + name.toLowerCase() : name);
 
   /* ---- page sizes ----
      The size of a finished page after trimming lives in the tracker's data as two strings of inches, trimW and trimH,
@@ -124,5 +129,5 @@ const BOTH = (() => {
       }
     } finally { looking = false; window.removeEventListener('pointerdown', touch, true); window.removeEventListener('keydown', touch, true); }
   }
-  return { FRONT, BACK, INSERTS, names, said, SIZES, inches, inchSay, sizeSay, sizeOf, sizeAt, isHomeApp, deviceKind, key, leave, arrive };
+  return { FRONT, BACK, INSERTS, COVERS, names, said, SIZES, inches, inchSay, sizeSay, sizeOf, sizeAt, isHomeApp, deviceKind, key, leave, arrive };
 })();
