@@ -1023,6 +1023,11 @@ Don't read this top to bottom: search it for the name, key or field you need
     ThumbThumb's picture of it, the page art added in the tracker, or a blank
     sheet in its paper color (`.noart`, which keeps that color in every look).
     A story page with no picture still opens the small card.
+  - The arrows and swiping go through every card in the book map's order
+    (`bookSeq`): the front cover, the pages around the story, the story, and out
+    to the back cover. The covers and the story had arrows of their own at first,
+    and she wanted them to carry on. `cardHead` draws the top row of all three
+    kinds of card, and the hover words name the page an arrow goes to.
   - ThumbThumb puts up pictures of those pages too now (`pagesWant`), named by
     their own ids, like `fc.<what's on it>.<when>.jpg`, on their paper color.
   - Kinds of cover are `COVERS` in `shared/both.js`: Wraparound, Variant and

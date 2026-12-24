@@ -142,8 +142,25 @@ const names = page => page.locator('.fxname').allTextContents(), chips = (page, 
   ok('an extras page opens the same kind of card, on story paper', await page.locator('#sheet .noart').textContent() === 'Monster list' && await page.locator('#sheet .pgside details.psec').first().getAttribute('data-pkey') === 'list'); await shut();
   await page.goto(SITE + '#/p/crucibleborn/i/2'); await W(page, 500); await page.locator('.xrow[data-x="bc"]').click(); await W(page, 250); await page.locator('#sheet [data-a="pe-open"]').click(); await W(page, 200);
   ok("a back cover that was already a Map still shows it's one", (await kinds()).join('|') === 'Back cover (usual)|Wraparound cover|Variant cover|Sketch cover|Map' && await page.locator('#sheet .typechips .on').textContent() === 'Map', await kinds());
+
+  // The arrows make one walk through the book, the way the book map shows it.
+  const BOOK = ['Front cover', 'Inside front cover', 'Title page', 'Pattern 1', ...[1, 2, 3, 4, 5, 6].map(n => 'Page ' + n), 'Monster list', 'Letter from the artist', 'Pattern 2', 'Inside back cover', 'Back cover'];
+  const title = p => p.locator('#sheet h3').evaluate(e => e.childNodes[0].textContent), arrow = d => page.locator(`#sheet [data-a="sheet-${d}"]`), says = d => arrow(d).getAttribute('title');
+  const walk = async d => { const seen = [await title(page)]; while (seen.length < 30 && await arrow(d).isEnabled()) { await arrow(d).click(); await W(page, 80); seen.push(await title(page)); } return seen; };
+  await shut(); await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 500); await page.locator('.xrow[data-x="fc"]').click(); await W(page, 250);
+  const there = await walk('next'); ok('the arrows go from the front cover through the story to the back cover', there.join('|') === BOOK.join('|'), there);
+  ok('and stop there, and say so', /^There is no page after this one/.test(await says('next')), await says('next'));
+  const back = await walk('prev'); ok('and all the way back again', back.join('|') === BOOK.slice().reverse().join('|'), back);
+  for (let i = 0; i < 3; i++) await arrow('next').click(); await W(page, 150);
+  ok('the last page before the story says page 1 comes next', (await says('next')) === "Go to page 1's card. Swiping left does the same.", await says('next'));
+  await page.locator('#sheet .pgside').evaluate(e => { e.scrollTop = 400; }); await arrow('next').click(); await W(page, 150);
+  ok('page 1 says what comes before it, and opens at its top', (await says('prev')) === 'Go to the Pattern 1 card. Swiping right does the same.' && await page.evaluate(() => { const s = document.querySelector('#sheet .pgside'); return (s ? s.scrollTop : 0) + document.querySelector('#sheet .panel').scrollTop; }) === 0, await says('prev'));
   await ctx.close();
   const phone = await device(devices['iPhone 13'], '#/p/crucibleborn/i/1/ex/fc');
+  const swipe = dx => phone.page.evaluate(dx => { const el = document.querySelector('#sheet .panel h3'), r = el.getBoundingClientRect(), at = x => new Touch({ identifier: 1, target: el, clientX: x, clientY: r.top + 5 }), x = innerWidth / 2 - dx / 2; el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [at(x)] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [at(x + dx)] })); }, dx).then(() => W(phone.page, 150));
+  for (let i = 0; i < 4; i++) await swipe(-160); const at = await title(phone.page); await swipe(160);
+  ok('swiping on a phone goes the same way, from the cover into page 1 and back out', at === 'Page 1' && await title(phone.page) === 'Pattern 1', [at, await title(phone.page)]);
+  for (let i = 0; i < 3; i++) await swipe(160);
   ok('on a phone the card has no blank sheet to scroll past', !(await phone.page.locator('#sheet .pgpic').isVisible()) && await phone.page.locator('#sheet .items .check').first().isVisible());
   await phone.ctx.close();
 }
