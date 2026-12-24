@@ -170,7 +170,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   await dragU(page, [[130, 1130], [370, 1130]]);
   ok('starting on the white box carves the white box', (await kinds()) === 'line,m0,m1,m2*,m3,m4*,m5,pen,pen', await kinds());
   await dragU(page, [[700, 1200], [720, 1210]]);
-  ok('and starting on a balloon takes the balloon', (await kinds()) === 'line,m0,m1,m2*,m4*,m5,pen,pen', await kinds());
+  ok('and starting on a balloon carves the balloon', (await kinds()) === 'line,m0,m1,m2*,m3*,m4*,m5,pen,pen', await kinds());
   for (let i = 0; i < 6; i++) { await page.keyboard.press('Control+z'); await W(page, 80); }
   ok('Undo brings each of them back', (await kinds()) === 'm0,m1,m2,m3,m4,m5', await kinds());
   await page.locator('#ed .edlaylist [data-a="ed-lay-lock"][data-v="panel"]').click(); await W(page, 120);
