@@ -4929,11 +4929,7 @@ function cropDraw() {
 }
 function sheetPage(iss, i) {
   const p = iss.pg[i], st = enabled(), nx = nextStep(p, st), nsk = st.filter(s => skipped(p, s)).length;
-  return `<div class="sh-head">${ttAppBtn(ttPageHref({ pid: P.id, n: iss.n, kind: 'page', id: i }), `Open page ${i + 1} in ThumbThumb`)}
-      <button class="round white" data-a="sheet-prev" ${i === 0 ? 'disabled' : ''} aria-label="Previous page">${ICON.back}</button>
-      <h3>Page ${i + 1}<small>of ${iss.pages} in Issue ${iss.n}</small></h3>
-      <button class="round white" data-a="sheet-next" ${i >= iss.pages - 1 ? 'disabled' : ''} aria-label="Next page">${ICON.chevR}</button>
-      ${closeBtn}</div>
+  return `${cardHead(iss, 'page', i, `Page ${i + 1}`, `of ${iss.pages} in Issue ${iss.n}`)}
     ${pgHas(P.id, iss.n, p.id) ? `<div class="pgpic"><span data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}" data-big="1"></span></div><div class="pgside">` : ''}${ttBox(iss, 'page', p.id, p, i)}
     ${pageBar(st.length ? pageProgress(p, st) / st.length : 0, hexOf(colorsOf(iss).cover), cardTabs(picDesc(), p, true))}
     ${psec('stages', 'Stages', `${nx ? `<button class="btn big" data-a="stage-next"><span class="bic">${ICON[nx.s.icon]}</span><span>Check off ${nx.k >= 0 ? `Panel ${nx.k + 1}: ` : ''}${esc(nx.s.name)}</span></button>`
@@ -4994,20 +4990,32 @@ function checkItems(p, action, removable) {
 function statusSeg(p, action) {
   return `<div class="seg">${['To do', 'Working on it', 'Done'].map((l, k) => `<button class="segb s${k}${p.s === k ? ' on' : ''}" data-a="${action}" data-v="${k}" aria-pressed="${p.s === k}">${l}</button>`).join('')}</div>`;
 }
-// Cover, insert and extras pages in the order they sit in the book (story pages have their own arrows).
+// Every page with a card, in the order the book map shows them, from the front cover to the back. The arrows go through them all.
 function bookSeq(iss) {
-  const seq = FRONT.filter(id => slotOn(iss, id)).map(x => ({ type: 'extra', x }));
-  iss.xp.filter(x => x.place === 'before').forEach(x => seq.push({ type: 'xpage', x: x.id }));
-  iss.xp.filter(x => x.place === 'after').forEach(x => seq.push({ type: 'xpage', x: x.id }));
-  BACK.filter(id => slotOn(iss, id)).forEach(x => seq.push({ type: 'extra', x }));
-  return seq;
+  const slots = ids => ids.filter(id => slotOn(iss, id)).map(x => ({ type: 'extra', x })), xs = at => iss.xp.filter(x => x.place === at).map(x => ({ type: 'xpage', x: x.id }));
+  return [...slots(FRONT), ...xs('before'), ...iss.pg.slice(0, iss.pages).map((_, p) => ({ type: 'page', p })), ...xs('after'), ...slots(BACK)];
 }
-function bookHead(iss, title, sub) {
-  const seq = bookSeq(iss), k = seq.findIndex(e => e.type === ui.sheet.type && e.x === ui.sheet.x);
-  return `<div class="sh-head">${ttAppBtn(ttPageHref({ pid: P.id, n: iss.n, kind: ui.sheet.type === 'xpage' ? 'xp' : 'tpl', id: ui.sheet.x }), 'Open this page in ThumbThumb')}
-      <button class="round white" data-a="bk-step" data-d="-1" ${k > 0 ? '' : 'disabled'} aria-label="Previous page">${ICON.back}</button>
+// The page before the open one (-1) or after it (1), if there is one.
+function bookNear(iss, d) {
+  const s = ui.sheet, seq = iss && s ? bookSeq(iss) : [], k = seq.findIndex(e => e.type === s.type && (s.type === 'page' ? e.p === s.p : e.x === s.x));
+  return k < 0 ? null : seq[k + d] || null;
+}
+function bookStep(d) {
+  const iss = curIss(), to = bookNear(iss, d);
+  if (!to) return;
+  ui.noteEdit = null;
+  ui.sheet = { i: iss.n, ...to };
+  renderSheet(false);
+  sheetScroll().scrollTop = 0;
+  slideIn(d);
+}
+// The top row of a page's card: its ThumbThumb button, the arrows, what it is and Close.
+function cardHead(iss, kind, id, title, sub) {
+  const arrow = (d, a, label, icon) => `<button class="round white" data-a="${a}" ${bookNear(iss, d) ? '' : 'disabled'} aria-label="${label}">${icon}</button>`;
+  return `<div class="sh-head">${ttAppBtn(ttPageHref({ pid: P.id, n: iss.n, kind, id }), `Open ${kind === 'page' ? `page ${id + 1}` : 'this page'} in ThumbThumb`)}
+      ${arrow(-1, 'sheet-prev', 'Previous page', ICON.back)}
       <h3>${title}<small>${sub}</small></h3>
-      <button class="round white" data-a="bk-step" data-d="1" ${k >= 0 && k < seq.length - 1 ? '' : 'disabled'} aria-label="Next page">${ICON.chevR}</button>
+      ${arrow(1, 'sheet-next', 'Next page', ICON.chevR)}
       ${closeBtn}</div>`;
 }
 function pageBar(frac, color, extra) {
@@ -5047,7 +5055,7 @@ function sheetExtra(iss, xid) {
   const c = colorsOf(iss), pp = paper(t.part === 'cover' ? c.cover : c.insert);
   const about = p.ov ? `<p class="fine">This page was changed for Issue ${iss.n}. Edit page can change it back.</p>` : `<p class="fine">This list is the same for every issue. Change it in Settings, under Cover and insert pages.</p>`;
   const [half, end] = cardHalf(iss, p, pp && pp.hex, p.name);
-  return `${bookHead(iss, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
+  return `${cardHead(iss, 'tpl', t.id, esc(p.name), `Issue ${iss.n}, ${SLOT[t.id].toLowerCase()}${pp ? ', ' + esc(pp.name) : ''}`)}
     ${half}${ttBox(iss, 'ex', t.id, iss.ex[t.id])}
     ${pageBar(spFrac(p), hexOf(c.cover), cardTabs(picDesc(), p, false))}
     ${psec('list', 'Checklist', p.items.length ? checkItems(p, 'tp-item', false) + about : statusSeg(p, 'extra-status'), listCnt(p))}
@@ -5057,7 +5065,7 @@ function sheetExtra(iss, xid) {
 }
 function sheetXPage(iss, id) {
   const x = xpOf(iss, id), [half, end] = cardHalf(iss, x, hexOf(colorsOf(iss).story), xpName(iss, x));
-  return `${bookHead(iss, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
+  return `${cardHead(iss, 'xp', x.id, esc(xpName(iss, x)), `Issue ${iss.n}, extras page on the story paper`)}
     ${half}${ttBox(iss, 'xp', x.id, x)}
     ${pageBar(spFrac(x), hexOf(colorsOf(iss).cover), cardTabs(picDesc(), x, false))}
     ${psec('list', 'Checklist', `${x.items.length ? checkItems(x, 'xp-item', true) : statusSeg(x, 'xp-status')}
@@ -5376,7 +5384,7 @@ function render() {
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything. They can pick a look,
 // since that stays on their own device.
-const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'fx-sort', 'bk-step', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'fx-sort', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #main select, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
@@ -5593,8 +5601,8 @@ async function backupSave() {
 const A = {
   'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
-  'sheet-prev': () => { ui.noteEdit = null; ui.sheet.p = Math.max(0, ui.sheet.p - 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); sheetScroll().scrollTop = 0; slideIn(-1); },
-  'sheet-next': () => { ui.noteEdit = null; ui.sheet.p = Math.min(curIss().pages - 1, ui.sheet.p + 1); ui.sheet.open = null; ui.sheet.fxEdit = null; renderSheet(false); sheetScroll().scrollTop = 0; slideIn(1); },
+  'sheet-prev': () => bookStep(-1),
+  'sheet-next': () => bookStep(1),
   // On a page with panels, the big button checks off the next panel instead of every panel at once.
   'stage-next': () => {
     const iss = curIss(), i = ui.sheet.p, nx = nextStep(iss.pg[i], enabled());
@@ -5903,15 +5911,6 @@ const A = {
   },
   'set-cur': el => { useProject(el.dataset.p); render(); },
   'hero-view': el => { heroView = el.dataset.v === 'map' ? 'map' : 'bar'; lsSet(KEY + '-hero', heroView); render(); },
-  'bk-step': el => {
-    const iss = curIss(), seq = bookSeq(iss), k = seq.findIndex(e => e.type === ui.sheet.type && e.x === ui.sheet.x), nx = seq[k + (+el.dataset.d)];
-    if (!nx) return;
-    ui.noteEdit = null;
-    ui.sheet = { type: nx.type, i: iss.n, x: nx.x };
-    renderSheet(false);
-    $('#sheet .panel').scrollTop = 0;
-    slideIn(+el.dataset.d);
-  },
   'setgrp-fold': el => {
     const g = el.dataset.g, box = el.closest('.setgrp');
     if (!box || !SETGRP[g]) return;
@@ -6577,7 +6576,7 @@ function slideIn(d) {
 function pageSwipe(d) {
   const head = $('#sheet .panel .sh-head');
   if (!head) return false;
-  const b = head.querySelector(d > 0 ? '[data-a="sheet-next"], [data-a="bk-step"][data-d="1"]' : '[data-a="sheet-prev"], [data-a="bk-step"][data-d="-1"]');
+  const b = head.querySelector(`[data-a="sheet-${d > 0 ? 'next' : 'prev'}"]`);
   if (!b) return false;
   if (b.disabled) {
     // First or last page: a little nudge says there's nowhere to go.
@@ -6596,7 +6595,7 @@ document.addEventListener('touchstart', e => {
   swipe = null;
   if (e.touches.length !== 1) return;
   const t = e.touches[0], el = e.target, panel = el && el.closest && el.closest('#sheet .panel');
-  if (!panel || !panel.querySelector('.sh-head [data-a="sheet-next"], .sh-head [data-a="bk-step"]')) return;
+  if (!panel || !panel.querySelector('.sh-head [data-a="sheet-next"]')) return;
   if (el.closest('input, textarea, select, [contenteditable="true"], .cropwrap, .noswipe')) return;
   if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
   for (let n = el; n && n !== panel; n = n.parentElement) {
@@ -6689,6 +6688,7 @@ const tipIss = el => (el && el.dataset && el.dataset.i && P ? P.issues[+el.datas
 const tipStage = el => { const s = el && el.dataset && el.dataset.s ? stageById(el.dataset.s) : null; return s ? s.name : 'this stage'; };
 const tipOn = el => el.classList.contains('on') || ['aria-pressed', 'aria-checked', 'aria-selected'].some(a => el.getAttribute(a) === 'true');
 const tipPage = el => (el && el.dataset && el.dataset.p != null && el.dataset.p !== '' ? +el.dataset.p + 1 : ui.sheet && ui.sheet.p != null ? ui.sheet.p + 1 : 0);
+const tipNear = d => { const iss = curIss(), e = bookNear(iss, d); return !e ? 'its' : e.type === 'page' ? `page ${e.p + 1}'s` : `the ${pageName(iss, e.x).name}`; };
 const tipName = el => { const n = el && el.querySelector && el.querySelector('.xname'); return n ? (n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild.textContent : tipText(n)).trim() : tipText(el); };
 const tipQ = t => `"${String(t || '').replace(/^\s*(Remove|Delete)\s+/, '').trim()}"`;
 const tipFirst = el => { if (!el) return ''; const t = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); return (t ? t.textContent : el.textContent || '').replace(/\s+/g, ' ').trim(); };
@@ -6871,9 +6871,8 @@ const TIPS = {
   'stage-toggle': el => (el.getAttribute('aria-disabled') === 'true' ? `${tipStage(el)} isn't needed on this page. Change that under Not needed on this page.` : `${tipStage(el)}: ${el.classList.contains('on') ? 'done on this page. Tap to uncheck it.' : el.classList.contains('part') ? 'done on some panels. Tap to check it off on the whole page.' : 'tap to check it off on this page.'}`),
   'skip-toggle': el => (tipOn(el) ? `${tipStage(el)} is marked not needed on this page. Tap to bring it back.` : `Mark ${tipStage(el)} as not needed on this page. It stops counting toward the page's progress.`),
   'sheet-close': () => 'Close this and go back.',
-  'sheet-prev': el => (el.disabled ? 'This is the first page, so there is no page before it.' : `Go to page ${tipPage() - 1}'s card. Swiping right does the same.`),
-  'sheet-next': el => (el.disabled ? 'This is the last page, so there is no page after it.' : `Go to page ${tipPage() + 1}'s card. Swiping left does the same.`),
-  'bk-step': el => (el.disabled ? `There is no page ${+el.dataset.d < 0 ? 'before' : 'after'} this one in the book.` : +el.dataset.d < 0 ? 'Go to the page before this one in the book. Swiping right does the same.' : 'Go to the page after this one in the book. Swiping left does the same.'),
+  'sheet-prev': el => (el.disabled ? 'There is no page before this one in the book.' : `Go to ${tipNear(-1)} card. Swiping right does the same.`),
+  'sheet-next': el => (el.disabled ? 'There is no page after this one in the book.' : `Go to ${tipNear(1)} card. Swiping left does the same.`),
   'xp-type': el => `Make this a ${tipText(el)} page. Its steps come from that page type.`,
   'xp-place': el => (el.dataset.v === 'before' ? 'Put this extras page before the story.' : 'Put this extras page after the story.'),
   'xp-move': el => (+el.dataset.d < 0 ? 'Move this extras page one spot earlier.' : 'Move this extras page one spot later.'),
