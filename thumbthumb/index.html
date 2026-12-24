@@ -1214,7 +1214,7 @@ span.linkchain{cursor:default}
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=872ca7f0",0,[["Black ink","a.js?v=872ca7f0"],["Negative","a-2.js?v=93e4cce9"],["Pink paper","a-3.js?v=176a1706"]]],["b","RISA","","b.js?v=d84e32df",1,[["Mint and burgundy","b.js?v=d84e32df"],["Lemon and violet","b-2.js?v=99ff87ac"],["Bubblegum and pine","b-3.js?v=0f7cceee"]]],["c","ADULT WOMAN","","c.js?v=e9329c50",0,[["Yellow highlighter","c.js?v=e9329c50"],["Pink highlighter","c-2.js?v=b7b57403"],["Green highlighter","c-3.js?v=8159c266"]]],["g","GIRLY GIRL","g","g.js?v=a0250b86",0,[["Strawberry","g.js?v=a0250b86"],["Grape","g-2.js?v=4f94613d"],["Lemonade","g-3.js?v=d06411e7"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=358ba5ce",0,[["Midnight","g2.js?v=358ba5ce"],["Deep sea","g2-2.js?v=82f0f756"],["Baby blue","g2-3.js?v=07b9f0ab"]]],["g3","YOUTOPIA","tutu","g3.js?v=a3ca0d44",0,[["Noon","g3.js?v=a3ca0d44"],["Sunset","g3-2.js?v=0d5d57b2"],["Night","g3-3.js?v=8c613770"],["Cotton Candy","g3-4.js?v=602aa522"]]],["g4","BOI POP","tutu","g4.js?v=ef037315",0,[["Aqua","g4.js?v=ef037315"],["Strawberry","g4-2.js?v=e7fa0a56"],["Lime","g4-3.js?v=b0444a04"]]],["h","RPG","party","h.js?v=78b01b78",0,[["Spring","h.js?v=78b01b78"],["Fall","h-2.js?v=ae98af1a"],["Winter","h-3.js?v=bf4214d7"]]],["i","MULTI-PASS","bots","i.js?v=604d5880",0,[["Night","i.js?v=604d5880"],["Sunrise","i-2.js?v=df9100b8"],["Day","i-3.js?v=37a15ce9"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=7fb019bf",0,[["Black ink","a.js?v=7fb019bf"],["Negative","a-2.js?v=788a7aa5"],["Pink paper","a-3.js?v=182aebcf"]]],["b","RISA","","b.js?v=f9bcb16f",1,[["Mint and burgundy","b.js?v=f9bcb16f"],["Lemon and violet","b-2.js?v=bfb685a4"],["Bubblegum and pine","b-3.js?v=ba39ef39"]]],["c","ADULT WOMAN","","c.js?v=3549886a",0,[["Yellow highlighter","c.js?v=3549886a"],["Pink highlighter","c-2.js?v=f274f5f9"],["Green highlighter","c-3.js?v=d9d58259"]]],["g","GIRLY GIRL","g","g.js?v=e0443c9f",0,[["Strawberry","g.js?v=e0443c9f"],["Grape","g-2.js?v=6ee4d99f"],["Lemonade","g-3.js?v=8be0e00b"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=c2fc324a",0,[["Midnight","g2.js?v=c2fc324a"],["Deep sea","g2-2.js?v=def4fa98"],["Baby blue","g2-3.js?v=ad475659"]]],["g3","YOUTOPIA","tutu","g3.js?v=4713e429",0,[["Noon","g3.js?v=4713e429"],["Sunset","g3-2.js?v=156d8665"],["Night","g3-3.js?v=60dd2ef7"],["Cotton Candy","g3-4.js?v=ced2fc8e"]]],["g4","BOI POP","tutu","g4.js?v=01a5d285",0,[["Aqua","g4.js?v=01a5d285"],["Strawberry","g4-2.js?v=27a6b053"],["Lime","g4-3.js?v=314dea6d"]]],["h","RPG","party","h.js?v=346e215d",0,[["Spring","h.js?v=346e215d"],["Fall","h-2.js?v=54b8dff9"],["Winter","h-3.js?v=3537258f"]]],["i","MULTI-PASS","bots","i.js?v=d72deb0f",0,[["Night","i.js?v=d72deb0f"],["Sunrise","i-2.js?v=d8196a7d"],["Day","i-3.js?v=3529369f"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
   const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=492489fe",["icons-tutu-2.js?v=adf98133","icons-tutu-22.js?v=535043f9","icons-tutu-23.js?v=2509c620"]],["g3b","Tutu","Tutu","icons-g3b.js?v=2b181448",["icons-g3b-2.js?v=2ca37870","icons-g3b-22.js?v=29ad1ddd","icons-g3b-23.js?v=cacdc391"]],["tab","Mary","Mary","icons-tab.js?v=8d14eb19",["icons-tab-2.js?v=ddb918f1","icons-tab-22.js?v=8eca4a44","icons-tab-23.js?v=2efa5b26"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=805c2a94",["icons-duo-2.js?v=bd45ad68","icons-duo-22.js?v=5e652dc1","icons-duo-23.js?v=4ca27c35"]],["g","Calico kitten","a calico kitten","icons-g.js?v=4f0534d3",["icons-g-2.js?v=7b891785","icons-g-22.js?v=3f75b883","icons-g-23.js?v=e8a79c84"]],["g3","Puppy","a puppy","icons-g3.js?v=92a9b3c9",["icons-g3-2.js?v=c57432f4","icons-g3-22.js?v=4b0f464b","icons-g3-23.js?v=14fe11ed"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=38aa0013",["icons-g2-2.js?v=83d3159f","icons-g2-22.js?v=d7bd53f1","icons-g2-23.js?v=286192ce"]],["ham","Hamster","a hamster","icons-ham.js?v=3d8b2a1a",["icons-ham-2.js?v=1903e45a","icons-ham-22.js?v=d7a163d0","icons-ham-23.js?v=ced64f54"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=8868fa8a",["icons-bear-2.js?v=f6b76e11","icons-bear-22.js?v=26eba2e9","icons-bear-23.js?v=2273c7eb"]],["peng","Penguin","a penguin","icons-peng.js?v=f4db4041",["icons-peng-2.js?v=d4a8eaf9","icons-peng-22.js?v=711d2dee","icons-peng-23.js?v=db95063b"]],["frog","Frog","a frog","icons-frog.js?v=a3ea1bc7",["icons-frog-2.js?v=4e3581fa","icons-frog-22.js?v=8c75d313","icons-frog-23.js?v=2b1d5c96"]],["pop","Pop star","the pop star","icons-pop.js?v=898c36af",["icons-pop-2.js?v=08401270","icons-pop-22.js?v=64132257","icons-pop-23.js?v=7178a091"]],["party","Adventuring party","an adventuring party","icons-party.js?v=59dee799",["icons-party-2.js?v=8dbd687e","icons-party-22.js?v=3707df1b","icons-party-23.js?v=d34f183e"]],["bots","Little robots","little robots","icons-bots.js?v=25167846",["icons-bots-2.js?v=24ea848e","icons-bots-22.js?v=2d3d6ed3","icons-bots-23.js?v=b4470304"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = ["pick-looks.jpg?v=db2460c0","pick-icons.png?v=472753e7","pick-ways.jpg?v=b174e694"];   // the small pictures in Settings
   const MOST = Math.max(...LOOKS.map(l => l[5].length));   // the most color ways a look has, which is how many the picture of them has in a row
@@ -1482,12 +1482,17 @@ const BOTH = (() => {
      so no two pages of an issue are ever called the same thing. */
   const FRONT = ['fc', 'ifc', 'title', 'blank'], BACK = ['letter', 'ins4', 'ibc', 'bc'], INSERTS = ['title', 'blank', 'letter', 'ins4'];
   const USUAL = { fc: 'Front cover', ifc: 'Inside front cover', title: 'Title page', blank: 'Pattern', letter: 'Letter from the artist', ins4: 'Pattern', ibc: 'Inside back cover', bc: 'Back cover' };
+  // What a front or back cover can be on Edit page, besides the usual one, each with its own steps.
+  const INDD = 'Formatted for InDesign', COVERS = [
+    { id: 'wraparound', name: 'Wraparound cover', short: 'Wrap', items: ['Series logo', 'Issue number', 'Art across the back and front', 'Your name', 'Price', INDD] },
+    { id: 'variant', name: 'Variant cover', short: 'Variant', items: ['Series logo', 'Issue number', 'Variant art', "Cover artist's name", 'Price', INDD] },
+    { id: 'sketchcover', name: 'Sketch cover', short: 'Sketch', items: ['Series logo', 'Issue number', 'Blank space to draw in', 'Price', INDD] }];
   // The short form, for a tile too small for the whole name: Inside front, Title, Letter, Comp 1. A page still called
   // what its type is called uses the type's own short name. Any other name keeps its first two words, up to a small
   // word like of or from, without cover or page at the end. A long word gets cut.
   const SMALL = /^(a|an|the|of|from|to|and|&|for|with|in|on|by|or|at)$/i;
   function shortOf(P, name, type) {
-    const t = type && (P.ptypes || []).find(x => x && x.id === type);
+    const t = type && COVERS.concat(P.ptypes || []).find(x => x && x.id === type);
     if (t && t.short && low(t.name) === low(name)) return cap(String(t.short));
     let w = String(name).trim().split(/\s+/);
     while (w.length > 1 && SMALL.test(w[0])) w.shift();
@@ -1513,7 +1518,7 @@ const BOTH = (() => {
     return out;
   }
   // A page's name in the middle of a sentence: the front cover, but Pattern 1 and Aereth Abilities stay as they are.
-  const said = name => (name !== 'Pattern' && (name === 'Opening page' || Object.values(USUAL).includes(name)) ? 'the ' + name.toLowerCase() : name);
+  const said = name => (name !== 'Pattern' && (name === 'Opening page' || Object.values(USUAL).concat(COVERS.map(c => c.name)).includes(name)) ? 'the ' + name.toLowerCase() : name);
 
   /* ---- page sizes ----
      The size of a finished page after trimming lives in the tracker's data as two strings of inches, trimW and trimH,
@@ -1594,7 +1599,7 @@ const BOTH = (() => {
       }
     } finally { looking = false; window.removeEventListener('pointerdown', touch, true); window.removeEventListener('keydown', touch, true); }
   }
-  return { FRONT, BACK, INSERTS, names, said, SIZES, inches, inchSay, sizeSay, sizeOf, sizeAt, isHomeApp, deviceKind, key, leave, arrive };
+  return { FRONT, BACK, INSERTS, COVERS, names, said, SIZES, inches, inchSay, sizeSay, sizeOf, sizeAt, isHomeApp, deviceKind, key, leave, arrive };
 })();
 </script>
 </head>
@@ -2413,7 +2418,7 @@ function normEdits(list) {
       out.push(o);
     }
     const m = out[out.length - 1];
-    if (e.er && m && m.id === id && m.t !== 'text') { const er = normRubs(e.er, m.t === 'img'); if (er.length) m.er = er; }
+    if (e.er && m && m.id === id) { const er = normRubs(e.er, m.t === 'img'); if (er.length) m.er = er; }
   }
   return out;
 }
@@ -2646,7 +2651,7 @@ function wordsPlaced(e) {
 const rubsSVG = (er, at, k) => er.map(q => { let d = 'M' + at(q.p[0], q.p[1]); if (q.p.length === 2) d += 'l0.1 0'; for (let i = 2; i < q.p.length; i += 2) d += 'L' + at(q.p[i], q.p[i + 1]); return `<path d="${d}" fill="none" stroke="#000"${q.o ? ` stroke-opacity="${q.o}"` : ''} stroke-width="${Math.round(q.w * k * 10) / 10}" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
 const maskSVG = (id, b, rubs) => { const at = `x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"`; return `<mask id="${id}" maskUnits="userSpaceOnUse" color-interpolation="sRGB" ${at}><rect ${at} fill="#fff"/>${rubs}</mask>`; };
 // A mark's box with its line's own thickness in it.
-function markBox(e) { const b = edBounds(e), h = e.t === 'box' || e.t === 'line' ? e.s / 2 + 1 : 1; return { x: b.x - h, y: b.y - h, w: b.w + h * 2, h: b.h + h * 2 }; }
+function markBox(e) { const b = edBounds(e), h = e.t === 'box' || e.t === 'line' ? e.s / 2 + 1 : e.t === 'text' ? 4 : 1; return { x: b.x - h, y: b.y - h, w: b.w + h * 2, h: b.h + h * 2 }; }
 function edSVG(e, big) {
   if (e.er && e.t !== 'img') {
     const mid = 'er' + (edSVG.n = (edSVG.n || 0) + 1);
@@ -3902,12 +3907,12 @@ async function ghPicPut(path, b64, message) {
 const trackerPicUrl = path => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${PIC_BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`;
 // A page's art for the tracker: the trimmed page with its drawing, 1,400 px tall, as a JPEG of a few hundred KB. A
 // spread gives one for each of its pages.
-async function pageShots(a, drw) {
+async function pageShots(a, drw, paper) {
   const W = a.span === 2 ? PAGE_W * 2 : PAGE_W, k = 1400 / PAGE_H;
   const c = document.createElement('canvas');
   c.width = Math.round(W * k); c.height = 1400;
   const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = paper || '#fff'; g.fillRect(0, 0, c.width, c.height);
   g.scale(k, k);
   await drawPageInto(g, a, drw ? 'all' : true);
   const half = x0 => { const h = document.createElement('canvas'); h.width = Math.round(PAGE_W * k); h.height = 1400; h.getContext('2d').drawImage(c, Math.round(x0 * k), 0, h.width, 1400, 0, 0, h.width, 1400); return h; };
@@ -4498,9 +4503,11 @@ async function syncNow() {
 const PAGES_ST = 'thumbthumb-pages';
 let pagesBusy = false;
 const pageFp = (it, half) => fp(JSON.stringify([it.pic || '', it.pic2 || '', it.crop || 0, it.crop2 || 0, B.crops || 0, it.span === 2 ? half + 1 : 0, it.ed || [], ...sizeTag()]));
-// Which page each picture is for: its id in the tracker, its item here, which half of a spread, and its fingerprint.
+// Which page each picture is for: its id in the tracker, its item here, which half of a spread, and its fingerprint. A cover,
+// insert or extras page goes by its own id, like fc for the front cover, and shows its paper color around her art (row 165).
 function pagesWant() {
-  const out = [];
+  const out = [], col = paperOf(I), around = BOTH.FRONT.concat(BOTH.BACK).map(id => ['w:' + id, BOTH.INSERTS.includes(id) ? col.insert : col.cover]).concat((I.xp || []).filter(x => x && x.id).map(x => ['x:' + x.id, col.story]));
+  around.forEach(([k, paper]) => { const it = fixedArt(k), ref = k.slice(2); if (/^[\w-]+$/.test(ref)) out.push({ ref, it, h: 0, paper, fp: it && (it.pic || (it.ed && it.ed.length)) ? fp(pageFp(it, 0) + paper) : '' }); });
   B.items.forEach(it => [it.ref, it.span === 2 ? it.ref2 : null].forEach((ref, h) => { if (ref && /^[\w-]+$/.test(ref)) out.push({ ref, it, h, fp: it.pic || it.pic2 || (it.ed && it.ed.length) ? pageFp(it, h) : '' }); }));
   return out;
 }
@@ -4525,7 +4532,7 @@ async function pagesUp() {
         const need = new Set(); itemPics({ pic: w.it.pic, pic2: w.it.pic2, ed: w.it.ed }, need);
         if (!(await Promise.all([...need].map(id => picHas(id).catch(() => false)))).every(Boolean)) continue;
         if (made++ >= 4) { more = true; break; }
-        const shot = (await pageShots(w.it, true))[w.h], name = `${w.ref}.${w.fp}.${Date.now().toString(36)}`;
+        const shot = (await pageShots(w.it, true, w.paper))[w.h], name = `${w.ref}.${w.fp}.${Date.now().toString(36)}`;
         for (const [end, data] of [['-s', await smallShot(shot.data)], ['', shot.data]]) { const u = await put(`${name}${end}.jpg`, data); if (!u.ok) throw ghFail(u.status); }
       }
       for (const f of mine) if (f.fp !== w.fp) await syncFetch(`${dir}/${f.name}`, { method: 'DELETE', body: JSON.stringify({ message: `An older page for the tracker, Issue ${I.n}`, sha: f.sha }) });
@@ -6481,7 +6488,7 @@ const TOOL_GROUPS = [
 ];
 const TOOL_TIPS = {
   pen: 'Draw with the color, opacity and size you pick.',
-  eraser: 'Rubs out just the part you go over, never the page art. What you start on decides what it takes until you lift: the drawing and its panel lines, the whiteout, or a pasted piece. Balloons and text boxes come off whole. It skips locked layers.',
+  eraser: 'Rubs out just the part you go over, never the page art. What you start on decides what it takes until you lift: the drawing and its panel lines, the whiteout, a pasted piece, or a balloon or text box. It skips locked layers.',
   wb: "Cover parts of the page art or drawing with white, like correction fluid. Pick Brush to paint it or Box to drag out a white box. The page art underneath doesn't change.",
   wr: 'Drag out a white box to cover part of the page art.',
   box: 'Drag out a panel border.',
@@ -6836,7 +6843,7 @@ function edTools() {
   let html = '';
   const HINTS = {
     pen: 'Draws in the color and size you pick.',
-    eraser: 'Rubs out just the part you go over, or fades it when Opacity is under 100%. Start on the drawing, the whiteout or a pasted piece, and it takes only that. It never touches the page art.',
+    eraser: 'Rubs out just the part you go over, or fades it when Opacity is under 100%. Start on the drawing, the whiteout, a pasted piece or some words, and it takes only that. It never touches the page art.',
     wb: 'Paints white over the page art and the drawing.',
     wr: 'Drag a box to cover a spot with white.',
     box: 'Drag to draw a panel border.',
@@ -6859,7 +6866,7 @@ function edTools() {
   if (ed.tool === 'wb' || ed.tool === 'wr') html += edSlideHTML('wop', 'Opacity', Math.round(ed.wop * 100), 10, 100, 5, '%', 'How solid the whiteout is. 100% covers completely, and lower lets what is under it show through, like a thin coat.');
   if (ed.tool === 'box' || ed.tool === 'line') html += `<div class="swatches" role="group" aria-label="Panel color">${PENS.map((c, i) => `<button class="swatch${ed.pc === c ? ' on' : ''}" style="--sc:${c}" data-a="ed-pcolor" data-v="${c}" aria-label="${COLOR_NAMES[i]} panels" aria-pressed="${ed.pc === c}" title="${esc(`Draw panel borders and lines in ${COLOR_NAMES[i].toLowerCase()}`)}"></button>`).join('')}</div>`;
   if (ed.tool === 'box' || ed.tool === 'line') html += edSlideHTML('pop', 'Opacity', Math.round(ed.pop * 100), 10, 100, 5, '%', 'How solid the panel borders you draw are. 100% is solid, and lower lets the page show through.');
-  if (ed.tool === 'eraser') html += edSlideHTML('eop', 'Opacity', Math.round(ed.eop * 100), 10, 100, 5, '%', 'How much the eraser takes off. 100% rubs it out all the way, and lower fades it, a little more with each stroke. Balloons and text boxes still come off whole.');
+  if (ed.tool === 'eraser') html += edSlideHTML('eop', 'Opacity', Math.round(ed.eop * 100), 10, 100, 5, '%', 'How much the eraser takes off. 100% rubs it out all the way, and lower fades it, a little more with each stroke.');
   if (SIZES[ed.tool]) html += edSlideHTML('px', 'Size', edSize(ed.tool), SIZE_RANGE[ed.tool][0], SIZE_RANGE[ed.tool][1], 1, '', `How big the ${SIZE_WHAT[ed.tool]} is. Slide to change it, and a small window shows the size as you go. [ and ] step through three sizes.`);
   const areaIn = ed.area && ed.area.closed;
   const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
@@ -7409,8 +7416,8 @@ function edStartAct(e, tool) {
 }
 // The eraser carves: only the part it goes over comes off. What it starts on decides what it takes until it lifts, so
 // rubbing out a sketch never takes the whiteout or the pasted piece under it: the drawing (ink), the whiteout, or a pasted
-// piece. A balloon or a text box comes off whole, since its words can still be typed over.
-const eraseKind = e => (e.t === 'pen' || e.t === 'line' || e.t === 'box' ? 'ink' : e.t === 'img' ? 'piece' : e.t === 'text' ? 'whole' : 'white');
+// piece, or the words in a balloon or a text box. Those can still be typed over, and what got rubbed off stays off.
+const eraseKind = e => (e.t === 'pen' || e.t === 'line' || e.t === 'box' ? 'ink' : e.t === 'img' ? 'piece' : e.t === 'text' ? 'words' : 'white');
 // Strokes, lines and panel borders go by their lines. Everything else goes by its shape.
 function edEraseHit(e, x, y, r) {
   if (!markFree(e)) return false;
@@ -7421,7 +7428,7 @@ function edEraseHit(e, x, y, r) {
     const d = inside ? Math.min(x - e.x, x1 - x, y - e.y, y1 - y) : Math.hypot(Math.max(e.x - x, 0, x - x1), Math.max(e.y - y, 0, y - y1));
     return d <= r + e.s / 2 && edLeft(e, x, y, r);
   }
-  if (e.t === 'text' && e.b) { const rx = e.w / 2 + r, ry = e.h / 2 + r, dx = x - e.x - e.w / 2, dy = y - e.y - e.h / 2; return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1; }
+  if (e.t === 'text' && e.b) { const rx = e.w / 2 + r, ry = e.h / 2 + r, dx = x - e.x - e.w / 2, dy = y - e.y - e.h / 2; return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1 && edLeft(e, x, y, r); }
   if (e.t === 'wr' || e.t === 'text') return x >= e.x - r && x <= e.x + e.w + r && y >= e.y - r && y <= e.y + e.h + r && edLeft(e, x, y, r);
   if (e.t === 'wpoly') {
     let hit = pointInPoly(x, y, e.p);
@@ -7447,14 +7454,15 @@ function rubAt(e, x, y) {
 }
 // The straight stretches a line mark is made of.
 const markLines = e => { if (e.t !== 'box') return e.p.length === 2 ? [e.p.concat(e.p)] : Array.from({ length: e.p.length / 2 - 1 }, (_, i) => e.p.slice(i * 2, i * 2 + 4)); const x1 = e.x + e.w, y1 = e.y + e.h; return [[e.x, e.y, x1, e.y], [x1, e.y, x1, y1], [x1, y1, e.x, y1], [e.x, y1, e.x, e.y]]; };
+const inOval = (e, x, y) => { const dx = (x - e.x) / e.w - 0.5, dy = (y - e.y) / e.h - 0.5; return dx * dx + dy * dy <= 0.25; };
 // Whether any of a mark is still there under the eraser. A line is checked along its middle and near both its edges, and a
 // white shape at spots all across the eraser.
 function edLeft(e, x, y, r) {
   if (!e.er || !e.er.some(q => !q.o)) return true;
-  if (e.t === 'wr' || e.t === 'wpoly') {
+  if (e.t === 'wr' || e.t === 'wpoly' || e.t === 'text') {
     for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
       const a = x + i * r / 4, b = y + j * r / 4;
-      if (i * i + j * j <= 16 && (e.t === 'wpoly' ? pointInPoly(a, b, e.p) : a >= e.x && a <= e.x + e.w && b >= e.y && b <= e.y + e.h) && !rubAt(e, a, b)) return true;
+      if (i * i + j * j <= 16 && (e.t === 'wpoly' ? pointInPoly(a, b, e.p) : e.b ? inOval(e, a, b) : a >= e.x && a <= e.x + e.w && b >= e.y && b <= e.y + e.h) && !rubAt(e, a, b)) return true;
     }
     return false;
   }
@@ -7470,8 +7478,7 @@ function edLeft(e, x, y, r) {
 function edCovers(e, x, y) {
   if (e.o || eraseKind(e) === 'ink' || (e.t === 'text' && e.nw)) return false;
   if (e.t === 'img') { const l = imgLocal(e, x, y); return Math.abs(l.x) <= e.w / 2 && Math.abs(l.y) <= e.h / 2; }
-  if (e.b) { const dx = (x - e.x) / e.w - 0.5, dy = (y - e.y) / e.h - 0.5; return dx * dx + dy * dy <= 0.25; }
-  const on = e.t === 'wb' ? strokeDist(e, x, y) <= e.s / 2 : e.t === 'wpoly' ? pointInPoly(x, y, e.p) : x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h;
+  const on = e.t === 'wb' ? strokeDist(e, x, y) <= e.s / 2 : e.t === 'wpoly' ? pointInPoly(x, y, e.p) : e.b ? inOval(e, x, y) : x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h;
   return on && !rubAt(e, x, y);
 }
 // The mark on top under the eraser. A locked mark keeps whatever it hides safe. solid looks past the lines, for rubbing out a
@@ -7535,16 +7542,18 @@ function edRub(it, x, y, r) {
     const top = edTopAt(it.ed || [], x, y, r), kind = top ? eraseKind(top) : '';
     // Starting beside a line, on the whiteout it's drawn on, still means the line. The whiteout gets back what came off it.
     if (kind === 'ink' && a.mode === 'white') { it.ed = a.orig.slice(); a.hit = 0; a.rubs.clear(); a.mode = 'ink'; }
-    else if (!a.mode && (kind === 'ink' || kind === 'white')) a.mode = kind;
+    else if (!a.mode && (kind === 'ink' || kind === 'white' || kind === 'words')) a.mode = kind;
     if (a.mode === 'white') a.near -= Math.hypot(x - x0, y - y0);
   }
   if (!a.mode) return false;
-  const list = it.ed || [], live = new Set();
+  // A balloon over another one keeps the one under it safe, so only the top one as the page was gets rubbed.
+  const list = it.ed || [], live = new Set(), only = a.mode === 'words' ? edTopAt(a.orig, x, y, r, true) : null;
   let did = false;
   for (let i = list.length - 1; i >= 0; i--) {
     const m = list[i];
     if (markHidden(m)) continue;
     if (eraseKind(m) !== a.mode) { if (edCovers(m, x, y)) break; continue; }
+    if (a.mode === 'words' && (!only || only.id !== m.id)) continue;
     let b = a.boxes.get(m); if (!b) a.boxes.set(m, b = markBox(m));
     if (x < b.x - r || y < b.y - r || x > b.x + b.w + r || y > b.y + b.h + r || !edEraseHit(m, x, y, r)) continue;
     live.add(m.id);
@@ -7571,7 +7580,7 @@ function edRub(it, x, y, r) {
 }
 function edErase(it, x, y, sx, sy) {
   const a = ed.act, r = edSize('eraser') / 2;
-  if (a.mode !== 'piece' && a.mode !== 'whole') {
+  if (a.mode !== 'piece') {
     // A quick swipe gets checked every half eraser along the way, so it doesn't skip over a line.
     const x0 = a.x, y0 = a.y, n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / Math.max(1, r / 2)));
     let did = false;
@@ -7582,9 +7591,8 @@ function edErase(it, x, y, sx, sy) {
     // what's underneath.
     const list = it.ed || [], top = edTopAt(a.orig, x, y, r, true), k = top && eraseKind(top) === a.mode ? list.findIndex(m => m.id === top.id) : -1;
     // Leaving a piece ends its stroke, so coming back in doesn't rub a line across the part in between.
-    if (a.mode === 'piece') for (const id of [...a.rubs.keys()]) if (k < 0 || id !== top.id) a.rubs.delete(id);
-    if (k >= 0 && a.mode === 'whole') { list.splice(k, 1); a.hit++; if (!list.length) delete it.ed; edInk(); }
-    else if (k >= 0) {
+    for (const id of [...a.rubs.keys()]) if (k < 0 || id !== top.id) a.rubs.delete(id);
+    if (k >= 0) {
       // A pasted piece rubs out where the eraser goes, as strokes across the piece that move and size with it.
       const pc = list[k], l = imgLocal(pc, x, y), u = Math.round((l.x / pc.w + 0.5) * 1e4) / 1e4, v = Math.round((l.y / pc.h + 0.5) * 1e4) / 1e4;
       let q = a.rubs.get(pc.id);
@@ -7870,6 +7878,18 @@ function drawRubs(g, er, kx, ky) {
     g.stroke();
   }
 }
+// A text box or a balloon: its shape, unless the words sit right on the page, and its words. The fonts have to be in already.
+function drawWords(g, e) {
+  g.fillStyle = '#fff'; g.strokeStyle = INKC;
+  if (e.nw) { /* the words sit right on the page */ }
+  else if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
+  const P = wordsPlaced(e), c = e.c || INKC;
+  g.save(); g.fillStyle = c; g.strokeStyle = c; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineCap = 'round';
+  P.pieces.forEach(p => { g.font = wordFont(p.f, P.fs, P.F); if (p.f & 1) { g.lineWidth = P.fs * BOLD_W; g.strokeText(p.t, p.x, p.y); } g.fillText(p.t, p.x, p.y); });
+  P.bars.forEach(b => { g.lineWidth = b.sw; g.beginPath(); g.moveTo(b.mid - b.half + b.s1, b.y1); g.lineTo(b.mid + b.half + b.s1, b.y1); g.moveTo(b.mid - b.half + b.s2, b.y2); g.lineTo(b.mid + b.half + b.s2, b.y2); g.stroke(); });
+  g.restore();
+}
 // A mark the eraser carved gets drawn and cut on a canvas of its own, as big as the mark, so nothing under it gets cut too.
 function drawCarved(g, e) {
   const t = g.getTransform(), b = markBox(e), xs = [], ys = [];
@@ -7880,12 +7900,13 @@ function drawCarved(g, e) {
   c.width = w; c.height = h;
   const o = c.getContext('2d');
   o.setTransform(t.a, t.b, t.c, t.d, t.e - x0, t.f - y0); o.lineCap = 'round'; o.lineJoin = 'round';
-  drawShape(o, e); drawRubs(o, e.er || [], 1, 1);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(c, x0, y0); g.restore();
+  if (e.t === 'text') drawWords(o, e); else drawShape(o, e);
+  drawRubs(o, e.er || [], 1, 1);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = (e.t === 'text' && e.o) || 1; g.drawImage(c, x0, y0); g.restore();
   c.width = c.height = 0;
 }
 async function drawMark(g, e) {
-  if (e.er && e.t !== 'img') { drawCarved(g, e); return; }
+  if (e.er && e.t !== 'img') { if (e.t === 'text') await lettersReady; drawCarved(g, e); return; }
   g.save();
   g.lineCap = 'round'; g.lineJoin = 'round';
   if (e.t !== 'text' && e.t !== 'img') drawShape(g, e);
@@ -7899,15 +7920,7 @@ async function drawMark(g, e) {
     lay.width = lay.height = 0;
   } else if (e.t === 'text') {
     await lettersReady;
-    g.fillStyle = '#fff'; g.strokeStyle = INKC;
-    if (e.nw) { /* the words sit right on the page */ }
-    else if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
-    else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
-    const P = wordsPlaced(e), c = e.c || INKC;
-    g.save(); g.fillStyle = c; g.strokeStyle = c; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineCap = 'round';
-    P.pieces.forEach(p => { g.font = wordFont(p.f, P.fs, P.F); if (p.f & 1) { g.lineWidth = P.fs * BOLD_W; g.strokeText(p.t, p.x, p.y); } g.fillText(p.t, p.x, p.y); });
-    P.bars.forEach(b => { g.lineWidth = b.sw; g.beginPath(); g.moveTo(b.mid - b.half + b.s1, b.y1); g.lineTo(b.mid + b.half + b.s1, b.y1); g.moveTo(b.mid - b.half + b.s2, b.y2); g.lineTo(b.mid + b.half + b.s2, b.y2); g.stroke(); });
-    g.restore();
+    drawWords(g, e);
   } else if (e.t === 'img') {
     const p = await picNow(e.pic);
     if (picReady(p)) {
