@@ -28,6 +28,10 @@ const red = a => `rgba(214,48,49,${a})`, rule = (d, a, w) => `linear-gradient(${
 const GRAPH = `background-image:${[rule('', .4, 1.5), rule('90deg,', .4, 1.5), rule('', .16, 1), rule('90deg,', .16, 1)].join(',')}!important;background-size:100px 100px,100px 100px,20px 20px,20px 20px!important;background-position:0 0!important`;
 // Colors that say something, kept in every look: what's picked, what's shut, a warning, and how saving is going.
 const hexes = v => String(v).match(/#[0-9a-f]{6}/gi) || [v];
+// A sign on a colored box keeps its color if that shows at least this much (1 is not at all, 21 is black on white), and
+// otherwise takes the one that shows most out of white, the look's ink and near black.
+const six = h => (h.length === 4 ? '#' + [...h.slice(1)].map(x => x + x).join('') : h), lum = h => [1, 3, 5].map(i => parseInt(six(h).slice(i, i + 2), 16) / 255).map(v => (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+const shows = (sign, box, least, ink) => { const b = lum(hexes(box)[0]), c = h => (Math.max(lum(h), b) + .05) / (Math.min(lum(h), b) + .05); return six(c(sign) >= least ? sign : ['#ffffff', ink, '#1a1a2e'].sort((x, y) => c(y) - c(x))[0]); };
 function states(t) {
   const on = t.onCss || `background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important;`, [wb, wi, wl] = t.warn || ['#ffd7d7', t.ink, '#c22a30'], [ok, busy, bad, idle] = t.sync || ['#57c785', '#ffd42e', '#ff5a5a', '#cfd3dc'], h = 'html[data-skin] ';
   // #top is nobody: it only makes these count for more than the bars' own rules.
@@ -39,6 +43,7 @@ ${h}:is(#top,.statbtn,.tbtn${t.warnAll ? ',.btn,.act' : ''}).warn{border:2px sol
 ${h}:is(#top,.syncdot){background:${ok}!important}${h}:is(#top,.syncdot):is(.busy,.saving,.waiting){background:${busy}!important}${h}:is(#top,.syncdot):is(.need,.error,.conflict){background:${bad}!important}${h}:is(#top,.syncdot).off{background:${idle}!important}
 ${h}.sbadge{background:${(t.badge || ['#d9304f'])[0]}!important;color:#fff!important}${h}.sbadge.ok{background:${ok}!important;color:${t.badge ? t.ink : '#10241a'}!important}
 ${h}.tile.fixed.opening{border-style:dashed!important}
+.pnchev{color:${shows(t.ink, t.pick, 3.3, t.ink)}!important}.pnl.open .pnchev{color:${shows(t.ink, t.hot, 3.3, t.ink)}!important}.pst .ok{color:${shows('#ffffff', t.hot, 2, t.ink)}!important}
 `;
 }
 // A stage that's partway done: its box is half full, in the color a done one has.

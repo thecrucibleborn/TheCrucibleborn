@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. Any
   script in the same format works in their place. `test27.mjs` to
-  `test83.mjs` make up their own data, so they run without them.
+  `test84.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -103,7 +103,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test83.mjs`. Run 27 to 83 before publishing, and go by the exit code: a
+   `test84.mjs`. Run 27 to 84 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -112,14 +112,14 @@ as:
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
    everything if you ask, and icons that have gone missing (how to use it is
-   at the top of the file), and `run.sh 27 83` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen,
+   at the top of the file), and `run.sh 27 84` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen,
    and `FRESH(IPAD)` and `OFF(IPAD)` on a device that never opened it before, with internet and without. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.
    `safari.py` brings a PDF into ThumbThumb in Safari's engine, since she works on an iPad and Chrome opens big
    pictures in a way Safari can't. `both.py` runs a Send, the way to the tracker and back, and the Home Screen
    switch in that engine too.
-5. GitHub runs 27 and up by itself on every push here (`.github/workflows/tests.yml`), in about 7 minutes. Push,
+5. GitHub runs 27 and up by itself on every push here (`.github/workflows/tests.yml`), in about 9 minutes. Push,
    check the run passed, then publish. It uses made-up data and can't see her pages, so the bench still matters.
    Tests can't write to a folder that only exists in one workspace. Use `/tmp`.
 6. After publishing, open the live site and use the new thing there once.

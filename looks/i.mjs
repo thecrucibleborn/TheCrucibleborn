@@ -27,7 +27,7 @@ ${TOP}{${key}color:${K}!important;font-weight:700!important;font-size:13.5px!imp
 #hdr .tbtn:disabled{${off}opacity:.6}#hdr .hrow{gap:7px}#hdr .tools{gap:3px}#hdr .tbtn,#hdr .hlink{white-space:nowrap}#hdr .tools .tbtn:not(.icon){padding-left:7px;padding-right:7px}#hdr .laypick{min-width:max-content}
 .statbtn,.status>span{${key}color:${K}!important;font-weight:700}
 #hdr .sendbtn{${hot}color:${K}!important;margin:0 3px}
-#hdr .sdot{${lcd}color:${LI}!important;top:-9px;border-width:2px!important}
+#hdr .sdot{${lcd}color:${LI}!important;top:-11px;border-width:2px!important}
 ${ON}{background:${LI}!important;color:${K}!important}
 .seg,.heroseg{background:${D}!important;border:2px solid ${K}!important;gap:0!important;padding:0!important}.seg button,.heroseg button{background:${two('#ffffff', '#e8ecfb')}!important;color:${K}!important}.seg button.on,.heroseg button.on{background:${two('#e4ff94', LI)}!important}
 .bartabs,.tabs{background:none!important;border:0!important;gap:4px!important;padding:0!important}.bartab,.tabbtn{${key}color:${K}!important;font-weight:700!important}.bartab.on,.tabbtn.on{${on}color:${K}!important}

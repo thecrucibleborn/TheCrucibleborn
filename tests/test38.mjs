@@ -245,7 +245,7 @@ async function setUp(page) {
   const { ctx, page, gh } = await context({ ...devices['iPhone 13'], deviceScaleFactor: 2 }, false);
   await setUp(page);
   const btn = page.locator('#hdr [data-a="send-open"]');
-  ok('on a phone the Send button is just its icon', await btn.isVisible() && !(await page.locator('#hdr .sendbtn span').isVisible()));
+  ok('on a phone the Send button has its word beside its icon since phase 19', await btn.isVisible() && await page.locator('#hdr .sendbtn svg').isVisible() && (await page.locator('#hdr .sendbtn span').innerText()) === 'Send');
   const hb = await page.locator('#hdr').boundingBox();
   ok('the header still fits the phone', hb && hb.width <= 391, hb);
   await btn.click(); await W(page, 300);

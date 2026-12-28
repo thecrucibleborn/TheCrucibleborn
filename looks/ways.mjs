@@ -70,7 +70,7 @@ ${boxes()}{background-color:#ffdbe6!important}
     { name: 'Green highlighter', turn: turner([[88, 102, 126, 1.25, 1, -.01], [20, 34, 62, 1.35, 1, .01, (L, C) => L > .75], [118, 130, 352, .9], [60, 75, 97, 1.3]]), keep: ['tape', 'tape2'] }] },
   g: { first: 'Strawberry', more: [
     { name: 'Grape', turn: turner([[262, 286, 235, .8, 1, 0, pale], [333, 8, 300, 1, .5], [286, 330, 178, .9, .4, .01, pale], [98, 112, 350, .8, 1, -.05], [190, 225, 100, 1, .5, .02]]) },
-    { name: 'Lemonade', turn: turner([[333, 8, 93, 1.75, .4, .055], [286, 330, 352, .8, .4, .01, pale], [286, 330, 340, .8, .5, 0, dark], [98, 112, 205, .9, 1, -.05], [190, 225, 140, .9, .5]], { '#ff66aa': '#ffc933', '#e23a8e': '#d9468c', '#cc3399': '#e0559b', '#cc3366': '#d99a1c' }), css: ':is(.srow,.check).on .box{color:var(--ink)!important}' }] },
+    { name: 'Lemonade', turn: turner([[333, 8, 93, 1.75, .4, .055], [286, 330, 352, .8, .4, .01, pale], [286, 330, 340, .8, .5, 0, dark], [98, 112, 205, .9, 1, -.05], [190, 225, 140, .9, .5]], { '#ff66aa': '#ffc933', '#e23a8e': '#d9468c', '#cc3399': '#e0559b', '#cc3366': '#d99a1c' }), css: ':is(.srow,.check).on .box,.pst .ok{color:var(--ink)!important}' }] },
   g2: { first: 'Midnight', more: [
     { name: 'Deep sea', turn: turner([[262, 312, 205, .62, .5], [315, 335, 165, .8, .6, .01]]), keep: ['starlace'] },
     { name: 'Baby blue', turn: turner([[262, 312, 258, 1, .4]], { '#37278a': '#a3d2f7', '#46359f': '#b8defa', '#291c6e': '#24477f', '#5b4f96': '#5f86c4', '#b9aef2': '#ffffff' }), keep: ['starlace'], img: { nightflat: turner([], { '#291c6e': '#5a8edb', '#b9aef2': '#ffffff' }) }, css: '#ed .edname{color:#fff!important}' }] },

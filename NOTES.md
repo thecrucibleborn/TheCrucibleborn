@@ -998,6 +998,41 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 19, the phone (row 158 of the plan doc), and what turned up while
+  looking at every phone screen. `test84.mjs` covers all of it.
+  - A panel's row on a page's card (`panelSection`). A panel has had seven
+    icons since the BG stage, and on a phone they covered its name. At 560px
+    and under, `.pnname` gets a line to itself with `.pnst` under it. She picked
+    that over smaller icons beside a name that wraps. Anywhere wider it's one
+    line, as before. When a long tag makes that line tight, like on an iPad held
+    upright, the icons give up a few points first (`--n` is how many there are,
+    and 30 is as small as they get). Then the tag gets shorter, so the count and
+    the arrow always show.
+  - The top bar. Flip through, Send and Print have their words again on a phone,
+    beside the icons like Add's. Row 158 put them under the icons, and she
+    picked beside once she saw there was room, so the bar is as tall as it was.
+    Flip through says Flip there (`.thru`).
+  - The page bar comes up folded on a phone, held either way (`PHONE`).
+    `barStart` decides that when she picks a page with none picked before. A tab
+    opens it, and it stays open from page to page until she folds or closes it.
+    Anywhere else, `thumbthumb-barfold` still says how she left it.
+  - `fitName` makes a name smaller until all of it shows: the page's name in
+    Sketch & Edit on any device, and ThumbThumb's own name over the board on a
+    phone. On a phone a cover's name fills two lines first (`.edtitle.two`).
+    SWEET BEAUTIFUL ANGEL and RISA used to cut off Page 18, and every look cut
+    off Inside front cover.
+  - Not in the row: Sketch & Edit's tools stop at half the screen on a phone and
+    scroll (`.edmain>.edbar`). With three panels picked in Rearrange, the page
+    had 93 points of a 664 point screen. She said yes to it in the pop-up.
+  - Those tools give 36 points to tap now, which row 168 left for this phase.
+    The gaps around them shrank, so they're no taller than they were.
+  - The look check had never opened a panel. The arrow on an open one was the
+    same color as its box in B&W, Negative and RISA, and so were Negative's
+    check marks. `shows` in `kit.mjs` picks a color that can be read for both.
+    The count on Send covered part of the d in CLASSIC, BOI POP, RPG and
+    MULTI-PASS, so it sits 4 points higher.
+  - The bench has `ppanels`, `pfold`, `psketch` and `pinside` for the phone. It
+    was all checked in WebKitGTK too, in a frame as wide as a phone.
 - Phase 18, ThumbThumb's bigger changes (rows 167, 171 and 175 of the plan
   doc). `test83.mjs` covers all of it.
   - Row 167, the first screen (`firstHTML`). A device with nothing saved says

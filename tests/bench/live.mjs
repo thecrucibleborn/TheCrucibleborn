@@ -69,6 +69,11 @@ const S = {
   sync: async () => { const p = await openTracker(IPAD, ''); await tap(p, '[data-a="sync-info"]', 700); return p; },
   ptt: async () => openTT(PHONE),
   pbar: async () => { const p = await openTT(PHONE); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
+  // The bar as it comes up on a phone, Sketch & Edit there on a page and on a cover, and a page's panels in the tracker.
+  pfold: async () => { const p = await openTT(PHONE); await pick(p); return p; },
+  psketch: async () => onPage(PHONE, 9),
+  pinside: async () => { const p = await openTT(PHONE); await p.evaluate(() => openEditor('f:w:ifc')); await p.waitForTimeout(900); return p; },
+  ppanels: async () => { const p = await openTracker(PHONE, '#/p/crucibleborn/i/1/pg/4'); await p.evaluate(() => { const s = document.querySelector('#sheet .panel'); document.querySelector('#sheet .pnl:nth-child(3) .pnname').click(); s.scrollTop += document.querySelector('#sheet .panels').getBoundingClientRect().top - 260; }); return p; },
   pset: async () => { const p = await openTT(PHONE); await tap(p, '[data-a="set-open"]'); return p; },
   pissue: async () => openTracker(PHONE, '#/p/crucibleborn/i/1'),
   pcard: async () => openTracker(PHONE, '#/p/crucibleborn/i/1/pg/4'),

@@ -456,6 +456,9 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .edpct{min-width:46px;font-size:13.5px;font-weight:650;text-align:center}
 .edmain{position:relative;flex:1;min-height:0;display:flex;flex-direction:column-reverse}
 .edbar{flex:none;padding:8px 10px calc(var(--safe-b) + 8px);background:#fff;border-top:var(--b)}
+/* On a phone the tools stop at half the screen and scroll, so the page always has the other half. Rearrange used to leave
+   it an inch (phase 19). */
+@media (max-width:699px){.edmain>.edbar{max-height:50%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}}
 .tbtn.ghost{background:transparent;box-shadow:none}
 .edink .ants{stroke:var(--ink);stroke-width:2;stroke-dasharray:8 6;animation:ants .7s linear infinite}
 .edink .antsw{stroke:#fff;stroke-width:4.5}
@@ -539,7 +542,6 @@ body.addopen #hdr{z-index:35}
 .pcalc .pcsay{color:var(--ink);font-weight:600}
 .pcalc.top{margin:0 0 12px;padding:10px 12px 8px;border:2px solid var(--ink);border-radius:14px;background:var(--bluepale)}
 .pcalc.top .fine{max-width:none}
-.keybtn.on{background:var(--yellow)}
 .zoomctl{position:fixed;right:8px;top:50%;z-index:25;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;background:rgba(255,255,255,.9);border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink);transform:translateY(-50%);opacity:.32;transition:opacity .2s}
 .zoomctl:hover,.zoomctl:focus-within,.zoomctl.live{opacity:1}
 .zbtn{display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
@@ -648,7 +650,7 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 #bar .barbody .act.draw svg{width:26px;height:26px}
 .sendbtn.waiting{background:var(--bluepale)}
 .sendbtn,.setbtn{position:relative}
-.sdot{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-style:normal;font-weight:750;line-height:16px;text-align:center;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
+.sdot{position:absolute;top:-11px;right:-9px;min-width:20px;height:20px;padding:0 5px;font-size:11.5px;font-style:normal;font-weight:750;line-height:16px;text-align:center;color:var(--ink);background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
 .syncdot{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;background:#8fe3bb}
 .syncdot.busy{background:var(--blue);animation:spin 1.6s linear infinite;border-style:dashed}
 .syncdot.need{background:var(--hot)}
@@ -969,8 +971,8 @@ span.linkchain{cursor:default}
 .fliplink{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 7px;font-size:15px;font-weight:650;background:var(--yellowpale);border:2px solid var(--ink);border-radius:99px}
 .fliplink svg{width:20px;height:20px}
 @media (max-width:560px){
-  .tools .flipbtn span,.tools .keybtn span,.tools .sendbtn span,.tools .printbtn span{display:none}
-  .tools .flipbtn,.tools .keybtn,.tools .sendbtn,.tools .printbtn{padding:7px 9px}
+  /* Flip through says Flip here, so its word fits beside its icon like Send's and Print's (row 158). */
+  .flipbtn .thru{display:none}
   .zoomctl{right:3px;padding:5px 3px}
   .zbtn{width:28px;height:28px}
   .zrange{width:28px;height:100px}
@@ -986,16 +988,19 @@ span.linkchain{cursor:default}
 @media (prefers-reduced-motion:reduce){.edink .ants{animation:none}}
 .verpick .vb{display:none}
 .edtitle .sm{display:none}
-/* A phone's top bar keeps the page's name readable: Done loses its arrow, and a spread shows just its numbers. */
+/* A phone's top bar keeps the page's name readable: Done loses its arrow, a spread shows just its numbers, and a
+   cover's name takes two lines. edNameFit makes a name smaller when that still isn't enough (row 158). */
 @media (max-width:560px){
-  .edtop{gap:5px}
   .edtop [data-a="ed-done"] svg{display:none}
-  .edtop .tbtn[data-a="ed-done"]{padding-left:12px;padding-right:12px}
+  .edtop .tbtn[data-a="ed-done"]{padding-left:9px;padding-right:9px}
+  .edtop .edgap{margin:0 -2px}
+  .edtitle.two{max-height:38px;white-space:normal;line-height:1.1}
   .edtop .tbtn.icon{padding:7px}
   .edtitle{font-size:16px}
   .edtitle .lg{display:none}
   .edtitle .sm{display:inline}
 }
+@media (max-width:380px){.edtop{padding-left:6px;padding-right:6px}.tools{gap:8px 5px}}
 @media (max-width:360px){
   .edtop [data-a="ed-done"] svg{display:block}
   .edtop [data-a="ed-done"] span{display:none}
@@ -1105,7 +1110,7 @@ span.linkchain{cursor:default}
 .tsizes .tslide{flex:1 1 auto;margin:0}
 .edside .edopts .tsizes .tslide{flex:1 1 auto}
 .act.draw{background:var(--yellowpale)}
-@media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edtop{gap:6px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
+@media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edopts{gap:6px 10px;margin-top:5px}.edtop{gap:4px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
 /* On a phone, each row of buttons in the bar scrolls sideways, so the bar covers less of the board. */
 @media (max-width:560px){
   .setbtn span{display:none}
@@ -1143,12 +1148,21 @@ span.linkchain{cursor:default}
   #bar .barbody .act,.act{min-height:38px}
   .barhead .golink{min-height:38px}
   .tbig,.tsbar{min-height:36px}
+  .seg.mini button{position:relative}
+  .seg.mini button::after{content:"";position:absolute;inset:-8px 0}
   .verpick{min-height:38px}
 }
 /* On a phone the size control sits against the edge, so its bigger buttons still clear the pages. */
 @media (pointer:coarse) and (max-width:560px){.zoomctl{right:0;padding:5px 1px}.zbtn{width:36px;height:36px}}
-/* Sketch & Edit's columns on a touch screen wider than a phone. The phone keeps its tight tool strip until its own phase
-   (row 158). The right column grows a little so a layer's name still fits beside three 36 point buttons. */
+/* The same in Sketch & Edit and the Marks tab on a phone, which waited for its own phase. */
+@media (pointer:coarse) and (max-width:699px){
+  .swatch,#ed .swatch{width:36px;height:36px}
+  .edzoom .tbtn{width:36px;height:36px}
+  .edbar .opbtn,.edbar .tg,.tstyle>summary,.fontnow,.rrhead .rrstop,.lchip,.mside .seg button{min-height:36px}
+  #ed .rrlist .tbtn.icon{width:36px;height:36px}
+}
+/* Sketch & Edit's columns on a touch screen wider than a phone. The right column grows a little so a layer's name still
+   fits beside three 36 point buttons. */
 @media (pointer:coarse) and (min-width:700px){
   .edghead{min-height:36px}
   button.edboxhead{min-height:36px}
@@ -3411,7 +3425,7 @@ function header() {
       <button class="tbtn icon" data-a="undo" ${hist.undo.length ? '' : 'disabled'} aria-label="Undo" title="Undo: takes back the last change you made to ${esc(B.ln || 'the board')} (Ctrl or Cmd + Z)">${ICON.undo}</button>
       <button class="tbtn icon" data-a="redo" ${hist.redo.length ? '' : 'disabled'} aria-label="Redo" title="Redo: puts back the change you just undid (Ctrl or Cmd + Shift + Z)">${ICON.redo}</button>
       <span class="addwrap"><button class="tbtn addbtn" data-a="add-menu" aria-haspopup="true" aria-expanded="${!!ui.addMenu}" title="Add a new blank page at the end of the board, or bring in your page art">${ICON.plus}<span>Add</span></button>${ui.addMenu ? `<div class="addmenu" role="menu"><button role="menuitem" data-a="add-end" title="Adds a blank new page after the last page on the board. It isn't in the tracker until you add a page there too.">${ICON.plus}<span><b>A page at the end</b><small>A blank new page after the last one</small></span></button><button role="menuitem" data-a="pics-add" title="Brings in a PDF from Clip Studio, or PNG and JPEG files, and puts them on the pages in order. You choose which page they start on.">${ICON.image}<span><b>Page art</b><small>A PDF from Clip Studio, or PNG and JPEG files</small></span></button></div>` : ''}</span>
-      <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="${esc(`Flip through the issue one spread at a time, the way a reader turns the pages. It starts at ${sel && sel.kind === 'item' ? 'the page you picked' : B.showCover ? 'the front cover' : 'page 1, since the covers are hidden'}.`)}">${ICON.book}<span>Flip through</span></button>
+      <button class="tbtn blue flipbtn" data-a="flip-open" ${B.items.length ? '' : 'disabled'} title="${esc(`Flip through the issue one spread at a time, the way a reader turns the pages. It starts at ${sel && sel.kind === 'item' ? 'the page you picked' : B.showCover ? 'the front cover' : 'page 1, since the covers are hidden'}.`)}">${ICON.book}<span>Flip<span class="thru"> through</span></span></button>
       <button class="tbtn sendbtn${B.pend && B.pend.lid === B.lid && !B.pend.done ? ' waiting' : ''}" data-a="send-open" ${B.items.length ? '' : 'disabled'} title="${esc(sendTip())}">${ICON.send}<span>Send</span>${sendN ? `<i class="sdot" title="${esc(sendTip())}">${sendN > 99 ? '99+' : sendN}</i>` : ''}</button>
       <button class="tbtn printbtn" data-a="print-open" ${B.items.length ? '' : 'disabled'} title="Print the layout four ways: a contact sheet of the whole layout, pacing cards to cut out and shuffle, wall pages with one page on each sheet, or a dummy to fold and staple into the issue. You pick what shows on them, and it makes a PDF named with the date, the comic, the issue and what it is.">${ICON.print}<span>Print</span></button>
     </div>` : '';
@@ -5498,7 +5512,14 @@ function setCmpSize(v, keep) {
   // Bigger pages switch to the full pictures, so they stay sharp.
   if (!keep && ui.pick && ui.pick.cmp && ui.pick.big !== (cmpSize >= 0.5)) renderPick();
 }
-let barFold = lsGet('thumbthumb-barfold') === '1';
+let barFold = lsGet('thumbthumb-barfold') === '1', barUp = false;
+// On a phone, held either way, the bar comes up folded down to its tabs, so you can see the board (row 158). Tapping a tab
+// opens it, and it stays open from page to page until you fold it or close it. Anywhere else it's how you left it.
+const PHONE = '(max-width:560px),(max-height:500px) and (pointer:coarse)';
+function barStart() {
+  if (sel && !barUp) barFold = matchMedia(PHONE).matches || lsGet('thumbthumb-barfold') === '1';
+  barUp = !!sel;
+}
 const BAR_TABS = [['layout', 'Layout', 'laytab', 'Move this page, add pages around it, copy it, or take it off the board'], ['art', 'Art', 'pen', "This page's art, its drawing and its versions"], ['outlines', 'Marks', 'ring', 'Mark this page with colored rings and signs: one Mark for Page Placement and one Mark for Page Fixes'], ['notes', 'Tracker & Notes', 'tntab', 'See how far this page is in the tracker, and read or write its notes. Notes go both ways between ThumbThumb and the tracker.', 'Notes']];
 let barTab = (() => { const t = lsGet('thumbthumb-bartab'); return BAR_TABS.some(x => x[0] === t) ? t : 'layout'; })();
 // The links a page can make, and any broken ones, for the Marks tab.
@@ -5663,11 +5684,12 @@ function fitLabs() {
 }
 function render() {
   const pcIn = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.f === 'pcalc' ? document.activeElement.value : null;
-  $('#hdr').innerHTML = header();
+  $('#hdr').innerHTML = header(); nameFit();
   document.body.classList.toggle('addopen', !!ui.addMenu);
   if (ui.addMenu) fitAddMenu();
   sendDotSoon();
   $('#main').innerHTML = body();
+  barStart();
   const bar = $('#bar'), L = B && I ? layout() : null, html = L ? barHTML(L) : '';
   const ae = document.activeElement, typing = !!(ae && ae.dataset && ae.dataset.f === 'tnote' && bar.contains(ae) && html.includes(`data-f="tnote" data-p="${esc(ae.dataset.p)}"`));
   if (!typing) { bar.innerHTML = html; bar.hidden = !html; } else noteSayAll();
@@ -6216,7 +6238,7 @@ $('#flip').addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - s.t < 800) flipBy(dx < 0 ? 1 : -1);
 }, { passive: true });
-window.addEventListener('resize', () => { markRowEnds(); if (ui.flip) renderFlip(); if (ui.over === 'crop') renderCrop(); });
+window.addEventListener('resize', () => { markRowEnds(); nameFit(); if (ui.flip) renderFlip(); if (ui.over === 'crop') renderCrop(); });
 
 /* ================= the page editor ================= */
 // Drawing on a page never changes its picture. Each mark is an edit in the page's list: pen strokes, whiteout
@@ -6519,7 +6541,7 @@ function edBuild() {
   $('#ed').innerHTML = `<div class="edtop">
       <button class="tbtn" data-a="ed-done" aria-label="Done" title="Close Sketch &amp; Edit and go back to the board. Everything you do here saves as you go.">${ICON.back}<span>Done</span></button>
       <button class="tbtn icon" data-a="ed-prev" ${k > 0 ? '' : 'disabled'} aria-label="Page before" title="${esc(`Go to the page before this one, still in Sketch & Edit${inKeys('prev')}`)}">${ICON.left}</button>
-      <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
+      <span class="edtitlewrap"><small class="edname">Sketch &amp; Edit</small><b class="edtitle${e && e.t !== 'story' ? ' two' : ''}">${!e ? 'Page' : e.t !== 'story' ? esc(e.lab) : e.span === 2 ? `<span class="lg">${esc(itemLabel(e))}</span><span class="sm">${e.num} & ${e.num + 1}</span>` : esc(itemLabel(e))}</b></span>
       <button class="tbtn icon" data-a="ed-next" ${k < list.length - 1 ? '' : 'disabled'} aria-label="Page after" title="${esc(`Go to the page after this one, still in Sketch & Edit${inKeys('next')}`)}">${ICON.right}</button>${verPick(it, 'ed')}${wide ? rrBtnHTML() + '<span class="edgap"></span>' + spreadBtn : ''}
       <span class="edgap"></span>${wide ? `<button class="tbtn edkeysbtn" data-a="ed-keys" aria-label="Keys" title="See every key you can press in Sketch &amp; Edit and what each one does, right here. Change them in Settings, under Keyboard keys.">${ICON.kbd}<span>Keys</span></button>` : ''}${mk ? `<span class="edmark${ring.may ? ' maybe' : ''}" style="--mk:${mk.color}" title="${esc(`This page is marked ${ms.map(x => `${x.name}: ${markDesc(x.m, x.may)}`).join(' It is also marked ')} The space around the page takes on ${ms.length > 1 ? 'the first mark' : "the mark"}'s color. Change the marks in the Marks tab on the board.`)}">${ms.map(x => `<i${x.may ? ' class="maybe"' : ''} style="--mk:${x.mk.color}">${MARK_SIGN[x.mk.sign]}</i>`).join('')}<span><small class="mkas">Marked as: </small>${esc(andJoin(ms.map(x => x.name)))}</span></span>` : ''}
       ${wide ? '' : `<button class="tbtn icon" data-a="ed-undo" aria-label="Undo" title="${esc(edUndoTip())}">${ICON.undo}</button>
@@ -6535,10 +6557,19 @@ function edBuild() {
     <div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
-  edSizeCanvas();
+  edNameFit(); edSizeCanvas();
   if (ed.view.fit) edFit(); else edView();
   edInk(); edTools(); edHist(); edLayers(); edSheet();
 }
+// A name in a top bar gets smaller until all of it shows, whatever font a look uses and however long it is: the page's
+// name here, and ThumbThumb's over the board on a phone (row 158). A cover's name has two lines to fill on a phone.
+function fitName(t) {
+  if (!t) return;
+  t.style.fontSize = '';
+  const two = t.classList.contains('two'), cut = () => t.scrollWidth > t.clientWidth || (two && t.scrollHeight > t.clientHeight + 2);
+  for (let z = Math.ceil(parseFloat(getComputedStyle(t).fontSize)) - 1; z > 9 && cut(); z--) t.style.setProperty('font-size', z + 'px', 'important');
+}
+const edNameFit = () => fitName($('#ed .edtitle')), nameFit = () => { if (matchMedia('(max-width:560px)').matches) fitName($('#hdr .htitle b')); };
 // Brings the picture in when it finishes loading.
 function edArt() {
   const it = edItem(), page = ed.els && ed.els.page;
@@ -8635,7 +8666,7 @@ document.addEventListener('wheel', e => {
 }, { passive: false });
 // Safari's own pinch gestures stay off the editor.
 ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (ui.ed) e.preventDefault(); }, { passive: false }));
-window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; if (edWide() !== ed.wide) { edBuild(); return; } edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
+window.addEventListener('resize', () => { if (!ui.ed || !ed.els) return; if (edWide() !== ed.wide) { edBuild(); return; } edNameFit(); edSizeCanvas(); if (ed.view.fit) edFit(); else edView(); });
 // What each thing in the key list does. It says false when there's nothing for it to do, so the key does its usual
 // job in the browser.
 function edRun(id) {

@@ -690,10 +690,20 @@ details.tpl.inpop{margin-top:16px}
 details.psec{margin-top:10px}
 details.psec > summary{font-size:16px;font-weight:650}
 details.psec > .tplbody{padding:0 10px 14px}
-details.psec .pnst{gap:4px}
-details.psec .pst{width:36px;height:36px;padding:3px}
-details.psec .pnname{gap:5px;padding:6px 4px}
+/* When a long tag makes a row too tight, the icons give up a few points first (never under 30), and then the tag gets shorter. */
+details.psec .pnst{flex:0 1000 auto;min-width:calc(var(--n,1)*34px - 4px);gap:4px}
+details.psec .pst{flex:0 1 36px;min-width:0;height:36px;padding:3px}
+details.psec .pnname{flex:1 1 auto;gap:5px;padding:6px 4px}
 .pnname > span:first-child{white-space:nowrap}
+/* On a phone, seven stage icons fill the width, so the panel's name, tag, touch-ups left and arrow get the line above
+   them to themselves (row 158). */
+@media(max-width:560px){
+  details.psec .pnrow{flex-wrap:wrap;gap:2px 0;padding:4px 7px 8px}
+  details.psec .pnname{flex:1 1 100%;gap:7px;min-height:36px;padding:4px 2px}
+  .pnname .pnchev{margin-left:auto}
+  details.psec .pnst{flex:1 1 100%;gap:5px}
+  details.psec .pst{flex:1 1 0;max-width:44px;height:40px}
+}
 details.psec .stagelist{margin-top:0}
 details.psec .pnstep{margin-top:10px}
 details.psec .fxsugg{margin-top:8px}
@@ -979,7 +989,7 @@ button.mb:active{transform:translate(1px,1px)}
 .findlist button{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 11px;font:inherit;font-size:14.5px;line-height:1.35;color:var(--ink);text-align:left;background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
 .findlist b{font-size:13px;font-weight:650;color:var(--ink2)}
 mark{padding:0 2px;color:var(--ink);background:var(--yellow);border-radius:4px}
-.pntag{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;font-size:12px;font-weight:600;background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:99px}
+.pntag{flex:0 1 auto;min-width:2.5em;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;font-size:12px;font-weight:600;background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:99px}
 .pnscript{margin:0 0 10px;padding:8px 10px;max-height:38vh;overflow:auto;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px solid var(--ink);border-radius:12px}
 /* Whole-script paste */
 .noteview.whole{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.5;overscroll-behavior:contain}
@@ -4581,7 +4591,7 @@ function panelSection(p) {
     const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id, ch = chunks[k];
     return `<li class="pnl${isOpen ? ' open' : ''}"><div class="pnrow">
         <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${ch && ch.tag ? `<span class="pntag">${esc(trimTo(ch.tag, 16))}</span>` : ''}${fxOpen ? `<span class="fxmini" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${ICON.brush}${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
-        <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
+        <span class="pnst" style="--n:${pst.length}">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
       ${isOpen ? `<div class="pnbody">${ch && (ch.text || ch.tag) ? `<div class="pnlabel">From the script</div><div class="pnscript"><b>${esc(ch.mark)}</b>${ch.text ? `\n${hiMark(ch.text, ui.find)}` : ''}</div>` : ''}<div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
   const pfx = p.fx.filter(f => f.pl && !f.done).length;
