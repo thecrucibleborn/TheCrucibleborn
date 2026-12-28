@@ -690,10 +690,20 @@ details.tpl.inpop{margin-top:16px}
 details.psec{margin-top:10px}
 details.psec > summary{font-size:16px;font-weight:650}
 details.psec > .tplbody{padding:0 10px 14px}
-details.psec .pnst{gap:4px}
-details.psec .pst{width:36px;height:36px;padding:3px}
-details.psec .pnname{gap:5px;padding:6px 4px}
+/* When a long tag makes a row too tight, the icons give up a few points first (never under 30), and then the tag gets shorter. */
+details.psec .pnst{flex:0 1000 auto;min-width:calc(var(--n,1)*34px - 4px);gap:4px}
+details.psec .pst{flex:0 1 36px;min-width:0;height:36px;padding:3px}
+details.psec .pnname{flex:1 1 auto;gap:5px;padding:6px 4px}
 .pnname > span:first-child{white-space:nowrap}
+/* On a phone, seven stage icons fill the width, so the panel's name, tag, touch-ups left and arrow get the line above
+   them to themselves (row 158). */
+@media(max-width:560px){
+  details.psec .pnrow{flex-wrap:wrap;gap:2px 0;padding:4px 7px 8px}
+  details.psec .pnname{flex:1 1 100%;gap:7px;min-height:36px;padding:4px 2px}
+  .pnname .pnchev{margin-left:auto}
+  details.psec .pnst{flex:1 1 100%;gap:5px}
+  details.psec .pst{flex:1 1 0;max-width:44px;height:40px}
+}
 details.psec .stagelist{margin-top:0}
 details.psec .pnstep{margin-top:10px}
 details.psec .fxsugg{margin-top:8px}
@@ -979,7 +989,7 @@ button.mb:active{transform:translate(1px,1px)}
 .findlist button{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 11px;font:inherit;font-size:14.5px;line-height:1.35;color:var(--ink);text-align:left;background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
 .findlist b{font-size:13px;font-weight:650;color:var(--ink2)}
 mark{padding:0 2px;color:var(--ink);background:var(--yellow);border-radius:4px}
-.pntag{flex:none;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;font-size:12px;font-weight:600;background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:99px}
+.pntag{flex:0 1 auto;min-width:2.5em;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;font-size:12px;font-weight:600;background:var(--yellowpale);border:1.5px solid var(--ink);border-radius:99px}
 .pnscript{margin:0 0 10px;padding:8px 10px;max-height:38vh;overflow:auto;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:2px solid var(--ink);border-radius:12px}
 /* Whole-script paste */
 .noteview.whole{max-height:min(58vh,520px);overflow:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.5;overscroll-behavior:contain}
@@ -1053,7 +1063,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 (function () {
   'use strict';
   const KEY = 'crucibleborn-skin', DIR = '../looks/', NS = 'http://www.w3.org/2000/svg';
-  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=7fb019bf",0,[["Black ink","a.js?v=7fb019bf"],["Negative","a-2.js?v=0acc6362"],["Pink paper","a-3.js?v=182aebcf"]]],["b","RISA","","b.js?v=f9bcb16f",1,[["Mint and burgundy","b.js?v=f9bcb16f"],["Lemon and violet","b-2.js?v=bfb685a4"],["Bubblegum and pine","b-3.js?v=ba39ef39"]]],["c","ADULT WOMAN","","c.js?v=3549886a",0,[["Yellow highlighter","c.js?v=3549886a"],["Pink highlighter","c-2.js?v=f274f5f9"],["Green highlighter","c-3.js?v=d9d58259"]]],["g","GIRLY GIRL","g","g.js?v=e0443c9f",0,[["Strawberry","g.js?v=e0443c9f"],["Grape","g-2.js?v=6ee4d99f"],["Lemonade","g-3.js?v=8be0e00b"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=c2fc324a",0,[["Midnight","g2.js?v=c2fc324a"],["Deep sea","g2-2.js?v=def4fa98"],["Baby blue","g2-3.js?v=ad475659"]]],["g3","YOUTOPIA","tutu","g3.js?v=4713e429",0,[["Noon","g3.js?v=4713e429"],["Sunset","g3-2.js?v=156d8665"],["Night","g3-3.js?v=60dd2ef7"],["Cotton Candy","g3-4.js?v=ced2fc8e"]]],["g4","BOI POP","tutu","g4.js?v=01a5d285",0,[["Aqua","g4.js?v=01a5d285"],["Strawberry","g4-2.js?v=27a6b053"],["Lime","g4-3.js?v=314dea6d"]]],["h","RPG","party","h.js?v=a47c18b7",0,[["Spring","h.js?v=a47c18b7"],["Fall","h-2.js?v=7055aeb5"],["Winter","h-3.js?v=4cdb3a64"]]],["i","MULTI-PASS","bots","i.js?v=d72deb0f",0,[["Night","i.js?v=d72deb0f"],["Sunrise","i-2.js?v=d8196a7d"],["Day","i-3.js?v=3529369f"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
+  const LOOKS = [["","CLASSIC","","",0,[]],["a","B&W","","a.js?v=e37a128e",0,[["Black ink","a.js?v=e37a128e"],["Negative","a-2.js?v=46165702"],["Pink paper","a-3.js?v=36709d3f"]]],["b","RISA","","b.js?v=c9fc7a5e",1,[["Mint and burgundy","b.js?v=c9fc7a5e"],["Lemon and violet","b-2.js?v=d41ac5c5"],["Bubblegum and pine","b-3.js?v=dffbe956"]]],["c","ADULT WOMAN","","c.js?v=1b8929d3",0,[["Yellow highlighter","c.js?v=1b8929d3"],["Pink highlighter","c-2.js?v=9f8f71eb"],["Green highlighter","c-3.js?v=fd931743"]]],["g","GIRLY GIRL","g","g.js?v=34644417",0,[["Strawberry","g.js?v=34644417"],["Grape","g-2.js?v=4b5381e7"],["Lemonade","g-3.js?v=6889b81f"]]],["g2","SWEET BEAUTIFUL ANGEL","g2","g2.js?v=11f14389",0,[["Midnight","g2.js?v=11f14389"],["Deep sea","g2-2.js?v=a3cb93c2"],["Baby blue","g2-3.js?v=f57ecda5"]]],["g3","YOUTOPIA","tutu","g3.js?v=fbc33ee6",0,[["Noon","g3.js?v=fbc33ee6"],["Sunset","g3-2.js?v=ad0df52d"],["Night","g3-3.js?v=f1915b22"],["Cotton Candy","g3-4.js?v=686d2772"]]],["g4","BOI POP","tutu","g4.js?v=d20c7d8c",0,[["Aqua","g4.js?v=d20c7d8c"],["Strawberry","g4-2.js?v=e4f4cd0b"],["Lime","g4-3.js?v=dae7d187"]]],["h","RPG","party","h.js?v=a4223250",0,[["Spring","h.js?v=a4223250"],["Fall","h-2.js?v=4d0c49ab"],["Winter","h-3.js?v=b70a302c"]]],["i","MULTI-PASS","bots","i.js?v=272695cd",0,[["Night","i.js?v=272695cd"],["Sunrise","i-2.js?v=b6f5302b"],["Day","i-3.js?v=9031438a"]]]];   // id, name, its own icon set, file, two inks, its color ways (name, file)
   const SETS = [["tutu","Tutu and Mary","Tutu and Mary","icons-tutu.js?v=492489fe",["icons-tutu-2.js?v=adf98133","icons-tutu-22.js?v=535043f9","icons-tutu-23.js?v=2509c620"]],["g3b","Tutu","Tutu","icons-g3b.js?v=2b181448",["icons-g3b-2.js?v=2ca37870","icons-g3b-22.js?v=29ad1ddd","icons-g3b-23.js?v=cacdc391"]],["tab","Mary","Mary","icons-tab.js?v=8d14eb19",["icons-tab-2.js?v=ddb918f1","icons-tab-22.js?v=8eca4a44","icons-tab-23.js?v=2efa5b26"]],["duo","Black and white cats","a black cat and a white cat","icons-duo.js?v=805c2a94",["icons-duo-2.js?v=bd45ad68","icons-duo-22.js?v=5e652dc1","icons-duo-23.js?v=4ca27c35"]],["g","Calico kitten","a calico kitten","icons-g.js?v=4f0534d3",["icons-g-2.js?v=7b891785","icons-g-22.js?v=3f75b883","icons-g-23.js?v=e8a79c84"]],["g3","Puppy","a puppy","icons-g3.js?v=92a9b3c9",["icons-g3-2.js?v=c57432f4","icons-g3-22.js?v=4b0f464b","icons-g3-23.js?v=14fe11ed"]],["g2","Winged bunny","a winged bunny","icons-g2.js?v=38aa0013",["icons-g2-2.js?v=83d3159f","icons-g2-22.js?v=d7bd53f1","icons-g2-23.js?v=286192ce"]],["ham","Hamster","a hamster","icons-ham.js?v=3d8b2a1a",["icons-ham-2.js?v=1903e45a","icons-ham-22.js?v=d7a163d0","icons-ham-23.js?v=ced64f54"]],["bear","Teddy bear","a teddy bear","icons-bear.js?v=8868fa8a",["icons-bear-2.js?v=f6b76e11","icons-bear-22.js?v=26eba2e9","icons-bear-23.js?v=2273c7eb"]],["peng","Penguin","a penguin","icons-peng.js?v=f4db4041",["icons-peng-2.js?v=d4a8eaf9","icons-peng-22.js?v=711d2dee","icons-peng-23.js?v=db95063b"]],["frog","Frog","a frog","icons-frog.js?v=a3ea1bc7",["icons-frog-2.js?v=4e3581fa","icons-frog-22.js?v=8c75d313","icons-frog-23.js?v=2b1d5c96"]],["pop","Pop star","the pop star","icons-pop.js?v=898c36af",["icons-pop-2.js?v=08401270","icons-pop-22.js?v=64132257","icons-pop-23.js?v=7178a091"]],["party","Adventuring party","an adventuring party","icons-party.js?v=59dee799",["icons-party-2.js?v=8dbd687e","icons-party-22.js?v=3707df1b","icons-party-23.js?v=d34f183e"]],["bots","Little robots","little robots","icons-bots.js?v=25167846",["icons-bots-2.js?v=24ea848e","icons-bots-22.js?v=2d3d6ed3","icons-bots-23.js?v=b4470304"]]];     // id, name, how a sentence says it, file, files in each pair of RISA's inks
   const PICKS = ["pick-looks.jpg?v=db2460c0","pick-icons.png?v=472753e7","pick-ways.jpg?v=b174e694"];   // the small pictures in Settings
   const MOST = Math.max(...LOOKS.map(l => l[5].length));   // the most color ways a look has, which is how many the picture of them has in a row
@@ -4975,7 +4985,7 @@ function panelSection(p) {
     const fxOpen = p.fx.filter(f => f.pl === x.id && !f.done).length, isOpen = open === x.id, ch = chunks[k];
     return `<li class="pnl${isOpen ? ' open' : ''}"><div class="pnrow">
         <button class="pnname" data-a="pn-open" data-k="${k}" aria-expanded="${isOpen}"><span>Panel ${k + 1}</span>${ch && ch.tag ? `<span class="pntag">${esc(trimTo(ch.tag, 16))}</span>` : ''}${fxOpen ? `<span class="fxmini" aria-label="${fxOpen} ${plural(fxOpen, 'touch-up')} left">${ICON.brush}${fxOpen}</span>` : ''}<span class="pnchev">${ICON.down}</span></button>
-        <span class="pnst">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
+        <span class="pnst" style="--n:${pst.length}">${pst.map(s => `<button class="pst${x.d[s.id] ? ' on' : ''}" style="--c:${s.color}" data-a="pn-stage" data-k="${k}" data-s="${s.id}" aria-pressed="${!!x.d[s.id]}" aria-label="Panel ${k + 1} ${esc(s.name)}">${ICON[s.icon]}${x.d[s.id] ? `<i class="ok">${ICON.check}</i>` : ''}</button>`).join('')}</span></div>
       ${isOpen ? `<div class="pnbody">${ch && (ch.text || ch.tag) ? `<div class="pnlabel">From the script</div><div class="pnscript"><b>${esc(ch.mark)}</b>${ch.text ? `\n${hiMark(ch.text, ui.find)}` : ''}</div>` : ''}<div class="pnlabel">Touch-ups for panel ${k + 1}</div>${fxList(p, x.id, k)}</div>` : ''}</li>`;
   }).join('');
   const pfx = p.fx.filter(f => f.pl && !f.done).length;
