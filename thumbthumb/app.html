@@ -171,6 +171,14 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .hello{display:flex;gap:14px;align-items:flex-start;background:var(--bluepale)}
 .hello b{display:block;font-size:17px;font-weight:650}
 .hello p{margin:4px 0 10px;font-size:14.5px;line-height:1.4}
+.hello .keyline,.keyline{margin:12px 0 0;font-size:14.5px;line-height:1.4}
+.keyline .linkbtn{text-align:left}
+.first{max-width:640px;margin-left:auto;margin-right:auto}
+.first>b{font-size:18px;font-weight:650}
+.first>p:not(.keyline){margin:8px 0 14px;font-size:15.5px;line-height:1.45}
+.first .steps{margin:8px 0 14px;padding-left:22px;font-size:15.5px;line-height:1.45}
+.first .steps li{margin:5px 0}
+.first .spin{display:block;margin:4px auto 10px}
 .helloic{width:48px;height:48px;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px}
 .helloic svg{width:36px;height:36px}
 .btn svg{width:20px;height:20px}
@@ -1090,6 +1098,9 @@ span.linkchain{cursor:default}
 .fontlist[hidden]{display:none}
 .fontlist .tfont{text-transform:uppercase;font-size:16px;padding:5px 10px}
 /* Fit, then the size slider, on one line. */
+.tails{display:flex;flex-wrap:wrap;gap:5px}
+.tails .opbtn{justify-content:center;padding:5px 10px}
+@media (min-width:700px){.edside .tails{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.edside .tails .opbtn{padding:6px 1px}}
 .tsizes{flex-wrap:nowrap;align-items:center}
 .tsizes .tslide{flex:1 1 auto;margin:0}
 .edside .edopts .tsizes .tslide{flex:1 1 auto}
@@ -1170,6 +1181,8 @@ span.linkchain{cursor:default}
 .rrlist li{display:flex;align-items:center;gap:7px;padding:3px 3px 3px 6px;background:#fff;border:2px solid var(--ink);border-radius:10px}
 .rrlist li i{display:grid;place-items:center;width:23px;height:23px;flex:none;font-style:normal;font-size:12.5px;font-weight:800;color:#fff;background:var(--pc);border:2px solid var(--ink);border-radius:50%}
 .rrlist li span{flex:1;font-size:13.5px;font-weight:650}
+.rrlist li p{flex:1 0 100%;margin:2px 2px 4px 1px;font-size:12.5px;line-height:1.35}
+.rrlist li{flex-wrap:wrap}
 .rrlist .tbtn.icon{width:30px;height:30px;padding:0}
 .rrlist .tbtn.icon svg{width:16px;height:16px}
 .rrnone{margin:0;font-size:13px;color:var(--ink2)}
@@ -1996,6 +2009,11 @@ function normEdits(list) {
         if (PENS.includes(e.c) && e.c !== PENS[0]) o.c = e.c;
         if (e.nw) o.nw = 1;
         if (e.ff === 'arch' || e.ff === 'gochi') o.ff = e.ff;
+        // tl: a balloon's tail: its kind (k), where its tip is (x, y), and where its middle bends to (u, v), if it bends.
+        if (o.b && e.tl && TAILS[e.tl.k]) {
+          const tx = num(e.tl.x, -1600, 4600), ty = num(e.tl.y, -1600, 4600), tu = num(e.tl.u, -1600, 4600), tv = num(e.tl.v, -1600, 4600);
+          if (tx != null && ty != null) { o.tl = { k: e.tl.k, x: tx, y: ty }; if (tu != null && tv != null) Object.assign(o.tl, { u: tu, v: tv }); }
+        }
         if (Array.isArray(e.rt)) {
           const rt = e.rt.slice(0, 200).filter(r => Array.isArray(r) && typeof r[0] === 'string' && r[0]).map(r => [r[0], [0, 1, 2, 3].includes(r[1]) ? r[1] : 0]);
           if (rt.some(r => r[1]) && rt.map(r => r[0]).join('') === o.v) o.rt = rt;
@@ -2253,6 +2271,92 @@ function wordsPlaced(e) {
   });
   return { fs: t.fs, F, pieces, bars };
 }
+// A balloon's tail (row 175). It leaves the oval on the side that faces its tip, and it can bend: the middle of the part you
+// see goes through (u, v). Point narrows to its tip, Wavy ripples on the way there, and Circles is the trail a thought has.
+// tailShape gives one outline of the balloon and its tail together, so there's no line between them, or the circles.
+const TAILS = { point: 'Point', wave: 'Wavy', dots: 'Circles' };
+const tailCache = new WeakMap();
+function tailShape(e) {
+  if (!e.b || e.nw || !e.tl) return null;
+  const key = [e.x, e.y, e.w, e.h, e.tl.k, e.tl.x, e.tl.y, e.tl.u, e.tl.v].join(), kept = tailCache.get(e);
+  if (kept && kept.key === key) return kept.t;
+  const t = tailMake(e);
+  tailCache.set(e, { key, t });
+  return t;
+}
+const ovalAt = (e, a) => [e.x + e.w / 2 + e.w / 2 * Math.cos(a), e.y + e.h / 2 + e.h / 2 * Math.sin(a)];
+const ovalTo = (e, x, y) => Math.atan2((y - e.y - e.h / 2) / (e.h / 2), (x - e.x - e.w / 2) / (e.w / 2));
+// The line a tail follows: from the oval's edge (E), past a bend (Q), to the tip (T).
+function tailLine(e) {
+  const T = [e.tl.x, e.tl.y];
+  if (inOval(e, T[0], T[1])) return null;
+  let a = ovalTo(e, T[0], T[1]), E = ovalAt(e, a), Q = [(E[0] + T[0]) / 2, (E[1] + T[1]) / 2];
+  if (e.tl.u != null) for (let i = 0; i < 3; i++) {
+    Q = [2 * e.tl.u - (E[0] + T[0]) / 2, 2 * e.tl.v - (E[1] + T[1]) / 2];
+    if (inOval(e, Q[0], Q[1])) break;
+    a = ovalTo(e, Q[0], Q[1]); E = ovalAt(e, a);
+  }
+  return { a, E, Q, T, at: t => [(1 - t) * (1 - t) * E[0] + 2 * t * (1 - t) * Q[0] + t * t * T[0], (1 - t) * (1 - t) * E[1] + 2 * t * (1 - t) * Q[1] + t * t * T[1]] };
+}
+function tailMake(e) {
+  const L = tailLine(e);
+  if (!L) return null;
+  const small = Math.min(e.w, e.h), N = 48, pts = Array.from({ length: N + 1 }, (_, i) => L.at(i / N)), far = [0];
+  for (let i = 1; i <= N; i++) far.push(far[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const len = far[N], spot = d => { let i = 1; while (i < N && far[i] < d) i++; const k = (d - far[i - 1]) / (far[i] - far[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; };
+  const r1 = v => Math.round(v * 10) / 10;
+  if (e.tl.k === 'dots') {
+    // The biggest circle sits by the balloon, and they shrink toward the tip.
+    const r0 = clamp(small * 0.11, 8, 22), rN = Math.max(3.5, r0 * 0.36);
+    for (let n = clamp(Math.round(len / ((r0 + rN) * 1.6)), 2, 9); n > 0; n--) {
+      const rs = Array.from({ length: n }, (_, i) => (n > 1 ? r0 + (rN - r0) * i / (n - 1) : r0)), sum = rs.reduce((s, r, i) => s + r * (i < n - 1 ? 2 : 1), 0), gap = (len - sum) / n;
+      if (gap < 4 && n > 1) continue;
+      let d = 0; const dots = [];
+      rs.forEach(r => { d += gap + r; const q = spot(clamp(d, 0, len)); dots.push([r1(q[0]), r1(q[1]), r1(r)]); d += r; });
+      return { dots, poly: null };
+    }
+  }
+  // How wide it is where it leaves the balloon, and half that as an angle around the oval.
+  const wave = e.tl.k === 'wave', wide = wave ? clamp(small * 0.1, 10, 24) : clamp(small * 0.2, 14, 46), speed = Math.hypot(e.w / 2 * Math.sin(L.a), e.h / 2 * Math.cos(L.a)) || 1, da = Math.min(0.7, wide / 2 / speed);
+  const mid = [], n = wave ? Math.max(24, Math.min(160, Math.ceil(len / 6))) : 28, turns = Math.max(1, Math.round(len / 105)), swing = clamp(len * 0.09, 6, 26);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, q = spot(t * len);
+    if (wave) { const a = spot(Math.max(0, t * len - 2)), b = spot(Math.min(len, t * len + 2)), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, s = swing * Math.min(1, t * 4) * Math.sin(t * turns * Math.PI * 2); q[0] -= (b[1] - a[1]) / l * s; q[1] += (b[0] - a[0]) / l * s; }
+    mid.push(q);
+  }
+  const one = [], two = [], A = ovalAt(e, L.a + da), Z = ovalAt(e, L.a - da);
+  for (let i = 1; i < n; i++) {
+    const a = mid[i - 1], b = mid[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = i / n, half = wide / 2 * (wave ? 1 - 0.75 * t * t : 1 - t), nx = -(b[1] - a[1]) / l * half, ny = (b[0] - a[0]) / l * half;
+    one.push([mid[i][0] + nx, mid[i][1] + ny]); two.push([mid[i][0] - nx, mid[i][1] - ny]);
+  }
+  // one starts at whichever end of the opening is on its side.
+  const flip = Math.hypot(one[0][0] - A[0], one[0][1] - A[1]) > Math.hypot(one[0][0] - Z[0], one[0][1] - Z[1]), a = flip ? two : one, z = flip ? one : two;
+  // Where a curve starts back under the oval, those points go, so the outline doesn't cross itself.
+  const out = l => { let k = 0; while (k < l.length - 1 && inOval(e, l[k][0], l[k][1])) k++; return l.slice(k); };
+  const side = out(a).concat([L.T], out(z).reverse()).map(q => [r1(q[0]), r1(q[1])]);
+  return { dots: null, side, a1: L.a + da, a2: L.a - da, A: A.map(r1), Z: Z.map(r1), poly: [A.map(r1), ...side, Z.map(r1)].flat() };
+}
+// Where a new tail points: straight down, a little under half as far as the balloon is tall, or up when there's no room under it.
+function tailNew(e, k) {
+  const d = clamp(e.h * 0.5, 50, 130), x = e.x + e.w * 0.42, down = e.y + e.h + d < PAGE_H - 6;
+  return { k: k || 'point', x: Math.round(x * 10) / 10, y: Math.round((down ? e.y + e.h + d : e.y - d) * 10) / 10 };
+}
+// Whether a spot is on a balloon or its tail. r counts that much room around the tail.
+function inTail(e, x, y, r) {
+  const t = tailShape(e);
+  if (!t) return false;
+  if (t.dots) return t.dots.some(d => Math.hypot(x - d[0], y - d[1]) <= d[2] + (r || 0));
+  if (pointInPoly(x, y, t.poly)) return true;
+  if (r) for (let i = 0; i + 3 < t.poly.length; i += 2) if (segDist(x, y, t.poly[i], t.poly[i + 1], t.poly[i + 2], t.poly[i + 3]) <= r) return true;
+  return false;
+}
+const inBalloon = (e, x, y) => inOval(e, x, y) || inTail(e, x, y);
+// A balloon as SVG, its tail included.
+function balloonSVG(e, more) {
+  const t = tailShape(e), cx = e.x + e.w / 2, cy = e.y + e.h / 2, look = `fill="#fff" stroke="${INKC}" stroke-width="5" stroke-linejoin="round"${more || ''}`;
+  if (t && t.side) return `<path d="M${t.A.join(' ')}L${t.side.map(q => q.join(' ')).join('L')}L${t.Z.join(' ')}A${e.w / 2} ${e.h / 2} 0 1 0 ${t.A.join(' ')}Z" ${look}/>`;
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${e.w / 2}" ry="${e.h / 2}" ${look}/>` + (t && t.dots ? t.dots.map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]}" ${look}/>`).join('') : '');
+}
 // What the eraser took, as black strokes in a mask. at says where a point of a rub lands on the page, and k sizes its width.
 const rubsSVG = (er, at, k) => er.map(q => { let d = 'M' + at(q.p[0], q.p[1]); if (q.p.length === 2) d += 'l0.1 0'; for (let i = 2; i < q.p.length; i += 2) d += 'L' + at(q.p[i], q.p[i + 1]); return `<path d="${d}" fill="none" stroke="#000"${q.o ? ` stroke-opacity="${q.o}"` : ''} stroke-width="${Math.round(q.w * k * 10) / 10}" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
 const maskSVG = (id, b, rubs) => { const at = `x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"`; return `<mask id="${id}" maskUnits="userSpaceOnUse" color-interpolation="sRGB" ${at}><rect ${at} fill="#fff"/>${rubs}</mask>`; };
@@ -2278,8 +2382,8 @@ function edSVG(e, big) {
   if (e.t === 'box') return `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="${e.c || INKC}" stroke-width="${e.s}" stroke-linejoin="round"${e.o ? ` opacity="${e.o}"` : ''}/>`;
   if (e.t === 'line') return `<line x1="${e.p[0]}" y1="${e.p[1]}" x2="${e.p[2]}" y2="${e.p[3]}" stroke="${e.c || INKC}" stroke-width="${e.s}" stroke-linecap="round"${e.o ? ` opacity="${e.o}"` : ''}/>`;
   if (e.t === 'text') {
-    const P = wordsPlaced(e), c = e.c || INKC, cx = e.x + e.w / 2;
-    const shape = e.nw ? '' : e.b ? `<ellipse cx="${cx}" cy="${e.y + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5"/>` : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
+    const P = wordsPlaced(e), c = e.c || INKC;
+    const shape = e.nw ? '' : e.b ? balloonSVG(e) : `<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9"/>`;
     const words = P.pieces.map(p => `<tspan x="${r2(p.x)}" y="${r2(p.y)}"${p.f & 2 ? ' font-style="italic"' : ''}${p.f & 1 ? ` stroke="${c}" stroke-width="${r2(P.fs * BOLD_W)}" stroke-linejoin="round"` : ''}>${esc(p.t)}</tspan>`).join('');
     const bars = P.bars.map(b => `<path d="M${r2(b.mid - b.half + b.s1)} ${r2(b.y1)}H${r2(b.mid + b.half + b.s1)}M${r2(b.mid - b.half + b.s2)} ${r2(b.y2)}H${r2(b.mid + b.half + b.s2)}" fill="none" stroke="${c}" stroke-width="${r2(b.sw)}" stroke-linecap="round"/>`).join('');
     const all = `${shape}${words ? `<text font-size="${P.fs}" fill="${c}" font-family="${esc(P.F.fam)}, Fredoka, system-ui, sans-serif" font-weight="${P.F.w}" xml:space="preserve">${words}</text>` : ''}${bars}`;
@@ -3123,7 +3227,10 @@ async function load() {
   await openBoard();
   goToPg();
   // A newer copy on GitHub wins, so another device's progress shows up here too.
-  const remote = await readRemote();
+  pulling = true;
+  const slow = setTimeout(() => { pulling = false; if (!T) render(); }, 9000), remote = await readRemote();
+  clearTimeout(slow); pulling = false;
+  if (!remote && !T) render();
   if (remote) keepCopy(remote);
   if (remote && (!T || (+remote.updatedAt || 0) > (+T.updatedAt || 0))) { useData(remote); await openBoard(); }
   remoteAt = Date.now();
@@ -4275,10 +4382,17 @@ async function keyWorks(key) {
     return put.ok ? '' : put.status === 403 || put.status === 404 ? "That key can see the thumbthumb repo but can't save to it. In GitHub, set the key's Contents to Read and write for that repo." : "Couldn't check just now. Try again in a minute.";
   } catch (e) { return "Couldn't reach GitHub. Try again once you're online."; }
 }
-async function syncCheckAccess() {
+async function syncCheckAccess(first) {
   syncCheck = 'Checking…'; renderSet();
   const bad = await keyWorks(lsGet(TOKEN_KEY) || '');
   syncCheck = bad ? bad.replace(/^That key/, 'Your key').replace('turned that key down', 'turned the key down').replace('Make a new one with the steps below.', 'Make a new one with the steps below, then tap Change the key.') : 'Your key can read and save to the thumbthumb repo. Sync is ready.';
+  // A device's first key turns sync on once it works, since that's what brings the boards over.
+  if (first && !bad) {
+    lsSet(SYNC_ON, '1');
+    syncCheck = 'Your key can read and save to the thumbthumb repo, and this device syncs now.';
+    if (!T) await firstAgain();
+    syncDot(); syncNow();
+  }
   renderSet();
 }
 // Change the key (row 173): paste the new key, ThumbThumb checks it, and only a key that works takes the old one's place.
@@ -5157,8 +5271,33 @@ function markRowEnds() {
   const ops = [...document.querySelectorAll('#board > .open')];
   ops.forEach((o, i) => { const n = ops[i + 1]; o.classList.toggle('rowend', !!n && n.offsetTop >= o.offsetTop + o.offsetHeight - 2); });
 }
+// The first screen on a new device (row 167). ThumbThumb gets the pages from GitHub by itself, so it usually shows for about a
+// second. The steps come up when GitHub can't be reached, or takes too long.
+let pulling = true;
+function firstHTML() {
+  if (pulling) return '<div class="card empty first"><span class="spin" aria-hidden="true"></span><p role="status">Getting your pages from GitHub…</p></div>';
+  const kind = deviceKind(), online = `Check that this ${/^(iPad|iPhone|Mac)$/.test(kind) ? kind : 'device'} is online, then tap Try again. ThumbThumb gets your pages from GitHub by itself.`, home = isHomeApp();
+  return `<div class="card first"><b>Your pages haven't come in yet</b>
+    ${home ? `<p>${online}</p>` : `<ol class="steps"><li>${online}</li><li>Still nothing? Open the tracker here and open an issue. If it has no pages yet, set its page count on the Print run tab.</li><li>Tap ThumbThumb at the top of that issue. It comes back here with the issue's pages.</li></ol>`}
+    <div class="btnrow"><button class="btn blue" data-a="first-again" title="Ask GitHub for your pages again">Try again</button>${home ? '' : '<a class="btn ghost" href="../progress/" title="Open the progress tracker on this device, so ThumbThumb can get your pages from it">Open the tracker</a>'}</div>
+    ${keyLine()}</div>`;
+}
+async function firstAgain() { if (T) return; pulling = true; render(); await load(); }
+window.addEventListener('online', firstAgain);
+// The way to bring your boards to a device with no GitHub key yet. It's on the first screen, and on the card that shows while a
+// board has no page art. Visitors see it too, so it's only a line of words, and the box for the key stays in Settings.
+const keyLine = () => (lsGet(TOKEN_KEY) ? '' : `<p class="keyline">Already use ThumbThumb on another device? <button class="linkbtn" data-a="key-go" title="Open Settings at the box for your GitHub key. Once the key is in, this device syncs, and your boards come here.">Paste your GitHub key in Settings</button> to bring your boards here.</p>`);
+async function keyGo() {
+  setShut.delete('sync');
+  openOver('set'); renderSet();
+  await storeInfo(true);
+  const el = $('#set'), box = el && el.querySelector('[data-form="ghkey"]'), i = box && box.querySelector('input');
+  if (!i) return;
+  el.scrollTop += box.getBoundingClientRect().top - el.getBoundingClientRect().top - Math.min(180, el.clientHeight / 4);
+  i.focus({ preventScroll: true });
+}
 function body() {
-  if (!T || !P) return isHomeApp() ? `<div class="card empty"><p>ThumbThumb gets your pages from the tracker through GitHub, and this copy hasn't got them yet. Check that the iPad is online, then close ThumbThumb and open it again.</p></div>` : `<div class="card empty"><p>ThumbThumb gets your pages from the progress tracker, and there's nothing from it on this device yet. Open the tracker here once, then come back.</p><a class="btn blue" href="../progress/" title="Open the progress tracker on this device, so ThumbThumb can get your pages from it">Open the tracker</a></div>`;
+  if (!T || !P) return firstHTML();
   if (!I) return `<div class="card empty"><p>This comic has no issues yet.</p></div>`;
   const L = layout(), inTracker = B.items.filter(it => (it.ref && byId.has(it.ref)) || (it.ref2 && byId.has(it.ref2))).length;
   // Each half of a spread counts as a page, the way Send counts them.
@@ -5166,7 +5305,7 @@ function body() {
   const ghosts = L.slots.filter(e => e.t === 'ghost').length;
   const empty = !B.items.length ? `<div class="card empty"><p>Issue ${I.n} has no story pages yet. Add pages here, or set the page count on the tracker's Print run tab. Page art you add becomes pages too.</p><button class="btn blue" data-a="pics-add" title="Bring in a PDF from Clip Studio, or PNG and JPEG files. Each one becomes a page.">${ICON.image}Add page art</button></div>` : '';
   const anyPic = B.items.some(it => it.pic);
-  const hello = B.items.length && !anyPic ? `<div class="card hello"><span class="helloic">${ICON.image}</span><div><b>Put your page art on the board</b><p>Bring in a PDF from Clip Studio, or PNG and JPEG files. They go on the pages in order, and you can crop them to the trim.</p><button class="btn blue small" data-a="pics-add" title="Bring in a PDF from Clip Studio, or PNG and JPEG files. You choose which page they start on.">${ICON.image}Add page art</button></div></div>` : '';
+  const hello = B.items.length && !anyPic ? `<div class="card hello"><span class="helloic">${ICON.image}</span><div><b>Put your page art on the board</b><p>Bring in a PDF from Clip Studio, or PNG and JPEG files. They go on the pages in order, and you can crop them to the trim.</p><button class="btn blue small" data-a="pics-add" title="Bring in a PDF from Clip Studio, or PNG and JPEG files. You choose which page they start on.">${ICON.image}Add page art</button>${keyLine()}</div></div>` : '';
   movedNow = movedSet();
   linksScan();
   return `${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
@@ -5244,12 +5383,15 @@ function setFolds(html) {
     return `<section class="card setgrp${cls}${shut ? ' shut' : ''}" data-g="${g[0]}"><button class="sethead" data-a="set-fold" data-v="${g[0]}" aria-expanded="${!shut}" title="${esc(`${g[1].replace(/&amp;/g, '&')}: tap to ${shut ? 'open this group' : 'fold this group shut'}. This device remembers which groups are open.`)}"><h3>${g[1]}</h3>${ICON.caret}</button><div class="setin"${shut ? ' hidden' : ''}>${body}</div></section>`;
   });
 }
+const SET_HEAD = `<div class="overhead"><b>Settings</b><button class="x" data-a="set-close" aria-label="Close" title="Close Settings and go back to the board">${ICON.close}</button></div>`;
 function renderSet() {
   const el = $('#set');
-  if (!el || ui.over !== 'set' || !B || !I) return;
+  if (!el || ui.over !== 'set') return;
+  // Before any pages come in, Settings only has the key and sync.
+  if (!B || !I) { el.innerHTML = setFolds(`${SET_HEAD}<div class="overbody setbody">${syncSetHTML()}</div>`); return; }
   const top = el.scrollTop, L = layout(), anyPic = B.items.concat(...B.lays.map(l => l.items)).some(it => it.pic);
   const st = store && store.n ? `${store.n} ${plural(store.n, 'file')} on this device${store.bytes ? `, with ThumbThumb and the tracker using about ${mb(store.bytes)}` : ''}.` : 'No page art on this device yet.';
-  el.innerHTML = setFolds(`<div class="overhead"><b>Settings</b><button class="x" data-a="set-close" aria-label="Close" title="Close Settings and go back to the board">${ICON.close}</button></div>
+  el.innerHTML = setFolds(`${SET_HEAD}
     <div class="overbody setbody">
       <section class="card"><h3>On the board</h3>
         ${tg('cover-toggle', B.showCover, 'Show the covers', 'The front and back covers and their insides. Hiding them keeps every page on the same side.')}
@@ -6100,7 +6242,7 @@ const TOOL_TIPS = {
   box: 'Drag out a panel border.',
   line: 'Drag a straight panel line, like a gutter between two panels.',
   text: 'Drag out a box for words, like a caption, then type them.',
-  balloon: 'Drag out an oval word balloon, then type the words.',
+  balloon: 'Drag out an oval word balloon, then type the words. The yellow dot aims its tail at whoever is talking.',
   sel: 'Drag a box around part of the page to copy it, cut it or white it out. You can paste it on any page.',
   lasso: 'Tap points around part of the page to copy it, cut it or white it out. Tap the first point again to close the shape.',
   move: 'Tap something you drew to pick it, then drag it, or drag its handle to size it.',
@@ -6223,10 +6365,10 @@ const ed = (() => {
   const px = {};
   if (o.px && typeof o.px === 'object') Object.keys(SIZE_RANGE).forEach(k => { const v = +o.px[k]; if (v >= SIZE_RANGE[k][0] && v <= SIZE_RANGE[k][1]) px[k] = Math.round(v); });
   const opac = [0, 1, 2].includes(o.opac) ? o.opac : 0, frac = v => (typeof v === 'number' && v >= 0.1 && v <= 1 ? Math.round(v * 100) / 100 : null);
-  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, px, op: frac(o.op) || [1, 0.6, 0.3][opac], wop: frac(o.wop) || 1, eop: frac(o.eop) || 1, pop: frac(o.pop) || 1, top: frac(o.top) || 1, pc: PENS.includes(o.pc) ? o.pc : PENS[0], opac, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', layersOpen: false, sheet: '',
+  return { id: null, tool: TOOLS.some(t => t[0] === o.tool) ? o.tool : 'pen', color: PENS.includes(o.color) ? o.color : PENS[0], sizes, px, op: frac(o.op) || [1, 0.6, 0.3][opac], wop: frac(o.wop) || 1, eop: frac(o.eop) || 1, pop: frac(o.pop) || 1, top: frac(o.top) || 1, pc: PENS.includes(o.pc) ? o.pc : PENS[0], opac, wbox: o.tool === 'wr' || o.wbox === 1, snap: o.snap !== 0, turn15: o.turn15 === 1, tfs: typeof o.tfs === 'number' && o.tfs >= 8 && o.tfs <= 200 ? o.tfs : 0, tc: PENS.includes(o.tc) && o.tc !== PENS[0] ? o.tc : '', tnw: o.tnw === 1, tff: ['arch', 'gochi'].includes(o.tff) ? o.tff : '', tl: TAILS[o.tl] ? o.tl : o.tl === '' ? '' : 'point', layersOpen: false, sheet: '',
     view: { z: 1, tx: 0, ty: 0, fit: true }, penSeen: false, sel: null, hist: [], redo: [], session: '', act: null, ptrs: new Map(), palm: new Set(), space: false, words: null, els: null };
 })();
-const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.rr ? ed.rr.prevTool : ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, eop: ed.eop, pop: ed.pop, top: ed.top, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '' })); } catch (e) {} };
+const edPrefs = () => { try { localStorage.setItem(EDK, JSON.stringify({ tool: ed.rr ? ed.rr.prevTool : ed.tool, color: ed.color, sizes: ed.sizes, px: ed.px, op: ed.op, wop: ed.wop, eop: ed.eop, pop: ed.pop, top: ed.top, pc: ed.pc, opac: ed.opac, wbox: ed.wbox ? 1 : 0, snap: ed.snap ? 1 : 0, turn15: ed.turn15 ? 1 : 0, tfs: ed.tfs || 0, tc: ed.tc || '', tnw: ed.tnw ? 1 : 0, tff: ed.tff || '', tl: ed.tl })); } catch (e) {} };
 // A story page's art lives on its item. A fixed page's lives in B.fixed, made the first time it's opened here and
 // dropped again on the way out if nothing got drawn.
 const artById = id => (!B || !id ? null : id.startsWith('f:') ? (B.fixed && B.fixed[id.slice(2)]) || null : B.items.find(i => i.id === id) || null);
@@ -6462,7 +6604,7 @@ function edTools() {
   const PHONE_HINTS = { eraser: 'Rubs out the part you go over, never the page art.', text: HINTS.text, balloon: HINTS.balloon };
   const hint = (ed.wide ? HINTS : PHONE_HINTS)[ed.tool];
   const picked = edPicked(), wordsPicked = (ed.tool === 'text' || ed.tool === 'balloon') && picked && picked.t === 'text';
-  if (wordsPicked) html += `<span class="edhint">${picked.b ? 'Balloon' : 'Text box'} picked. Drag it, size it from a pink corner, or tap it again to change the words.</span><button class="tbtn" data-a="ed-words" title="Open the words in this ${picked.b ? 'balloon' : 'box'} to change them">Change the words</button>${edTextOpts(picked)}<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}">${edIcon.dup}Duplicate</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`;
+  if (wordsPicked) html += `<span class="edhint">${tailHint(picked) ? 'Balloon picked. Yellow aims its tail, white bends it, pink sizes it. Tap it again for the words.' : `${picked.b ? 'Balloon' : 'Text box'} picked. Drag it, size it from a pink corner, or tap it again to change the words.`}</span><button class="tbtn" data-a="ed-words" title="Open the words in this ${picked.b ? 'balloon' : 'box'} to change them">Change the words</button>${edTextOpts(picked)}<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}">${edIcon.dup}Duplicate</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`;
   else if (hint) html += `<span class="edhint">${hint}</span>`;
   if (!wordsPicked && (ed.tool === 'text' || ed.tool === 'balloon')) html += edTextOpts(null);
   if (ed.tool === 'wb' || ed.tool === 'wr') html += `<div class="opacs wmodes" role="group" aria-label="Whiteout as a brush or a box"><button class="opbtn${ed.tool === 'wb' ? ' on' : ''}" data-a="ed-wmode" data-v="wb" aria-pressed="${ed.tool === 'wb'}" title="${esc(`Brush${inKeys('wb')}: paint white where you drag, in the size you pick below.`)}">${edIcon.wb}<span>Brush</span></button><button class="opbtn${ed.tool === 'wr' ? ' on' : ''}" data-a="ed-wmode" data-v="wr" aria-pressed="${ed.tool === 'wr'}" title="${esc(`Box${inKeys('wr')}: drag out a box of white to cover a spot.`)}">${edIcon.wr}<span>Box</span></button></div>`;
@@ -6477,7 +6619,7 @@ function edTools() {
   const areaIn = ed.area && ed.area.closed;
   const dupBtn = `<button class="tbtn" data-a="ed-dup" title="${esc(edDupTip())}"${ed.copying ? ' disabled' : ''}>${edIcon.dup}Duplicate</button>`;
   const copyBtn = ed.wide ? '' : `<button class="tbtn" data-a="ed-copy" title="${esc(edCopyTip())}"${ed.copying ? ' disabled' : ''}>${ICON.copy}Copy</button>`;
-  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' + edTextOpts(s) : ''}${s.t === 'box' || s.t === 'line' ? edSlideHTML('iop', 'Opacity', Math.round((s.o || 1) * 100), 10, 100, 5, '%', `How solid this panel ${s.t === 'box' ? 'border' : 'line'} is. 100% is solid, and lower lets the page show through.`) : ''}${s.t === 'img' ? edSlideHTML('iop', 'Opacity', Math.round((s.o || 1) * 100), 10, 100, 5, '%', 'How solid this pasted piece is. 100% is solid, and lower lets what is under it show through.') + tg('ed-turn15', ed.turn15, 'Turn in 15° steps', 'The white handle snaps every 15 degrees.', 'With it off, turning snaps only close to level or upright. Holding Shift on a keyboard does the opposite while you turn.') : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The page art always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
+  if (ed.tool === 'move') html += s ? `<span class="edhint">${esc(EDIT_NAMES[s.t] || 'Mark')} picked.${tailHint(s)}</span>${dupBtn}${copyBtn}${s.t === 'text' ? '<button class="tbtn" data-a="ed-words" title="Open the words in this box or balloon to change them">Change the words</button>' + edTextOpts(s) : ''}${s.t === 'box' || s.t === 'line' ? edSlideHTML('iop', 'Opacity', Math.round((s.o || 1) * 100), 10, 100, 5, '%', `How solid this panel ${s.t === 'box' ? 'border' : 'line'} is. 100% is solid, and lower lets the page show through.`) : ''}${s.t === 'img' ? edSlideHTML('iop', 'Opacity', Math.round((s.o || 1) * 100), 10, 100, 5, '%', 'How solid this pasted piece is. 100% is solid, and lower lets what is under it show through.') + tg('ed-turn15', ed.turn15, 'Turn in 15° steps', 'The white handle snaps every 15 degrees.', 'With it off, turning snaps only close to level or upright. Holding Shift on a keyboard does the opposite while you turn.') : ''}<button class="tbtn" data-a="ed-front" title="Bring it to the front, on top of everything else drawn on this page">${edIcon.front}To the front</button><button class="tbtn" data-a="ed-back" title="Send it to the back, under everything else drawn on this page. The page art always stays underneath.">${edIcon.back}To the back</button><button class="tbtn warn" data-a="ed-del" title="Delete what you picked. Undo brings it back.">${ICON.trash}Delete</button>`
     : areaIn ? `<span class="edhint">Drag inside the shape to move what's in it, or tap a mark to pick it.</span>${dupBtn}${copyBtn}${edOrderBtns()}` : '<span class="edhint">Tap a mark to pick it, then drag it or its handle.</span>';
   if (ed.tool === 'sel' || ed.tool === 'lasso') {
     const a = ed.area;
@@ -6520,7 +6662,7 @@ function edTextOpts(m) {
   const fs = m ? m.fs || 0 : ed.tfs, c = (m ? m.c : ed.tc) || PENS[0], nw = m ? !!m.nw : ed.tnw, ff = (m ? m.ff : ed.tff) || 'neue', whom = m ? (m.b ? 'this balloon' : 'this box') : 'the next balloon or box';
   const pt = fs ? Math.round(fs * PT_PER_UNIT) : 0;
   // A phone's bar is short on room, so the words' choices fold up there.
-  const fold = h => (ed.wide ? h : `<details class="tstyle"><summary title="Show or hide the size, font, color and white behind the words">Size, font and color</summary><div class="tstylein">${h}</div></details>`);
+  const tails = tailRow(m), fold = h => (ed.wide ? h : `<details class="tstyle"><summary title="Show or hide the size, font, color${tails ? ', tail' : ''} and white behind the words">Size, font${tails ? ', color and tail' : ' and color'}</summary><div class="tstylein">${h}</div></details>`);
   // The words' size: Fit, or an exact size in points from the slider.
   const tv = pt || Math.round((m ? wordsPlaced(m).fs : 40) * PT_PER_UNIT);
   const tslide = `<label class="slide tslide" title="${esc(`How big the words are in ${whom}, in points. Slide for an exact size. The ${m && m.b ? 'balloon' : 'box'} grows if the words need more room.`)}"><input type="range" data-f="ed-tpt" min="6" max="48" step="1" value="${tv}" aria-label="Size of the words in points"><output>${pt ? tv + ' pt' : 'Fit'}</output></label>`;
@@ -6528,8 +6670,27 @@ function edTextOpts(m) {
     <div class="tfonts fontpick${ed.fontOpen ? ' open' : ''}" role="group" aria-label="Lettering font"><button class="fontnow" data-a="ed-fontmenu" aria-expanded="${!!ed.fontOpen}" aria-haspopup="listbox" style="font-family:${LETTERS[ff].fam.replace(/"/g, "'")},sans-serif;font-weight:${LETTERS[ff].w}" title="${esc(`The lettering for the words in ${whom} is ${LETTERS[ff].name}. Tap to pick another font from the list, where each name shows in its own lettering.`)}"><span>${LETTERS[ff].name}</span>${ICON.caret}</button>
       <div class="fontlist" role="listbox" aria-label="Lettering fonts"${ed.fontOpen ? '' : ' hidden'}>${Object.keys(LETTERS).map(k => { const F = LETTERS[k]; return `<button class="opbtn tfont${ff === k ? ' on' : ''}" role="option" aria-selected="${ff === k}" data-a="ed-tfont" data-v="${k}" aria-pressed="${ff === k}" style="font-family:${F.fam.replace(/"/g, "'")},sans-serif;font-weight:${F.w}" title="${esc(`Use ${F.name} for the words in ${whom}.`)}">${F.name}</button>`; }).join('')}</div></div>
     <div class="swatches" role="group" aria-label="Color of the words">${PENS.map((x, i) => `<button class="swatch${c === x ? ' on' : ''}" style="--sc:${x}" data-a="ed-tcolor" data-v="${x}" aria-label="${COLOR_NAMES[i]} words" aria-pressed="${c === x}" title="${esc(`${COLOR_NAMES[i]} words in ${whom}`)}"></button>`).join('')}</div>
+    ${tails}
     ${tg('ed-twhite', !nw, 'White behind the words', 'Off, the words sit right on the page with no balloon or box around them.', `This is for ${whom}.`)}
     ${m ? edSlideHTML('iop', 'Opacity', Math.round((m.o || 1) * 100), 10, 100, 5, '%', `How solid ${whom} is, words included. 100% is solid, and lower lets the page show through.`) : edSlideHTML('top', 'Opacity', Math.round(ed.top * 100), 10, 100, 5, '%', 'How solid the next balloon or box is, words included. 100% is solid, and lower lets the page show through.')}`);
+}
+// The kinds of tail, for a picked balloon or the next one. A box has none, and neither do words with no balloon around them.
+const TAIL_TIPS = { '': 'just the oval, with nothing pointing at anybody', point: 'narrows to a point at whoever is talking', wave: 'a thin tail that ripples on its way to whoever is talking', dots: 'a trail of circles, for somebody thinking' };
+const tailHint = m => (m.tl && !m.nw ? ' Yellow aims its tail, and white bends it.' : '');
+function tailRow(m) {
+  if (m ? !m.b || m.nw : ed.tool !== 'balloon' || ed.tnw) return '';
+  const cur = m ? (m.tl ? m.tl.k : '') : ed.tl, whom = m ? 'this balloon' : 'the next balloon';
+  return `<div class="tails" role="group" aria-label="Tail">${[['', 'No tail'], ...Object.entries(TAILS)].map(([k, name]) => `<button class="opbtn${cur === k ? ' on' : ''}" data-a="ed-tail" data-v="${k}" aria-pressed="${cur === k}" title="${esc(`${name}: ${TAIL_TIPS[k]}. This is for ${whom}.`)}">${name}</button>`).join('')}</div>`;
+}
+function tailSet(k) {
+  const it = edItem(), m = edPicked();
+  ed.tl = k; edPrefs();
+  if (m && m.t === 'text' && m.b && (m.tl ? m.tl.k : '') !== k) {
+    edPush(it);
+    if (!k) delete m.tl; else m.tl = m.tl ? Object.assign({}, m.tl, { k }) : tailNew(m, k);
+    edSave(); edInk();
+  }
+  edTools(); if (ed.words) edWordsPlace();
 }
 function edTextSet(k, v) {
   const it = edItem(), m = edPicked();
@@ -6661,7 +6822,15 @@ function edBounds(e) {
     return { x: x0 - h, y: y0 - h, w: x1 - x0 + e.s, h: y1 - y0 + e.s };
   }
   if (e.t === 'line') { const [a, b, c, d] = e.p; return { x: Math.min(a, c), y: Math.min(b, d), w: Math.abs(c - a), h: Math.abs(d - b) }; }
+  const t = e.tl && tailShape(e);
+  if (t) return polyBounds([e.x, e.y, e.x + e.w, e.y + e.h].concat(t.poly || t.dots.flatMap(d => [d[0] - d[2], d[1] - d[2], d[0] + d[2], d[1] + d[2]])));
   return { x: e.x, y: e.y, w: e.w, h: e.h };
+}
+// A tail's tip is yellow. The white one bends it, and hides while the tail is too short to grab both.
+function tailHandles(e) {
+  if (e.t !== 'text' || !e.b || e.nw || !e.tl) return [];
+  const tip = { k: 'tip', x: e.tl.x, y: e.tl.y, c: '#ffe55c' }, L = tailLine(e), m = L && L.at(0.5);
+  return !L || Math.hypot(L.T[0] - L.E[0], L.T[1] - L.E[1]) * ed.view.z < 58 ? [tip] : [tip, { k: 'bend', x: m[0], y: m[1], c: '#fff' }];
 }
 function edHandles(e) {
   if (e.t === 'line') return [{ k: 'a', x: e.p[0], y: e.p[1] }, { k: 'b', x: e.p[2], y: e.p[3] }];
@@ -6669,7 +6838,7 @@ function edHandles(e) {
     const c = imgCorners(e), top = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 }, a = (e.r || 0) * Math.PI / 180, off = 46 / ed.view.z;
     return [{ k: 'scale', x: c[2].x, y: c[2].y }, { k: 'tl', x: c[0].x, y: c[0].y }, { k: 'rot', x: top.x + Math.sin(a) * off, y: top.y - Math.cos(a) * off, rot: true }];
   }
-  if (e.t === 'wr' || e.t === 'box' || e.t === 'text') return [{ k: 'br', x: e.x + e.w, y: e.y + e.h }, { k: 'tl', x: e.x, y: e.y }];
+  if (e.t === 'wr' || e.t === 'box' || e.t === 'text') return tailHandles(e).concat([{ k: 'br', x: e.x + e.w, y: e.y + e.h }, { k: 'tl', x: e.x, y: e.y }]);
   // Strokes and white shapes size from either corner of the box around them.
   if (e.t === 'pen' || e.t === 'wb' || e.t === 'wpoly') { const b = edBounds(e); return [{ k: 'br', x: b.x + b.w, y: b.y + b.h }, { k: 'tl', x: b.x, y: b.y }]; }
   return [];
@@ -6694,12 +6863,12 @@ function edInk(preview) {
   const list = it.ed || [], s = ed.sel ? list.find(x => x.id === ed.sel) : null, z = ed.view.z;
   let extra = '';
   if (s) {
-    const b = edBounds(s), pad = 8 / z, hs = edHandles(s);
+    const b = s.tl ? s : edBounds(s), pad = 8 / z, hs = edHandles(s);
     if (s.t === 'img') {
       const c = imgCorners(s), rot = hs.find(h => h.rot), top = { x: (c[0].x + c[1].x) / 2, y: (c[0].y + c[1].y) / 2 };
       extra = `<polygon points="${c.map(q => `${q.x},${q.y}`).join(' ')}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/><line x1="${top.x}" y1="${top.y}" x2="${rot.x}" y2="${rot.y}" stroke="#ff4fa3" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     } else extra = `<rect x="${b.x - pad}" y="${b.y - pad}" width="${b.w + pad * 2}" height="${b.h + pad * 2}" fill="none" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>`;
-    extra += hs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="${h.rot ? '#fff' : '#ff4fa3'}" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
+    extra += hs.map(h => `<circle cx="${h.x}" cy="${h.y}" r="${11 / z}" fill="${h.c || (h.rot ? '#fff' : '#ff4fa3')}" stroke="${INKC}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`).join('');
   }
   // Marks show in full on the page. Whatever hangs off its edge fades to gray, since it won't print.
   const W = edW(it), shown = list.filter(e => !markHidden(e)), off = shown.filter(e => { const b = edBounds(e); return b.x < 0 || b.y < 0 || b.x + b.w > W || b.y + b.h > PAGE_H; });
@@ -6934,6 +7103,7 @@ function edHit(it, x, y) {
     if ((e.t === 'pen' || e.t === 'wb') && strokeDist(e, x, y) <= e.s / 2 + slack) return e;
     if (e.t === 'line' && segDist(x, y, e.p[0], e.p[1], e.p[2], e.p[3]) <= e.s / 2 + slack) return e;
     if ((e.t === 'wr' || e.t === 'text') && x >= e.x - slack && x <= e.x + e.w + slack && y >= e.y - slack && y <= e.y + e.h + slack) return e;
+    if (e.tl && inTail(e, x, y, slack)) return e;
     if (e.t === 'wpoly' && pointInPoly(x, y, e.p)) return e;
     if (e.t === 'img') { const l = imgLocal(e, x, y); if (Math.abs(l.x) <= e.w / 2 + slack && Math.abs(l.y) <= e.h / 2 + slack) return e; }
     if (e.t === 'box') {
@@ -7034,7 +7204,7 @@ function edEraseHit(e, x, y, r) {
     const d = inside ? Math.min(x - e.x, x1 - x, y - e.y, y1 - y) : Math.hypot(Math.max(e.x - x, 0, x - x1), Math.max(e.y - y, 0, y - y1));
     return d <= r + e.s / 2 && edLeft(e, x, y, r);
   }
-  if (e.t === 'text' && e.b) { const rx = e.w / 2 + r, ry = e.h / 2 + r, dx = x - e.x - e.w / 2, dy = y - e.y - e.h / 2; return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1 && edLeft(e, x, y, r); }
+  if (e.t === 'text' && e.b) { const rx = e.w / 2 + r, ry = e.h / 2 + r, dx = x - e.x - e.w / 2, dy = y - e.y - e.h / 2; return ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1 || (!!e.tl && inTail(e, x, y, r))) && edLeft(e, x, y, r); }
   if (e.t === 'wr' || e.t === 'text') return x >= e.x - r && x <= e.x + e.w + r && y >= e.y - r && y <= e.y + e.h + r && edLeft(e, x, y, r);
   if (e.t === 'wpoly') {
     let hit = pointInPoly(x, y, e.p);
@@ -7068,7 +7238,7 @@ function edLeft(e, x, y, r) {
   if (e.t === 'wr' || e.t === 'wpoly' || e.t === 'text') {
     for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
       const a = x + i * r / 4, b = y + j * r / 4;
-      if (i * i + j * j <= 16 && (e.t === 'wpoly' ? pointInPoly(a, b, e.p) : e.b ? inOval(e, a, b) : a >= e.x && a <= e.x + e.w && b >= e.y && b <= e.y + e.h) && !rubAt(e, a, b)) return true;
+      if (i * i + j * j <= 16 && (e.t === 'wpoly' ? pointInPoly(a, b, e.p) : e.b ? inBalloon(e, a, b) : a >= e.x && a <= e.x + e.w && b >= e.y && b <= e.y + e.h) && !rubAt(e, a, b)) return true;
     }
     return false;
   }
@@ -7084,7 +7254,7 @@ function edLeft(e, x, y, r) {
 function edCovers(e, x, y) {
   if (e.o || eraseKind(e) === 'ink' || (e.t === 'text' && e.nw)) return false;
   if (e.t === 'img') { const l = imgLocal(e, x, y); return Math.abs(l.x) <= e.w / 2 && Math.abs(l.y) <= e.h / 2; }
-  const on = e.t === 'wb' ? strokeDist(e, x, y) <= e.s / 2 : e.t === 'wpoly' ? pointInPoly(x, y, e.p) : e.b ? inOval(e, x, y) : x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h;
+  const on = e.t === 'wb' ? strokeDist(e, x, y) <= e.s / 2 : e.t === 'wpoly' ? pointInPoly(x, y, e.p) : e.b ? inBalloon(e, x, y) : x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h;
   return on && !rubAt(e, x, y);
 }
 // The mark on top under the eraser. A locked mark keeps whatever it hides safe. solid looks past the lines, for rubbing out a
@@ -7258,7 +7428,7 @@ function edMoveAct(e) {
       if (k < 0) continue;
       const dx = p.x - a.x, dy = p.y - a.y;
       if (!a.pushed) { if (Math.hypot(dx, dy) * ed.view.z < 3) continue; edPushRaw(it, JSON.stringify(list.map(x => (x.id === a.id ? a.orig : x)))); a.pushed = true; }
-      list[k] = a.kind === 'drag' ? edShift(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y, e.shiftKey);
+      list[k] = a.kind === 'drag' ? edDrag(a.orig, dx, dy) : edResize(a.orig, a.h, p.x, p.y, e.shiftKey);
       if (a.rr) list[k] = rrSnap(it, list[k], a.kind === 'drag' ? 'drag' : a.h, e.shiftKey);
       edInk();
     }
@@ -7269,9 +7439,26 @@ function edShift(o, dx, dy) {
   const e = JSON.parse(JSON.stringify(o)), r = v => Math.round(v * 10) / 10;
   if (e.p) e.p = e.p.map((v, i) => r(v + (i % 2 ? dy : dx)));
   if ('x' in e) { e.x = r(e.x + dx); e.y = r(e.y + dy); }
+  if (e.tl) e.tl = tailBy(e.tl, (x, y) => [x + dx, y + dy]);
   if (e.er && e.t !== 'img') e.er = rubsTo(e.er, (x, y) => [x + dx, y + dy], 1);
   return e;
 }
+const tailBy = (tl, to) => { const r = v => Math.round(v * 10) / 10, [x, y] = to(tl.x, tl.y), o = { k: tl.k, x: r(x), y: r(y) }; if (tl.u != null) { const [u, v] = to(tl.u, tl.v); o.u = r(u); o.v = r(v); } return o; };
+// How a tail turns and stretches when its balloon or its tip moves: a point on it keeps its place between the balloon's middle
+// and the tip.
+function tailTurn(o, cx, cy, tx, ty) {
+  const ax = o.x + o.w / 2, ay = o.y + o.h / 2, vx = o.tl.x - ax, vy = o.tl.y - ay, l = vx * vx + vy * vy || 1, wx = tx - cx, wy = ty - cy, re = (wx * vx + wy * vy) / l, im = (wy * vx - wx * vy) / l;
+  return (x, y) => [cx + (x - ax) * re - (y - ay) * im, cy + (x - ax) * im + (y - ay) * re];
+}
+// A balloon after a drag or a new size (e), with its tail still on whoever's talking. What the eraser took off the tail goes
+// with the tail, and what it took off the oval goes with the oval.
+function tailStay(o, e, oval, k) {
+  const to = tailTurn(o, e.x + e.w / 2, e.y + e.h / 2, o.tl.x, o.tl.y);
+  e.tl = tailBy(o.tl, to);
+  if (o.er) e.er = o.er.map(q => rubsTo([q], (x, y) => (inOval(o, x, y) ? oval(x, y) : to(x, y)), inOval(o, q.p[0], q.p[1]) ? k : 1)[0]);
+  return e;
+}
+function edDrag(o, dx, dy) { const e = edShift(o, dx, dy); return o.tl ? tailStay(o, e, (x, y) => [x + dx, y + dy], 1) : e; }
 // Takes a mark's rubs along when the mark moves or changes size. to says where a point goes, and k sizes the widths.
 const rubsTo = (er, to, k) => er.map(q => { const p = []; for (let i = 0; i < q.p.length; i += 2) p.push(...to(q.p[i], q.p[i + 1]).map(v => Math.round(v * 10) / 10)); return Object.assign({}, q, { w: Math.round(Math.max(1, q.w * k) * 10) / 10, p }); });
 function edResize(o, h, x, y, shift) {
@@ -7312,16 +7499,32 @@ function edResize(o, h, x, y, shift) {
     if (o.er) { const [a, b, c, d] = o.p, vx = c - a, vy = d - b, l = vx * vx + vy * vy || 1, wx = e.p[2] - e.p[0], wy = e.p[3] - e.p[1], re = (wx * vx + wy * vy) / l, im = (wy * vx - wx * vy) / l; e.er = rubsTo(o.er, (u, v) => [e.p[0] + (u - a) * re - (v - b) * im, e.p[1] + (u - a) * im + (v - b) * re], 1); }
     return e;
   }
+  if (h === 'tip') {
+    // The bend keeps its shape as the tip moves.
+    const to = tailTurn(o, o.x + o.w / 2, o.y + o.h / 2, x, y);
+    e.tl = Object.assign(tailBy(o.tl, to), { x: r(x), y: r(y) });
+    if (o.er) e.er = rubsTo(o.er, (u, v) => (inOval(o, u, v) ? [u, v] : to(u, v)), 1);
+    return e;
+  }
+  if (h === 'bend') {
+    // Close to straight, it goes straight.
+    delete e.tl.u; delete e.tl.v;
+    const L = tailLine(e), [ax, ay] = L ? L.E : [x, y], [bx, by] = L ? L.T : [x, y];
+    if (segDist(x, y, ax, ay, bx, by) > 7 / ed.view.z) Object.assign(e.tl, { u: r(x), v: r(y) });
+    return e;
+  }
   if (h === 'br') { e.w = r(Math.max(20, x - e.x)); e.h = r(Math.max(20, y - e.y)); }
   else { const x1 = e.x + e.w, y1 = e.y + e.h; e.x = r(Math.min(x, x1 - 20)); e.y = r(Math.min(y, y1 - 20)); e.w = r(x1 - e.x); e.h = r(y1 - e.y); }
-  if (o.er) { const kx = e.w / o.w, ky = e.h / o.h; e.er = rubsTo(o.er, (u, v) => [e.x + (u - o.x) * kx, e.y + (v - o.y) * ky], Math.sqrt(kx * ky)); }
+  const kx = e.w / o.w, ky = e.h / o.h, k = Math.sqrt(kx * ky), oval = (u, v) => [e.x + (u - o.x) * kx, e.y + (v - o.y) * ky];
+  if (o.tl) return tailStay(o, e, oval, k);
+  if (o.er) e.er = rubsTo(o.er, oval, k);
   return e;
 }
 function edRectPreview(a) {
   const x = Math.min(a.x0, a.x1), y = Math.min(a.y0, a.y1), w = Math.abs(a.x1 - a.x0), h = Math.abs(a.y1 - a.y0);
   if (a.tool === 'wr') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
   if (a.tool === 'box') return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${ed.pc || INKC}" stroke-width="${edSize('box')}" opacity="${ed.pop < 1 ? ed.pop : 0.8}"/>`;
-  if (a.tool === 'balloon') return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="#fff" stroke="${INKC}" stroke-width="5" opacity=".85"/>`;
+  if (a.tool === 'balloon') { const e = { x, y, w: Math.max(1, w), h: Math.max(1, h), b: 1 }; if (ed.tl && !ed.tnw && w >= 12 && h >= 12) e.tl = tailNew(e, ed.tl); return balloonSVG(e, ' opacity=".85"'); }
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${INKC}" stroke-width="4" stroke-dasharray="14 9" opacity=".85"/>`;
 }
 // Ends what the pointer was doing. cancel drops a stroke that was only the start of a pinch.
@@ -7365,6 +7568,7 @@ function edEndAct(cancel) {
       w = a.tool === 'balloon' ? 320 : 300; h = a.tool === 'balloon' ? 200 : 150; x = a.x0 - w / 2; y = a.y0 - h / 2;
     }
     const mark = a.tool === 'wr' ? { t: 'wr', x, y, w, h, o: ed.wop < 1 ? ed.wop : undefined } : a.tool === 'box' ? { t: 'box', x, y, w, h, s: edSize('box'), c: ed.pc, o: ed.pop < 1 ? ed.pop : undefined } : Object.assign({ t: 'text', x, y, w, h, v: '', b: a.tool === 'balloon' ? 1 : 0 }, ed.tfs ? { fs: ed.tfs } : {}, ed.tc ? { c: ed.tc } : {}, ed.tnw ? { nw: 1 } : {}, ed.tff ? { ff: ed.tff } : {}, ed.top < 1 ? { o: ed.top } : {});
+    if (a.tool === 'balloon' && ed.tl && !ed.tnw) mark.tl = tailNew(mark, ed.tl);
     const got = edAdd(it, mark);
     edInk();
     if (got && words) { ed.sel = got.id; edInk(); edWords(got.id, true); }
@@ -7488,7 +7692,13 @@ function drawRubs(g, er, kx, ky) {
 function drawWords(g, e) {
   g.fillStyle = '#fff'; g.strokeStyle = INKC;
   if (e.nw) { /* the words sit right on the page */ }
-  else if (e.b) { g.lineWidth = 5; g.beginPath(); g.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w / 2, e.h / 2, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  else if (e.b) {
+    const t = tailShape(e), cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    g.lineWidth = 5; g.beginPath();
+    if (t && t.side) { g.moveTo(t.A[0], t.A[1]); t.side.forEach(q => g.lineTo(q[0], q[1])); g.lineTo(t.Z[0], t.Z[1]); g.ellipse(cx, cy, e.w / 2, e.h / 2, 0, t.a2, t.a1, true); g.closePath(); } else g.ellipse(cx, cy, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+    if (t && t.dots) t.dots.forEach(d => { g.beginPath(); g.arc(d[0], d[1], d[2], 0, Math.PI * 2); g.fill(); g.stroke(); });
+  }
   else { g.lineWidth = 4; g.setLineDash([14, 9]); g.beginPath(); g.rect(e.x, e.y, e.w, e.h); g.fill(); g.stroke(); g.setLineDash([]); }
   const P = wordsPlaced(e), c = e.c || INKC;
   g.save(); g.fillStyle = c; g.strokeStyle = c; g.textAlign = 'left'; g.lineJoin = 'round'; g.lineCap = 'round';
@@ -7682,8 +7892,8 @@ const RR_TIPS = {
   wr: 'drag out a box of white to cover a spot.',
   eraser: 'rub out what you drew or pasted. It never touches the page art.',
   rrtap: "tap inside a panel to pick it. ThumbThumb finds the panel's border on its own when the border is drawn closed. Tap a picked panel again to let it go.",
-  sel: "drag a box around a panel ThumbThumb can't find on its own, and it gets picked.",
-  lasso: "tap points around a panel ThumbThumb can't find on its own, then tap the first point again to close the shape, and it gets picked.",
+  sel: "drag a box around a panel ThumbThumb can't find on its own, and it gets picked. A box inside a picked panel takes its place.",
+  lasso: "tap points around a panel ThumbThumb can't find on its own, then tap the first point again to close the shape, and it gets picked. A shape inside a picked panel takes its place.",
   move: "drag a panel to move it, or drag a pink corner to size it. Panels snap to each other's edges and to the margins, so the gutters stay even. Only the panels you picked can move. The rest of the page stays put.",
   swap: "tap two panels and they trade places, each sized to fit the other's spot."
 };
@@ -7756,7 +7966,7 @@ function rrSetTool(t) {
 function rrNext() {
   const r = ed.rr;
   if (!r || r.busy) return;
-  if (r.step === 'clear') { edEndAct(true); r.step = 'pick'; ed.tool = 'rrtap'; ed.area = null; ed.sel = null; edBuild(); return; }
+  if (r.step === 'clear') { edEndAct(true); r.step = 'pick'; ed.tool = 'rrtap'; ed.area = null; ed.sel = null; edBuild(); rrAgain(); return; }
   if (r.step === 'pick') {
     if (!r.picks.length) { toast('Pick at least one panel first. Tap inside a panel, or drag a Box or a Lasso around it.'); return; }
     rrCut();
@@ -7766,7 +7976,7 @@ function rrBack() {
   const r = ed.rr, it = edItem();
   if (!r || !it || r.busy) return;
   edEndAct(true);
-  if (r.step === 'pick') { r.step = 'clear'; ed.tool = ed.wbox ? 'wr' : 'wb'; ed.area = null; edBuild(); return; }
+  if (r.step === 'pick') { r.step = 'clear'; r.cleared = artKey(it); ed.tool = ed.wbox ? 'wr' : 'wb'; ed.area = null; edBuild(); return; }
   if (r.step !== 'move') return;
   const list = it.ed || [], moved = r.pieces.some(q => { const m = list.find(x => x.id === q.id); return m && (m.x !== q.x0 || m.y !== q.y0 || m.w !== q.w0 || (m.r || 0) !== 0); });
   if (moved && !confirm('Go back to Pick? The panels go back where they started, and you can pick again.')) return;
@@ -7806,15 +8016,18 @@ function rrTakeArea() {
   if (b.w < 12 || b.h < 12) { toast('That shape is too small for a panel.'); edInk(); edTools(); return; }
   rrAddPick(poly);
 }
-function rrAddPick(poly) {
+// more is what a tap found out: the spot (at), and whether something crosses the panel's edge (cross).
+function rrAddPick(poly, more) {
   const r = ed.rr, b = polyBounds(poly);
   if (!r) return;
-  if (r.picks.some(q => pointInPoly(b.x + b.w / 2, b.y + b.h / 2, q.poly))) { toast('That panel is already picked.'); edInk(); edTools(); return; }
+  // A shape drawn inside a picked panel takes its place, number and all.
+  const held = r.picks.findIndex(q => pointInPoly(b.x + b.w / 2, b.y + b.h / 2, q.poly));
+  if (held >= 0) { const { n, c } = r.picks[held]; r.picks[held] = { n, c, poly }; edInk(); edTools(); return; }
   if (r.picks.length >= 24) { toast('Rearrange can move up to 24 panels at once.'); return; }
   // Each panel gets the smallest number not in use, and that number's color.
   let n = 1;
   while (r.picks.some(q => q.n === n)) n++;
-  r.picks.push({ n, c: RR_COLORS[(n - 1) % RR_COLORS.length], poly });
+  r.picks.push(Object.assign({ n, c: RR_COLORS[(n - 1) % RR_COLORS.length], poly }, more));
   r.picks.sort((x, y) => x.n - y.n);
   edInk(); edTools();
 }
@@ -7834,7 +8047,7 @@ async function rrTapAt(it, x, y) {
   try {
     const got = await rrFind(it, x, y);
     if (ed.rr !== r || edItem() !== it || r.step !== 'pick') return;
-    if (got.err) toast(got.err); else rrAddPick(got.poly);
+    if (got.err) toast(got.err); else rrAddPick(got.poly, { at: [x, y], cross: got.n > 1 });
   } catch (e) {
     toast("Couldn't look for a panel there. Drag a Box or a Lasso around it instead.");
   } finally {
@@ -7842,16 +8055,31 @@ async function rrTapAt(it, x, y) {
     if (ed.rr === r) edTools();
   }
 }
-// Finding a panel: the page is drawn small, everything dark counts as ink, and small gaps in hand-drawn borders close
-// up. The gutters are whatever light space joins the edge of the page. A panel is everything the gutters can't reach,
-// joined to the spot you tapped, and its outline becomes the shape that gets picked.
+// Back from Clear, the panels you tapped get found again, since whatever you whited out can change their edges.
+async function rrAgain() {
+  const r = ed.rr, it = edItem(), was = r.cleared, now = artKey(it);
+  if (was === now || !r.picks.some(q => q.at)) return;
+  r.busy = true; edTools();
+  try {
+    for (const q of r.picks.filter(q => q.at)) {
+      const got = await rrFind(it, q.at[0], q.at[1]);
+      if (ed.rr !== r || edItem() !== it || r.step !== 'pick') return;
+      // White over a balloon often takes some of the border with it. Then the panel keeps the shape it had.
+      if (!got.err) q.poly = got.poly;
+      q.cross = !got.err && got.n > 1;
+    }
+  } catch (e) { /* the picks stay the way they were */ } finally { r.busy = false; if (ed.rr === r) { edInk(); edTools(); } }
+}
+// Finding a panel: the page is drawn at full size and everything dark counts as ink. The gutters are whatever light space
+// joins the edge of the page, and a panel is everything the gutters can't reach, joined to the spot you tapped. Her gutters
+// are about as thin as a pen stroke, so the ink barely thickens at first (R), and more only when that finds nothing, for
+// borders drawn by hand with small gaps in them. When something crosses a gutter, like a balloon, two panels come up
+// joined, so rrCells cuts them apart where the gutter would be. n is how many panels were joined up like that.
 async function rrFind(it, x, y) {
-  const W = edW(it), S = 0.5, w = Math.max(1, Math.round(W * S)), h = Math.max(1, Math.round(PAGE_H * S)), n = w * h;
-  const c = document.createElement('canvas');
+  const w = edW(it), h = Math.round(PAGE_H), n = w * h, c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true });
   g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
-  g.scale(S, S);
   await drawPageInto(g, it, 'seen');
   const px = g.getImageData(0, 0, w, h).data;
   c.width = c.height = 0;
@@ -7862,31 +8090,92 @@ async function rrFind(it, x, y) {
   for (let l = 255; l >= 0; l--) { acc += hist[l]; if (acc >= n * 0.3) { paper = l; break; } }
   const cut = Math.min(215, paper - 35), ink = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (lum[i] < cut) ink[i] = 1;
-  const thick = rrGrow(ink, w, h, 2), out = new Uint8Array(n), q = new Int32Array(n);
+  const at = clamp(Math.round(y), 0, h - 1) * w + clamp(Math.round(x), 0, w - 1);
+  let err = "That spot isn't inside a closed border. For a panel without one, drag a Box or a Lasso around it.";
+  let first = null;
+  for (const R of [1, 2, 4]) {
+    const held = rrHeld(rrGrow(ink, w, h, R), w, h);
+    if (!held[at]) { first = first || held; continue; }
+    const m = rrJoined(held, w, h, at).m, cells = rrCells(m, w, h), mine = cells.find(k => k.has(at)), one = mine ? rrJoined(m, w, h, at, mine.has) : { m, area: n };
+    // Thicker ink only makes it bigger, so there's no use trying more.
+    if (one.area > n * 0.8) break;
+    // Thick enough, the ink closes up a gutter you tapped, and that joins the panels around it. A panel with gaps in its border
+    // was mostly open before, and those panels weren't.
+    if (first) { let open = 0; for (let i = 0; i < n; i++) if (one.m[i] && !first[i]) open++; if (open < one.area * 0.4) break; }
+    if (one.area < n * 0.003) { err = "That's too small to be a panel. For a small panel, drag a Box or a Lasso around it."; continue; }
+    const pts = rrSimplify(rrTrace(one.m, w, h), 2.2), b = polyBounds(pts.flat());
+    // Most of the page, edge to edge, isn't a panel, and neither is somebody drawn on the open page. A panel
+    // about fills the shape you'd get by stretching a band around it.
+    if (b.w > w * 0.97 && b.h > h * 0.8) break;
+    if (pts.length < 3 || rrArea(pts) < rrArea(rrHull(pts)) * 0.72) continue;
+    return { poly: pts.flatMap(([X, Y]) => [Math.round(clamp(X + 0.5, 0, w) * 10) / 10, Math.round(clamp(Y + 0.5, 0, PAGE_H) * 10) / 10]), n: cells.length };
+  }
+  return { err };
+}
+// Everything the gutters can't reach.
+function rrHeld(ink, w, h) {
+  const n = w * h, held = new Uint8Array(n).fill(1), q = new Int32Array(n);
   let qh = 0, qt = 0;
-  const seed = i => { if (!thick[i] && !out[i]) { out[i] = 1; q[qt++] = i; } };
+  const seed = i => { if (held[i] && !ink[i]) { held[i] = 0; q[qt++] = i; } };
   for (let X = 0; X < w; X++) { seed(X); seed((h - 1) * w + X); }
   for (let Y = 0; Y < h; Y++) { seed(Y * w); seed(Y * w + w - 1); }
   while (qh < qt) { const i = q[qh++], X = i % w; if (X > 0) seed(i - 1); if (X < w - 1) seed(i + 1); if (i >= w) seed(i - w); if (i < n - w) seed(i + w); }
-  const open = "That spot isn't inside a closed border. For a panel without one, drag a Box or a Lasso around it.";
-  const tx = clamp(Math.round(x * S), 0, w - 1), ty = clamp(Math.round(y * S), 0, h - 1), t = ty * w + tx;
-  if (out[t]) return { err: open };
-  const m = new Uint8Array(n);
-  let area = 0;
-  qh = qt = 0; m[t] = 1; q[qt++] = t;
-  while (qh < qt) {
-    const i = q[qh++], X = i % w;
-    area++;
-    if (X > 0 && !out[i - 1] && !m[i - 1]) { m[i - 1] = 1; q[qt++] = i - 1; }
-    if (X < w - 1 && !out[i + 1] && !m[i + 1]) { m[i + 1] = 1; q[qt++] = i + 1; }
-    if (i >= w && !out[i - w] && !m[i - w]) { m[i - w] = 1; q[qt++] = i - w; }
-    if (i < n - w && !out[i + w] && !m[i + w]) { m[i + w] = 1; q[qt++] = i + w; }
-  }
-  if (area > n * 0.8) return { err: open };
-  if (area < n * 0.003) return { err: "That's too small to be a panel. For a small panel, drag a Box or a Lasso around it." };
-  const pts = rrSimplify(rrTrace(m, w, h), 1.1);
-  if (pts.length < 3) return { err: open };
-  return { poly: pts.flatMap(([X, Y]) => [Math.round(clamp((X + 0.5) / S, 0, W) * 10) / 10, Math.round(clamp((Y + 0.5) / S, 0, PAGE_H) * 10) / 10]) };
+  return held;
+}
+// The part of a joined to the spot at. ok can keep it to one side of a cut.
+function rrJoined(a, w, h, at, ok) {
+  const n = w * h, m = new Uint8Array(n), q = new Int32Array(n);
+  let qh = 0, qt = 0;
+  const add = i => { if (a[i] && !m[i] && (!ok || ok(i))) { m[i] = 1; q[qt++] = i; } };
+  add(at);
+  while (qh < qt) { const i = q[qh++], X = i % w; if (X > 0) add(i - 1); if (X < w - 1) add(i + 1); if (i >= w) add(i - w); if (i < n - w) add(i + w); }
+  return { m, area: qt };
+}
+// Cuts a joined up area apart along its gutters. A gutter is a straight line, level, upright or on a slant, that mostly runs
+// through a narrow gap in the area, with the area close by on both sides. Whatever crosses it covers the rest of the line. It
+// works at half size, looks for the clearest line, cuts there, and does the same on each side.
+function rrCells(m, w, h) {
+  const w2 = w >> 1, h2 = h >> 1, n = w2 * h2, a = new Uint8Array(n), GAP = 10, MIN = 24, LEAST = n * 0.004;
+  for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { const i = (y * w + x) * 2; a[y * w2 + x] = m[i] & m[i + 1] & m[i + w] & m[i + w + 1]; }
+  const across = new Uint8Array(n), down = new Uint8Array(n);
+  for (let y = 0; y < h2; y++) for (let x = 0, last = -99; x < w2; x++) if (a[y * w2 + x]) { if (x - last > 1 && x - last <= GAP) for (let k = last + 1; k < x; k++) across[y * w2 + k] = 1; last = x; }
+  for (let x = 0; x < w2; x++) for (let y = 0, last = -99; y < h2; y++) if (a[y * w2 + x]) { if (y - last > 1 && y - last <= GAP) for (let k = last + 1; k < y; k++) down[k * w2 + x] = 1; last = y; }
+  const cells = [], split = (b, depth) => {
+    let x0 = w2, x1 = -1, y0 = h2, y1 = -1, area = 0;
+    for (let y = 0, i = 0; y < h2; y++) for (let x = 0; x < w2; x++, i++) if (b[i] && a[i]) { area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let best = null;
+    // Every line across the area at one slant s: how much of it is gap, and how much is covered.
+    const look = (up, s) => {
+      const L = up ? y1 - y0 + 1 : x1 - x0 + 1, N = up ? x1 - x0 + 1 : y1 - y0 + 1, mid = (up ? y0 + y1 : x0 + x1) / 2, gap = up ? across : down;
+      if (N < MIN * 2) return;
+      const open = new Uint16Array(N), over = new Uint16Array(N);
+      for (let k = 0; k < L; k++) {
+        const off = Math.round(s * ((up ? y0 : x0) + k - mid)), j1 = Math.min(N, N - off);
+        for (let j = Math.max(0, -off); j < j1; j++) { const i = up ? (y0 + k) * w2 + x0 + j + off : (y0 + j + off) * w2 + x0 + k; if (!b[i]) continue; if (a[i]) over[j]++; else if (gap[i]) open[j]++; }
+      }
+      for (let j = MIN; j < N - MIN; j++) {
+        const share = open[j] / (open[j] + over[j]), score = share + Math.min(0.25, open[j] / 1600) - Math.abs(s) * 0.25;
+        if (open[j] >= 26 && share >= 0.34 && (!best || score > best.score)) best = { up, s, mid, at: (up ? x0 : y0) + j, score };
+      }
+    };
+    look(false, 0); look(true, 0);
+    if (!best) for (let s = 0.01; s <= 0.42; s += 0.01) { look(true, s); look(true, -s); look(false, s); look(false, -s); }
+    if (best && depth < 7) {
+      const p = new Uint8Array(n), q = new Uint8Array(n);
+      let np = 0, nq = 0;
+      for (let y = 0, i = 0; y < h2; y++) for (let x = 0; x < w2; x++, i++) if (b[i]) { if ((best.up ? x - best.s * (y - best.mid) : y - best.s * (x - best.mid)) > best.at) { p[i] = 1; np += a[i]; } else { q[i] = 1; nq += a[i]; } }
+      if (Math.min(np, nq) >= LEAST) { split(q, depth + 1); split(p, depth + 1); return; }
+    }
+    cells.push({ area: area / n, has: i => b[Math.min(h2 - 1, (i / w | 0) >> 1) * w2 + Math.min(w2 - 1, (i % w) >> 1)] === 1 });
+  };
+  split(new Uint8Array(n).fill(1), 0);
+  return cells;
+}
+const RR_CROSS = "Something crosses this panel's edge, like a balloon, so only the part on its side came along. To leave it behind, go back to Clear and white it out.";
+const rrArea = p => Math.abs(p.reduce((s, [x, y], i) => { const [a, b] = p[(i + 1) % p.length]; return s + x * b - a * y; }, 0)) / 2;
+function rrHull(p) {
+  const s = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = l => { const o = []; for (const q of l) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (q[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (q[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(q); } return o.slice(0, -1); };
+  return half(s).concat(half(s.reverse()));
 }
 // Thickens the ink by R pixels each way, across and then down.
 function rrGrow(a, w, h, R) {
@@ -8102,7 +8391,7 @@ function rrOptsHTML() {
     const a = ed.area, lassoOpen = ed.tool === 'lasso' && a && a.kind === 'poly' && !a.closed;
     h += `<span class="edhint">${r.busy ? 'Looking for the panel…' : ed.tool === 'rrtap' ? 'Tap inside each panel you want to move. Tap a picked panel again to let it go.' : ed.tool === 'sel' ? 'Drag a box around a panel, and it gets picked.' : lassoOpen ? 'Keep tapping points. Tap the first one to close the shape, and the panel gets picked.' : 'Tap points around a panel. Tap the first point again to close the shape, and it gets picked.'}</span>`;
     if (lassoOpen) h += `${a.p.length >= 6 ? `<button class="tbtn" data-a="ed-close-lasso" title="Join the last point to the first one to finish the shape, and the panel gets picked">Close the shape</button>` : ''}<button class="tbtn ghost" data-a="ed-unselect" title="Stop drawing this shape and start over">${ICON.close}Cancel</button>`;
-    h += r.picks.length ? `<ul class="rrlist" aria-label="Picked panels">${r.picks.map((q, i) => `<li style="--pc:${q.c}"><i>${q.n}</i><span>Panel ${q.n}</span><button class="tbtn icon" data-a="rr-unpick" data-v="${i}" aria-label="Let go of panel ${q.n}" title="${esc(`Let go of panel ${q.n}, so it stays where it is.`)}">${ICON.close}</button></li>`).join('')}</ul>`
+    h += r.picks.length ? `<ul class="rrlist" aria-label="Picked panels">${r.picks.map((q, i) => `<li style="--pc:${q.c}"><i>${q.n}</i><span>Panel ${q.n}</span><button class="tbtn icon" data-a="rr-unpick" data-v="${i}" aria-label="Let go of panel ${q.n}" title="${esc(`Let go of panel ${q.n}, so it stays where it is.`)}">${ICON.close}</button>${q.cross ? `<p>${esc(RR_CROSS)}</p>` : ''}</li>`).join('')}</ul>`
       : '<p class="rrnone">No panels picked yet.</p>';
     return h;
   }
@@ -8171,7 +8460,7 @@ function edWordsPlace() {
   const w = ed.els && ed.els.words, it = edItem(), m = ed.words && it && (it.ed || []).find(x => x.id === ed.words.id);
   if (!w || w.hidden || !m) return;
   const st = ed.els.stage.getBoundingClientRect(), z = ed.view.z, gap = 12;
-  const L = ed.view.tx + m.x * z, T = ed.view.ty + m.y * z, R = L + m.w * z, Bt = T + m.h * z;
+  const b = edBounds(m), L = ed.view.tx + m.x * z, T = ed.view.ty + b.y * z, R = L + m.w * z, Bt = ed.view.ty + (b.y + b.h) * z;
   const bw = w.offsetWidth, bh = w.offsetHeight, vv = window.visualViewport;
   const room = vv ? Math.min(st.height, vv.offsetTop + vv.height - st.top) : st.height;
   let top = Bt + gap;
@@ -8414,6 +8703,8 @@ const A = {
   'show-vers': () => toggleShow('vers'),
   'show-was': () => toggleShow('was'),
   'bartab': el => { const v = el.dataset.v; if (!BAR_TABS.some(x => x[0] === v)) return; barTab = v; lsSet('thumbthumb-bartab', v); if (barFold) { barFold = false; lsSet('thumbthumb-barfold', '0'); } render(); keepSelInView(); },
+  'first-again': () => firstAgain(),
+  'key-go': () => keyGo(),
   'set-open': () => { openOver('set'); renderSet(); storeInfo(true); },
   'set-fold': b => { const g = b.dataset.v; if (setShut.has(g)) setShut.delete(g); else setShut.add(g); lsSet('thumbthumb-setfold', JSON.stringify([...setShut])); renderSet(); },
   'set-close': () => { keyCap = null; keyNote = null; closeOver(); },
@@ -8680,6 +8971,7 @@ const A = {
   'ed-tsize': el => edTextSet('fs', +el.dataset.v ? Math.round(+el.dataset.v / PT_PER_UNIT * 10) / 10 : 0),
   'ed-tcolor': el => edTextSet('c', el.dataset.v === PENS[0] ? '' : el.dataset.v),
   'ed-tfont': el => { if (LETTERS[el.dataset.v]) { ed.fontOpen = false; edTextSet('ff', el.dataset.v === 'neue' ? 0 : el.dataset.v); } },
+  'ed-tail': el => { if (!el.dataset.v || TAILS[el.dataset.v]) tailSet(el.dataset.v); },
   'ed-fontmenu': () => { ed.fontOpen = !ed.fontOpen; edTools(); },
   'ed-twhite': () => { const m = edPicked(); edTextSet('nw', m && m.t === 'text' ? !m.nw : !ed.tnw); },
   'ed-del': () => edDelete(),
@@ -8812,7 +9104,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const v = String(new FormData(f).get('key') || '').trim();
   if (!/^(github_pat_|ghp_)\w{20,}$/.test(v)) { syncCheck = "That doesn't look like a GitHub key. A key starts with github_pat_."; renderSet(); return; }
-  lsSet(TOKEN_KEY, v); syncErr = ''; renderSet(); syncDot(); syncCheckAccess();
+  lsSet(TOKEN_KEY, v); syncErr = ''; render(); renderSet(); syncDot(); syncCheckAccess(true);
 });
 
 /* ================= keys ================= */

@@ -55,11 +55,11 @@ export const WAYS = {
   a: { first: 'Black ink', more: [
     { name: 'Negative', turn: turner([], swap(['#000000', '#ffffff', '#333333'], ['#ffffff', '#000000', '#cfcfcf'])), css: `
 ${boxes()}{background-color:#000!important;color:#fff}
-.chip,.sic,.edgroup,.edbox,.lgrp h5{background:#000!important}.chip,.sic{border-color:var(--c)!important}.chip.on{background:var(--c)!important;color:#000!important}
-.tile,.tile.fixed .lab,.tile .side,.outkey button i,.mksign,.sdot,.sbadge,.ibadge{color:#000!important}.tile .num,.tile .pctg{color:#fff!important}.tile.sel .pctg,.tile.sel .pctg *{color:#000!important}.turnstar svg [fill]{stroke:#fff}
+.chip,.sic,.edgroup,.edbox,.lgrp h5,.rrpanel{background:#000!important}.chip,.sic{border-color:var(--c)!important}.chip.on{background:var(--c)!important;color:#000!important}
+.tile,.tile.fixed .lab,.tile .side,.outkey button i,.mksign,.sdot,.sbadge,.ibadge{color:#000!important}.tile .num,.tile .pctg{color:#fff!important}.tile.story:not(.hasart) .num{color:#000!important}.tile.sel .pctg,.tile.sel .pctg *{color:#000!important}.turnstar svg [fill]{stroke:#fff}
 .twirl,.ctwirl,details:is(.mini,.tpl)>summary::after,.sechead::after{background-color:#fff!important}.twirl,.ctwirl{color:#000!important}.keychip.on::before{filter:invert(1)}.backdrop{background:rgba(0,0,0,.74)!important}
 .tilekey .kpn,.skins button:not(.on),.pg .dots i:not(.on),.pldots i:not(.on),.tilekey .kdots i:not(.on){background-color:#000!important}:is(.pg .dots,.pldots,.tilekey .kdots) i.part{background:linear-gradient(90deg,#fff 50%,#000 50%)!important}:is(.pg .dots,.pldots) i.na{background:linear-gradient(135deg,#000 40%,#fff 40% 60%,#000 60%)!important}
-:is(.srow,.check).on .box,.kbang,.verdemo,.act.warn,.btn.warn,html[data-skin] :is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button,.pgchip).on{color:#000!important}
+:is(.srow,.check).on .box,.kbang,.verdemo,.act.warn,.btn.warn,html[data-skin] :is(#top,.fxsugg .chipbtn,.typechips button,.mascotpick button,.lbtn,.edrrbtn,.statbtn.keychip,.skins button,.pgchip).on,html[data-skin] :is(#top,.statbtn,.tbtn).warn{color:#000!important}
 ` },
     { name: 'Pink paper', turn: turner([], swap(['#ffffff'], ['#ffdbe6'])), css: `
 ${boxes()}{background-color:#ffdbe6!important}

@@ -40,13 +40,17 @@ async function gh(r, kept) {
 // HOME(IPAD) opens an app the way it runs from the Home Screen, where ThumbThumb only has GitHub's copy of the tracker's
 // data. In a browser, /progress/ is the same tracker, like on the live site, so a Send there works too.
 export const HOME = dev => ({ ...dev, home: true });
+// FRESH(IPAD) is a device that has never opened either app, with no key. OFF(IPAD) is one with no internet too.
+export const FRESH = dev => ({ ...dev, fresh: true }), OFF = dev => ({ ...dev, fresh: true, off: true });
 const DIST = new URL('../../dist/', import.meta.url).pathname;
-async function open({ home, ...dev }, url, ls = {}, kept = new Map()) {
+async function open({ home, fresh, off, ...dev }, url, ls = {}, kept = new Map()) {
   const ctx = await browser.newContext({ ...dev, serviceWorkers: 'block' });
   if (home) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
   await ctx.route(SITE + 'progress/**', r => r.fulfill({ path: DIST + (new URL(r.request().url()).pathname.replace(/^.*\/progress\//, '') || 'index.html') }));
-  await ctx.route('https://api.github.com/**', r => gh(r, kept)); await ctx.route('https://raw.githubusercontent.com/**', r => gh(r, kept));
-  await ctx.addInitScript(([k, s, ls]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); if (s) localStorage.setItem(k, s); localStorage.setItem(k + '-github-key', 'FAKE'); localStorage.setItem('thumbthumb-key', '0'); localStorage.setItem('thumbthumb-sync', '1'); for (const x in ls) localStorage.setItem(x, ls[x]); } }, [KEY, home ? '' : fs.readFileSync(PROG, 'utf8'), ls]);
+  const hub = r => (off ? r.abort() : gh(r, kept));
+  await ctx.route('https://api.github.com/**', hub); await ctx.route('https://raw.githubusercontent.com/**', hub);
+  if (fresh) await ctx.addInitScript(() => { if (!localStorage.getItem('thumbthumb-key')) localStorage.setItem('thumbthumb-key', '0'); });
+  else await ctx.addInitScript(([k, s, ls]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); if (s) localStorage.setItem(k, s); localStorage.setItem(k + '-github-key', 'FAKE'); localStorage.setItem('thumbthumb-key', '0'); localStorage.setItem('thumbthumb-sync', '1'); for (const x in ls) localStorage.setItem(x, ls[x]); } }, [KEY, home ? '' : fs.readFileSync(PROG, 'utf8'), ls]);
   const page = await ctx.newPage(); page.on('pageerror', e => console.log('ERR', e.message)); page.on('dialog', d => d.accept());
   await page.goto(SITE + url);
   return page;

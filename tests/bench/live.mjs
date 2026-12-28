@@ -9,7 +9,7 @@
 //   curl localhost:9200/quit
 // step1 and step2 bring in a PDF, so start those with PDF=/a/file/outside/this/repo.pdf in front.
 // Opening everything takes most of the memory here, so don't run the tests at the same time.
-import http from 'node:http'; import fs from 'node:fs'; import { openTT, openTracker, IPAD, PHONE, COMP, HOME } from './harness.mjs';
+import http from 'node:http'; import fs from 'node:fs'; import { openTT, openTracker, IPAD, PHONE, COMP, HOME, FRESH, OFF } from './harness.mjs';
 const OUT = process.env.OUT || '/home/claude/work/shots'; fs.mkdirSync(OUT, { recursive: true });
 const P = {}, only = (process.env.ONLY || '').split(',').filter(Boolean);
 const tap = async (p, s, w = 450) => { await p.locator(s).first().click({ timeout: 6000 }); await p.waitForTimeout(w); };
@@ -17,6 +17,9 @@ const pick = async (p, k = 9) => tap(p, `#board .tile.story[data-k="${k}"]`);
 // Brings in a PDF of hers, for the screens that need one: PDF=/a/file/outside/this/repo.pdf. It stops on step 1, or goes on to the crop.
 const bring = async (p, on) => { await p.setInputFiles('#picfile', process.env.PDF); await p.waitForFunction(() => document.querySelectorAll('#imp .ipg img').length > 7 && [...document.querySelectorAll('#imp .lookopts i')].every(i => i.style.backgroundImage), null, { timeout: 60000 }); if (on) { await p.click('#imp [data-a="imp-go"]'); await p.waitForSelector('#crop .cropstage', { timeout: 60000 }); } await p.waitForTimeout(400); };
 const fixups = async dev => { const p = await openTracker(dev, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn[data-t="list"]', 500); await tap(p, '.fxgroup:nth-child(3) .fxname', 200).catch(() => {}); await p.evaluate(() => { document.querySelector('[data-sec="i-fx"]').scrollIntoView(); scrollBy(0, -170); }); return p; };
+const onPage = async (dev, k) => { const p = await openTT(dev); await p.evaluate(k => openEditor(B.items[k].id), k); await p.waitForTimeout(1200); return p; };
+const picked = async dev => { const p = await onPage(dev, 2); await tap(p, '#ed [data-a="ed-rr"]', 600); await tap(p, '#ed [data-a="rr-next"]', 400); await p.evaluate(async () => { for (const [x, y] of [[200, 200], [160, 700], [800, 800]]) await rrTapAt(edItem(), x, y); }); return p; };
+const tails = async dev => { const p = await onPage(dev, 17); await p.evaluate(() => { edItem().ed = normEdits([['point', 70, 725, 640, 940], ['wave', 420, 715, 660, 945], ['dots', 770, 715, 705, 980]].map(([k, x, y, X, Y], i) => ({ id: 'tt' + i, t: 'text', b: 1, x, y, w: 205, h: 110, v: TAILS[k], tl: { k, x: X, y: Y } }))); ed.tool = 'balloon'; ed.sel = 'tt0'; edInk(); edTools(); }); return p; };
 const S = {
   plain: async () => openTT(IPAD),
   marks: async () => { const p = await openTT(IPAD); await pick(p); await tap(p, '#bar [data-v="outlines"]'); return p; },
@@ -44,6 +47,12 @@ const S = {
   crop: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="crop-open"]', 1200); return p; },
   sketch: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="draw"]', 1300); return p; },
   words: async () => { const p = await openTT(IPAD); await pick(p, 3); await tap(p, '#bar [data-v="art"]'); await tap(p, '#bar [data-a="draw"]', 1300); await tap(p, '#ed [data-a="ed-words"],#ed .edtool[data-v="words"],#ed .edtool[data-v="text"],#ed .edtool[data-v="balloon"]').catch(() => {}); return p; },
+  // Page 3 in Rearrange with panels picked, balloons with each kind of tail on page 18, and ThumbThumb on a new device.
+  pick3: async () => picked(IPAD), ppick3: async () => picked(PHONE), cpick3: async () => picked(COMP),
+  tails: async () => tails(IPAD), ptails: async () => tails(PHONE), ctails: async () => tails(COMP),
+  newtt: async () => openTT(FRESH(IPAD)), pnewtt: async () => openTT(FRESH(PHONE)), cnewtt: async () => openTT(FRESH(COMP)),
+  offtt: async () => openTT(OFF(IPAD)), pofftt: async () => openTT(OFF(PHONE)), hofftt: async () => openTT(OFF(HOME(IPAD))),
+  offset: async () => { const p = await openTT(OFF(IPAD)); await tap(p, '[data-a="key-go"]', 700); return p; },
   issue: async () => openTracker(IPAD, '#/p/crucibleborn/i/1'),
   script: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn[data-t="script"],.tabbtn:nth-child(2)', 900); return p; },
   prnt: async () => { const p = await openTracker(IPAD, '#/p/crucibleborn/i/1'); await tap(p, '.tabbtn:nth-child(4),.tabbtn:last-child', 900); return p; },
