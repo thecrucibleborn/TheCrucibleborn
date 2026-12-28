@@ -998,6 +998,52 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 18, ThumbThumb's bigger changes (rows 167, 171 and 175 of the plan
+  doc). `test83.mjs` covers all of it.
+  - Row 167, the first screen (`firstHTML`). A device with nothing saved says
+    it's getting the pages from GitHub, and the board comes in about a second
+    later. The steps only show when GitHub can't be reached, or hasn't answered
+    in 9 seconds (`pulling`). They try again by themselves once the device is
+    back online. The line about the key (`keyLine`) is there and on the card
+    for page art, for any device without a key, visitors included. She picked
+    words that open Settings over a box for the key on the card. `keyGo` opens
+    Settings at the box, and works before any pages have come in.
+  - A device's first key turns Sync this device on once it works
+    (`syncCheckAccess(true)`), since the boards don't come over without it.
+  - Row 171. The row blamed balloons that cross a gutter. On her real pages the
+    bigger problem was the gutters, about 7 units wide. `rrFind` looked at the
+    page at half size and thickened the ink by 4 units on each side, which
+    closed them up, so on page 4 every tap said it wasn't inside a border. It
+    works at full size now and thickens the ink by 1, then 2, then 4, only when
+    less finds nothing. A tap in a gutter would find the panels around it that
+    way, so an area that wasn't mostly open at first doesn't count.
+  - `rrCells` cuts apart panels joined by something that crosses a gutter. It
+    looks for straight lines, slanted ones too, that mostly run through a
+    narrow gap, and cuts along the clearest one, then does the same on each
+    side. Checked on all 21 pages of Issue 1. Pages 3, 4, 8, 16, 18 and 20 come
+    out right, and pages with no white gutters still need Box or Lasso.
+  - A pick remembers where she tapped (`at`) and whether something crosses its
+    edge (`cross`), which puts `RR_CROSS` under its name. She wanted that there
+    and not at the bottom. Coming back from Clear, each tapped panel is found
+    again (`rrAgain`). White over a balloon often takes some of the border too,
+    and then the pick keeps its shape and only the note goes.
+  - Row 175. A balloon's tail is `tl`: `k` is `point`, `wave` or `dots`, `x`
+    and `y` are the tip, and `u` and `v` are where its middle bends to, if it
+    bends. `tailShape` works out one outline for the balloon and its tail, and
+    the page, a canvas, the eraser and picking all go by it. A new balloon
+    starts the way the last one was left (`ed.tl`), and points down, or up when
+    there's no room.
+  - Dragging a balloon with Move or the Balloon tool leaves the tip where it is
+    (`edDrag`), and so does sizing it. Box select, the lasso, a copy and Make it
+    a spread bring the whole tail (`edShift`). What the eraser took off the tail
+    turns and stretches with it, and what it took off the oval stays with the
+    oval (`tailStay`).
+  - A copy of ThumbThumb from before this drops `tl` when it loads a board, so a
+    device that hasn't updated can sync a balloon back with no tail.
+  - The look check had never opened Rearrange before. Its title couldn't be read
+    in RPG and Negative, and neither could the numbers on blank pages. Both are
+    fixed. `FRESH(IPAD)` on the bench opens an app on a device with nothing
+    saved, and `OFF(IPAD)` does it with no internet.
 - Phase 17, the tracker's bigger changes (rows 136, 161 and 165 of the plan
   doc), plus her two answers about the looks and the eraser. `test82.mjs`
   covers all of it.
