@@ -422,7 +422,8 @@ body.editing #toast.show{transform:translate(-50%,0)}
 #ed{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#efe8d8}
 #ed[hidden]{display:none}
 .edtop{display:flex;align-items:center;gap:8px;padding:calc(var(--safe-t) + 8px) 10px 8px;background:var(--pink);border-bottom:var(--b)}
-.edtitle{min-width:0;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The padding, taken back by the margin, keeps the tail of a g from getting cut off in the looks with tall letters. */
+.edtitle{min-width:0;margin:-.1em 0 -.25em;padding:.1em 0 .25em;font-size:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edgap{flex:1}
 .edstage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size)}
 .edstage.panning{cursor:grab}
@@ -994,7 +995,7 @@ span.linkchain{cursor:default}
   .edtop [data-a="ed-done"] svg{display:none}
   .edtop .tbtn[data-a="ed-done"]{padding-left:9px;padding-right:9px}
   .edtop .edgap{margin:0 -2px}
-  .edtitle.two{max-height:38px;white-space:normal;line-height:1.1}
+  .edtitle.two{max-height:calc(38px + .35em);white-space:normal;line-height:1.1}
   .edtop .tbtn.icon{padding:7px}
   .edtitle{font-size:16px}
   .edtitle .lg{display:none}
@@ -1009,9 +1010,10 @@ span.linkchain{cursor:default}
 }
 /* On a phone the version menu in the editor is an icon with a badge, so the top bar still fits. */
 @media (max-width:699px){
-  .edtop .verpick{position:relative;flex:none;justify-content:center;width:42px;height:40px;padding:0}
-  .edtop .verpick .pkname,.edtop .verpick>svg:last-child{display:none}
-  .edtop .verpick svg{width:22px;height:22px}
+  .edtop .verpick{position:relative;flex:none;justify-content:center;gap:1px;width:42px;height:40px;padding:0}
+  .edtop .verpick .pkname{display:none}
+  .edtop .verpick svg{width:20px;height:20px}
+  .edtop .verpick svg~svg{width:13px;height:13px}
   .edtop .verpick .vb{display:block;position:absolute;top:-8px;right:-8px;padding:0 5px;font-size:11px;font-weight:700;line-height:15px;background:var(--yellow);border:2px solid var(--ink);border-radius:99px}
 }
 /* On an iPad or a computer the tools stand in a column on the left, like Clip Studio's. */

@@ -1021,6 +1021,9 @@ Don't read this top to bottom: search it for the name, key or field you need
     phone. On a phone a cover's name fills two lines first (`.edtitle.two`).
     SWEET BEAUTIFUL ANGEL and RISA used to cut off Page 18, and every look cut
     off Inside front cover.
+    The bottom of the g was cut off too, in B&W, RISA, ADULT WOMAN and BOI POP,
+    on the iPad as well, so `.edtitle` has padding that its margin takes back.
+    The version picker beside it hung out of its own button on a phone.
   - Not in the row: Sketch & Edit's tools stop at half the screen on a phone and
     scroll (`.edmain>.edbar`). With three panels picked in Rearrange, the page
     had 93 points of a 664 point screen. She said yes to it in the pop-up.

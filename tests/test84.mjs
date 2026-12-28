@@ -104,7 +104,7 @@ const pick = async (p, k) => { await p.locator(`#board .tile.story[data-k="${k}"
 
 // ================= Sketch & Edit =================
 // Every name it can show, a made up long one included. A name is whole when none of it hangs out of its box.
-const names = p => p.evaluate(() => { const out = []; for (const e of edStory()) { openEditor(e.it.id); const t = document.querySelector('#ed .edtitle'), top = document.querySelector('#ed .edtop'); out.push({ say: t.innerText.trim(), size: parseFloat(getComputedStyle(t).fontSize), cut: t.scrollWidth > t.clientWidth || (t.classList.contains('two') && t.scrollHeight > t.clientHeight + 2), tall: top.offsetHeight, out: [...top.children].some(b => b.getBoundingClientRect().right > innerWidth) }); } closeEditor(); return out; });
+const names = p => p.evaluate(() => { const out = []; for (const e of edStory()) { openEditor(e.it.id); const t = document.querySelector('#ed .edtitle'), top = document.querySelector('#ed .edtop'); out.push({ say: t.innerText.trim(), size: parseFloat(getComputedStyle(t).fontSize), cut: t.scrollWidth > t.clientWidth || (t.classList.contains('two') && t.scrollHeight > t.clientHeight + 2), tall: top.offsetHeight, out: [...top.children].some(b => b.getBoundingClientRect().right > innerWidth) || (v => [...v.querySelectorAll('svg')].some(i => { const r = i.getBoundingClientRect(), b = v.getBoundingClientRect(); return r.width && (r.left < b.left + 1 || r.right > b.right - 1); }))(top.querySelector('.verpick')) }); } closeEditor(); return out; });
 {
   const { ctx, page } = await board(PHONE);
   for (const look of ['', 'a', 'b', 'g2', 'g3', 'g4', 'h']) {

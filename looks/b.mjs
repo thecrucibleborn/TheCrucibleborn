@@ -13,7 +13,7 @@ body{font-weight:500}
 #ed .edtop{background:${J}!important;border-bottom:3px solid ${I}!important}
 #hdr .htitle,#hdr .htitle b,#hdr .htitle>span{color:${I}!important;text-shadow:2.5px 2.5px 0 #fff}
 #hdr .htitle{font-size:25px}#hdr .htitle b{font-size:21px!important;letter-spacing:-.03em;line-height:1.15}#hdr .htitle small{font-family:"Zen"!important;font-weight:900;font-size:12px;align-self:flex-start;padding:0 5px;color:#fff;background:${I};text-shadow:none;line-height:1.35}
-#ed .edtitlewrap{background:#fff;padding:0 6px}@media(max-width:560px){#ed .edtitlewrap{padding:0 3px}}#ed .edtitle{font-size:16px}
+#ed .edtitlewrap{background:#fff;padding:0 6px 3px}@media(max-width:560px){#ed .edtitlewrap{padding:0 3px 3px}}#ed .edtitle{font-size:16px}
 ${TOP}{background:#fff!important;border-color:#fff #fff ${I}!important;color:${I}!important;font-weight:900!important;font-size:14px!important}
 #hdr .laypick,#hdr .issuepick,#ed .verpick{border-color:${I}!important}
 #hdr .tbtn:disabled{opacity:.4}
