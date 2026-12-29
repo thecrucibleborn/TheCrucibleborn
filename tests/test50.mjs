@@ -101,7 +101,7 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
   await openEd(page);
   const et = await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').getAttribute('title'), pt = await page.locator('#ed [data-a="ed-tool"][data-v="pen"]').getAttribute('title');
   ok('the tools name their keys as they are now', /\(Q\)\.$/.test(et) && /\(P\)\.$/.test(pt), [et, pt]);
-  ok('so do Undo and Copy', /\(Cmd \+ Z\)/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /\(Cmd \+ C\)\.$/.test(await page.locator('#ed .edundo [data-a="ed-copy"]').getAttribute('title')));
+  ok('so do Undo and Copy', /\(Cmd \+ Z or two-finger tap\)\.$/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /\(Cmd \+ C\)\.$/.test(await page.locator('#ed .edundo [data-a="ed-copy"]').getAttribute('title')));
   await page.keyboard.press('q'); await W(page, 100);
   ok('Q picks the eraser', await tool(page) === 'eraser');
   await page.keyboard.press('e'); await W(page, 100);
