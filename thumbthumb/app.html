@@ -950,6 +950,7 @@ html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22
   .barhead .golink span{display:none}
   .barhead .golink{padding:6px 8px}
   .traylist li{flex-wrap:wrap}
+  .traytext{flex:1 1 180px}
   .keycols{grid-template-columns:1fr}
   .outkey.desc{grid-template-columns:1fr;max-height:40vh}
 }
@@ -1118,8 +1119,15 @@ html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22
   .barhead .golink{min-height:38px}
   .tbig,.tsbar{min-height:36px}
   .seg.mini button{position:relative}
-  .seg.mini button::after{content:"";position:absolute;inset:-8px 0}
+  .seg.mini button::after{content:"";position:absolute;inset:-9px 0}
   .verpick{min-height:38px}
+  .seg:not(.mini) button,.lchip{min-height:36px}
+  /* In Sketch & Edit these keep their size, so the options still fit above the layers, and take a tap just past the edge. */
+  .fontnow,.edopts .opbtn{position:relative}
+  .fontnow::after,.edopts .opbtn::after{content:"";position:absolute;inset:-5px 0}
+  .slide input[type=range]{height:36px;margin:-3px 0}
+  .sendlist+.linkbtn{position:relative}
+  .sendlist+.linkbtn::after{content:"";position:absolute;inset:-8px -6px}
 }
 /* On a phone the size control sits against the edge, so its bigger buttons still clear the pages. */
 @media (pointer:coarse) and (max-width:560px){.zoomctl{right:0;padding:5px 1px}.zbtn{width:36px;height:36px}}
@@ -1127,7 +1135,7 @@ html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22
 @media (pointer:coarse) and (max-width:699px){
   .swatch,#ed .swatch{width:36px;height:36px}
   .edzoom .tbtn{width:36px;height:36px}
-  .edbar .opbtn,.edbar .tg,.tstyle>summary,.fontnow,.rrhead .rrstop,.lchip,.mside .seg button{min-height:36px}
+  .edbar .opbtn,.edbar .tg,.tstyle>summary,.fontnow,.rrhead .rrstop{min-height:36px}
   #ed .rrlist .tbtn.icon{width:36px;height:36px}
 }
 /* Sketch & Edit's columns on a touch screen wider than a phone. The right column grows a little so a layer's name still
@@ -3556,13 +3564,14 @@ function openSend() {
 // After a send. In a browser the tracker has it already, so this is the tracker's own summary, with its Undo (row 157). A
 // Home Screen app leaves the send on GitHub, and the tracker takes it in when you switch.
 function sendDoneHTML(S, lay) {
+  const stay = S.stay && S.stay.length ? `<p class="fine">${esc(joinList(S.stay))} kept the art the tracker had, because ThumbThumb couldn't save a copy of it first.</p>` : '';
   const done = `<button class="btn blue" data-a="send-close" title="Go back to the board.">Done</button>`;
   const go = `<a class="btn ghost" href="${esc(trackerHref())}" title="${isHomeApp() ? `Open Issue ${I.n} in the tracker, which takes the send in.` : `Open Issue ${I.n} in the tracker.`}">${ICON.go}${isHomeApp() ? 'Switch to the tracker' : 'Open in the tracker'}</a>`;
-  if (S.done === 'github') return `<div class="sendbusy" role="status"><b>Sent through GitHub</b><p class="fine">Open the tracker app now, and it saves a checkpoint, takes in ${esc(lay)} and shows what changed. Undo there takes the whole send back.</p><div class="sendgo">${go}${done}</div></div>`;
+  if (S.done === 'github') return `<div class="sendbusy" role="status"><b>Sent through GitHub</b><p class="fine">Open the tracker app now, and it saves a checkpoint, takes in ${esc(lay)} and shows what changed. Undo there takes the whole send back.</p>${stay}<div class="sendgo">${go}${done}</div></div>`;
   if (S.done === 'undone') return `<div class="sendbusy" role="status"><b>The send is undone</b><p class="fine">Issue ${I.n} in the tracker is back the way it was.</p><div class="sendgo">${done}</div></div>`;
   return `<p class="sendsays" role="status">${esc(lay)} is in the tracker now.</p>
     <ul class="sendlist">${S.done.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
-    <p class="fine">Undo the send puts Issue ${I.n} in the tracker back the way it was.${lsGet(TOKEN_KEY) ? ` After you close this, the checkpoint "${esc(S.done.cp)}" can do the same, under Go back in time in the tracker.` : ''}</p>
+    ${stay}<p class="fine">Undo the send puts Issue ${I.n} in the tracker back the way it was.${lsGet(TOKEN_KEY) ? ` After you close this, the checkpoint "${esc(S.done.cp)}" can do the same, under Go back in time in the tracker.` : ''}</p>
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
     <div class="sendgo three"><button class="btn ghost" data-a="send-undo" title="Put Issue ${I.n} in the tracker back how it was before this send.">Undo the send</button>${go}${done}</div>`;
 }
@@ -3625,17 +3634,21 @@ async function pageShots(a, drw, paper) {
   c.width = c.height = 0;
   return out;
 }
-// Page art that got replaced becomes a version of its page here, unless ThumbThumb made it.
+// Page art that got replaced becomes a version of its page here, unless ThumbThumb made it. When it can't be copied,
+// this says so with -1, and the send leaves that page's art in the tracker alone.
 async function keepOldShots(it, olds, day) {
-  if ((it.vers || []).length >= 11) return 0;
+  const mine = olds.filter(o => !/-thumbthumb-/.test(o.pic.path));
+  if (!mine.length) return 0;
+  if ((it.vers || []).length >= 11) return -1;
   const v = { id: 'v' + uid(), name: `Tracker page art, ${day}` };
-  for (const { half, pic: old } of olds) {
-    if (/-thumbthumb-/.test(old.path)) continue;
-    let blob = null;
-    try { const r = await fetch(ghPicUrl(old.path), { cache: 'no-store' }); if (r.ok) blob = await r.blob(); } catch (e) {}
-    if (!blob) continue;
+  for (const { half, pic: old } of mine) {
     const id = 'ts' + uid() + uid();
-    await storePicBlob(id, blob, 'Tracker page art', 1);
+    try {
+      const r = await fetch(ghPicUrl(old.path), { cache: 'no-store' });
+      if (r.status === 404) continue;
+      if (!r.ok) return -1;
+      await storePicBlob(id, await r.blob(), 'Tracker page art', 1);
+    } catch (e) { return -1; }
     const c = okCrop(old.crop);
     if (half === 1) { v.pic2 = id; if (c && c !== 'all') v.crop2 = c; } else { v.pic = id; if (c && c !== 'all') v.crop = c; }
   }
@@ -3835,7 +3848,7 @@ async function doSend() {
     pl.order.forEach(o => { if (!o.id) o.newId = 'g' + uid() + uid(); });
     const tid = o => o.id || (on.order ? o.newId : '');
     const openId = on.open && pl.open ? 'x' + uid() + uid() : '';
-    const pics = {}, pend = { id: sendId, lid: B.lid, at: Date.now(), refs: {}, tts: {}, ftts: {}, open: openId };
+    const pics = {}, stay = S.stay = [], pend = { id: sendId, lid: B.lid, at: Date.now(), refs: {}, tts: {}, ftts: {}, open: openId };
     if (on.pics) {
       const jobs = [];
       pl.shots.forEach(sh => { const ts = sh.entries.filter(o => tid(o)).map(o => ({ key: tid(o), half: o.half, num: o.num, label: sendLabel(o), slug: `page-${pad2(o.num)}`, old: o.id ? (byId.get(o.id).p.pic || null) : null })); if (ts.length) jobs.push({ src: sh.it, it: sh.it, targets: ts }); });
@@ -3861,7 +3874,10 @@ async function doSend() {
         const keep = jobs.filter(j => j.it && j.targets.some(t => t.old && t.old.path));
         for (let n = 0; n < keep.length; n++) {
           S.busy = `Keeping the old page art as versions… ${n + 1} of ${keep.length}`; renderSend();
-          await keepOldShots(keep[n].it, keep[n].targets.filter(t => t.old && t.old.path).map(t => ({ half: t.half, pic: t.old })), day);
+          if (await keepOldShots(keep[n].it, keep[n].targets.filter(t => t.old && t.old.path).map(t => ({ half: t.half, pic: t.old })), day) >= 0) continue;
+          const was = pend.tts[keep[n].it.id];
+          keep[n].targets.forEach(t => { delete pics[t.key]; stay.push(t.label); });
+          delete was.shot; delete was.s1; delete was.s2;
         }
       }
     }
@@ -5893,7 +5909,7 @@ function renderTray() {
   const rows = list.map(x => {
     const a = x.it ? [x.it.ref, x.it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean) : [byId.get(x.ref)];
     const name = a.length ? `Tracker page ${a.map(y => y.i + 1).join(' & ')}` : x.it && x.it.span === 2 ? 'A new spread' : 'A new page';
-    const sub = x.it ? [when(x.t), x.it.pic || (x.it.ed && x.it.ed.length) ? 'with its art and drawing' : '', markNamesOf(x.it).length ? `marked ${joinList(markNamesOf(x.it))}` : ''].filter(Boolean).join(', ') : 'Taken off the board earlier. It has no page art or drawing saved here.';
+    const has = x.it ? [x.it.pic || x.it.pic2 ? 'art' : '', x.it.ed && x.it.ed.length ? 'drawing' : ''].filter(Boolean) : [], sub = x.it ? [when(x.t), has.length ? `with its ${joinList(has)}` : '', markNamesOf(x.it).length ? `marked ${joinList(markNamesOf(x.it))}` : ''].filter(Boolean).join(', ') : 'Taken off the board earlier. It has no page art or drawing saved here.';
     return `<li>${x.it ? miniTile(x.it, a.length ? String(a[0].i + 1) : 'New') : miniTile(newItem(x.ref), String(a[0].i + 1))}<div class="traytext"><b>${esc(name)}</b><small>${esc(sub)}</small>${a.length ? '<small>It\'s still in the tracker.</small>' : ''}</div>
       <div class="trayacts"><button class="btn blue small" data-a="tray-back" data-k="${esc(x.key)}" title="Put this page back ${x.it ? 'on the board where it was' : "in its place in the tracker's order"}.">Put back</button>${x.it ? `<button class="btn ghost small" data-a="tray-forget" data-k="${esc(x.key)}" title="${a.length ? 'Delete the art and drawing saved with this page.' : 'Delete this page and everything on it, which only Undo can bring back.'}">Forget it</button>` : ''}</div></li>`;
   }).join('');
@@ -6386,7 +6402,23 @@ const edLabel = e => (!e ? 'Page' : e.t === 'story' ? itemLabel(e) : e.lab);
 const edSaid = it => { const e = edStory().find(x => x.it.id === it.id); return !e ? 'another page' : e.t === 'story' ? itemLabel(e).toLowerCase() : BOTH.said(e.lab); };
 // Two taps on the same page in a row, close together, open it in Sketch & Edit.
 let lastTap = null;
-function dblTap(k) { const now = Date.now(), two = !!lastTap && lastTap.k === k && now - lastTap.t < 420; lastTap = two ? null : { k, t: now }; return two; }
+function dblTap(k, e) {
+  const now = Date.now(), two = !!lastTap && lastTap.k === k && now - lastTap.t < 420;
+  lastTap = two ? null : { k, t: now, at: e && e.detail ? { x: e.clientX, y: e.clientY } : null };
+  return two;
+}
+// The first tap slides the page's box up, and can slide the board too. So the second tap can land on a button in that
+// box, or on another page. It still counts for the page she tapped, and whatever it landed on does nothing.
+function tapSlid(e) {
+  const l = lastTap;
+  if (!l || !l.at || !e.detail || ui.ed || ui.over || ui.flip || Date.now() - l.t >= 420 || Math.hypot(e.clientX - l.at.x, e.clientY - l.at.y) > 30) return false;
+  const t = e.target.closest && e.target.closest('.tile'), fixed = l.k.startsWith('f:'), id = l.k.slice(2);
+  if (t && (fixed ? t.dataset.k === id : t.dataset.id === id)) return false;
+  lastTap = null;
+  sel = fixed ? { kind: 'fixed', key: id } : { kind: 'item', id };
+  openEditor(fixed ? l.k : id);
+  return true;
+}
 function openEditor(id) {
   if (id.startsWith('f:') ? !edStory().some(e => e.it.id === id) : !B.items.some(i => i.id === id)) return;
   rrDrop();
@@ -6527,7 +6559,8 @@ function edBuild() {
   ed.els = { stage, page: stage.querySelector('.edpage'), ink: stage.querySelector('.edink'), live: stage.querySelector('.edlive'), opts: $('#ed .edopts'), opts2: $('#ed .edopts2'), laylist: $('#ed .edlaylist'), words: $('#ed .edwords'), pct: stage.querySelector('.edpct'), layers: stage.querySelector('.edlayers'), sheet: $('#ed .edsheet') };
   edNameFit(); edSizeCanvas();
   if (ed.view.fit) edFit(); else edView();
-  edInk(); edTools(); edHist(); edLayers(); edSheet();
+  edInk(); edTools(); edHist(); edLayers(); edSheet(); edRoom();
+  if (edWatch) { edWatch.disconnect(); edWatch.observe(stage); }
 }
 // A name in a top bar gets smaller until all of it shows, whatever font a look uses and however long it is: the page's
 // name here, and ThumbThumb's over the board on a phone (row 158). A cover's name has two lines to fill on a phone.
@@ -6552,7 +6585,18 @@ function edSizeCanvas() {
   c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
   c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
   c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  ed.els.size = r.width + 'x' + r.height;
 }
+// On a phone the tools sit under the page, and a tool with more choices takes more room, so the page fits itself to
+// what's left.
+function edRoom() {
+  if (!ui.ed || !ed.els) return;
+  const r = ed.els.stage.getBoundingClientRect();
+  if (ed.els.size === r.width + 'x' + r.height) return;
+  edSizeCanvas();
+  if (ed.view.fit) edFit(); else edView();
+}
+const edWatch = window.ResizeObserver ? new ResizeObserver(edRoom) : null;
 function edFit() {
   const it = edItem(), st = ed.els && ed.els.stage;
   if (!it || !st) return;
@@ -8690,7 +8734,7 @@ document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space
 /* ================= taps ================= */
 const A = {
   ...BOTH.taps(toast),
-  'sel': el => { const id = el.dataset.id; if (dblTap('i:' + id)) { sel = { kind: 'item', id }; openEditor(id); return; } sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
+  'sel': (el, e) => { const id = el.dataset.id; if (dblTap('i:' + id, e)) { sel = { kind: 'item', id }; openEditor(id); return; } sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
   'sel-ghost': el => { const at = +el.dataset.k; sel = sel && sel.kind === 'ghost' && sel.at === at ? null : { kind: 'ghost', at }; render(); },
   'desel': () => { sel = null; render(); },
   'key-toggle': () => { if (ui.over === 'key') { closeOver(); return; } openOver('key'); renderKey(); render(); setTimeout(markRowEnds, 40); },
@@ -8878,7 +8922,7 @@ const A = {
   'pat': el => pickBack(el.dataset.v),
   // ---- the page editor ----
   'draw': () => { const it = selItem(); if (it) openEditor(it.id); else if (sel && sel.kind === 'fixed') openEditor('f:' + sel.key); },
-  'sel-fixed': el => { const key = el.dataset.k; if (dblTap('f:' + key)) { sel = { kind: 'fixed', key }; openEditor('f:' + key); return; } sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
+  'sel-fixed': (el, e) => { const key = el.dataset.k; if (dblTap('f:' + key, e)) { sel = { kind: 'fixed', key }; openEditor('f:' + key); return; } sel = sel && sel.kind === 'fixed' && sel.key === key ? null : { kind: 'fixed', key }; render(); keepSelInView(); },
   'fixed-clear': () => { const f = selFixed() ? fixedArt(sel.key) : null; if (!f || !(f.ed && f.ed.length)) return; const key = sel.key; change(() => { delete f.ed; fixedTidy(key); }, 'Took the drawing off. Undo puts it back.'); },
   'ed-done': () => closeEditor(),
   'ed-prev': () => edGo(-1),
@@ -9014,7 +9058,7 @@ const A = {
 };
 let swallow = false;
 document.addEventListener('click', e => {
-  if (swallow) { e.preventDefault(); e.stopPropagation(); return; }
+  if (swallow || tapSlid(e)) { e.preventDefault(); e.stopPropagation(); return; }
   if (ui.addMenu && !(e.target.closest && e.target.closest('.addwrap'))) { ui.addMenu = false; render(); }
   // The percent on a picked page opens it in the tracker. On a page that isn't picked yet, the tap picks the page.
   const pg = e.target.closest && e.target.closest('.tile .pctg[data-go]');

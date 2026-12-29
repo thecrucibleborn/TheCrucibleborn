@@ -604,8 +604,9 @@ button.chip:active{transform:translate(1px,1px)}
 .mb .sic{width:34px;height:34px;border-radius:10px}
 .mb .sic svg{width:27px;height:27px}
 .mbbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.mbtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;line-height:1.2}
-.mbtop small{flex:none;font-size:13px;font-weight:600;color:var(--ink2)}
+/* On a phone the count goes under the stage's name when the two don't fit on one line. */
+.mbtop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:1px 8px;font-size:15px;font-weight:600;line-height:1.2}
+.mbtop small{min-width:0;font-size:13px;font-weight:600;color:var(--ink2)}
 .bar.tint{height:13px;border-width:2px}
 .bar.tint .fill{background:var(--c);background-image:none;border-right-width:2px}
 .bar.tint .fill::after{display:none}
@@ -4933,10 +4934,10 @@ function setPages(iss, n) {
   if (n === iss.pages) { render(); return; }
   const before = storyPaper(iss), was = iss.pages;
   if (n < iss.pages) {
-    const gone = iss.pg.slice(n), busy = gone.filter(p => Object.keys(p.d).length || p.note || p.h || p.fx.length || p.pn.some(x => Object.keys(x.d).length)).length;
+    const gone = iss.pg.slice(n), busy = gone.filter(p => Object.keys(p.d).length || p.note || p.h || p.fx.length || p.pic || String(p.script || '').trim() || p.pn.some(x => Object.keys(x.d).length)).length;
     if (busy) {
       const what = gone.length === 1 ? `Page ${iss.pages} has` : `Pages ${n + 1} to ${iss.pages} would go away, and ${busy} of them ${busy === 1 ? 'has' : 'have'}`;
-      if (!confirm(`${what} progress or notes. Remove ${gone.length === 1 ? 'it' : 'them'} anyway?`)) { render(); return; }
+      if (!confirm(`${what} progress, notes, a script or page art. Remove ${gone.length === 1 ? 'it' : 'them'} anyway?`)) { render(); return; }
     }
     iss.pg.length = n;
   }
