@@ -7435,8 +7435,10 @@ function edMoveAct(e) {
     if (a.kind === 'pan') { ed.view.tx = a.tx + sx - a.sx; ed.view.ty = a.ty + sy - a.sy; ed.view.fit = false; edView(); continue; }
     if (a.kind === 'rrtap') { if (Math.hypot(sx - a.sx, sy - a.sy) > 10) a.moved = true; continue; }
     if (a.kind === 'stroke') {
+      // A stroke holds 4,000 points. Shading without lifting can pass that, so it carries on as a second stroke.
+      if (a.pts.length >= 8000) { const on = a.pts.slice(-2), dim = ed.els.live.style.opacity; edEndAct(); a.pts = on; ed.act = a; ed.els.live.style.opacity = dim; }
       const n = a.pts.length, lx = a.pts[n - 2], ly = a.pts[n - 1];
-      if (Math.hypot(p.x - lx, p.y - ly) < 1.6 / ed.view.z || n >= 8000) continue;
+      if (Math.hypot(p.x - lx, p.y - ly) < 1.6 / ed.view.z) continue;
       a.pts.push(p.x, p.y);
       const g = edLiveCtx();
       g.beginPath(); g.moveTo(a.last.sx, a.last.sy); g.lineTo(sx, sy); g.stroke();

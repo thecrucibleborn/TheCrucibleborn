@@ -997,6 +997,53 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 22, an audit of both apps with no new features. A fresh agent used them on
+  real jobs without reading anything, on an iPad, a phone and a computer, and the
+  code got read for ways to lose work. `test88.mjs` does each one the way it
+  really happens, against a pretend GitHub that needs a file's current name to
+  save over it. What was wrong, and is fixed:
+  - A save whose answer got lost on a weak signal looked like another device's.
+    Both apps now keep the fingerprint of what they're about to save (`tried` in
+    the sync state), so they know their own save when they see it. The tracker
+    does the same for two tabs.
+  - ThumbThumb stopped saving for the rest of the visit when the browser closed
+    its storage, or when the device was out of room, and said nothing. Everything
+    goes through `dbDo` now, which opens storage again and tries twice, and a
+    board that won't fit goes to localStorage. When neither works, a card at the
+    top says so until a save goes in (`saveBad`).
+  - Two tabs on one board saved over each other. They tell each other about a
+    save now (`tabs`, a BroadcastChannel). The zoom, the layout showing and the
+    picked page stay each tab's own.
+  - A drawing only reached GitHub after Sketch & Edit closed. It goes up every 5
+    minutes while it's open, and whenever the app goes to the back. Another
+    device's board never comes in while Sketch & Edit is open.
+  - A card asking about one issue stopped every other issue from syncing
+    (`syncAsked()` goes by the issue that's showing), and a picture that didn't
+    come down once was never asked for again.
+  - Cut page kept the page in memory only. It waits in Off the board now, and
+    Paste takes it out of there.
+  - Two taps on a page low on the screen hit the box that slides up, which could
+    cut that page or add a blank one. `tapSlid` counts the second tap for the
+    page the first one landed on.
+  - Send stopped at the last step when it couldn't copy the tracker's old art, or
+    put the new art up without keeping the old. Now that page keeps the art it
+    had, the rest goes in, and the result says which page it was.
+  - A pen stroke stopped at 4,000 points. It carries on as a second stroke.
+  - Picking GitHub's version of the tracker can be undone, and an unreadable copy
+    on this device no longer counts as synced. Taking pages off an issue asks
+    first when one has a script or page art.
+  - On a phone, See each stage and Home's words ran past the edge or into each
+    other, Off the board squeezed its words into a sliver, and Sketch & Edit
+    opened a page too tall for the room above the tools (`edRoom`).
+  - The link between two pages covered a page number, a broken link was pale pink
+    on pink, and the last controls under 36 points have the room now.
+  - The look is kept on the first visit too, so both apps open in it offline.
+  - The December 12 audit's rows were checked again on her real board, and they
+    hold. Redrawing only what changed isn't needed yet: 24 pages with 100 strokes
+    each take about 30 ms.
+  - When a board's shape changes, raise the `thumbthumb: 1` that `syncPush` writes
+    and `syncRead` checks, so an older copy left open somewhere stops syncing
+    instead of dropping what it doesn't know.
 - Phase 20, part C: the code both apps share is in one file, `shared/both.html`,
   with its style and its script. It took the place of `shared/both.js`. Nothing
   she sees changed except how long the tracker's messages stay up.

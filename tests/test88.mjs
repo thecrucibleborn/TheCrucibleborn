@@ -140,6 +140,13 @@ if (on('B')) { // ================= ThumbThumb, on one device =================
   // Sketch & Edit: Undo on another page says so, and holding a zoom button says what it does.
   await p.evaluate(() => { openEditor(B.items[2].id); }); await W(p, 400); await p.evaluate(() => { edAdd(edItem(), { t: 'pen', c: '#3d2b56', s: 8, p: [100, 100, 300, 300] }); edInk(); edGo(1); }); await W(p, 400); await p.locator('#ed [data-a="ed-undo"]').first().click(); await W(p, 300);
   ok('Undo in Sketch & Edit says when it went to another page', /on page 3/.test(await toast(p)), await toast(p));
+  // Shading for a long time without lifting the pen.
+  const long = await p.evaluate(() => {
+    openEditor(B.items[5].id); edSetTool('pen'); const s = document.querySelector('#edstage'), b = ed.els.page.getBoundingClientRect(), w = b.width - 60, x = i => b.left + 30 + Math.abs(i * 3 % (2 * w) - w), y = i => b.top + 20 + i * (b.height - 60) / 5200;
+    const ev = (t, i) => s.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'pen', isPrimary: true, clientX: x(i), clientY: y(i), button: t === 'pointermove' ? -1 : 0, buttons: t === 'pointerup' ? 0 : 1, pressure: .5 }));
+    ev('pointerdown', 0); for (let i = 1; i < 5200; i++) ev('pointermove', i); ev('pointerup', 5199); const m = B.items[5].ed || []; return { n: m.length, low: Math.max(...m.flatMap(e => e.p.filter((v, i) => i % 2))), joined: m.length === 2 && m[0].p.slice(-2).join() === m[1].p.slice(0, 2).join() };
+  });
+  ok('a very long stroke carries on to the end', long.joined && long.low > 1400, long); await p.evaluate(() => { openEditor(B.items[2].id); }); await W(p, 300);
   const at = await p.locator('.edzoom [data-a="ed-fit"]').boundingBox(), cdp = await D.ctx.newCDPSession(p); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x + at.width / 2, y: at.y + at.height / 2 }] }); await W(p, 700); const tip = await p.evaluate(() => (document.querySelector('.holdtip') || { innerText: '' }).innerText); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   ok('holding a zoom button says what it does', /^Fit the whole page/.test(tip), tip); await D.shut();
 }

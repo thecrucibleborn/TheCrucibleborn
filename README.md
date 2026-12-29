@@ -22,7 +22,7 @@ on the `tracker-data` branch.
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
   unpublished script, so they are left out of this branch on purpose. The lines
   of script those tests look for are made up. `test27.mjs` to
-  `test87.mjs` make up their own data, so they run without them.
+  `test88.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -85,7 +85,8 @@ as:
   line of code is in both.
 - Tracker data lives in `progress.json` on the public `tracker-data` branch.
   `SCHEMA` in `src/app.html` is 23. Bump it whenever the shape of the data
-  changes, so an older copy left open somewhere reloads.
+  changes, so an older copy left open somewhere reloads. ThumbThumb's boards have
+  the same thing: the `thumbthumb: 1` in `syncPush` and `syncRead`.
 - ThumbThumb boards live in the browser's IndexedDB (`thumby` database, kept
   under the old name) and sync through the private repo
   `thecrucibleborn/thumbthumb` (`boards/crucibleborn/issue-N.json` plus the
@@ -97,6 +98,10 @@ as:
   Send opens the tracker in a hidden frame and shows what changed itself. From
   the Home Screen it goes through `sends/` in the private repo. Tiles point at
   tracker pages by page `id`.
+- Saving in ThumbThumb goes through `dbDo`, which opens the browser's storage
+  again when it has closed. Both apps remember what they're about to save to
+  GitHub (`tried`), since an answer can get lost on a weak signal. Any change to
+  saving, syncing or Send needs `test88.mjs` and `both.py`.
 - The GitHub key and the Google Doc link stay in each browser's localStorage,
   never in code or in `progress.json`. The tracker uses `crucibleborn-progress-v1`
   and keys starting with it. ThumbThumb's keys all start with `thumbthumb-`.
@@ -116,7 +121,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test87.mjs`. Run 27 to 87 before publishing, and go by the exit code: a
+   `test88.mjs`. Run 27 to 88 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -125,7 +130,7 @@ as:
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
    everything if you ask, and icons that have gone missing (how to use it is
-   at the top of the file), and `run.sh 27 87` runs the tests. `same.mjs` compares two builds, every element's
+   at the top of the file), and `run.sh 27 88` runs the tests. `same.mjs` compares two builds, every element's
    style and words on every screen, for a change that nobody should see. `HOME(IPAD)` opens an app the way it runs from the Home Screen,
    and `FRESH(IPAD)` and `OFF(IPAD)` on a device that never opened it before, with internet and without. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
