@@ -1027,7 +1027,10 @@ Don't read this top to bottom: search it for the name, key or field you need
     now. It had a third copy.
   - How it got checked: `tests/bench/same.mjs` reads every element on a screen,
     its words and all of its computed style, in the build that was live and in
-    this one. `screens.mjs` has the screens, and `live.mjs` uses them too.
+    this one. `screens.mjs` has the screens, and `live.mjs` uses them too. All 98
+    in CLASSIC, YOUTOPIA and RPG took 12 minutes, and seven in the other looks
+    took two. What an app works out after a wait, like the number on Send, can
+    differ from one reading to the next, so read that screen again first.
   - `test87.mjs` fails when an app makes its own copy of something shared, or
     when the same long line of code is in both. It also has the only checks on
     the script parser that run on GitHub, and it plays a visitor at the live
