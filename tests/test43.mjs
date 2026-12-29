@@ -149,11 +149,11 @@ const closeSheet = async page => { await click(page, '#sheet button[data-a="shee
   };
   await click(page, '[data-a="tab"][data-t="pages"]', 400);
   await hold('[data-a="tab"][data-t="print"]');
-  ok('holding a tab shows its explanation', /Print: how many pages and sheets/.test(await page.locator('.holdtip').textContent().catch(() => '')));
+  ok('holding a tab shows its explanation', /Plan the print run, with page counts/.test(await page.locator('.holdtip').textContent().catch(() => '')));
   ok("and letting go doesn't switch tabs", await page.locator('[data-a="tab"][data-t="pages"]').getAttribute('aria-selected') === 'true');
   await W(page, 2700);
   await hold('.pg[data-p="2"]');
-  ok('holding a page tile shows what it is and what tapping does', /Page 3.*Tap to open its card/.test(await page.locator('.holdtip').textContent().catch(() => '')));
+  ok('holding a page tile shows what it is and what tapping does', /^Open page 3's card \(/.test(await page.locator('.holdtip').textContent().catch(() => '')));
   ok("and letting go doesn't open the page", !(await page.locator('#sheet .panel').isVisible().catch(() => false)));
   await ctx.close();
 }
@@ -166,7 +166,7 @@ for (const [dev, name] of [[devices['iPad Pro 11 landscape'], 'iPad sideways'], 
   await page.goto(SITE + '#/settings'); await W(page, 700); await openAll(page); await scan(page, name + ', Settings');
   if (name === 'computer') {
     const tip = await page.locator('[data-a="backup-save"]').getAttribute('title');
-    ok('on a computer, hovering shows the full words', /Save a backup file of everything/.test(tip || ''), tip);
+    ok('on a computer, hovering shows the full words', /^Save everything in the tracker to a backup file/.test(tip || ''), tip);
   }
   await ctx.close();
 }

@@ -469,9 +469,8 @@ Don't read this top to bottom: search it for the name, key or field you need
     one place near the end of `src/app.html`: `TIPS` by `data-a`, `TIP_F` by
     `data-f` for fields, `TIP_FORM` for the add rows, `TIP_SEC` for the
     sections, `TIP_FOLD` for the folds, and `TIP_RULES` for links and the
-    rest. `tipSwitch` gives every `tg()` switch a full sentence that ends with
-    whether it's on, and the Clear sheet's switches say whether a thing gets
-    cleared or stays. A `MutationObserver` runs `addTips` on everything the
+    rest. A `tg()` switch takes its words as its last argument (phase 20, part
+    B). A `MutationObserver` runs `addTips` on everything the
     page draws, so new screens and sheets get their words without touching
     each template, and a control that already has a title keeps it. A field
     inside a label gets its words on the label. New controls need an entry,
@@ -998,6 +997,43 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 20, part B: shorter words in the tracker, by the same rules as part A
+  below. `test86.mjs` walks every screen, made-up data and all, and holds the
+  words to them.
+  - The words still live between `TIPS` and `TIP_RULES`. A fold's words come
+    from what it holds (`TIP_SEC`, `TIP_GRP`, `TIP_FOLD`) with Open or Fold up
+    in front (`tipFold`), so write those as a noun: "the list of which pages
+    print on each sheet". A value can be a function when it depends on a
+    setting (`tipSay`).
+  - A thing with a box says what a tap does to it (`tipTick`): Check off or
+    Uncheck. A stage on a page with panels says how many panels it checks.
+  - Live numbers went into the sentence or into parentheses: "Highlight the 19
+    pages that still need Inks", "Open page 4's card (71% done, 15 touch-ups
+    left)".
+  - `tipSwitch` is gone. `tg` takes the short explanation as its last argument,
+    the way ThumbThumb's does.
+  - `moreP`, `moreOpen` and `moreTap` are the same three as in ThumbThumb, so
+    they can go in the shared file in part C. Nine paragraphs have a More
+    button, and the rest fit in two sentences once they were joined up. The
+    tracker's See each stage button had the class `morebtn` first, and it
+    stretched More across the whole card, so that one is `.stagesbtn` now.
+  - The heart keeps when GitHub's copy is from, in parentheses (`when` in
+    `offSay`). `test70.mjs` reads it.
+  - Opening or closing a fold on a card gives its heading new words now. It
+    used to say what a tap did before.
+  - Messages that come up for a moment are two sentences at most too, and only
+    a finished page, stage, checklist or issue still gets an exclamation point.
+  - She saw ten sentences now and after, on her real tracker, in the pop-up at
+    the start, and left the rest to Claude.
+  - `DUMP=/tmp/a.json` on test86 saves every sentence it read. Run it on the
+    old build and the new one, then put the two side by side. That's how each
+    new sentence got read against its old one.
+- The middle spread in Sheet by sheet has its ring back in every look. It was
+  drawn with a shadow, which the looks take off, and its label was too faint to
+  read in ADULT WOMAN.
+- Row 193, in ThumbThumb: the page bar is a row taller on a new page and one
+  that moved (`.onemore`), so What's it for? and Put it back show without
+  scrolling. It leaves a phone alone, and any screen under 600 points high.
 - Phase 20, part A: shorter words in ThumbThumb. `test85.mjs` walks every
   screen and checks the rules, so new text that breaks one fails there.
   - Every `title` is one short sentence, about 10 words, and about 20 for the

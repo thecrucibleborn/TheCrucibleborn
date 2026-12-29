@@ -102,7 +102,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   // the tracker opens in the same browser and takes it in
   const tr = await open(ctx, 'progress/#/p/crucibleborn/i/1', 1500);
   ok('the tracker takes the note in when it opens', await until(tr, async () => (await tnote(tr, 'g2')) === 'Check the hands and feet', 8000));
-  ok('and says so, with Undo', /Took in ThumbThumb's note for Issue 1, page 2\. Undo takes it back\./.test(await tr.locator('#toast').textContent()), await tr.locator('#toast').textContent());
+  ok('and says so, with Undo', /Took in ThumbThumb's note for Issue 1, page 2, and Undo takes it back\./.test(await tr.locator('#toast').textContent()), await tr.locator('#toast').textContent());
   ok('ThumbThumb hears it and clears the note it was holding', await until(tt, async () => !(await entry(tt, 'g2')), 6000), await box(tt));
   ok('the line under the notes box empties once it matches again', await until(tt, async () => (await say(tt)) === '', 4000), await say(tt));
 
@@ -124,7 +124,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   ok('and the notes box still shows what you wrote', (await ta.inputValue()) === 'Redo panel 3');
   const tr2 = await open(ctx, 'progress/#/p/crucibleborn/i/1', 1500);
   ok('the tracker keeps both notes, the new words after From ThumbThumb', await until(tr2, async () => (await tnote(tr2, 'g2')) === 'Ink by Friday\n\nFrom ThumbThumb: Redo panel 3', 8000), await tnote(tr2, 'g2'));
-  ok('and says the page keeps both', /Its note here had changed too, so the page keeps both\. Undo takes it back\./.test(await tr2.locator('#toast').textContent()), await tr2.locator('#toast').textContent());
+  ok('and says the page keeps both', /, and Undo takes it back\. Its note here had changed too, so the page keeps both\./.test(await tr2.locator('#toast').textContent()), await tr2.locator('#toast').textContent());
   ok('ThumbThumb then shows the two together, so nothing gets typed over', await until(tt, async () => (await ta.inputValue()) === 'Ink by Friday\n\nFrom ThumbThumb: Redo panel 3', 6000), await ta.inputValue());
   await tr2.locator('#undo').click(); await W(tr2, 600);
   ok('Undo in the tracker takes it back', (await tnote(tr2, 'g2')) === 'Ink by Friday');
@@ -176,7 +176,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   const rc = await context({ gh: true, key: true, tracker: true, standalone: true });
   const r = await open(rc, 'progress/#/p/crucibleborn/i/1', 1500);
   ok('the Home Screen tracker finds the note on GitHub and takes it in', await until(r, async () => (await tnote(r, 'g3')) === 'Darker sky', 20000));
-  ok('and says so', /Took in ThumbThumb's note for Issue 1, page 3\./.test(await r.locator('#toast').textContent()), await r.locator('#toast').textContent());
+  ok('and says so', /Took in ThumbThumb's note for Issue 1, page 3, and Undo/.test(await r.locator('#toast').textContent()), await r.locator('#toast').textContent());
   ok('then takes it out of the file and leaves the sends alone', await until(r, async () => { const b = JSON.parse(store.pending); return !b.notes && b.packs && typeof b.packs === 'object'; }, 8000), store.pending);
   ok('and saves the note to GitHub as usual', await until(r, async () => JSON.parse(store.progress).projects[0].issues[0].pg[2].note === 'Darker sky', 15000));
   await rc.close();

@@ -60,7 +60,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   let h = await heart(page), s = await syncOf(page);
   ok('a device with sync off reads GitHub\'s copy without a key', seen.raw >= 1 && seen.auth === 0 && s.gh && s.gh.at === T6, { seen, s });
   ok('matching GitHub\'s copy, the heart has no dot', /s-off/.test(h.cls) && !h.dot && !s.ahead && s.same, { h, s });
-  ok('its words say it matches GitHub\'s copy and when that is from', /Sync is off on this device, so changes stay here only\. Right now it matches GitHub's copy from Dec 6 at/.test(h.tip), h.tip);
+  ok('its words say it matches GitHub\'s copy and when that is from', /^Changes stay on this device only \(right now it matches GitHub's copy from Dec 6 at .*\), and a tap shows how to connect it\.$/.test(h.tip), h.tip);
   // A change made here puts a dot on the heart.
   await page.locator('.tabbtn[data-t="pages"]').click(); await W(page);
   await page.locator('#main .pages .pg[data-a="page"]').first().click(); await W(page, 400);
@@ -68,7 +68,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   await page.keyboard.press('Escape'); await W(page, 400);
   h = await heart(page); s = await syncOf(page);
   ok('checking off a stage with sync off puts a yellow dot on the heart', h.dot && /loose/.test(h.cls) && s.ahead && s.loose > 0, { h, s });
-  ok("the heart's words say this device has changes GitHub doesn't, and how old GitHub's copy is", /Sync is off on this device, and it has changes GitHub doesn't have\. GitHub's copy is from Dec 6 at .*, and the last change here was today at .*\. Tap to see how to send them up\./.test(h.tip), h.tip);
+  ok("the heart's words say this device has changes GitHub doesn't, and how old GitHub's copy is", /^This device has changes GitHub doesn't have \(its copy is from Dec 6 at .*\), and a tap shows how to send them up\.$/.test(h.tip), h.tip);
   ok('so does its label for screen readers', /and this device has changes GitHub doesn't have/.test(h.label), h.label);
   const dot = await page.locator('.syncheart .sloose').evaluate(e => { const c = getComputedStyle(e); return { bg: c.backgroundColor, w: e.getBoundingClientRect().width }; });
   ok('the dot is small and yellow, like the heart while changes wait', dot.bg === 'rgb(255, 229, 92)' && dot.w >= 12 && dot.w <= 16, dot);
@@ -103,7 +103,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   await page.goto(SITE + ISSUE); await W(page, 2000);
   const h = await heart(page), s = await syncOf(page);
   ok('older changes that never went up get a dot once the device reads GitHub\'s copy', h.dot && s.ahead && !s.same, { h, s });
-  ok('its words name GitHub\'s copy from Dec 6 and the last change here on Dec 9', /GitHub's copy is from Dec 6 at .*, and the last change here was Dec 9 at/.test(h.tip), h.tip);
+  ok('its words name GitHub\'s copy from Dec 6', /its copy is from Dec 6 at/.test(h.tip), h.tip);
   await page.locator('.crow').screenshot({ path: SHOTS + '/heart-dot-phone.png' });
   await ctx.close();
 }
@@ -112,7 +112,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   const { ctx, page } = await tracker({ viewport: { width: 1280, height: 900 } }, BASE, GH_NEWER);
   await page.goto(SITE + ISSUE); await W(page, 2000);
   const h = await heart(page);
-  ok('when GitHub has a newer copy from another device, no dot, and the words say so', !h.dot && /GitHub has a newer copy, from Dec 10 at .*, that another device saved\./.test(h.tip), h);
+  ok('when GitHub has a newer copy from another device, no dot, and the words say so', !h.dot && /^GitHub has a newer copy from another device \(saved Dec 10 at .*\), and a tap/.test(h.tip), h);
   await ctx.close();
 }
 {
@@ -121,7 +121,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   await page.goto(SITE + ISSUE); await W(page, 2000);
   const h = await heart(page), s = await syncOf(page);
   ok('without GitHub, a remembered loose change still shows the dot', h.dot && s.ahead && !s.gh, { h, s });
-  ok('and its words say since when', /it has changes GitHub doesn't have, made since Dec 9 at/.test(h.tip), h.tip);
+  ok('and its words say since when', /^This device has changes GitHub doesn't have \(made since Dec 9 at/.test(h.tip), h.tip);
   await ctx.close();
 }
 {
@@ -129,7 +129,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   const { ctx, page } = await tracker({ viewport: { width: 1280, height: 900 } }, LOCAL_NEWER, 'none');
   await page.goto(SITE + ISSUE); await W(page, 2000);
   const h = await heart(page);
-  ok('with no copy on GitHub, the dot shows and the words say it all lives here', h.dot && /GitHub has no copy of your progress yet, so it all lives here\. Tap to see how to connect it\./.test(h.tip), h);
+  ok('with no copy on GitHub, the dot shows and the words say it all lives here', h.dot && /^GitHub has no copy of your progress yet, and a tap shows how to connect this device\.$/.test(h.tip), h);
   await ctx.close();
 }
 {
@@ -138,7 +138,7 @@ const ISSUE = '#/p/crucibleborn/i/1';
   await page.goto(SITE + ISSUE); await W(page, 2000);
   const h = await heart(page);
   ok('a sync problem with changes waiting shows the red heart and the dot', /s-error/.test(h.cls) && h.dot, h);
-  ok('its words say changes made since the last sync haven\'t reached GitHub', /Sync ran into a problem, so changes made here since Dec 6 at .* haven't reached GitHub yet\./.test(h.tip), h.tip);
+  ok('its words say changes made since the last sync haven\'t reached GitHub', /^Changes made here since Dec 6 at .* haven't reached GitHub, and a tap shows what to do about it\.$/.test(h.tip), h.tip);
   await page.locator('.syncheart').click(); await W(page, 400);
   ok('the Sync sheet says the same', /Changes made here since Dec 6 at .* haven't reached GitHub yet\./.test(await page.locator('#sheet').textContent()));
   await page.locator('.crow').screenshot({ path: SHOTS + '/heart-error-dot.png' });
@@ -185,13 +185,13 @@ for (const [name, dev, touch] of [['iPad sideways', devices['iPad Pro 11 landsca
   await page.goto(SITE + '#/settings'); await W(page, 1800);
   const heads = page.locator('.setup-head[data-a="setgrp-fold"]');
   ok('each of the three groups has a heading that folds it', await heads.count() === 3 && JSON.stringify(await heads.allTextContents()) === JSON.stringify(['This device', 'This comic', 'All your comics']) && (await heads.evaluateAll(els => els.every(e => e.getAttribute('aria-expanded') === 'true'))));
-  ok('a heading explains itself on hover and hold', /This comic: its name, issue count and page size.*Tap to fold the whole group up\. This device remembers which groups you keep open\./.test(await heads.nth(1).getAttribute('title')), await heads.nth(1).getAttribute('title'));
+  ok('a heading explains itself on hover and hold', /^Fold up this comic's name, page size, stages, page types and issue checklist\.$/.test(await heads.nth(1).getAttribute('title')), await heads.nth(1).getAttribute('title'));
   const tall0 = await page.evaluate(() => document.documentElement.scrollHeight);
   await heads.nth(1).click(); await W(page, 300);
   const g = page.locator('.setgrp[data-g="comic"]');
   ok('tapping This comic folds its cards away', await g.evaluate(e => e.classList.contains('shut')) && await g.locator('.setgrp-in').isHidden() && await g.locator('[data-sec="s-stages"]').isHidden());
   ok('a shut group lists what is inside it', await g.locator('.setgrp-sum').isVisible() && /The Crucibleborn · Page stages · Cover and insert pages · Extras page types · Issue checklist/.test(await g.locator('.setgrp-sum').textContent()), await g.locator('.setgrp-sum').textContent());
-  ok('its hover words now say it opens', /Tap to open the whole group\./.test(await heads.nth(1).getAttribute('title')));
+  ok('its hover words now say it opens', /^Open this comic's name, page size/.test(await heads.nth(1).getAttribute('title')));
   await heads.nth(0).click(); await W(page, 300);
   ok('a shut This device keeps the dot for changes only this device has', await page.locator('.setgrp[data-g="device"] .setup-head .syncdot.grp.waiting').count() === 1);
   await heads.nth(2).click(); await W(page, 300);

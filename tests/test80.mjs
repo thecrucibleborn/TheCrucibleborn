@@ -137,7 +137,7 @@ const note = h => JSON.parse(h.text('thumbthumb/sends/switch.json') || 'null');
   ok('a size of your own saves, and stays Custom', P.trimW === '7' && P.trimH === '10' && await at() === 'Custom', [P.trimW, P.trimH, await at()]);
   ok('ThumbThumb, open in another tab, changes shape right away', await until(p, async () => Math.abs(await shape() - .7) < 0.015, 4000), await shape());
   await t.locator('[data-f="trimh"]').fill('ten'); await t.locator('[data-f="trimh"]').blur(); await W(t, 800);
-  ok("a size it can't read says so", /That one is hard to read, so try it like 6 5\/8 or 6\.625\./.test(await text(t, '#main')));
+  ok("a size it can't read says so", /That size is hard to read, so type it in inches, like 6 5\/8 or 6\.625\./.test(await text(t, '#main')));
   await t.locator('[data-f="pagesize"]').selectOption({ label: 'Magazine, 8 1/2 × 11 in' }); await W(t, 700);
   await until(p, async () => Math.abs(await shape() - 8.5 / 11) < 0.015, 4000);
   // The crop screen and the drawing page follow it.

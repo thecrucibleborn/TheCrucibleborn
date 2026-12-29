@@ -38,7 +38,7 @@ const W = (p, ms) => p.waitForTimeout(ms || 350);
   const { ctx, open } = await device(IPAD, GH), p = await open('#/p/crucibleborn/i/1', 1800), btn = p.locator('.hero .pdfbtn');
   ok('an issue with a page that has no image has the button, in the progress card', await btn.count() === 1 && await btn.textContent() === 'Add pages from a PDF', await btn.count());
   ok("it goes to ThumbThumb's Add page art on that issue", await btn.getAttribute('href') === '../thumbthumb/#/p/crucibleborn/i/1/add');
-  ok('it says what it does, and that it goes away', await btn.getAttribute('title') === "Open Add page art in ThumbThumb, to bring in all of this issue's pages at once. This button goes away once every story page has art.");
+  ok('it says what it does, and that it goes away', await btn.getAttribute('title') === 'Open Add page art in ThumbThumb for this whole issue (the button goes away once every story page has art).', await btn.getAttribute('title'));
   const still = l => p.evaluate(async l => { await SKIN.set({ look: l, icons: '', way: {} }); await new Promise(r => setTimeout(r, 250)); const b = document.querySelector('.pdfbtn'), y = () => document.querySelector('.tabs').getBoundingClientRect().top, a = y(), h = b.getBoundingClientRect().height; b.style.display = 'none'; const z = y(); b.style.display = ''; return { by: Math.abs(a - z), h }; }, l), bad = [];
   for (const l of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) { const r = await still(l); if (r.by > .5 || r.h < 36) bad.push([l, r]); }
   ok('nothing under it moves when it comes and goes, and it is tall enough to tap, in every look', !bad.length, bad);
@@ -57,8 +57,8 @@ const W = (p, ms) => p.waitForTimeout(ms || 350);
 // ---- the tracker's own picture says what works best (row 150) ----
 {
   const { ctx, open } = await device(PHONE, GH), p = await open('#/p/crucibleborn/i/2/pg/1', 1800); await p.locator('#sheet .ctab[data-t="pic"]').click(); await W(p);
-  const t = await p.locator('#sheet .notebar + .fine').first().textContent();
-  ok('Add page art says which files work and what size is plenty', t.endsWith('A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.') && t.startsWith("Pick an image or photo of this page. It's saved to GitHub"), t);
+  const say = p.locator('#sheet .notebar + .fine').first(), rest = p.locator('#sheet .notebar ~ .morerest').first(); await say.locator('.morebtn').click(); await W(p); const t = await say.textContent(), more = await rest.isVisible() ? await rest.textContent() : '';
+  ok('Add page art says which files work and what size is plenty', more === 'A JPEG or PNG works best, and 1,400 pixels tall is plenty, since the tracker shrinks anything bigger to that.' && t.startsWith("Pick an image or photo of this page. It's saved to GitHub"), [t, more]);
   await ctx.close();
 }
 

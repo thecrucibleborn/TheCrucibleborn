@@ -39,7 +39,7 @@ const inks = await page.locator('.minibars .mbtop').nth(3).textContent();
 ok('inks bar counts half-inked page 1', inks.includes('2.5 of 21'), inks);
 await page.reload(); await W(400);
 ok('stage bars stay open after reload', await page.locator('.minibars').count() === 1);
-await page.locator('.morebtn').tap(); await W(200);
+await page.locator('.stagesbtn').tap(); await W(200);
 ok('the text button closes them', await page.locator('.minibars').count() === 0);
 
 // grid, filters

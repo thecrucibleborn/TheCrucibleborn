@@ -78,7 +78,7 @@ const trPick = async (page, a, v) => { await page.locator(`[data-a="${a}"][data-
   ok("the tracker's switches turn red", (await bg(page, '.tg.on .track')) === HOT_RED, await bg(page, '.tg.on .track'));
   const tips = await page.evaluate(() => [...document.querySelectorAll('[data-a="look-c"], [data-a="look-p"]')].map(b => [b.dataset.v, b.title || b.getAttribute('aria-label') || '']));
   ok("the tracker lists Red first, and its explanation names the buttons, switches and checks", tips[0][0] === 'red' && /switches/.test(tips[0][1]) && /checks/.test(tips[0][1]), tips[0]);
-  ok("the tracker's red papers say what happens to the colors", tips.filter(t => /^red/.test(t[0]) && t[0] !== 'red').every(t => /turn red to match/.test(t[1])), tips.filter(t => /^red/.test(t[0])));
+  ok("the tracker's red papers say what happens to the colors", tips.filter(t => /^red/.test(t[0]) && t[0] !== 'red').every(t => /turns the colors red until you pick one without red/.test(t[1])), tips.filter(t => /^red/.test(t[0])));
   ok('a fresh tracker saves no look either', (await saved(page, TR_KEY)) === null);
   await ctx.close();
 }

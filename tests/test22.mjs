@@ -104,7 +104,7 @@ ok('new panels start with the stages the page already had', i3.pg.every(p => p.p
 ok('the page notes land on their pages', i3.pg[4].note.startsWith('P2: As Aim starts to rise, Toll reaches down') && [5, 6, 7].every(k => i3.pg[k].note.startsWith('Pages 6 to 8: In the panels where Aim and Pemo')) && i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.' && i3.pg[20].note.startsWith('Toll watches the sibling argument') && i3.pg[22].note.startsWith('When Pik copies') && i3.pg.filter(p => p.note).length === 7);
 ok("the notes up top land in the issue's Notes", i3.notes === parsed.top && i3.notes.startsWith('NOTES') && i3.notes.includes('ADD CONTENT WARNING') && i3.notes.includes('Page 20: When Pemo cries') && i3.notes.includes('KEY') && !i3.notes.includes('CHAPTER 3'), i3.notes.slice(0, 80));
 ok('the whole script is saved with the issue', i3.script === whole && typeof i3.scriptSplit === 'string');
-ok('the toast says it went in', (await toastText()).includes('Added to Issue 3. Undo takes it back.'), await toastText());
+ok('the toast says it went in', (await toastText()).includes('Added to Issue 3, and Undo takes it back.'), await toastText());
 ok('the Script tab now shows the whole script in a box', (await M('.noteblock.fixedbox > span').textContent()) === 'The whole script' && (await M('.noteview.whole').textContent()) === whole && await M('.imptext').count() === 0);
 ok('the box scrolls instead of running down the page', await M('.noteview.whole').evaluate(e => e.scrollHeight > e.clientHeight + 100 && getComputedStyle(e).overflowY === 'auto'));
 ok('it says the pages match, with Edit and Paste a new version', (await M('.scriptpane, .sec[data-sec="i-story"]').first().textContent()).includes('The pages match this script.') && await M('.fixedbox [data-a="note-edit"]').count() === 1 && await M('[data-a="imp-new"][data-i="3"]').count() === 1);
@@ -147,7 +147,7 @@ answer = false; dialogs = [];
 await M('.impupd [data-a="imp-go"]').tap(); await W(400);
 i3 = await iss(3);
 ok('one check before losing a panel with progress', dialogs.length === 1 && dialogs[0] === 'Page 1 would lose panels that have progress or touch-ups. Change it anyway?', dialogs);
-ok('saying no keeps that page, the rest still happen', i3.pg[0].pn.length === 6 && i3.pg[1].script.includes('Dudley is lost in thought again') && (await toastText()).includes('Pages updated. Undo takes it back.'));
+ok('saying no keeps that page, the rest still happen', i3.pg[0].pn.length === 6 && i3.pg[1].script.includes('Dudley is lost in thought again') && (await toastText()).includes('Pages updated, and Undo takes it back.'));
 ok('the page 20 note is swapped, not doubled', i3.pg[19].note === 'When Pemo cries, Toll grows them a pink flower from the patch.', i3.pg[19].note);
 ok("the issue's Notes are swapped too", i3.notes.includes('a pink flower') && !i3.notes.includes('grows them a flower') && (i3.notes.match(/ADD CONTENT WARNING/g) || []).length === 1);
 ok('after updating, the pages match again', await M('.impupd').count() === 0 && (await M('.sec[data-sec="i-story"]').textContent()).includes('The pages match this script.'));

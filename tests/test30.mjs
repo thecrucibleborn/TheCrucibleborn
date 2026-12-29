@@ -110,7 +110,7 @@ const W = (page, ms) => page.waitForTimeout(ms || 250);
   const i2 = st.projects[0].issues[1];
   ok('Update the pages takes the new words and the new page', i2.pages === 4 && i2.pg[1].script === 'P1\nCAPTION: Much later.' && i2.pg[3].script === 'P1\nAIM: More.\nP2' && i2.pg[3].pn.length === 2);
   ok('the script here is the doc now', i2.script.includes('CAPTION: Much later.') && i2.script.endsWith('P2'));
-  ok('the toast says where it came from', (await page.locator('#toast').textContent()).startsWith('Pages updated from the Google Doc.'));
+  ok('the toast says where it came from', (await page.locator('#toast').textContent()).startsWith('Pages updated from the Google Doc, and Undo takes it back.'));
   ok('and the card is up to date again', (await badge()) === 'Up to date' && await page.locator('.tabbtn[data-t="script"] .tabdot').count() === 0);
   await page.locator('#undo').tap(); await W(page, 500);
   ok('Undo takes it back', (await S()).projects[0].issues[1].pages === 3);

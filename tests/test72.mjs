@@ -68,7 +68,7 @@ const iss = (page, n) => page.evaluate(n => JSON.parse(JSON.stringify(window.__c
   const p4 = await text(page, '.issues a.icard[href$="/i/4"] .ipct');
   ok('a little progress shows as a small percent instead of 0%', /^\d\.\d%$/.test(p4), p4);
   ok('the shelf is called Not set up yet', /Not set up yet/.test(await text(page, '.sec[data-sec="pr-later"] .sectitle')));
-  await page.locator('.hero [data-a="hero-more"].morebtn').click(); await W(page, 300);
+  await page.locator('.hero [data-a="hero-more"].stagesbtn').click(); await W(page, 300);
   const mbs = (await page.locator('.minibars .mb .mbtop small').allTextContents());
   ok('the stage bars say whole pages too', mbs[0] === '2 of 16 pages done, 20% of panels' && mbs[1] === '0 of 16 pages done', mbs);
   ok('no stage bar shows part of a page', !mbs.some(t => /\d\.\d of/.test(t)), mbs);

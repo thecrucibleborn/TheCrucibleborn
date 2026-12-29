@@ -152,9 +152,9 @@ const names = page => page.locator('.fxname').allTextContents(), chips = (page, 
   ok('and stop there, and say so', /^There is no page after this one/.test(await says('next')), await says('next'));
   const back = await walk('prev'); ok('and all the way back again', back.join('|') === BOOK.slice().reverse().join('|'), back);
   for (let i = 0; i < 3; i++) await arrow('next').click(); await W(page, 150);
-  ok('the last page before the story says page 1 comes next', (await says('next')) === "Go to page 1's card. Swiping left does the same.", await says('next'));
+  ok('the last page before the story says page 1 comes next', (await says('next')) === "Go to page 1's card (swipe left).", await says('next'));
   await page.locator('#sheet .pgside').evaluate(e => { e.scrollTop = 400; }); await arrow('next').click(); await W(page, 150);
-  ok('page 1 says what comes before it, and opens at its top', (await says('prev')) === 'Go to the Pattern 1 card. Swiping right does the same.' && await page.evaluate(() => { const s = document.querySelector('#sheet .pgside'); return (s ? s.scrollTop : 0) + document.querySelector('#sheet .panel').scrollTop; }) === 0, await says('prev'));
+  ok('page 1 says what comes before it, and opens at its top', (await says('prev')) === 'Go to the card for Pattern 1 (swipe right).' && await page.evaluate(() => { const s = document.querySelector('#sheet .pgside'); return (s ? s.scrollTop : 0) + document.querySelector('#sheet .panel').scrollTop; }) === 0, await says('prev'));
   await ctx.close();
   const phone = await device(devices['iPhone 13'], '#/p/crucibleborn/i/1/ex/fc');
   const swipe = dx => phone.page.evaluate(dx => { const el = document.querySelector('#sheet .panel h3'), r = el.getBoundingClientRect(), at = x => new Touch({ identifier: 1, target: el, clientX: x, clientY: r.top + 5 }), x = innerWidth / 2 - dx / 2; el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [at(x)] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [at(x + dx)] })); }, dx).then(() => W(phone.page, 150));
