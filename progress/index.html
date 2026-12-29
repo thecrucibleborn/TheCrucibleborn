@@ -5421,7 +5421,7 @@ function render() {
 }
 // Visitors can look around, open pages and read notes, but nothing they tap changes anything. They can pick a look,
 // since that stays on their own device.
-const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'fx-sort', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info']);
+const VIEW_OK = new Set(['skin-look', 'skin-way', 'skin-icons', 'ptab', 'mb-go', 'goto', 'page', 'extra', 'xp-open', 'sheet-close', 'sheet-prev', 'sheet-next', 'viewer-retry', 'set-cur', 'sec-toggle', 'setgrp-fold', 'tab', 'pn-open', 'hero-view', 'fx-sort', 'hero-more', 'pview', 'tshow', 'chip-filter', 'sync-info', 'more']);
 function lockForViewers() {
   if (!sync.viewOnly) return;
   document.querySelectorAll('#main input, #main textarea, #main select, #sheet input, #sheet textarea').forEach(el => { if (!el.closest('[data-allow]')) el.disabled = true; });
