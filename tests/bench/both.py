@@ -43,7 +43,7 @@ class Hub(BaseHTTPRequestHandler):
         if k in files and not d.get('sha'): return self.out(422, {'message': 'sha'})
         put(k, base64.b64decode(d['content'])); self.out(200, {'content': {'sha': files[k][1]}})
     def do_DELETE(self): files.pop(self.key(), None); self.out(200, {})
-for port, h in ((8766, Site), (9555, Hub)): threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', port), h).serve_forever, daemon=True).start()
+for port, h in ((8799, Site), (9555, Hub)): threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', port), h).serve_forever, daemon=True).start()
 env = dict(os.environ, DISPLAY=':77', GDK_BACKEND='x11', LIBGL_ALWAYS_SOFTWARE='1', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1', no_proxy='*', http_proxy='', https_proxy='', HTTP_PROXY='', HTTPS_PROXY='')
 screen = subprocess.Popen(['Xvfb', ':77', '-screen', '0', '1300x950x24'], stdout=-3, stderr=-3); time.sleep(1)
 driver = subprocess.Popen(['WebKitWebDriver', '--port=4477'], env=env, stdout=-3, stderr=-3); time.sleep(1.5)
@@ -76,7 +76,7 @@ def shot(name):
     if OUT: os.makedirs(OUT, exist_ok=True); open(os.path.join(OUT, name), 'wb').write(base64.b64decode(call('GET', S + '/screenshot')))
 txt = lambda s: js("const e = document.querySelector(arguments[0]); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''", s)
 hit = lambda s: js("const e = document.querySelector(arguments[0]); e.scrollIntoView({ block: 'center' }); e.click(); return true", s)
-B = 'http://localhost:8766/'
+B = 'http://localhost:8799/'
 try:
     call('POST', S + '/window/rect', {'x': 0, 'y': 0, 'width': 1194, 'height': 900})
     go(B + 'manifest.webmanifest'); print(js('return navigator.userAgent'))

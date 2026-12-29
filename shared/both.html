@@ -500,7 +500,12 @@ const BOTH = (() => {
      The service worker keeps a copy of the app so it opens without signal, and it always tries the network first. The
      browser also gets asked to hold on to what's saved on this device. */
   function settle() {
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // The first visit loads the look before the service worker is there to keep it, so the look gets kept here.
+      const mine = () => [...document.querySelectorAll('script[src*="looks/"]')].map(s => s.src);
+      navigator.serviceWorker.ready.then(() => caches.open('cb-looks')).then(c => Promise.all(mine().map(u => c.match(u).then(hit => hit || c.add(u))))).catch(() => {});
+    });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   }
 

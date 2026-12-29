@@ -454,8 +454,8 @@ a.crumb:active{transform:translate(1px,1px)}
 .pbadge svg{width:100%;height:100%}
 .plabel{margin-top:-4px;font-size:13px;font-weight:600;color:var(--ink2)}
 .pdone{flex:none}
-.pcard .irow.sub{align-items:flex-start}
-.pcard .irow.sub>span:first-child{white-space:normal}
+.pcard .irow.sub{align-items:flex-start;flex-wrap:wrap;gap:2px 16px}
+.pcard .irow.sub>span:first-child{white-space:normal;flex:1 1 220px}
 .viewnote{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;padding:12px 14px;font-size:14.5px;line-height:1.4;background:var(--bluepale);border:var(--b);border-radius:16px}
 .viewnote svg{width:30px;height:30px;flex:none}
 .viewnote a{color:var(--ink);font-weight:650}
@@ -3167,6 +3167,13 @@ const trimTo = (t, n) => { if (t.length <= n) return t; const cut = t.slice(0, n
 // A short fingerprint of a script, to tell when it changed since the pages were last updated from it.
 const textHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + t.length.toString(36); };
 const scriptChanged = iss => !!iss.script && iss.scriptSplit !== textHash(iss.script);
+// A send can move pages, and their words go with them. The script still numbers them the old way, so a page then holds
+// the words the script has under another page.
+function scriptMoved(iss, text) {
+  const at = new Map();
+  parseScript(text === undefined ? iss.script : text).pages.forEach(b => { if (b.text) b.nums.forEach(n => at.set(n, b.text)); });
+  return iss.pg.some((p, i) => p.script && at.get(i + 1) !== p.script && [...at].some(([n, t]) => t === p.script && n !== i + 1));
+}
 // The switches remember how you left them. Adding pages starts on only for an issue with no pages yet.
 const impOpts = { script: true, panels: true, redo: false, notes: true, inotes: true };
 try { const o = JSON.parse(lsGet(KEY + '-imp') || '{}'); Object.keys(impOpts).forEach(k => { if (typeof o[k] === 'boolean') impOpts[k] = o[k]; }); } catch (e) {}
@@ -3318,7 +3325,7 @@ function scriptPanel(iss) {
     const key = `w:${P.id}:${iss.n}`, editing = ui.noteEdit === key, changed = scriptChanged(iss);
     return `${noteBlock(key, 'wscript', iss.script, 'The whole script', { label: 'The whole script', cls: 'whole', fixed: true, attrs: ` data-i="${iss.n}"` })}
       ${editing ? '<p class="fine">Changes save as you type. Tap Done, then you can update the pages from it.</p>' : `<div class="btnrow"><button class="btn ghost small" data-a="imp-new" data-i="${iss.n}">Paste a new version</button></div>
-      ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
+      ${changed ? `<div class="impupd"><b>The pages don't match this script yet.</b><p>Here's what updating them would change.</p><div class="impbox" data-i="${iss.n}" data-mode="update">${impBox(iss, impPlan(iss, iss.script, o), o, iss.script, 'update')}</div></div>` : scriptMoved(iss) ? '<p class="fine">Some pages moved after you added this script, so its page numbers are out of date. Fix them here before you update the pages from it.</p>' : '<p class="fine">The pages match this script. Edit it or paste a new version, and you can update the pages from it.</p>'}`}
       ${letterBlock(iss)}
       ${formatKey()}
       ${list}`;
@@ -3508,6 +3515,7 @@ function gdocCard(iss) {
       ${twins > 1 ? `<p class="fine">${twins} tabs are called ${esc(tab.title)}, so check that this is the right one.</p>` : ''}`;
     if (g.s === 'pick') status = `<p class="fine">Pick the tab with Issue ${iss.n}'s script.${guess.length > 1 ? ` ${guess.length} tabs look like it could be Issue ${iss.n}, so it's your call.` : ''}</p>`;
     else if (g.s === 'empty') status = `<p class="fine">That tab has nothing in it yet.</p>`;
+    else if (g.s === 'same' && scriptMoved(iss, tab.text)) status = `<p class="fine">Some pages moved after this script came in, so the page numbers in that tab are out of date. Fix them in your Google Doc.</p>`;
     else if (g.s === 'same') status = `<p class="gdok">${ICON.star}<span>The pages match that tab.${scriptChanged(iss) && iss.script && sameScript(tab.text, iss.script) ? ' They still need updating from the script, under Script just below.' : ''}</span></p>`;
     else {
       const o = impOptsFor(iss);

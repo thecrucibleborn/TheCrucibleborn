@@ -184,6 +184,18 @@ if (on('D')) { // ================= signs you can read, in YOUTOPIA ============
   ok('the chain between two pages doesn\'t cover a page number', !r.over, r); ok('a broken link shows in red on the page, and in the color of its words at the top', r.broke === 'rgb(194, 42, 48)' && r.chip[0] === r.chip[1], r);
   await p.evaluate(() => openPick('lay')); await W(p, 400); ok('the small pages in the layouts picker show past their numbers', await p.evaluate(() => { const t = document.querySelector('.miniboard .tile.hasart'), n = t.querySelector('.num'); return n.offsetWidth < t.offsetWidth * .6 && n.offsetHeight < t.offsetHeight * .4; })); await D.shut();
 }
+if (on('F')) { // ================= one visit, then no internet; and a script whose pages moved =================
+  const was = [], kept = [];
+  for (const u of ['', 'thumbthumb/#/p/crucibleborn/i/1']) {
+    const ctx = await browser.newContext({ ...IPAD, serviceWorkers: 'allow' }); await ctx.addInitScript(([k, s]) => { if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); localStorage.setItem(k, s); localStorage.setItem('crucibleborn-skin', '{"look":"g3"}'); }, [KEY, JSON.stringify(DATA)]);
+    const p = await ctx.newPage(); await p.goto(SITE + u); await W(p, 2200); kept.push(await p.evaluate(async () => (await (await caches.open('cb-looks')).keys()).some(r => /looks\/g3\.js/.test(r.url)))); await ctx.setOffline(true); await p.goto('about:blank'); await p.goto(SITE + u).catch(() => {}); await W(p, 1400);
+    was.push(await p.evaluate(() => (document.querySelector('#main,#board') ? document.documentElement.dataset.skin || 'no look' : 'nothing opened')).catch(() => 'nothing opened')); await ctx.close();
+  }
+  ok('each app opens with no internet after one visit, in the look you picked', was.join() === 'g3,g3' && kept.join() === 'true,true', [was, kept]);
+  const words = ['PAGE 1', 'P1 A made-up opening.', '', 'PAGE 2', 'P1 A second made-up line.', '', 'PAGE 3', 'P1 A third one.'].join('\n'), hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + t.length.toString(36); };
+  const say = async swap => { const d = JSON.parse(JSON.stringify(DATA)), g = d.projects[0].issues[0]; g.script = words; g.scriptSplit = hash(words); ['P1 A made-up opening.', 'P1 A second made-up line.', 'P1 A third one.'].forEach((t, i) => { g.pg[i].script = t; }); if (swap) [g.pg[1], g.pg[2]] = [g.pg[2], g.pg[1]]; const H = hub(); H.f.set(P1, { b: Buffer.from(JSON.stringify(d)), s: 'scr' }); const D = await device(H, { ls: { [KEY]: JSON.stringify(d) } }), t = await D.tracker(); await t.locator('.tabbtn[data-t="script"]').click(); await W(t, 400); const r = await t.evaluate(() => [...document.querySelectorAll('#main p')].map(e => e.innerText).filter(x => /pages match|pages moved/.test(x)).join()); await D.shut(); return r; };
+  const same = await say(false), moved = await say(true); ok('the Script tab says when pages moved after the script came in', /^The pages match/.test(same) && /^Some pages moved/.test(moved), [same, moved]);
+}
 if (on('E')) { // ================= taps, and a phone's smaller screen =================
   const H = hub(), big = [['pg', 'g', 20]].map(([, k, n]) => ({ ...DATA, projects: [{ ...DATA.projects[0], issues: [{ id: 'iss1', n: 1, pages: 20, pg: run(k, n) }] }] }))[0]; H.f.set(P1, { b: Buffer.from(JSON.stringify(big)), s: 'big' });
   for (const [nm, dev] of [['iPad', IPAD], ['phone', PHONE]]) {
