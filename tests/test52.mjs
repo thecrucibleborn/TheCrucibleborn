@@ -151,7 +151,7 @@ const placedOf = (page, id) => page.evaluate(id => { const m = window.__thumbthu
   await page.locator('#ed [data-a="ed-tool"][data-v="balloon"]').click(); await W(page, 150);
   await clickU(page, 270, 210);
   const sum = page.locator('#ed .tstyle > summary');
-  ok('on a phone the font folds up with the size, the color and the tail', await sum.count() === 1 && (await sum.textContent()) === 'Size, font, color and tail' && /font/.test(await sum.getAttribute('title')));
+  ok('on a phone the font folds up with the size, the color and the tail', await sum.count() === 1 && (await sum.textContent()) === 'Size, font, color and tail' && /how the words look/.test(await sum.getAttribute('title')));
   const barH = await page.evaluate(() => document.querySelector('#ed .edbar') ? document.querySelector('#ed .edbar').getBoundingClientRect().height : 0);
   ok('and the bar stays short while it is folded', barH > 0 && barH < 340, barH);
   await sum.click(); await W(page, 150);

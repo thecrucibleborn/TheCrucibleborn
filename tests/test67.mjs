@@ -71,7 +71,7 @@ const toastText = page => page.evaluate(() => { const t = document.querySelector
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   const url = page.url();
   const hl = page.locator('#hdr a.hlink[href^="../progress/"]');
-  ok('the header link to the tracker explains itself as a Home Screen app', /^Switch to the tracker\. It opens on the same issue/.test(await hl.getAttribute('title')));
+  ok('the header link to the tracker explains itself as a Home Screen app', /^Open this issue or page in the tracker\.$/.test(await hl.getAttribute('title')));
   await hl.click(); await W(page, 400);
   ok('and tapping it says how to switch apps instead of leaving', page.url() === url && /^Swipe up from the bottom edge and tap the tracker in the Dock/.test(await toastText(page)));
   await ctx.close();

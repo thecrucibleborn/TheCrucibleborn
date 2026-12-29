@@ -132,7 +132,7 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   await pickDo(page, '#bar', 'pick-show', it.vers[0].id);
   it = (await items(page))[0];
   ok('switching back brings the drawing back', it.vn === 'Version 1' && it.ed && it.ed.length === 1 && it.vers[0].name === 'Version 2');
-  ok('the versions button counts the versions', (await page.locator('#bar .verpick').getAttribute('title')).includes('one of 2 versions'));
+  ok('the versions button says what it does', (await page.locator('#bar .verpick').getAttribute('title')).includes('another version of this page'));
   await pickDo(page, '#bar', 'pick-del', 'cur');
   it = (await items(page))[0];
   ok('Delete this version takes the one on show away', it.vn === 'Version 2' && !(it.vers && it.vers.length), it);

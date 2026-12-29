@@ -80,8 +80,8 @@ const next = () => ++pid;
   ok('they come first in the column, side by side', ub.y - col.y < 20 && Math.abs(ub.y - rb.y) < 1 && ub.x >= col.x && rb.x + rb.width <= col.x + col.width && ub.y + ub.height < tg.y, { col, ub, rb, tg });
   ok('they are big enough for a finger', ub.height >= 36 && ub.width >= 70, ub);
   const ut = await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title'), rt = await page.locator('#ed .edundo [data-a="ed-redo"]').getAttribute('title');
-  ok('Undo explains itself and the two-finger tap', /takes back the last thing you did/.test(ut) && /another page/.test(ut) && /two fingers/.test(ut) && /\((Cmd|Ctrl) \+ Z\)/.test(ut), ut);
-  ok('Redo explains itself and the three-finger tap', /puts back what you just undid/.test(rt) && /three fingers/.test(rt), rt);
+  ok('Undo explains itself and the two-finger tap', /Take back the last thing you did/.test(ut) && /\((Cmd|Ctrl) \+ Z or two-finger tap\)/.test(ut), ut);
+  ok('Redo explains itself and the three-finger tap', /Put back what you just undid/.test(rt) && /three-finger tap/.test(rt), rt);
   ok('both start greyed out with nothing to undo', await page.locator('#ed .edundo [data-a="ed-undo"]').isDisabled() && await page.locator('#ed .edundo [data-a="ed-redo"]').isDisabled());
 
   // the Pencil alone
@@ -161,7 +161,7 @@ const next = () => ++pid;
   await touch('touchStart', [{ x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }]); await W(page, 900);
   const tip = await page.evaluate(() => { const h = document.querySelector('.holdtip'); return h ? h.textContent : ''; });
   await touch('touchEnd', []); await W(page, 300);
-  ok('holding Undo shows what it does', /two fingers/.test(tip), tip);
+  ok('holding Undo shows what it does', /two-finger tap/.test(tip), tip);
   ok('and holding it does not undo anything', await count(page) === n, { before: n, now: await count(page) });
   // a tap on Undo works
   await page.locator('#ed .edundo [data-a="ed-undo"]').tap(); await W(page, 150);
@@ -216,7 +216,7 @@ const next = () => ++pid;
   await openEd(page, true);
   ok('on a phone Undo and Redo stay in the top bar', await page.locator('#ed .edtop [data-a="ed-undo"]').count() === 1 && await page.locator('#ed .edtop [data-a="ed-redo"]').count() === 1 && await page.locator('#ed .edundo').count() === 0);
   ok('no Hand tool on the phone', await page.locator('#ed [data-a="ed-tool"][data-v="hand"]').count() === 0);
-  ok('the top bar Undo explains the two-finger tap', /two fingers/.test(await page.locator('#ed .edtop [data-a="ed-undo"]').getAttribute('title')));
+  ok('the top bar Undo explains the two-finger tap', /two-finger tap/.test(await page.locator('#ed .edtop [data-a="ed-undo"]').getAttribute('title')));
   const pb = await page.locator('#edstage .edpage').boundingBox(), P = (fx, fy) => ({ x: pb.x + pb.width * fx, y: pb.y + pb.height * fy });
   const line = async (a, b) => { await touch('touchStart', [a]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [{ x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y) * i / 8 }]); await W(page, 16); } await touch('touchEnd', []); await W(page, 150); };
   await line(P(0.15, 0.2), P(0.85, 0.2));

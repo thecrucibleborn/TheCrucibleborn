@@ -102,7 +102,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   // one Whiteout tool
   ok('Draw has three tools: Pen, Eraser and Whiteout', JSON.stringify(await page.locator('#ed .edgroup[aria-label="Draw"] .edtool span').allTextContents()) === '["Pen","Eraser","Whiteout"]' && await page.locator('#ed [data-a="ed-tool"][data-v="wr"]').count() === 0);
   const wt = await page.locator('#ed [data-a="ed-tool"][data-v="wb"]').getAttribute('title');
-  ok('the Whiteout tool explains Brush and Box', /Brush/.test(wt) && /Box/.test(wt) && /^Whiteout \(W\)/.test(wt), wt);
+  ok('the Whiteout tool explains Brush and Box', /^Paint white/.test(wt) && /white box/.test(wt) && /\(W\)\.$/.test(wt), wt);
   await tool(page, 'wb');
   ok('Whiteout starts as a brush, with Brush and Box under it', (await E(page)).tool === 'wb' && await opts(page).locator('[data-a="ed-wmode"]').count() === 2 && await opts(page).locator('[data-a="ed-wmode"][data-v="wb"].on').count() === 1 && await opts(page).locator('input[data-f="ed-px"]').count() === 1 && await opts(page).locator('input[data-f="ed-wop"]').count() === 1);
   await opts(page).locator('[data-a="ed-wmode"][data-v="wr"]').click(); await W(page, 120);
@@ -117,7 +117,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   ok('W picks the brush', (await E(page)).tool === 'wb' && !(await E(page)).wbox);
   await page.keyboard.press('Shift+W'); await W(page, 100);
   ok('Shift + W picks the box', (await E(page)).tool === 'wr');
-  ok('the Brush and Box buttons explain themselves, keys and all', /^Brush \(W\): paint white/.test(await opts(page).locator('[data-v="wb"]').getAttribute('title')) && /^Box \(Shift \+ W\): drag out a box of white/.test(await opts(page).locator('[data-v="wr"]').getAttribute('title')));
+  ok('the Brush and Box buttons explain themselves, keys and all', /^Paint white where you drag \(W\)\.$/.test(await opts(page).locator('[data-v="wb"]').getAttribute('title')) && /^Drag out a box of white to cover a spot \(Shift \+ W\)\.$/.test(await opts(page).locator('[data-v="wr"]').getAttribute('title')));
 
   // a hint for every tool
   const hints = {};
@@ -134,7 +134,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
   await tool(page, 'line');
   const sw = opts(page).locator('[data-a="ed-snap"]');
   ok('Panel line has Snap straight, on to start', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'true');
-  ok('its explanation names the Shift key too', /Shift/.test(await sw.getAttribute('title')) && /It is on now/.test(await sw.getAttribute('title')), await sw.getAttribute('title'));
+  ok('its explanation names the Shift key too', /Shift/.test(await sw.getAttribute('title')) && await sw.getAttribute('aria-checked') === 'true', await sw.getAttribute('title'));
   let n0 = (await marks(page)).length;
   await dragU(page, [[150, 400], [850, 430]]);
   let ln = (await marks(page)).slice(-1)[0];
@@ -155,7 +155,7 @@ const pieceAt = (page, id, fx, fy) => page.evaluate(async ([id, fx, fy]) => {
 
   // the eraser takes what it starts on
   const et = await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').getAttribute('title');
-  ok('the Eraser explains what it takes', /never the page art/.test(et) && /What you start on decides/.test(et) && /pasted piece/.test(et) && /skips locked layers/.test(et), et);
+  ok('the Eraser explains what it takes', /never the page art/.test(et) && /one kind of mark at a time/.test(et), et);
   await tool(page, 'eraser');
   await dragU(page, [[300, 220], [300, 380]]);
   const kinds = async () => { const m = await marks(page); return m.map(x => (x.id.length === 2 ? x.id : x.t) + (x.er ? '*' : '')).sort().join(','); };   // a star has a part rubbed out, and a bare kind is what a cut left on the far side

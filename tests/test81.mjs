@@ -142,7 +142,7 @@ await rub(page, [[300, 800], [700, 800]]); px = await onCanvas(page, [[500, 800]
 ok('and whiteout too', near(px[0], [128, 213, 128], 8), px);
 await slide(page, 'ed-eop', 100);
 const tip = await page.locator('#ed .edopts label.slide:has(input[data-f="ed-eop"])').getAttribute('title');
-ok('the slider says what it does', /^Opacity|^How much the eraser takes off\. /.test(tip) && !/off whole/.test(tip), tip);
+ok('the slider says what it does', /^Slide left to fade what you rub/.test(tip), tip);
 
 // ================= moving and sizing =================
 await put(page, [{ ...box }]); await rub(page, [[300, 400], [700, 400]], 14);

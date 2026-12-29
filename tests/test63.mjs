@@ -33,14 +33,14 @@ const tool = () => page.evaluate(() => window.__thumbthumb.ed.tool);
 const press = async k => { await page.keyboard.press(k); await W(120); };
 // the Keys button and its list
 const btn = page.locator('#ed .edtop [data-a="ed-keys"]');
-ok('Sketch & Edit has a Keys button up top that explains itself', await btn.isVisible() && (await btn.getAttribute('title')).length > 60);
+ok('Sketch & Edit has a Keys button up top that explains itself', await btn.isVisible() && /every key you can press/.test(await btn.getAttribute('title')));
 await btn.click(); await W(250);
 const sheet = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#ed .edsheet .kgrid h4')].map(h => h.textContent), rows: [...document.querySelectorAll('#ed .edsheet .kgrid li')].map(li => ({ name: li.querySelector('.kn b').textContent, say: li.querySelector('.kn small').textContent, keys: li.querySelector('.kk2').textContent })) }));
 ok('it lists the keys in three groups', sheet.heads.join('|') === 'Tools|Changes|Size, zoom and pages', sheet.heads);
 ok('every key is there with what it does', sheet.rows.length === 30 && sheet.rows.every(r => r.say.length > 12), sheet.rows.filter(r => r.say.length <= 12));
 const row = n => sheet.rows.find(r => r.name === n) || {};
 ok('with the keys this device uses', row('Pen').keys === 'P or B' && row('Whiteout brush').keys === 'W' && row('Undo').keys === 'Ctrl + Z' && row('Move around').keys === 'Hold Space', [row('Pen'), row('Undo')]);
-ok('the tools with two kinds say which key switches', /Press W again for the white box\./.test(row('Whiteout brush').say) && /Press T again for a balloon\./.test(row('Text box').say) && /Press M again for the point lasso\./.test(row('Box select').say), [row('Whiteout brush').say, row('Text box').say]);
+ok('the tools with two kinds say which key switches', /or press W again for the white box\.$/.test(row('Whiteout brush').say) && /or press T again for a balloon\.$/.test(row('Text box').say) && /or press M again for the point lasso\.$/.test(row('Box select').say), [row('Whiteout brush').say, row('Text box').say]);
 await page.screenshot({ path: OUT + 't63-keys.png' });
 await press('Escape');
 ok('Escape closes the list and stays in Sketch & Edit', await page.locator('#ed .edsheet').isHidden() && await page.locator('#ed').isVisible());

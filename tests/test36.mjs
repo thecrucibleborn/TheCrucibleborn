@@ -96,7 +96,7 @@ ok('linking makes a facing link', b.links.length === 1 && b.links[0].t === 'face
 ok('linking says what it does', /Linked pages 2 and 3 as facing pages/.test(await toastText(page)), await toastText(page));
 ok('a chain shows between the linked facing pages', await page.locator('#board .linkchain.gut').count() === 1);
 ok('the chain explains itself', /linked as facing pages/.test(await page.locator('#board .linkchain.gut').getAttribute('title')));
-ok('the link button shows it is on', /Facing page 3/.test(await page.locator('#bar .lchip.on').textContent()) && await page.locator('#bar .lchip.on').getAttribute('aria-pressed') === 'true' && /are linked/.test(await page.locator('#bar .lchip.on').getAttribute('title')));
+ok('the link button shows it is on', /Facing page 3/.test(await page.locator('#bar .lchip.on').textContent()) && await page.locator('#bar .lchip.on').getAttribute('aria-pressed') === 'true' && /^Unlink this page from page 3, so they can move apart\.$/.test(await page.locator('#bar .lchip.on').getAttribute('title')));
 
 // a page added before them breaks the link, and says so
 await pickRef(page, 'g1');
@@ -109,9 +109,9 @@ ok('the chain between them is gone', await page.locator('#board .linkchain').cou
 await page.locator('.status [data-a="links-broken"]').click(); await W(page, 250);
 ok('the broken-link button picks one of the pages', (await page.evaluate(() => window.__thumbthumb.sel && window.__thumbthumb.sel.id)) === p2);
 const brokeRow = await page.locator('#bar .bartip.broke').textContent();
-ok('the bar says what broke and offers a fix and Unlink', /is broken/.test(brokeRow) && await page.locator('#bar .bartip.broke [data-a="link-fix"]').count() === 1 && await page.locator('#bar .bartip.broke [data-a="link-off"]').count() === 1, brokeRow);
+ok('the bar says what broke and offers a fix and Unlink', /should face each other, but they meet at a page turn now/.test(brokeRow) && await page.locator('#bar .bartip.broke [data-a="link-fix"]').count() === 1 && await page.locator('#bar .bartip.broke [data-a="link-off"]').count() === 1, brokeRow);
 const fixTip = await page.locator('#bar [data-a="link-fix"]').getAttribute('title');
-ok('Fix it explains which page it moves', /^Puts page \d+ (in front of|after) pages \d+ and \d+/.test(fixTip), fixTip);
+ok('Fix it explains which page it moves', /^Put page \d+ (in front of|after) pages \d+ and \d+/.test(fixTip), fixTip);
 const before = refs(await Bd(page));
 await page.locator('#bar [data-a="link-fix"]').click(); await W(page, 300);
 t = await toastText(page);
@@ -260,7 +260,7 @@ await ctx.close();
   await W(page, 1200);
   if (await page.locator('#imp [data-a="imp-go"]').count()) { await page.locator('#imp [data-a="imp-go"]').click(); for (let i = 0; i < 40 && !(await page.locator('#imp').isHidden()); i++) await W(page, 200); for (let j = 0; j < 60 && !(await page.locator('#crop:not([hidden]) .cropstep').count()); j++) await page.waitForTimeout(100); if (await page.locator('#crop:not([hidden]) .cropstep').count()) { await page.locator('#crop .cropbtns [data-a="crop-close"]').click(); await page.waitForTimeout(250); } }
   await page.keyboard.press('Escape'); await W(page, 150);
-  ok('the layouts button names the layout and explains itself', (await page.locator('#hdr .laypick .pkname').textContent()).trim() === 'Layout 1' && (await page.locator('#hdr .laypick').getAttribute('title')).includes('compare two side by side'));
+  ok('the layouts button names the layout and explains itself', (await page.locator('#hdr .laypick .pkname').textContent()).trim() === 'Layout 1' && (await page.locator('#hdr .laypick').getAttribute('title')).includes('another order for your pages'));
   await page.locator('#hdr [data-a="pick-open"]').click(); await W(page, 300);
   ok('Layouts opens as a list with a preview of the board', await page.locator('#pick .pcard.lay').count() === 1 && await page.locator('#pick .pcard .miniboard .tile.story').count() === 12);
   ok('Compare waits until there are two layouts', await page.locator('#pick [data-a="pick-cmp"]').count() === 0);
@@ -312,7 +312,7 @@ await ctx.close();
   await page.locator('#bar [data-a="draw"]').click(); await W(page, 600);
   // Since round six every group sits in the left column.
   ok('the editor tools come in named groups, all of them on the left', JSON.stringify(await page.locator('#ed .edghead span').allTextContents()) === JSON.stringify(['Draw', 'Panels', 'Words', 'Pick and move']) && await page.locator('#ed .edside:not(.edright) .edgroup[aria-label="Pick and move"]').count() === 1 && await page.locator('#ed .edright .edgroup').count() === 0);
-  ok('every tool explains what it does', await page.evaluate(() => [...document.querySelectorAll('#ed .edtool')].every(b => b.title.length > 30)));
+  ok('every tool explains what it does', await page.evaluate(() => [...document.querySelectorAll('#ed .edtool')].every(b => b.title.length > 20)));
   await page.locator('#ed [data-a="ed-group"][data-v="words"]').click(); await W(page, 150);
   ok('a group folds up', await page.locator('#ed .edgroup.shut').count() === 1 && await page.locator('#ed .edtool[data-v="text"]').isHidden());
   ok('the page\'s mark shows in the top bar, and its color around the page', /Needs work/.test(await page.locator('#ed .edtop .edmark').textContent()) && await page.locator('#ed .edstage.marked').count() === 1);
@@ -360,4 +360,4 @@ await ctx.close();
 }
 console.log('errors', JSON.stringify(errs));
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
-await browser.close();
+await browser.close(); process.exit(fails ? 1 : 0);

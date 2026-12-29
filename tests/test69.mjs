@@ -54,8 +54,8 @@ const trPick = async (page, a, v) => { await page.locator(`[data-a="${a}"][data-
   await ttSet(page);
   const firsts = await page.evaluate(() => [...['look', 'pat']].map(a => { const b = document.querySelector(`#set [data-a="${a}"]`); return [b.dataset.v, b.classList.contains('on'), b.title]; }));
   ok('Settings lists Red first among the colors and Red on pink first among the backgrounds, both picked', firsts[0][0] === 'red' && firsts[0][1] && firsts[1][0] === 'redpink' && firsts[1][1], firsts.map(f => f.slice(0, 2)));
-  ok("Red's explanation names both top bars and the buttons, and the red papers say what happens to the colors", /Sketch & Edit's top bar/.test(firsts[0][2]) && /buttons/.test(firsts[0][2]) && /turn red to match/.test(firsts[1][2]) && /come back/.test(firsts[1][2]), firsts.map(f => f[2]));
-  ok('every color and background button has a full explanation', await page.evaluate(() => [...document.querySelectorAll('#set [data-a="look"], #set [data-a="pat"]')].every(b => b.title.length > 50)));
+  ok("Red's explanation names the top bars and the buttons, and a red paper says what it looks like", /top bars/.test(firsts[0][2]) && /buttons/.test(firsts[0][2]) && /^Put red squares on pale pink paper/.test(firsts[1][2]), firsts.map(f => f[2]));
+  ok('every color and background button has a full explanation', await page.evaluate(() => [...document.querySelectorAll('#set [data-a="look"], #set [data-a="pat"]')].every(b => b.title.length > 25)));
   const warn = await page.evaluate(() => { const b = document.querySelector('#set [data-a="restart-all"]'); const s = getComputedStyle(b); return [s.backgroundColor, s.color]; });
   ok('Start the whole board over turns deep red with white words, so it never looks calmer than a red button', warn[0] === DEEP && warn[1] === 'rgb(255, 255, 255)', warn);
   await page.locator('#set [data-a="set-close"]').click(); await W(page, 400);

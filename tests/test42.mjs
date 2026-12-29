@@ -129,7 +129,7 @@ async function hold(page, sel, ms) {
   const { ctx, page } = await context({ ...devices['iPad Pro 11'], deviceScaleFactor: 1 }, { [KEY + '-github-key']: 'github_pat_' + 'C'.repeat(70), 'thumbthumb-sync': '1' });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await page.evaluate(() => window.__thumbthumb.syncNow()); await W(page, 300);
-  ok('with sync on and something wrong, Settings shows a pink dot that says why', /need/.test(await page.locator('#hdr .setbtn .syncdot').getAttribute('class')) && /Sync needs you/.test(await page.locator('#hdr .setbtn .syncdot').getAttribute('title')));
+  ok('with sync on and something wrong, Settings shows a pink dot that says why', /need/.test(await page.locator('#hdr .setbtn .syncdot').getAttribute('class')) && /^[A-Z].{15,}\.$/.test(await page.locator('#hdr .setbtn .syncdot').getAttribute('title')), await page.locator('#hdr .setbtn .syncdot').getAttribute('title'));
   await ctx.close();
 }
 // the tracker: no Big moment switch, and holding a button explains it

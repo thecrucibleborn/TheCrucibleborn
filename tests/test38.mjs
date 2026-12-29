@@ -99,7 +99,7 @@ async function setUp(page) {
   await setUp(page);
   ok('the board is set up', JSON.stringify(await slots(page)) === '["open@4","1:g5","2:g1","3:g2","4:g3","5:new","6:ghost","7:g6+g7","9:g8"]', await slots(page));
   const btn = page.locator('#hdr [data-a="send-open"]');
-  ok('the Send button sits in the header, with a full explanation', await btn.isVisible() && /page order, update flags/.test(await btn.getAttribute('title')));
+  ok('the Send button sits in the header, with a full explanation', await btn.isVisible() && /page order, (its )?page art and flags/.test(await btn.getAttribute('title')));
   await btn.click(); await W(page, 300);
   const box = await page.locator('#send').boundingBox();
   ok('the panel opens on the right and leaves the board showing', box && box.width < 480 && box.x > 300, box);
@@ -216,7 +216,7 @@ async function setUp(page) {
   iss = await trk(page);
   ok('Undo the send takes it back in the tracker', !(iss.pg.find(p => p.id === 'g8').tt || {}).art && iss.pg.find(p => p.id === 'g8').pic === undefined, iss.pg.find(p => p.id === 'g8'));
   await page.reload(); await W(page, 1200);
-  ok('nothing is left waiting, and Send counts the page again', !/waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && /1 page has changes the tracker doesn't have yet/.test(await page.locator('#hdr .sendbtn').getAttribute('title')) && !(await Bd(page)).pend, await page.locator('#hdr .sendbtn').getAttribute('title'));
+  ok('nothing is left waiting, and Send counts the page again', !/waiting/.test(await page.locator('#hdr .sendbtn').getAttribute('class')) && /^Show what changed on 1 page, then send the tracker/.test(await page.locator('#hdr .sendbtn').getAttribute('title')) && !(await Bd(page)).pend, await page.locator('#hdr .sendbtn').getAttribute('title'));
   await click(page, '#hdr [data-a="send-open"]'); await W(page, 300);
   t = await panelText(page);
   ok('after the undo, the next send flags that page again and puts its screenshot back', /Flags 1 page in the tracker/.test(t) && /Page 9: drawing changed\./.test(t) && /Public: this page art shows on your progress page/.test(t), t);

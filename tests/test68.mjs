@@ -73,7 +73,7 @@ const near = (a, b, d) => Math.abs(a - b) <= d;
 // the button
 const btn = page.locator('#ed .edtop [data-a="ed-rr"]');
 ok('Sketch & Edit has a Rearrange button on its top bar', await btn.count() === 1 && /Rearrange/.test(await btn.textContent()));
-ok('its hover text explains the three steps and the new version', /Clear/.test(await btn.getAttribute('title')) && /new version/.test(await btn.getAttribute('title')));
+ok('its hover text says it takes three steps, on a copy', /three steps/.test(await btn.getAttribute('title')) && /on a copy of this page/.test(await btn.getAttribute('title')));
 const before = await it0();
 const origEd = JSON.stringify(before.ed || []);
 await btn.click(); await W(500);

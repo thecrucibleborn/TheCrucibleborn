@@ -75,18 +75,18 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   const tt = await open(ctx, 'thumbthumb/#/p/crucibleborn/i/1');
   await pick(tt, 1);
   const tab = tt.locator('#bar [data-a="bartab"][data-v="notes"]');
-  ok('the bar has a Tracker & Notes tab that explains itself', (await tab.locator('.tlong').textContent()) === 'Tracker & Notes' && await tab.locator('.tlong').isVisible() && /read or write its notes\. Notes go both ways/.test(await tab.getAttribute('title')));
+  ok('the bar has a Tracker & Notes tab that explains itself', (await tab.locator('.tlong').textContent()) === 'Tracker & Notes' && await tab.locator('.tlong').isVisible() && /progress in the tracker, and read or write its notes/.test(await tab.getAttribute('title')));
   await notesTab(tt);
   const head = await tt.evaluate(() => ({ n: document.querySelectorAll('#bar .tnote').length, heads: document.querySelectorAll('#bar .tnhead').length, top: document.querySelector('#bar .barhead small').textContent }));
   ok("one page, with the bar's top line naming its tracker page and how far along it is", head.n === 1 && head.heads === 0 && /tracker page 2 · 50% done/.test(head.top), head);
   const st = await tt.evaluate(() => [...document.querySelectorAll('#bar .tsbar')].map(a => ({ t: a.querySelector('.tbl span').textContent, n: a.querySelector('.tbl small').textContent, w: a.querySelector('.pbar i').style.width, tip: a.title })));
-  ok('each stage has its own bar, with words of its own', st.length === 2 && st[0].t === 'Thumbnails' && st[0].n === '100%' && st[0].w === '100%' && st[0].tip === 'Thumbnails: done. Tap to open this page in the tracker.' && st[1].w === '0%' && st[1].tip === 'Pencils: not started yet. Tap to open this page in the tracker.', st);
+  ok('each stage has its own bar, with words of its own', st.length === 2 && st[0].t === 'Thumbnails' && st[0].n === '100%' && st[0].w === '100%' && st[0].tip === 'This stage is done, and tapping it opens the page in the tracker.' && st[1].w === '0%' && st[1].tip === "This stage hasn't started, and tapping it opens the page in the tracker.", st);
   const fxl = await tt.evaluate(() => ({ head: document.querySelector('#bar .tfx b').textContent, items: [...document.querySelectorAll('#bar .tfx li')].map(li => li.textContent), below: !!(document.querySelector('#bar textarea[data-f="tnote"]').compareDocumentPosition(document.querySelector('#bar .tfx')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
   ok('the touch-ups still to do are listed under the notes, the done one left out', fxl.head === 'Touch-up to do' && fxl.items.join() === 'eye highlights' && fxl.below, fxl);
   const ta = tt.locator('#bar textarea[data-f="tnote"]');
   const look = await ta.evaluate(n => ({ v: n.value, fs: getComputedStyle(n).fontSize, tip: n.title, ph: n.placeholder, lab: document.querySelector(`label[for="${n.id}"]`).textContent }));
   ok("the notes box holds the tracker's note, in 16px text so the iPad doesn't zoom", look.v === 'Check the hands' && look.fs === '16px' && look.lab === 'Notes', look);
-  ok('and it explains itself', /What you write here goes to the tracker, and notes written in the tracker show up here\./.test(look.tip));
+  ok('and it explains itself', /^Write notes here that show up in the tracker too\.$/.test(look.tip));
   // Since phase 14 (Going ahead 4) the line under the box stays empty while the note matches, since the box says it.
   ok('with the note the same as in the tracker, the line under the box stays out of the way', (await say(tt)) === '' && await tt.locator('#bar .tnsay').isHidden());
   const fit = await tt.evaluate(() => { const b = document.querySelector('#bar .barbody').getBoundingClientRect(), s = document.querySelector('#bar textarea[data-f="tnote"]').getBoundingClientRect(); return { sb: Math.round(s.bottom), bb: Math.round(b.bottom) }; });
@@ -97,7 +97,7 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   await ta.click(); await tt.keyboard.press('End'); await tt.keyboard.type(' and feet'); await W(tt, 300);
   let e = await entry(tt, 'g2');
   ok('a note written here waits in this browser for the tracker, with the note it started from', e && e.text === 'Check the hands and feet' && e.was === 'Check the hands' && !(await box(tt)).dirty['crucibleborn:iss1|g2'], e);
-  ok('it says so', /^Saved in this browser\. The tracker takes it in the next time you open it in this browser\./.test(await say(tt)));
+  ok('it says so', /^Saved in this browser, and the tracker takes it in the next time you open it here\./.test(await say(tt)));
 
   // the tracker opens in the same browser and takes it in
   const tr = await open(ctx, 'progress/#/p/crucibleborn/i/1', 1500);
@@ -168,9 +168,9 @@ const tnote = (page, id) => page.evaluate(i => window.__cbp.state.projects[0].is
   const h = await open(hc, 'thumbthumb/#/p/crucibleborn/i/1', 2000);
   await pick(h, 2); await notesTab(h);
   await h.locator('#bar textarea[data-f="tnote"]').fill('Darker sky'); await W(h, 300);
-  ok('with a key, it says the note goes through GitHub in a few seconds', /^Saved\. It goes to the tracker through GitHub in a few seconds\./.test(await say(h)), await say(h));
+  ok('with a key, it says the note goes through GitHub in a few seconds', /^Saved, and it goes to the tracker through GitHub in a few seconds\./.test(await say(h)), await say(h));
   ok('then the note waits in sends/pending.json, next to the sends', await until(h, async () => { const b = store.pending && JSON.parse(store.pending); const e = b && b.notes && b.notes['crucibleborn:iss1'] && b.notes['crucibleborn:iss1'].g3; return !!(e && e.text === 'Darker sky' && e.was === '' && b.packs && typeof b.packs === 'object'); }, 8000), store.pending);
-  ok('and the notes box says it was sent', await until(h, async () => (await say(h)) === 'Sent. The tracker takes it in the next time it opens.', 3000), await say(h));
+  ok('and the notes box says it was sent', await until(h, async () => (await say(h)) === 'Sent, and the tracker takes it in the next time it opens.', 3000), await say(h));
   const putsBefore = store.puts.filter(x => x === 'pending').length;
 
   const rc = await context({ gh: true, key: true, tracker: true, standalone: true });

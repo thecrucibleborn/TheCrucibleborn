@@ -998,6 +998,40 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 20, part A: shorter words in ThumbThumb. `test85.mjs` walks every
+  screen and checks the rules, so new text that breaks one fails there.
+  - Every `title` is one short sentence, about 10 words, and about 20 for the
+    complicated ones (Rearrange, Layers, the eraser, Send). She picked that
+    length in a pop-up. A second sentence is only for something you can't undo.
+    It doesn't repeat the control's name, say whether a switch is on, or end on
+    how nothing gets lost. A key, and what fingers can do instead, go in
+    parentheses before the period (`tipKey`, `orFingers`), the way she typed them
+    in for Undo, Redo and the size buttons.
+  - Two fingers tapped on the board or in Flip through undo, and three redo, like
+    in Sketch & Edit. She asked for it while reading Undo's new words. The code
+    sits right after the board's pinch. Fingers that slide, stay down, or come
+    with the Pencil on the glass don't count. A second finger also stops Flip
+    through's swipe, which used to turn the page when two fingers were far apart.
+  - A switch (`tg`) takes its `title` as the last argument. It used to be put
+    together from the label, the line under it and whether it was on.
+  - A paragraph on a screen is two sentences at most. `moreP(key, two, rest)`
+    puts what's left under a More button, and `moreOpen` keeps it open until
+    ThumbThumb opens next. The button's tap area reaches past the word.
+  - `layThe` and `layMany` put a kind of mark into a sentence ("The panels are
+    locked, so unlock them before you clear them"). `stageSay` is what the stage
+    dots say, `signSay` and `marksSay` what a page's marks say, `versSay` what a
+    v2 tag says, and `tapSay` what tapping a page does.
+  - The look, color way and icon buttons get their words from `looks/skin.js`,
+    so the tracker's changed too.
+  - Every change went into a private doc first, 533 of them with a numbered
+    picture of each screen. That was too much to go through. She typed her picks
+    for the first screen and left the rest to Claude. Next time show her a few
+    that need a choice, and make the call on the others.
+  - Her picks said the short ones were fine as long as nothing useful went
+    missing, so about 100 sentences got something back after that: what a tap
+    does, where something prints, what gets replaced.
+  - Tests 36 and 37 printed FAIL but never exited 1, so nobody would have seen
+    one fail. They do now. About 35 tests read the new words.
 - Phase 19, the phone (row 158 of the plan doc), and what turned up while
   looking at every phone screen. `test84.mjs` covers all of it.
   - A panel's row on a page's card (`panelSection`). A panel has had seven

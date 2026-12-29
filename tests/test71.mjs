@@ -83,13 +83,13 @@ const picOf = (b, k) => (b.items[k] || {}).pic;
   // shorter words, the long ones kept for hover and hold
   const smalls = await page.locator('#imp label.radio small').allTextContents();
   ok('each choice has one short line under it', smalls[0] === 'A page that already has art gets the new art.' && smalls[1] === 'A wide one becomes a spread.' && smalls[2] === 'Fills the cover, then the insert, in the order they sit in the book.', smalls);
-  ok('the cover choice keeps its whole explanation for hover and hold', /the cover goes front, inside front, inside back, back, and the insert's first two pages go in front of the story/.test(await page.locator('#imp label.radio:has(input[value="fixed"])').getAttribute('title')));
+  ok('the cover choice explains itself', /^Put the page art on the cover, the insert or the extras, in book order\.$/.test(await page.locator('#imp label.radio:has(input[value="fixed"])').getAttribute('title')));
   // the look choice
   const look = page.locator('#imp .implook');
   ok('the look choice names screentone moiré as the reason for it', /How the pages look on the board/.test(await look.textContent()) && /Shrinking a page to fit the board can turn screentones into a wavy pattern called moiré\./.test(await look.textContent()));
   ok('three looks, with Smooth picked to start', JSON.stringify(await look.locator('button b').allTextContents()) === '["Smooth","Graphic","Most detail"]' && await look.locator('button.on[data-v="smooth"]').count() === 1);
   const tips = await look.locator('button').evaluateAll(els => els.map(e => e.title));
-  ok("each look's hover words mention moiré", tips.length === 3 && tips.every(t => /moiré/.test(t) && t.length > 80), tips);
+  ok('each look says what it does to the screentones', tips.length === 3 && /even grays/.test(tips[0]) && /one flat gray/.test(tips[1]) && /zooming in/.test(tips[2]), tips);
   for (let i = 0; i < 50 && (await look.locator('i[style*="background-image"]').count()) < 3; i++) await W(page, 200);
   ok('each look shows a little preview made from the first page', await look.locator('i[style*="background-image"]').count() === 3);
   await look.locator('button[data-v="graphic"]').click(); await W(page, 200);

@@ -74,13 +74,13 @@ for (const [l, n] of [['h', 'RPG'], ['', 'CLASSIC']]) { const { ctx, open } = aw
 {
   const { ctx, open } = await device(IPAD, data, pick('')), tt = await open(TT), send = tt.locator('#hdr .sendbtn');
   await W(tt, 900);
-  ok('with nothing to send, Send only says what it does', /^Send this layout to the tracker/.test(await send.getAttribute('title')) && await send.locator('.sdot').count() === 0, await send.getAttribute('title'));
+  ok('with nothing to send, Send only says what it does', /^Send the tracker this layout/.test(await send.getAttribute('title')) && await send.locator('.sdot').count() === 0, await send.getAttribute('title'));
   await send.click(); await W(tt, 400);
   ok('and every part is a gray line with no switch', await tt.locator('#send .sendnone').count() === 3 && await tt.locator('#send [data-a="send-part"]').count() === 0 && await tt.locator('#send .sendsays').count() === 0, await tt.locator('#send').textContent());
   await tt.locator('#send [data-a="send-close"]').first().click(); await W(tt, 300);
   await tt.evaluate(() => { const t = window.__thumbthumb, b = t.board; b.items.push(b.items.shift()); t.saveNow && t.saveNow(); }); await tt.reload(); await W(tt, 2200);
   const n = await send.locator('.sdot').textContent();
-  ok('Send says what its number counts when you hold it', new RegExp(`^${n} pages have changes the tracker doesn't have yet\\. Send this layout`).test(await send.getAttribute('title')), [n, await send.getAttribute('title')]);
+  ok('Send says what its number counts when you hold it', new RegExp(`^Show what changed on ${n} pages, then send the tracker`).test(await send.getAttribute('title')), [n, await send.getAttribute('title')]);
   await send.click(); await W(tt, 400);
   ok('the top of the panel says it too', (await tt.locator('#send .sendsays').textContent()) === `${n} pages have changes the tracker doesn't have yet.`);
   ok('Page order gets its switch back once there is an order to send', await tt.locator('#send [data-a="send-part"][data-v="order"]').count() === 1);

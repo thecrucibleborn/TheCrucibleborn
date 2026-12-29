@@ -66,8 +66,8 @@ for (const [tag, dev] of [['upright', devices['iPad Pro 11']], ['sideways', devi
   // Thirteen marks fit without scrolling with the iPad sideways. Upright isn't a priority, so the bar scrolls there.
   if (tag === 'sideways') ok(`${tag}: everything in the Marks tab fits without scrolling`, over.sh <= over.ch + 1, over);
   else ok(`${tag}: the Marks tab scrolls inside the bar`, over.sh > over.ch && await page.evaluate(() => getComputedStyle(document.querySelector('#bar .barbody')).overflowY === 'auto'), over);
-  ok(`${tag}: the side choices are short, with the full words in their explanations`, JSON.stringify(await page.locator('#bar [data-a="want"]').allTextContents()) === '["Either","Left","Right"]' && /right-hand page/.test(await page.locator('#bar [data-a="want"][data-v="r"]').getAttribute('title')));
-  ok(`${tag}: link chips are short too`, /^Facing page 2$/.test((await page.locator('#bar .lchip').first().textContent()).trim()) && /Link this page and page 2/.test(await page.locator('#bar .lchip').first().getAttribute('title')));
+  ok(`${tag}: the side choices are short, with the full words in their explanations`, JSON.stringify(await page.locator('#bar [data-a="want"]').allTextContents()) === '["Either","Left","Right"]' && /should land on the right/.test(await page.locator('#bar [data-a="want"][data-v="r"]').getAttribute('title')));
+  ok(`${tag}: link chips are short too`, /^Facing page 2$/.test((await page.locator('#bar .lchip').first().textContent()).trim()) && /^Keep this page and page 2 facing each other\.$/.test(await page.locator('#bar .lchip').first().getAttribute('title')));
   await tab(page, 'layout');
   // Since phase 14 (row 148) the Layout tab's buttons sit in labeled boxes, each its own color.
   ok(`${tag}: the Layout tab has its buttons in five colored groups`, await page.locator('#bar .lgroups .lgrp').count() === 5 && await page.evaluate(() => getComputedStyle(document.querySelector('#bar .lgrp')).backgroundColor) === 'rgb(223, 243, 255)');

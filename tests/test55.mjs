@@ -35,7 +35,7 @@ const box = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   ok('the Key starts closed, even on a first visit', await page.locator('#key').isHidden() && await page.locator('.keycard').count() === 0);
   const chip = page.locator('.status .keychip');
-  ok('its button explains what it opens', /beside the board/.test(await chip.getAttribute('title')) && (await chip.textContent()).trim() === 'What the signs mean');
+  ok('its button explains what it opens', /^See what every mark, ring and tag on the board means, and which keys you can press\.$/.test(await chip.getAttribute('title')) && (await chip.textContent()).trim() === 'What the signs mean');
   await chip.click(); await W(page, 300);
   const kb = await box(page, '#key'), first = await box(page, '#board .tile.story');
   ok('it opens as a panel on the right, like Settings', await page.locator('#key').isVisible() && kb.r >= 1193 && kb.w <= 431 && kb.y <= 1, kb);
@@ -58,7 +58,7 @@ const box = (page, sel) => page.evaluate(sel => { const e = document.querySelect
   const bar = await box(page, '#bar');
   ok('each mark has one short line', marks.length === 13 && marks.every(m => m.short && m.short.length <= 30), marks.map(m => m.short));
   ok('and every mark fits in the bar, nothing cut off', marks.every(m => m.bottom <= bar.b + 1) && await page.evaluate(() => { const o = document.querySelector('#bar .outkey'); return o.scrollHeight <= o.clientHeight + 1; }), { bar, bottoms: marks.map(m => m.bottom) });
-  ok('hover or hold still says all of what a mark means', marks.every(m => m.title.length > 40));
+  ok('hover or hold still says what a mark means', marks.every(m => m.title.length > 20));
   await page.screenshot({ path: `${DIR}/marks-tab.png` });
   await ctx.close();
 }

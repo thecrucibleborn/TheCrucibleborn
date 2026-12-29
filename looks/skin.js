@@ -223,7 +223,7 @@
     if (!D || !D.pal) { if (el) el.remove(); return; }
     if (!el) {
       el = document.createElement('button'); el.id = 'skinpal'; el.type = 'button';
-      el.title = 'Tap him and he changes outfits. This device remembers which one he has on.';
+      el.title = 'Tap him to change his outfit.';
       el.setAttribute('aria-label', 'Change his outfit');
       el.append(new Image());
       el.firstChild.alt = '';
@@ -246,11 +246,11 @@
   // The lists in Settings: looks, icons, and the picked look's color ways. Each app puts them in a group of its own.
   S.html = () => {
     const p = S.pick, esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    const one = (k, id, name, tip, at) => `<button type="button" data-a="skin-${k}" data-v="${id}" class="${p[k] === id ? 'on' : ''}" aria-pressed="${p[k] === id}" title="${esc(tip + (p[k] === id ? ' It is on now.' : ''))}"><i style="background-position:${at}"></i><span>${esc(name)}</span></button>`;
-    const looks = LOOKS.map(([id, name], i) => one('look', id, name, id ? `Use the ${name} look for ThumbThumb and the tracker on this device. Everything stays where it is.` : 'Go back to the look both apps started with, in the colors and background you picked.', `${i * 100 / (LOOKS.length - 1)}% 0`)).join('');
-    const pets = [['', 'Match the look', 'Let the look you picked choose the icons.'], ['none', 'No characters', 'Use the simple icons, with nobody holding them.']].concat(SETS.map(([id, name, say]) => [id, name, `Draw the icons with ${say}, whatever look is on.`])).map(([id, name, tip], i) => one('icons', id, name, tip, `-${i * 48}px 0`)).join('');
+    const one = (k, id, name, tip, at) => `<button type="button" data-a="skin-${k}" data-v="${id}" class="${p[k] === id ? 'on' : ''}" aria-pressed="${p[k] === id}" title="${esc(tip)}"><i style="background-position:${at}"></i><span>${esc(name)}</span></button>`;
+    const looks = LOOKS.map(([id, name], i) => one('look', id, name, id ? `Use the ${name} look in both apps on this device.` : 'Go back to the look both apps started with, in your colors.', `${i * 100 / (LOOKS.length - 1)}% 0`)).join('');
+    const pets = [['', 'Match the look', 'Use the icons that come with the look.'], ['none', 'No characters', 'Use the plain icons, with nobody holding them.']].concat(SETS.map(([id, name, say]) => [id, name, `Draw the icons with ${say}, in any look.`])).map(([id, name, tip], i) => one('icons', id, name, tip, `-${i * 48}px 0`)).join('');
     const mine = lookOf(p), row = LOOKS.indexOf(mine) - 1, now = wayOf(p);
-    const ways = mine ? mine[5].map(([name], n) => `<button type="button" data-a="skin-way" data-v="${n}" class="${n === now ? 'on' : ''}" aria-pressed="${n === now}" title="${esc(`${name}: ${n ? `the ${mine[1]} look in other colors` : `the colors the ${mine[1]} look came with`}. Everything stays where it is.${n === now ? ' It is on now.' : ''}`)}"><i style="background-position:${n * 100 / (MOST - 1)}% ${row * 100 / (LOOKS.length - 2)}%"></i><span>${esc(name)}</span></button>`).join('') : '';
+    const ways = mine ? mine[5].map(([name], n) => `<button type="button" data-a="skin-way" data-v="${n}" class="${n === now ? 'on' : ''}" aria-pressed="${n === now}" title="${esc(n ? `Use the ${mine[1]} look in ${name} colors.` : `Use the colors the ${mine[1]} look came with.`)}"><i style="background-position:${n * 100 / (MOST - 1)}% ${row * 100 / (LOOKS.length - 2)}%"></i><span>${esc(name)}</span></button>`).join('') : '';
     return [`<div class="skins" role="group" aria-label="Look">${looks}</div>`, `<div class="skins ic" role="group" aria-label="Icons">${pets}</div>`, ways && `<div class="skins wy" role="group" aria-label="Color way">${ways}</div>`];
   };
   S.counts = () => LOOKS.map(l => [l[0], l[5].length]);   // for the tests and draw/picks.mjs

@@ -175,7 +175,7 @@ async function addPictures(page, files) {
   ok('a locked drawing cannot be picked', await page.evaluate(() => window.__thumbthumb.ed.sel) === null);
   await click(page, '#ed [data-a="ed-tool"][data-v="pen"]'); await W(page);
   await drag([[300, 900], [500, 950]]);
-  ok('the pen waits while the drawing is locked, and says so', (await marks()).length === 2 && /Drawing is locked/.test(await toastText(page)));
+  ok('the pen waits while the drawing is locked, and says so', (await marks()).length === 2 && /The drawing is locked/.test(await toastText(page)));
   await click(page, '#ed .edlaylist [data-a="ed-lay-lock"][data-v="pen"]'); await W(page);
   await click(page, '#ed .edlaylist [data-a="ed-lay-hide"][data-v="pen"]'); await W(page);
   ok('hidden strokes leave the editor but stay on the page', await page.locator('#ed .edink path').count() === 0 && (await marks()).length === 2);
@@ -284,4 +284,4 @@ async function addPictures(page, files) {
 console.log('errors', JSON.stringify(errs));
 ok('no errors', errs.length === 0, errs);
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
-await browser.close();
+await browser.close(); process.exit(fails ? 1 : 0);

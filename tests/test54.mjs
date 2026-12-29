@@ -63,7 +63,7 @@ const hdr = page => page.evaluate(() => { const h = document.querySelector('#hdr
   await page.locator('#bar [data-a="bartab"][data-v="art"]').click(); await W(page, 150);
   const vs = page.locator('#bar select[data-f="ver-pick"]');
   ok('the version button is a dropdown', await vs.count() === 1 && (await vs.locator('option').allTextContents()).join('|') === 'Version 1|Version 2|New version, rename or compare…');
-  ok('and explains itself in full', /Pick another one in the list to show it\..*compare two side by side\.$/.test(await page.locator('#bar .verpick').getAttribute('title')));
+  ok('and explains itself', /^Switch to another version of this page, or make a new one\.$/.test(await page.locator('#bar .verpick').getAttribute('title')));
   await vs.selectOption('va'); await W(page, 300);
   let b = await board(page);
   ok('picking a version switches to it right there', b.items[0].vn === 'Version 1' && b.items[0].vers[0].name === 'Version 2');
@@ -85,7 +85,7 @@ const hdr = page => page.evaluate(() => { const h = document.querySelector('#hdr
   const marked = await page.evaluate(() => { const t = document.querySelector('#flip .tile.marked'); return t ? { shadow: getComputedStyle(t).boxShadow, lines: getComputedStyle(t, '::after').display } : null; });
   ok('a Perfect page shows no ring and no green lines there', marked && !/rgb\(34, 163, 90\)/.test(marked.shadow) && marked.lines === 'none', marked);
   const star = page.locator('#flip .flipturn[data-a="turn"]');
-  ok('the star explains itself', await star.count() === 1 && (await star.getAttribute('title')).length > 60);
+  ok('the star explains itself', await star.count() === 1 && /^Mark this as a good page turn\.$/.test(await star.getAttribute('title')));
   await page.screenshot({ path: `${DIR}/flip.png` });
   await page.locator('#flip [data-a="flip-close"]').click(); await W(page, 300);
 

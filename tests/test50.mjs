@@ -48,13 +48,13 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
   await page.reload(); await W(page, 900);
   await openSet(page);
   const card = page.locator('#set .keyset');
-  ok('Settings has Keys in Sketch & Edit', await card.count() === 1 && /Clip Studio Paint/.test(await card.textContent()) && /P for the pen/.test(await card.textContent()));
+  ok('Settings has Keys in Sketch & Edit', await card.count() === 1 && /Clip Studio Paint/.test(await card.textContent()));
   ok('the list starts folded', !(await page.locator('#set .keyset details').getAttribute('open') !== null));
   await page.locator('#set [data-a="keys-fold"]').click(); await W(page, 150);
   ok('Every key opens the list, one row for each thing', await page.locator('#set .keyset details[open]').count() === 1 && await page.locator('#set .keyrows li').count() === 27);
   ok('the pen starts on P and B, and Undo on Cmd + Z', JSON.stringify(await chips(page, 'Pen')) === '["P","B"]' && JSON.stringify(await chips(page, 'Undo')) === '["Cmd + Z"]' && JSON.stringify(await chips(page, 'Redo')) === '["Cmd + Shift + Z","Cmd + Y"]');
   ok('Duplicate starts with no key', /No key/.test(await row(page, 'Duplicate').textContent()));
-  ok('every button explains itself', await page.evaluate(() => [...document.querySelectorAll('#set .keyset button')].every(b => (b.title || '').length > 25)));
+  ok('every button explains itself', await page.evaluate(() => [...document.querySelectorAll('#set .keyset button')].every(b => (b.title || '').length > 12)));
   // tap the pen's P and press Q
   await row(page, 'Pen').locator('[data-a="key-set"][data-k="P"]').click(); await W(page, 150);
   ok('tapping a key waits for the new one', /Press the new key now/.test(await row(page, 'Pen').textContent()) && await row(page, 'Pen').locator('[data-a="key-stop"]').count() === 1);
@@ -100,8 +100,8 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
   // Sketch & Edit goes by them
   await openEd(page);
   const et = await page.locator('#ed [data-a="ed-tool"][data-v="eraser"]').getAttribute('title'), pt = await page.locator('#ed [data-a="ed-tool"][data-v="pen"]').getAttribute('title');
-  ok('the tools name their keys as they are now', /^Eraser \(Q\):/.test(et) && /^Pen \(P\):/.test(pt), [et, pt]);
-  ok('so do Undo and Copy', /^Undo \(Cmd \+ Z\)/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /^Copy \(Cmd \+ C\)/.test(await page.locator('#ed .edundo [data-a="ed-copy"]').getAttribute('title')));
+  ok('the tools name their keys as they are now', /\(Q\)\.$/.test(et) && /\(P\)\.$/.test(pt), [et, pt]);
+  ok('so do Undo and Copy', /\(Cmd \+ Z\)/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /\(Cmd \+ C\)\.$/.test(await page.locator('#ed .edundo [data-a="ed-copy"]').getAttribute('title')));
   await page.keyboard.press('q'); await W(page, 100);
   ok('Q picks the eraser', await tool(page) === 'eraser');
   await page.keyboard.press('e'); await W(page, 100);
@@ -113,7 +113,7 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
   await page.keyboard.press('o'); await W(page, 100);
   ok('O still does', await tool(page) === 'move');
   { const q = await atU(page, 700, 340); await page.mouse.click(q.x, q.y); await W(page, 150); }
-  ok('Duplicate names its key', /^Duplicate \(Cmd \+ J\)/.test(await page.locator('#ed [data-a="ed-dup"]').getAttribute('title')));
+  ok('Duplicate names its key', /\(Cmd \+ J\)\.$/.test(await page.locator('#ed [data-a="ed-dup"]').getAttribute('title')));
   await page.keyboard.press('Meta+j'); await W(page, 200);
   let m = await page.evaluate(() => window.__thumbthumb.board.items[0].ed.length);
   ok('Cmd + J duplicates the picked balloon', m === 2);
@@ -150,7 +150,7 @@ const atU = (page, x, y) => page.evaluate(([x, y]) => { const e = window.__thumb
   const { ctx, page } = await context({ viewport: { width: 1280, height: 800 } });
   await page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(page, 900);
   await openEd(page);
-  ok('off a Mac the keys say Ctrl', /^Undo \(Ctrl \+ Z\)/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /Ctrl \+ =/.test(await page.locator('#ed [data-a="ed-zin"]').getAttribute('title')));
+  ok('off a Mac the keys say Ctrl', /\(Ctrl \+ Z\)/.test(await page.locator('#ed .edundo [data-a="ed-undo"]').getAttribute('title')) && /Ctrl \+ =/.test(await page.locator('#ed [data-a="ed-zin"]').getAttribute('title')));
   await page.keyboard.press('Control+Shift+z'); await W(page, 100);
   await page.keyboard.press('Escape'); await W(page, 300);
   await openSet(page);

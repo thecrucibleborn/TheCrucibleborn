@@ -212,7 +212,7 @@ await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{
 await W(A.page, 900);
 const tip = await A.page.evaluate(() => { const h = document.querySelector('.holdtip'); return h ? h.textContent : ''; });
 await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-ok('holding Sync history shows what it does', /every version of this board/.test(tip), tip);
+ok('holding Sync history shows what it does', /older copies of this board/.test(tip), tip);
 
 await A.ctx.close(); await H.ctx.close();
 ok('no errors', errs.length === 0, errs);

@@ -82,8 +82,8 @@ const pieceMiddle = (page, id) => page.evaluate(async id => {
   ok('Copy and Paste sit under Undo and Redo, side by side', c.y > u.y + u.height - 1 && Math.abs(c.y - p.y) < 1 && Math.abs(c.x - u.x) < 1 && p.x > c.x);
   ok('Copy and Paste wait, greyed out, with nothing picked or copied', await top.locator('[data-a="ed-copy"]').isDisabled() && await top.locator('[data-a="ed-paste"]').isDisabled());
   const ct = await top.locator('[data-a="ed-copy"]').getAttribute('title'), pt = await top.locator('[data-a="ed-paste"]').getAttribute('title');
-  ok('Copy explains itself in full', /\((Cmd|Ctrl) \+ C\)/.test(ct) && /picked with Move copies as itself/.test(ct) && /Box select or Point lasso/.test(ct), ct);
-  ok('Paste explains itself in full', /\((Cmd|Ctrl) \+ V\)/.test(pt) && /a little down and to the right/.test(pt), pt);
+  ok('Copy explains itself', /\((Cmd|Ctrl) \+ C\)/.test(ct) && /to paste on any page/.test(ct), ct);
+  ok('Paste explains itself', /^Put what you copied on this page, ready to drag or size \((Cmd|Ctrl) \+ V\)\.$/.test(pt), pt);
   ok('the tool options hold no Copy or Paste of their own on an iPad', await page.locator('#ed .edopts [data-a="ed-copy"], #ed .edopts [data-a="ed-paste"]').count() === 0);
 
   // a balloon picked with Move copies as a balloon, and pastes on another page in the same spot
@@ -147,7 +147,7 @@ const pieceMiddle = (page, id) => page.evaluate(async id => {
   await tool(page, 'move');
   await clickU(page, 700, 340);
   const dupBtn = page.locator('#ed [data-a="ed-dup"]');
-  ok('a picked mark has Duplicate, first in its list', await dupBtn.count() === 1 && await dupBtn.isVisible() && /a little down and to the right/.test(await dupBtn.getAttribute('title')));
+  ok('a picked mark has Duplicate, first in its list', await dupBtn.count() === 1 && await dupBtn.isVisible() && /ready to drag/.test(await dupBtn.getAttribute('title')));
   const before = await clip(page);
   await dupBtn.click(); await W(page, 200);
   m = await marks(page, 0); last = m[m.length - 1];

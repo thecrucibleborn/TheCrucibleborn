@@ -75,7 +75,7 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   await page.locator('#ed .edlaylist [data-a="ed-lay-hide"][data-v="pen"]').click(); await W(page, 150);
   ok('hiding Drawing puts a line on the page', await page.locator('#ed .edhidden').isVisible() && (await page.locator('#ed .edhidden span').textContent()) === 'Hidden on every page: drawing');
   const showBtn = page.locator('#ed .edhidden [data-a="ed-lay-showall"]');
-  ok('with a button that says what it does', (await showBtn.textContent()) === 'Show it' && /^Show drawing again, on every page\./.test(await showBtn.getAttribute('title')));
+  ok('with a button that says what it does', (await showBtn.textContent()) === 'Show it' && /^Show the drawing again, on every page\./.test(await showBtn.getAttribute('title')));
   await page.locator('#ed .edlaylist [data-a="ed-lay-hide"][data-v="white"]').click(); await W(page, 150);
   ok('two hidden layers are both named', (await page.locator('#ed .edhidden span').textContent()) === 'Hidden on every page: drawing and whiteout' && (await showBtn.textContent()) === 'Show them');
   await page.locator('#ed [data-a="ed-next"]').click(); await W(page, 500);
@@ -89,8 +89,8 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   const clr = k => page.locator(`#ed .edlaylist [data-a="ed-lay-clear"][data-v="${k}"]`);
   ok('every row but Picture has a Clear button', await page.locator('#ed .edlaylist [data-a="ed-lay-clear"]').count() === 5 && await page.locator('#ed .edlaylist li .lgap').count() === 1);
   const tips = await page.locator('#ed .edlaylist [data-a="ed-lay-clear"]').evaluateAll(bs => bs.map(b => b.title));
-  ok('each Clear explains itself in full', tips.every(t => t.length > 50 && /\.$/.test(t)), tips);
-  ok('Clear for whiteout counts what it takes', /2 marks in all\. Undo brings them back\.$/.test(await clr('white').getAttribute('title')));
+  ok('each Clear explains itself', tips.every(t => /^Take all the .* off this page at once\.$|^There('s| are) no .* on this page\.$/.test(t)), tips);
+  ok('Clear for whiteout says what it takes', /^Take all the whiteout off this page at once\.$/.test(await clr('white').getAttribute('title')));
   const rows = await page.evaluate(() => [...document.querySelectorAll('#ed .edlaylist li')].map(li => Math.round(li.getBoundingClientRect().height)));
   ok('the rows stay one line tall with three buttons', rows.every(h => h <= 46) && new Set(rows).size === 1, rows);
   const names = await page.evaluate(() => [...document.querySelectorAll('#ed .edlaylist .lname b')].map(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().height < 22));
@@ -101,23 +101,23 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   ok('and says so', /^Cleared whiteout off this page: 2 marks\. Undo brings them back\.$/.test(await toastText(page)), await toastText(page));
   await page.keyboard.press('Control+z'); await W(page, 150);
   ok('Undo brings them back', (await marks(page)).length === 5);
-  ok('Clear for a kind with none is grayed and says why', await clr('words').getAttribute('aria-disabled') === 'true' && /There are no text boxes and balloons on this page\.$/.test(await clr('words').getAttribute('title')));
+  ok('Clear for a kind with none is grayed and says why', await clr('words').getAttribute('aria-disabled') === 'true' && /^There are no words on this page\.$/.test(await clr('words').getAttribute('title')));
   await clr('words').click({ force: true }); await W(page, 150);
-  ok('tapping it anyway only explains', /There are no text boxes and balloons on this page\./.test(await toastText(page)) && (await marks(page)).length === 5);
+  ok('tapping it anyway only explains', /There are no words on this page\./.test(await toastText(page)) && (await marks(page)).length === 5);
   await page.locator('#ed .edlaylist [data-a="ed-lay-lock"][data-v="panel"]').click(); await W(page, 150);
-  ok('a locked kind can\'t be cleared', await clr('panel').getAttribute('aria-disabled') === 'true' && /Panels is locked\. Unlock it first to clear it\.$/.test(await clr('panel').getAttribute('title')));
+  ok('a locked kind can\'t be cleared', await clr('panel').getAttribute('aria-disabled') === 'true' && /^The panels are locked, so unlock them before you clear them\.$/.test(await clr('panel').getAttribute('title')));
   await clr('panel').click({ force: true }); await W(page, 150);
   ok('and tapping it leaves the panels alone', (await marks(page)).some(x => x.t === 'box'));
   await page.locator('#ed .edlaylist [data-a="ed-lay-lock"][data-v="panel"]').click(); await W(page, 150);
   await page.locator('#ed .edlaylist [data-a="ed-lay-hide"][data-v="pen"]').click(); await W(page, 150);
-  ok('a hidden kind asks to be shown first', await clr('pen').getAttribute('aria-disabled') === 'true' && /Drawing is hidden\. Show it first/.test(await clr('pen').getAttribute('title')));
+  ok('a hidden kind asks to be shown first', await clr('pen').getAttribute('aria-disabled') === 'true' && /^The drawing is hidden, so show it before you clear it\.$/.test(await clr('pen').getAttribute('title')));
   await showBtn.click(); await W(page, 150);
 
   // 38: guides
   const gb = page.locator('#ed .edzoom [data-a="ed-guides"]');
   ok('the zoom buttons have a guides button, off to start', await gb.count() === 1 && await gb.getAttribute('aria-pressed') === 'false' && (await gb.getAttribute('title')).length > 80 && await page.locator('#ed .edink g.guides').count() === 0);
   await gb.click(); await W(page, 150);
-  ok('it turns the guides on, and remembers on this device', await gb.getAttribute('aria-pressed') === 'true' && /^Hide the guides/.test(await gb.getAttribute('title')) && await page.evaluate(() => localStorage.getItem('thumbthumb-guides')) === '1');
+  ok('it turns the guides on, and remembers on this device', await gb.getAttribute('aria-pressed') === 'true' && /^Hide the safe area/.test(await gb.getAttribute('title')) && await page.evaluate(() => localStorage.getItem('thumbthumb-guides')) === '1');
   const g1 = await page.evaluate(() => [...document.querySelectorAll('#ed .edink g.guides > *')].map(e => ({ tag: e.tagName, x: +e.getAttribute('x'), stroke: e.getAttribute('stroke') })));
   ok('a page gets the bleed in pink and the safe area in blue', g1.length === 2 && g1[0].stroke === '#ff4fa3' && Math.abs(g1[0].x + 0.125 * 1000 / 6.625) < 0.01 && g1[1].stroke === '#2f86e8' && Math.abs(g1[1].x - 0.25 * 1000 / 6.625) < 0.01, g1);
   await page.locator('#ed .edstage').screenshot({ path: `${DIR}/guides.png` });
@@ -155,7 +155,7 @@ const row = (page, k) => page.locator(`#ed .edlaylist [data-a="ed-lay-hide"][dat
   // 36: a white background
   await page.locator('[data-a="set-open"]').click(); await W(page, 450);
   const wb = page.locator('#set [data-a="pat"][data-v="white"]');
-  ok('Settings offers a White background', await wb.count() === 1 && /Plain white/.test(await wb.getAttribute('title')));
+  ok('Settings offers a White background', await wb.count() === 1 && /plain white/.test(await wb.getAttribute('title')));
   const prev = await page.evaluate(() => ['plain', 'white'].map(v => getComputedStyle(document.querySelector(`#set [data-a="pat"][data-v="${v}"] .pat`)).backgroundColor));
   ok('and its swatch looks different from Plain', prev[0] !== prev[1] && prev[1] === 'rgb(255, 255, 255)', prev);
   await wb.click(); await W(page, 200);

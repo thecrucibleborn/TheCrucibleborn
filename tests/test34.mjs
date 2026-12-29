@@ -153,7 +153,7 @@ let savedFile = null;
   ok('the header has the layouts button, on Layout 1', (await page.locator('#hdr .laypick .pkname').textContent()).trim() === 'Layout 1');
   await pickDo(page, '#hdr', 'pick-new', 'new');
   b = await B(page);
-  ok('New layout, a copy of this one, makes Layout 2 and keeps Layout 1', b.ln === 'Layout 2' && b.lays.length === 1 && b.lays[0].name === 'Layout 1' && refs(b) === refs(b.lays[0]) && (await toastText(page)).includes('Layout 1 is still there'));
+  ok('New layout, a copy of this one, makes Layout 2 and keeps Layout 1', b.ln === 'Layout 2' && b.lays.length === 1 && b.lays[0].name === 'Layout 1' && refs(b) === refs(b.lays[0]) && (await toastText(page)).includes('a copy of Layout 1'));
   ok('the copy keeps the outlines and stars', b.items[1].st === 'split' && b.turns.length === 3);
   ok('the layouts button counts the layouts', (await page.locator('#hdr .laypick .pkn').textContent()).trim() === '2');
   await pick(page, 0);

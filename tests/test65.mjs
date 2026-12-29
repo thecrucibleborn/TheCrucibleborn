@@ -33,7 +33,7 @@ await page.locator('#ed [data-a="ed-tool"][data-v="balloon"]').click(); await W(
 const opts = page.locator('#ed .edright .edopts');
 const now = opts.locator('.fontnow');
 const shut = await page.evaluate(() => { const b = document.querySelector('#ed .edright .fontnow'), l = document.querySelector('#ed .edright .fontlist'); return { text: b.textContent.trim(), tt: getComputedStyle(b).textTransform, ff: getComputedStyle(b).fontFamily, listHidden: l.hidden && getComputedStyle(l).display === 'none', tip: b.title }; });
-ok('the fonts are one dropdown that shows the font in use, in capitals and in its own lettering', shut.text === 'Comic Neue' && shut.tt === 'uppercase' && /Comic Neue/.test(shut.ff) && shut.listHidden && shut.tip.length > 60, shut);
+ok('the fonts are one dropdown that shows the font in use, in capitals and in its own lettering', shut.text === 'Comic Neue' && shut.tt === 'uppercase' && /Comic Neue/.test(shut.ff) && shut.listHidden && /^Pick a font for the words/.test(shut.tip), shut);
 await now.click(); await W();
 const open = await page.evaluate(() => [...document.querySelectorAll('#ed .edright .fontlist .tfont')].map(b => ({ t: b.textContent, ff: getComputedStyle(b).fontFamily, tt: getComputedStyle(b).textTransform, vis: b.getBoundingClientRect().height > 0 })));
 ok('opening it lists the three fonts, each in capitals and in its own lettering', open.length === 3 && open.every(o => o.vis && o.tt === 'uppercase') && ['Comic Neue', 'Architects Daughter', 'Gochi Hand'].every((n, i) => open[i].t === n && open[i].ff.includes(n)), open);
@@ -47,7 +47,7 @@ await page.keyboard.press('Escape'); await W(150);
 await page.locator('#hdr [data-a="set-open"]').click(); await W(400);
 const groups = await page.evaluate(() => [...document.querySelectorAll('#set .setgrp')].map(g => ({ g: g.dataset.g, h: g.querySelector('.sethead h3').textContent, open: g.querySelector('.sethead').getAttribute('aria-expanded'), tip: g.querySelector('.sethead').title })));
 ok('Settings come in seven groups with plain names', groups.map(g => g.h).join('|') === 'What the board shows|Look and icons|Colors and background|Syncing your devices|Keyboard keys|Backups and page art|Start over', groups.map(g => g.h));
-ok('each group starts open and says it can fold', groups.every(g => g.open === 'true' && /fold this group shut/.test(g.tip)), groups);
+ok('each group starts open and says it can fold', groups.every(g => g.open === 'true' && /^Fold this group up\.$/.test(g.tip)), groups);
 await page.locator('#set .setgrp[data-g="keys"] .sethead').click(); await W(200);
 await page.locator('#set .setgrp[data-g="backup"] .sethead').click(); await W(200);
 const folded = await page.evaluate(() => ({ keys: document.querySelector('#set .setgrp[data-g="keys"] .setin').hidden, backup: document.querySelector('#set .setgrp[data-g="backup"] .setin').hidden, board: document.querySelector('#set .setgrp[data-g="board"] .setin').hidden, exp: document.querySelector('#set .setgrp[data-g="keys"] .sethead').getAttribute('aria-expanded') }));

@@ -44,7 +44,7 @@ const bg = (page, sel) => page.locator(sel).first().evaluate(n => getComputedSty
   ok('the two kinds are Marks for Page Placement and Marks for Page Fixes, in big headings', groups.map(g => g.head).join('|') === 'Marks for Page Placement|Marks for Page Fixes' && groups.every(g => g.fs === '17px'), groups.map(g => [g.head, g.fs]));
   ok('Marks for Page Fixes has the five new marks after Needs work and Check the script', groups[1].marks.map(m => m.name).join('|') === 'Needs work|Check the script|Too crowded|Hard to follow|Check the continuity|Redraw it|Show someone', groups[1].marks.map(m => m.name));
   const all = groups.flatMap(g => g.marks);
-  ok('every mark has a sign, a short line and a full explanation', all.length === 13 && all.every(m => m.sign && m.short && m.short.length <= 30 && m.tip.length > 30), all.filter(m => !(m.sign && m.short && m.tip.length > 30)));
+  ok('every mark has a sign, a short line and an explanation', all.length === 13 && all.every(m => m.sign && m.short && m.short.length <= 30 && m.tip.length > 20), all.filter(m => !(m.sign && m.short && m.tip.length > 20)));
   const cols = await page.evaluate(() => ['.mkgroup.sit', '.mkgroup.page', '.mside'].map(s => { const r = document.querySelector('#bar ' + s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right)]; }));
   ok('held sideways, the Marks tab has three columns: placement, fixes, then side and links', cols[0][2] <= cols[1][0] && cols[1][2] <= cols[2][0] && Math.abs(cols[0][1] - cols[1][1]) < 4 && Math.abs(cols[0][1] - cols[2][1]) < 4, cols);
   const fit = await page.evaluate(() => { const b = document.querySelector('#bar .barbody'); return { sh: b.scrollHeight, ch: b.clientHeight }; });
@@ -102,7 +102,7 @@ const bg = (page, sel) => page.locator(sel).first().evaluate(n => getComputedSty
   await page.locator('#hdr [data-a="flip-open"]').first().click(); await W(page, 500);
   await toTurn(page);
   const fl = await page.evaluate(() => { const t = document.querySelector('#flip .flipturn'), b = document.querySelector('#flip .flipbook'); return { text: t.textContent.trim(), dl: Math.round(t.getBoundingClientRect().left - b.getBoundingClientRect().left), tip: t.title }; });
-  ok('Flip through asks "Was that a good page turn?" from the left edge of the pages', fl.text === 'Was that a good page turn?' && Math.abs(fl.dl) <= 4 && /Did the turn to the next page work\?/.test(fl.tip), fl);
+  ok('Flip through asks "Was that a good page turn?" from the left edge of the pages', fl.text === 'Was that a good page turn?' && Math.abs(fl.dl) <= 4 && /^Mark this as a good page turn\.$/.test(fl.tip), fl);
   await page.locator('#flip .flipturn').click(); await W(page, 300);
   ok('tapping it marks a good page turn', (await page.locator('#flip .flipturn').textContent()).trim() === 'Good page turn' && (await page.evaluate(() => window.__thumbthumb.board.turns.length)) === 1);
   await page.screenshot({ path: OUT + 't62-flip.png' });

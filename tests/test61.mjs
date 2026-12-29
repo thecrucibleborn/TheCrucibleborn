@@ -138,7 +138,7 @@ const setOpts = async (page, o) => { await page.evaluate(o => { Object.assign(wi
   await page.locator('#print [data-a="print-opt"][data-v="cbig"]').click(); await W(page, 150);
   await setKind(page, 'dummy');
   const about = await page.locator('#print .fine').first().textContent();
-  ok('the dummy says how many pages and sheets, and that blank pages fill out the last sheet', /20 pages, 3 of them blank, on 5 sheets/.test(about) && /keep each page on the side/.test(about) && /short edge/.test(about), about);
+  ok('the dummy says how many pages and sheets, and More says that blank pages fill out the last sheet', /20 pages, 3 of them blank, on 5 sheets/.test(about) && /short edge/.test(about) && /keep each page on the side/.test(await page.locator('#print .morerest').first().textContent()), about);
   const plan = await page.evaluate(() => window.__thumbthumb.dummy());
   const want = [[1, 'front', 'Back cover', 'Front cover'], [1, 'back', 'Inside front cover', 'Inside back cover'], [2, 'front', 'Pattern 2', 'Title page'], [2, 'back', 'Pattern 1', 'Letter from the artist'],
     [3, 'front', 'Blank page', 'Page 1'], [3, 'back', 'Page 2', 'Blank page'], [4, 'front', 'Blank page', 'Page 3'], [4, 'back', 'Page 4', 'Compendium'], [5, 'front', 'Page 8', 'Page 5'], [5, 'back', 'Page 6', 'Page 7']];
