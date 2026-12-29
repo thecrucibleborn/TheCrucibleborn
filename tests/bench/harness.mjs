@@ -12,7 +12,9 @@ const sha = b => crypto.createHash('sha1').update(b).digest('hex');
 // gets a store of its own, so one screen's saves never show up as another device's.
 async function gh(r, kept) {
   const u = new URL(r.request().url()), m = r.request().method(), raw = /raw/.test(r.request().headers().accept || '');
-  const json = (s, o) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) }), path = decodeURIComponent(u.pathname).toLowerCase();
+  // A picture an app just sent comes back at the public address too, and a device with its internet off gets no answer.
+  const json = (s, o) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(o) }), at = decodeURIComponent(u.pathname).toLowerCase(), path = u.hostname.startsWith('raw') ? '/repos/thecrucibleborn/thecrucibleborn/contents/' + at.split('/').slice(4).join('/') : at;
+  if (kept.offline) return r.abort();
   // With PAGES set to a folder, the page pictures ThumbThumb puts up land there, and both apps find them there after.
   const pg = /\/thumbthumb\/contents\/pages\//i.test(u.pathname) && (process.env.PAGES || TT + 'pages') + decodeURIComponent(u.pathname.split('/contents/pages')[1]);
   if (pg && process.env.PAGES && m === 'PUT') { fs.mkdirSync(pg.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(pg, Buffer.from(JSON.parse(r.request().postData()).content, 'base64')); }

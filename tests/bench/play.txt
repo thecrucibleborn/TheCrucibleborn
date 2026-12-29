@@ -1,0 +1,29 @@
+How to use the pretend devices. Everything goes through one command: bash app.sh <screen> <command> ...
+
+  app ipad start ipad          a fresh iPad held sideways, in a browser, showing the tracker. Use phone or computer for the others.
+  app ipadhome start ipad home the same iPad, but with the two apps installed on its Home Screen as separate apps
+  app ipadhome app board       go to the Home Screen and open the other app (or: app tracker). Only for a home device.
+  app ipad see                 a list of every control you can see: where its middle is, its size, its words, and <on> or <gray>
+  app ipad read                all the words on the screen, or in the box that's open on top
+  app ipad shot name           takes a picture and prints where it is. Open it with the Read tool.
+  app ipad tap Issue 1         taps the control with those words
+  app ipad tap 640 300         taps a spot
+  app ipad doubletap 640 300
+  app ipad hold Undo           holds a control for a moment, which shows what it does (on the computer it points at it)
+  app ipad drag 300 400 600 400 hold=600    drags one finger (the mouse on the computer). hold= waits before moving, for things you pick up by holding
+  app ipad pencil 300 400 360 460 420 400   draws with the Apple Pencil through those points
+  app ipad fingers 2 600 400   taps with 2 or 3 fingers at once
+  app ipad pinch 600 400 1.6   pinches open (over 1) or closed (under 1)
+  app ipad scroll 500          scrolls down 500 (negative goes up). Add x y to scroll something that isn't in the middle
+  app ipad type some words     types into whatever has the cursor
+  app ipad key Enter           presses a key
+  app ipad choose "Size" US    picks from a dropdown list: the words of the list, then the choice
+  app ipad file "/home/claude/play/files/Issue 2 pages 1 to 12.pdf"    answers a file picker that's open
+  app ipad internet off        turns the internet off (or on)
+  app ipad wait 3000           waits that many milliseconds
+  app ipad back, app ipad reload, app ipad tab 0
+
+Every command also tells you about messages that came up on the screen, files that got saved and errors.
+Files to bring in are in /home/claude/play/files.
+
+If a command says the screens are down or a page or browser has been closed, start play.mjs again, then your device.

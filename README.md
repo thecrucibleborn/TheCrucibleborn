@@ -138,6 +138,10 @@ as:
    `safari.py` brings a PDF into ThumbThumb in Safari's engine, since she works on an iPad and Chrome opens big
    pictures in a way Safari can't. `both.py` runs a Send, the way to the tracker and back, and the Home Screen
    switch in that engine too.
+   For an audit, `play.mjs` is a pretend iPad, phone or computer that a fresh agent can tap, drag and draw on with
+   `app.sh`. Give it `play.txt` and nothing else, and start one agent per device so they work at the same time.
+   `lab.mjs` is a pretend GitHub that can lose an answer or drop a call, for trying out weak signals and two devices.
+   `sheet.py` puts pictures side by side with a number and labels, for a pop-up question.
 5. GitHub runs 27 and up by itself on every push here (`.github/workflows/tests.yml`), in about 9 minutes. Push,
    check the run passed, then publish. It uses made-up data and can't see her pages, so the bench still matters.
    Tests can't write to a folder that only exists in one workspace. Use `/tmp`.
