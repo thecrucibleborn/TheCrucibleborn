@@ -20,9 +20,9 @@ on the `tracker-data` branch.
   to `test26.mjs` also read `fixtures/issue3-script.txt` and snapshots of
   real saves (`old/her-data-1204a.json`, `-1204b`, `-1204c`,
   `old/her-data-1205.json` and `old/her-data-1205b.json`). Those hold an
-  unpublished script, so they are left out of this branch on purpose. Any
-  script in the same format works in their place. `test27.mjs` to
-  `test86.mjs` make up their own data, so they run without them.
+  unpublished script, so they are left out of this branch on purpose. The lines
+  of script those tests look for are made up. `test27.mjs` to
+  `test87.mjs` make up their own data, so they run without them.
   `.gitignore` lists those private files, so copying them in for a test run
   can't sweep them into a commit.
 - `guide/` builds the print guide page at
@@ -33,10 +33,13 @@ on the `tracker-data` branch.
   `thumby/`. The build also writes `dist/thumby/`, a page that forwards to the
   new address (keeping the issue in the link) and a service worker that clears
   the old offline copy.
-- `shared/both.js` is what both apps have to agree on: what each cover, insert and
-  extras page is called (whole and short), the kinds of cover, the page sizes, and the note one Home
-  Screen app leaves for the other when you switch. `build.mjs` puts it into both
-  pages where they say `__BOTH__`.
+- `shared/both.html` is the code both apps share, so a fix there lands in both.
+  Its style (colors, buttons, switches, messages) goes in where they say
+  `__BOTHCSS__`, and its script where they say `__BOTH__`: small helpers,
+  drawing, icons, how far along a page is, what each cover, insert and extras
+  page is called, page sizes, crops, More, messages, holding a control, GitHub,
+  and switching between the two Home Screen apps. Each app takes what it needs
+  by name at the top of its script.
 - `looks/` has the looks, color ways and icon sets both apps can wear, picked in
   Settings under Look and icons. Its own README covers how they work and how to add one.
 
@@ -71,9 +74,15 @@ as:
 
 ## How it fits together
 
-- Two apps, one file each. The tracker is `src/app.html` (about 6,700 lines)
-  and ThumbThumb is `thumbthumb/app.html` (about 9,300). Each is HTML, CSS
-  and JavaScript in one file with no framework.
+- Two apps, one file each, plus `shared/both.html` for what they have in
+  common. The tracker is `src/app.html` (about 6,500 lines) and ThumbThumb is
+  `thumbthumb/app.html` (about 9,200). Each is HTML, CSS and JavaScript in one
+  file with no framework.
+- Look a name up in both apps before moving it into `shared/both.html` or adding
+  it there. One name can mean two things: `picPut` saves a picture on the device
+  in ThumbThumb, so the one that sends it to GitHub is `ghPicPut`. `test87.mjs`
+  fails when an app makes its own copy of something shared, or when the same long
+  line of code is in both.
 - Tracker data lives in `progress.json` on the public `tracker-data` branch.
   `SCHEMA` in `src/app.html` is 23. Bump it whenever the shape of the data
   changes, so an older copy left open somewhere reloads.
@@ -107,7 +116,7 @@ as:
 1. `node build.mjs`, then serve `dist/` on port 8765
    (`python3 -m http.server 8765` from `dist/`).
 2. Run the Playwright scripts in `tests/` with Node. The newest is
-   `test86.mjs`. Run 27 to 86 before publishing, and go by the exit code: a
+   `test87.mjs`. Run 27 to 87 before publishing, and go by the exit code: a
    test that crashes halfway never prints FAIL. Check the iPad held sideways,
    a phone and a computer with her real pages before pushing to `main`.
 3. Private snapshots and her script (see What's here) stay out of git.
@@ -116,7 +125,8 @@ as:
    stay outside this repo. `live.mjs` photographs any screen in any look or
    color way and finds text that's hard to read, scrolling down through
    everything if you ask, and icons that have gone missing (how to use it is
-   at the top of the file), and `run.sh 27 86` runs the tests. `HOME(IPAD)` opens an app the way it runs from the Home Screen,
+   at the top of the file), and `run.sh 27 87` runs the tests. `same.mjs` compares two builds, every element's
+   style and words on every screen, for a change that nobody should see. `HOME(IPAD)` opens an app the way it runs from the Home Screen,
    and `FRESH(IPAD)` and `OFF(IPAD)` on a device that never opened it before, with internet and without. It loads `tests/classic.mjs` first,
    which has a device with nothing saved start in CLASSIC, because the older
    tests check CLASSIC's colors and drawings and the apps now start in YOUTOPIA.

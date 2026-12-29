@@ -1,6 +1,7 @@
 // Builds dist/: index.html with the font embedded, plus home-screen icons and the manifest.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { buildLooks } from './looks/build.mjs';
 const require = createRequire('/opt/npm-tools/node_modules/');
@@ -12,19 +13,21 @@ fs.mkdirSync(dist, { recursive: true });
 
 const fontPath = [path.join(root, 'fonts/fredoka-latin-wght-normal.woff2'), '/home/claude/fontdl/package/files/fredoka-latin-wght-normal.woff2'].find(f => fs.existsSync(f));
 const font = fs.readFileSync(fontPath).toString('base64');
-const html = fs.readFileSync(path.join(root, 'src/app.html'), 'utf8').replace('__FONT__', font);
 // The looks and icon sets go in dist/looks/, next to both apps, and skin.js goes in each app's page.
 const looks = await buildLooks(path.join(dist, 'looks'));
 const skin = h => { if (h.split('__SKIN__').length !== 2) throw new Error('__SKIN__ should show up once'); return h.replace('__SKIN__', () => looks.js); };
-// shared/both.js goes in both pages too: page names, page sizes, and switching between the two Home Screen apps.
-const bothJs = fs.readFileSync(path.join(root, 'shared/both.js'), 'utf8');
-const both = h => { if (h.split('__BOTH__').length !== 2) throw new Error('__BOTH__ should show up once'); return h.replace('__BOTH__', () => bothJs); };
+// What both apps share is in shared/both.html, and its style and its script go in both pages: colors, buttons, icons, how
+// far along a page is, GitHub, and switching between the two Home Screen apps.
+const shared = fs.readFileSync(path.join(root, 'shared/both.html'), 'utf8'), bothCss = shared.match(/<style>\n([\s\S]*?)<\/style>/)[1], bothJs = shared.match(/<script>\n([\s\S]*?)<\/script>/)[1];
+const put = (h, mark, text) => { if (h.split(mark).length !== 2) throw new Error(`${mark} should show up once`); return h.replace(mark, () => text); };
+const page = file => { const h = put(put(fs.readFileSync(path.join(root, file), 'utf8'), '/*__BOTHCSS__*/\n', bothCss), '__BOTH__', bothJs); return put(h, '__FONT__', font); };
+const html = page('src/app.html');
 // index.html gets written further down, once the icons are drawn, since its ThumbThumb button carries ThumbThumb's icon.
 // ThumbThumb, the pacing board, builds into dist/thumbthumb/ and goes in thumbthumb/ on main.
 const ttDist = path.join(dist, 'thumbthumb');
 fs.mkdirSync(ttDist, { recursive: true });
 // It also carries the lettering fonts for words on the pages (all under the SIL Open Font License, in fonts/).
-let ttHtml = fs.readFileSync(path.join(root, 'thumbthumb/app.html'), 'utf8');
+let ttHtml = page('thumbthumb/app.html');
 for (const [k, f] of [['__FONT_CN__', 'comic-neue-latin-700-normal.woff2'], ['__FONT_CNI__', 'comic-neue-latin-700-italic.woff2'], ['__FONT_AD__', 'architects-daughter-latin-400-normal.woff2'], ['__FONT_GH__', 'gochi-hand-latin-400-normal.woff2']]) ttHtml = ttHtml.replace(k, fs.readFileSync(path.join(root, 'fonts', f)).toString('base64'));
 // Its index.html also waits for the icons, for the tracker's icon on its Tracker button.
 // It used to be Thumby, at thumby/. That address now forwards to the new one (with the issue in the link) and clears
@@ -68,26 +71,8 @@ self.addEventListener('activate', e => {
 });
 `);
 
-// ---- icon art (same ink bottle mascot as the app) ----
-const INK = '#3d2b56';
-const f2 = n => Math.round(n * 100) / 100;
-const sw = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const SW = sw(2.6);
-function face(cx, cy, s = 1) {
-  const e = 4 * s, r = f2(1.75 * s), hl = f2(.6 * s);
-  return `<circle cx="${f2(cx - e)}" cy="${cy}" r="${r}" fill="${INK}"/><circle cx="${f2(cx + e)}" cy="${cy}" r="${r}" fill="${INK}"/>` +
-    `<circle cx="${f2(cx - e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/><circle cx="${f2(cx + e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/>` +
-    `<path d="M${f2(cx - 1.9 * s)} ${f2(cy + 2.3 * s)} Q${cx} ${f2(cy + 4.3 * s)} ${f2(cx + 1.9 * s)} ${f2(cy + 2.3 * s)}" fill="none" ${sw(f2(1.6 * s))}/>` +
-    `<ellipse cx="${f2(cx - 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>` +
-    `<ellipse cx="${f2(cx + 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>`;
-}
-function starPts(cx, cy, R, r) {
-  const p = [];
-  for (let k = 0; k < 10; k++) { const a = (-90 + k * 36) * Math.PI / 180, d = k % 2 ? r : R; p.push(f2(cx + d * Math.cos(a)) + ',' + f2(cy + d * Math.sin(a))); }
-  return p.join(' ');
-}
-const bottle = `<rect x="17" y="3" width="14" height="7.5" rx="3" fill="#ffe55c" ${SW}/><rect x="19.5" y="10" width="9" height="5.5" fill="#e6f6ff" ${SW}/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="#8fd6ff"/><path d="M8 34q8-3.5 16 0t16 0a10 10 0 0 1-10 10H18A10 10 0 0 1 8 34Z" fill="${INK}"/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="none" ${SW}/>${face(24, 24.5, 1)}<path d="M12.5 21.5q0-3 3-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
-
+// ---- icon art, drawn with the same code as the icons in the apps ----
+const { INK, sw, face, starPts } = vm.runInNewContext(`${bothJs}\nBOTH`);
 let dots = '';
 for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
   const cx = 28 + x * 57 + (y % 2 ? 28 : 0), cy = 28 + y * 57;
@@ -137,8 +122,8 @@ await sharp(ttBuf, { density: 300 }).resize(512, 512).flatten({ background: '#ff
 // Each app's button for the other one carries a small copy of the other app's Home Screen icon, without the dots.
 const miniIcon = (bg, art) => `<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" fill="${bg}"/>${art}</svg>`.replace(/\s*\n\s*/g, '');
 for (const [k, h] of [['TT', html], ['TRACKER', ttHtml]]) if (h.split(`__APPICON_${k}__`).length !== 2) throw new Error(`__APPICON_${k}__ should show up once`);
-fs.writeFileSync(path.join(dist, 'index.html'), both(skin(html)).replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
-fs.writeFileSync(path.join(ttDist, 'index.html'), both(skin(ttHtml)).replace('__FONT__', font).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
+fs.writeFileSync(path.join(dist, 'index.html'), skin(html).replace('__APPICON_TT__', miniIcon('#ffe55c', ttArt)));
+fs.writeFileSync(path.join(ttDist, 'index.html'), skin(ttHtml).replace('__APPICON_TRACKER__', miniIcon('#8fd6ff', trackerArt)));
 fs.writeFileSync(path.join(ttDist, 'manifest.webmanifest'), JSON.stringify({
   name: 'ThumbThumb',
   short_name: 'ThumbThumb',

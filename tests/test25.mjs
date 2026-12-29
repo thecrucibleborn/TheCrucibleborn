@@ -55,15 +55,15 @@ page.on('dialog', x => x.accept());
 await page.goto(SITE + '#/p/crucibleborn/i/3'); await W(page, 900);
 
 // ---- lettering counts ----
-const lc = await page.evaluate(() => window.__cbp.letterCount('P1 RA\nPEMO: Hi there\nBaba: Oh, what\nSFX: BOOM\nCAPTION: Later that night\nPage 5, P2: not a balloon\nNote: skip this\nReverend Mother Laud: Quiet.\nPemo is behind them'));
-ok('balloons, captions and sound effects are counted apart', lc.balloons === 3 && lc.captions === 1 && lc.sfx === 1 && lc.words === 8 && lc.who.PEMO === 1 && lc.who.BABA === 1 && lc.who['REVEREND MOTHER LAUD'] === 1, lc);
+const lc = await page.evaluate(() => window.__cbp.letterCount('P1 RA\nMO: Hi there\nBee: Oh, what\nSFX: BOOM\nCAPTION: The next morning\nPage 5, P2: not a balloon\nNote: skip this\nCaptain Otis Reed: Quiet.\nMo is behind them'));
+ok('balloons, captions and sound effects are counted apart', lc.balloons === 3 && lc.captions === 1 && lc.sfx === 1 && lc.words === 8 && lc.who.MO === 1 && lc.who.BEE === 1 && lc.who['CAPTAIN OTIS REED'] === 1, lc);
 await page.locator('[data-a="tab"][data-t="script"]').tap(); await W(page, 300);
 // Issue 3 was pasted before the whole script was kept, so paste it once more
 await page.locator('#main .imptext').fill(script); await W(page, 300);
 ok('pasting again only adds the issue notes', (await page.locator('#main .impsum').textContent()).includes("Your notes up top go in the issue's Notes.") && !(await page.locator('#main .impsum').textContent()).includes('Page notes'));
 await page.locator('#main .impbox [data-a="imp-go"]').tap(); await W(page, 400);
 let i3 = await iss(page, 3);
-ok('so nothing on the pages doubled', i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.' && i3.script && i3.notes.startsWith('NOTES'));
+ok('so nothing on the pages doubled', i3.pg[19].note === 'When Mo sneezes, the bell drops a feather in the yard.' && i3.script && i3.notes.startsWith('NOTES'));
 const letSum = await page.locator('#main .letfield .fine').first().textContent();
 ok('the Script tab sums up the lettering', /^\d+ balloons, \d+ captions? and \d+ sound effects?, about [\d,]+ words\. The pink bars are the wordiest pages\.$|^\d+ balloons(, \d+ captions?)?( and \d+ sound effects?)?, about [\d,]+ words\. The pink bars are the wordiest pages\.$/.test(letSum.trim()), letSum);
 ok('page by page starts closed', await page.locator('#main details.mini[data-pkey="letpages"]:not([open])').count() === 1);
@@ -82,7 +82,7 @@ const tags = await page.locator('#sheet .pnl .pntag').allTextContents();
 ok('page 2 panels show their row from the script', JSON.stringify(tags.slice(0, 5)) === JSON.stringify(['RA', 'RA', 'RA', 'RB', 'RB']), tags);
 await page.locator('#sheet .pnname[data-k="0"]').tap(); await W(page, 300);
 const pn1 = await page.locator('#sheet .pnscript').textContent();
-ok('an open panel shows its lines from the script', pn1.startsWith('P1 RA\nDudley is lost in thought') && !pn1.includes('P2 RA'), pn1.slice(0, 60));
+ok('an open panel shows its lines from the script', pn1.startsWith('P1 RA\nOtis is asleep on the stairs') && !pn1.includes('P2 RA'), pn1.slice(0, 60));
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
 // ---- find in the script (version 16: from the magnifier in the header) ----

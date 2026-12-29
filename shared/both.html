@@ -1,0 +1,517 @@
+<!-- What the tracker and ThumbThumb share. The build puts the style in both apps where they say __BOTHCSS__ and the script
+     where they say __BOTH__, so a fix here lands in both. Before moving something in, look its name up in both apps, since
+     one name can mean two things. What only one app uses stays in that app. -->
+<style>
+/* ---- what both apps look like in CLASSIC ----
+   Each app's own rules come after these. When a thing is a little bigger or closer together in one app, only that part is
+   in the app, like .btn, whose size is there and everything else here. */
+@font-face{font-family:"Fredoka";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+:root{
+  --ink:#3d2b56;--ink2:#6b5a85;
+  --pink:#ff8fc1;--hot:#ff5ca8;--pinkpale:#ffe1ef;
+  --blue:#8fd6ff;--bluedeep:#47b2f0;--bluepale:#dff3ff;
+  --yellow:#ffe55c;--gold:#ffc93c;--yellowpale:#fff6c4;
+  --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
+  --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),24px));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size)}
+button,a,input{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+button,a,[role="tab"],[role="radio"],[role="switch"]{-webkit-touch-callout:none}
+svg{display:block}
+
+/* the top bar, cards and small print */
+#hdr{position:sticky;top:0;z-index:20;background-color:var(--hdr-c);background-image:var(--hdr-img);background-size:var(--hdr-size);border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
+.htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.appic{flex:none;display:block;border:2px solid var(--ink);overflow:hidden;background:#fff}
+.card{background:#fff;border:var(--b);border-radius:var(--r);box-shadow:var(--sh)}
+.fine{font-size:14px;line-height:1.4;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* buttons */
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.btnrow.col{flex-direction:column;align-items:stretch}
+.btnrow.center{justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:650;color:var(--ink);text-decoration:none;background:var(--pink);border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.ghost{background:#fff}
+.btn.blue{background:var(--blue)}
+.btn.warn{background:#ff8a8a}
+/* With red buttons, the light red of a warning button would read as the calmer one, so warnings go deep red. */
+html[data-look="red"] .btn.warn{color:#fff;background:#b3261e}
+.x{width:34px;height:34px;flex:none;padding:0;display:grid;place-items:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
+.x svg{width:13px;height:13px}
+@media (pointer:coarse){.x{width:38px;height:38px}}
+.linkbtn{padding:0;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;background:none;border:none;cursor:pointer}
+/* More and Less sit in a line of text, so their tap area reaches past the word on every side. */
+.morebtn{position:relative}
+.morebtn::after{content:"";position:absolute;inset:-12px -10px}
+
+/* switches */
+.tg{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font:inherit;font-size:15.5px;color:var(--ink);text-align:left;background:none;border:none;cursor:pointer}
+.tgt{display:flex;flex-direction:column;gap:2px}
+.tgt b{font-weight:600}
+.tgt small{font-size:13.5px;color:var(--ink2);line-height:1.3}
+.track{position:relative;width:52px;height:30px;flex:none;background:var(--lilac);border:2.5px solid var(--ink);border-radius:99px;transition:background .2s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;background:#fff;border:2px solid var(--ink);border-radius:50%;transition:left .2s}
+.tg.on .track{background:var(--hot)}
+.tg.on .track::after{left:24px}
+
+/* the colors and backgrounds to pick from in Settings */
+.looks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;font-weight:650}
+.looks button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
+.looks button.on{background:var(--yellow)}
+.looks .sw{width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:var(--swc)}
+.looks .pat{border:2px solid var(--ink);border-radius:5px}
+
+/* a message at the bottom of the screen, and the bubble you get by holding a control */
+#toast{position:fixed;left:50%;width:max-content;background:#fff;border:var(--b);box-shadow:var(--sh);opacity:0;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.holdtip{position:fixed;z-index:200;max-width:min(330px,calc(100vw - 16px));padding:9px 12px;font-size:14px;line-height:1.4;color:#fff;background:#3d2b56;border-radius:12px;box-shadow:0 4px 14px rgba(61,43,86,.3);pointer-events:none}
+</style>
+<script>
+/* ================= what both apps share =================
+   Each app takes what it needs from here by name, near its top. Nothing in here knows which app it's in: what an app does
+   its own way gets handed over, like the function that shows its messages. */
+const BOTH = (() => {
+  'use strict';
+  /* ---- small helpers ---- */
+  // The tracker's saved progress in this browser, and next to it the GitHub key both apps use.
+  const KEY = 'crucibleborn-progress-v1', TOKEN_KEY = KEY + '-github-key';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const plural = (n, one, many) => (n === 1 ? one : (many || one + 's'));
+  const joinList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  const capFirst = s => (s ? s[0].toUpperCase() + s.slice(1) : s), low = s => String(s == null ? '' : s).trim().toLowerCase();
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  // Saves something to a file on this device, the way a download does.
+  function saveFile(name, blob) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  }
+  // An id either app made: the id itself, or null for anything else.
+  const okId = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : null);
+
+  /* ---- drawing ----
+     Icons are 48 by 48. svg is for the ones in color and line for the ones that are only a line in the color around them. */
+  const INK = '#3d2b56';
+  const f2 = n => Math.round(n * 100) / 100;
+  const sw = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const SW = sw(2.6);
+  const svg = inner => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${inner}</svg>`;
+  const line = d => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  function face(cx, cy, s = 1) {
+    const e = 4 * s, r = f2(1.75 * s), hl = f2(.6 * s);
+    return `<circle cx="${f2(cx - e)}" cy="${cy}" r="${r}" fill="${INK}"/><circle cx="${f2(cx + e)}" cy="${cy}" r="${r}" fill="${INK}"/>` +
+      `<circle cx="${f2(cx - e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/><circle cx="${f2(cx + e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/>` +
+      `<path d="M${f2(cx - 1.9 * s)} ${f2(cy + 2.3 * s)} Q${cx} ${f2(cy + 4.3 * s)} ${f2(cx + 1.9 * s)} ${f2(cy + 2.3 * s)}" fill="none" ${sw(f2(1.6 * s))}/>` +
+      `<ellipse cx="${f2(cx - 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>` +
+      `<ellipse cx="${f2(cx + 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>`;
+  }
+  // The points of a star: its middle, how far out and in the points go, and how many there are.
+  function starPts(cx, cy, R, r, n = 5) {
+    const p = [];
+    for (let k = 0; k < n * 2; k++) { const a = (-90 + k * 180 / n) * Math.PI / 180, d = k % 2 ? r : R; p.push(f2(cx + d * Math.cos(a)) + ',' + f2(cy + d * Math.sin(a))); }
+    return p.join(' ');
+  }
+  // The icons that are the same drawing in both. The star, the heart, the gear, up and down have a drawing of their own in each app.
+  const ICONS = {
+    thumbs: svg(`<rect x="9" y="5" width="30" height="38" rx="5" fill="#fff" ${SW}/><rect x="13.5" y="9.5" width="9.5" height="8.5" rx="2" fill="#bfe8ff" ${sw(1.8)}/><rect x="25" y="9.5" width="9.5" height="8.5" rx="2" fill="#ffe55c" ${sw(1.8)}/><rect x="13.5" y="20" width="21" height="6.5" rx="2" fill="#ffc2de" ${sw(1.8)}/>${face(24, 33.5, .85)}`),
+    book: svg(`<path d="M10 10a4 4 0 0 1 4-4h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H14a4 4 0 0 1-4-4Z" fill="#ff8fc1" ${SW}/><path d="M16 6v36" ${SW}/><polygon points="${starPts(28, 21, 7.5, 3.6)}" fill="#ffe55c" ${sw(2)}/><path d="M22 32h12" ${sw(2.2)}/>`),
+    plus: line('M24 12v24M12 24h24'),
+    close: line('M15 15l18 18M33 15 15 33'),
+    back: line('M29 11 16 24l13 13'),
+    next: line('M19 11l13 13-13 13'),
+    undo: line('M17 12 8 21l9 9M9 21h19a11 11 0 0 1 0 22h-9')
+  };
+
+  /* ---- how far along a page is ----
+     ThumbThumb reads the tracker's pages, so both have to count them the same way. A page keeps the stages that are done
+     in d, the ones it doesn't need in sk and its panels in pn, and each panel has a d of its own. */
+  // A page saved without an id gets one made from its issue and its place, so both apps give it the same one.
+  function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; while (seen && seen.has(id)) id = `g${issueId}-${i + 1}${'abcdefghijklmnopqrstuvwxyz'[k++ % 26]}${k > 26 ? k : ''}`; return id; }
+  const skipped = (p, s) => !!(p.sk && p.sk[s.id]);
+  const perPanel = (p, s) => !!(s.panel && Array.isArray(p.pn) && p.pn.length);
+  function sFrac(p, s) { if (skipped(p, s)) return 1; return perPanel(p, s) ? p.pn.filter(x => x && x.d && x.d[s.id]).length / p.pn.length : (p.d && p.d[s.id] ? 1 : 0); }
+  const fmtPct = f => (f >= 1 ? 100 : Math.floor(f * 100)) + '%';
+  // An 11 by 17 sheet folds into 4 pages. fit is how many pages the sheets hold, and add is how many of those are empty.
+  const sheetMath = n => { const sheets = Math.ceil(n / 4); return { sheets, fit: sheets * 4, add: sheets * 4 - n }; };
+
+  /* ---- names ----
+     A cover or insert page goes by its name in the tracker's Settings, or the name Edit page gave it for one issue. An
+     extras page goes by its own name. Pages that share a name get numbers in book order, like Pattern 1 and Pattern 2,
+     so no two pages of an issue are ever called the same thing. */
+  const FRONT = ['fc', 'ifc', 'title', 'blank'], BACK = ['letter', 'ins4', 'ibc', 'bc'], INSERTS = ['title', 'blank', 'letter', 'ins4'];
+  const USUAL = { fc: 'Front cover', ifc: 'Inside front cover', title: 'Title page', blank: 'Pattern', letter: 'Letter from the artist', ins4: 'Pattern', ibc: 'Inside back cover', bc: 'Back cover' };
+  // What a front or back cover can be on Edit page, besides the usual one, each with its own steps.
+  const INDD = 'Formatted for InDesign', COVERS = [
+    { id: 'wraparound', name: 'Wraparound cover', short: 'Wrap', items: ['Series logo', 'Issue number', 'Art across the back and front', 'Your name', 'Price', INDD] },
+    { id: 'variant', name: 'Variant cover', short: 'Variant', items: ['Series logo', 'Issue number', 'Variant art', "Cover artist's name", 'Price', INDD] },
+    { id: 'sketchcover', name: 'Sketch cover', short: 'Sketch', items: ['Series logo', 'Issue number', 'Blank space to draw in', 'Price', INDD] }];
+  // The short form, for a tile too small for the whole name: Inside front, Title, Letter, Comp 1. A page still called
+  // what its type is called uses the type's own short name. Any other name keeps its first two words, up to a small
+  // word like of or from, without cover or page at the end. A long word gets cut.
+  const SMALL = /^(a|an|the|of|from|to|and|&|for|with|in|on|by|or|at)$/i;
+  function shortOf(P, name, type) {
+    const t = type && COVERS.concat(P.ptypes || []).find(x => x && x.id === type);
+    if (t && t.short && low(t.name) === low(name)) return capFirst(String(t.short));
+    let w = String(name).trim().split(/\s+/);
+    while (w.length > 1 && SMALL.test(w[0])) w.shift();
+    const stop = w.findIndex((x, i) => i && SMALL.test(x));
+    if (stop > 0) w = w.slice(0, stop);
+    while (w.length > 1 && /^(cover|page)$/i.test(w[w.length - 1])) w.pop();
+    return capFirst(w.slice(0, 2).map(x => (x.length > 7 ? x.slice(0, 6) : x)).join(' '));
+  }
+  // Every page around the story in book order, by id: { name, short }. An issue with no insert still names its insert
+  // pages, in case something asks, but only the pages in the book count toward the numbers.
+  function names(P, iss) {
+    const out = new Map(), rows = [], ins = iss.inserts !== false;
+    const wrap = id => {
+      const t = (P.extras || []).find(x => x && x.id === id), e = iss.ex && iss.ex[id], ov = e && e.ov;
+      rows.push({ id, name: String((ov ? ov.name : t && t.name) || USUAL[id]).trim(), type: ov ? ov.type : '', off: !ins && INSERTS.includes(id) });
+    };
+    const xp = place => (Array.isArray(iss.xp) ? iss.xp : []).forEach(x => { if (x && x.id && (x.place === 'before') === (place === 'before')) rows.push({ id: x.id, name: String(x.name || 'Extra page').trim(), type: x.type }); });
+    FRONT.forEach(wrap); xp('before'); xp('after'); BACK.forEach(wrap);
+    rows.forEach(r => {
+      const same = r.off ? [] : rows.filter(x => !x.off && low(x.name) === low(r.name)), n = same.length > 1 ? ` ${same.indexOf(r) + 1}` : '';
+      out.set(r.id, { name: r.name + n, short: shortOf(P, r.name, r.type) + n });
+    });
+    return out;
+  }
+  // A page's name in the middle of a sentence: the front cover, but Pattern 1 and Aereth Abilities stay as they are.
+  const said = name => (name !== 'Pattern' && (name === 'Opening page' || Object.values(USUAL).concat(COVERS.map(c => c.name)).includes(name)) ? 'the ' + name.toLowerCase() : name);
+
+  /* ---- page sizes ----
+     The size of a finished page after trimming lives in the tracker's data as two strings of inches, trimW and trimH,
+     the way a ruler says them. The sizes the tracker offers, width first. */
+  const PAGE_SIZES = [['US comic', '6 5/8', '10 1/4'], ['Graphic novel', '6', '9'], ['Digest', '5 1/2', '8 1/2'], ['Manga', '5', '7 1/2'], ['Mini comic', '4 1/4', '5 1/2'], ['Golden Age comic', '7 3/4', '10 1/2'], ['Magazine', '8 1/2', '11'], ['European album', '8 1/4', '11 11/16']];
+  // 6 5/8, 6.625 and 6 5/8 in are all 6.625. Anything else is 0.
+  function inches(t) {
+    const m = String(t || '').trim().replace(/\s*(in|inch|inches|["\u201d\u2033])\.?$/i, '').match(/^(\d+(?:\.\d+)?)?(?:[\s-]*(\d+)\/(\d+))?$/);
+    if (!m || (!m[1] && !m[2]) || (m[3] && !+m[3])) return 0;
+    return (+m[1] || 0) + (m[2] ? +m[2] / +m[3] : 0);
+  }
+  // 6.625 as 6 5/8.
+  function inchSay(v) { let n = Math.round(v * 16), d = 16; const w = Math.floor(n / d); n -= w * d; while (n && n % 2 === 0) { n /= 2; d /= 2; } return [w || !n ? w : '', n ? `${n}/${d}` : ''].filter(x => x !== '').join(' '); }
+  const sizeSay = (w, h) => `${inchSay(w)} × ${inchSay(h)}`;
+  // A project's page size in inches, or null when it has none, or one no page could be.
+  function sizeOf(P) {
+    const w = inches(P && P.trimW), h = inches(P && P.trimH);
+    return w >= 1 && h >= 1 && w <= 24 && h <= 24 && h / w <= 3 && w / h <= 3 ? { w, h } : null;
+  }
+  // Which size in the list a project uses, or -1.
+  const sizeAt = P => PAGE_SIZES.findIndex(s => Math.abs(inches(s[1]) - inches(P.trimW)) < 0.001 && Math.abs(inches(s[2]) - inches(P.trimH)) < 0.001);
+
+  /* ---- cropping page art ----
+     Keeps a crop in the picture and in the right shape. A crop is a box, from 0 to 1 across and down, p is the picture's
+     size and shape is how wide the box is for its height. centre puts it in the middle. */
+  function fitCrop(c, p, shape, centre) {
+    const w = clamp(c.w, 0.05, Math.min(1, shape * p.h / p.w)), h = w * p.w / (shape * p.h);
+    return { x: clamp(centre ? (1 - w) / 2 : c.x, 0, 1 - w), y: clamp(centre ? (1 - h) / 2 : c.y, 0, 1 - h), w, h };
+  }
+
+  /* ---- controls ---- */
+  // A switch. action is what a tap does (data-a), sub is the line under its name, tip is what holding it says, and attrs is
+  // anything else its button needs.
+  function tg(action, on, label, sub, tip, attrs) {
+    return `<button class="tg${on ? ' on' : ''}" data-a="${action}"${attrs ? ' ' + attrs : ''} role="switch" aria-checked="${on}" title="${esc(tip)}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
+  }
+  // A paragraph shows two sentences at most, and a More button after them opens the rest. moreOpen has the ones that are
+  // open, by key, so they stay open when the screen draws again, until the app opens next.
+  const moreOpen = new Set();
+  const MORE_TIP = on => (on ? 'Fold the rest of this away.' : 'Read the rest of this.');
+  function moreP(key, two, rest, style) {
+    const on = moreOpen.has(key);
+    return `<p class="fine"${style ? ` style="${style}"` : ''}>${two} <button class="linkbtn morebtn" data-a="more" data-v="${key}" aria-expanded="${on}" title="${MORE_TIP(on)}">${on ? 'Less' : 'More'}</button></p><p class="fine morerest"${on ? '' : ' hidden'}>${rest}</p>`;
+  }
+  function moreTap(b) {
+    const k = b.dataset.v, on = !moreOpen.has(k), p = b.closest('p').nextElementSibling;
+    if (on) moreOpen.add(k); else moreOpen.delete(k);
+    b.textContent = on ? 'Less' : 'More'; b.title = MORE_TIP(on); b.setAttribute('aria-expanded', on);
+    if (p && p.classList.contains('morerest')) p.hidden = !on;
+  }
+  // Look and icons in Settings, which looks/skin.js draws. me is what this app is called and you is the other one, and head
+  // is the class its headings get.
+  function skinHTML(me, you, head) {
+    const [looks, icons, ways] = SKIN.html(), h = t => `<h4 class="${head}">${t}</h4>`;
+    return `${moreP('look', `These change ${me} and ${you} together, on this device. Any icons go with any look, and every button stays where it is.`, 'If you keep both apps on your Home Screen, pick them once in each app.', 'margin-top:0')}
+    ${h('Look')}${looks}${ways ? h('Color way') + ways : ''}${h('Icons')}${icons}`;
+  }
+  // What a tap on More, a look, a color way or an icon set does. toast is the app's own.
+  function taps(toast) {
+    const wear = o => { SKIN.set(o).then(ok => { if (!ok) toast("That one didn't load. Check your signal and tap it again."); }); };
+    return {
+      'more': el => moreTap(el),
+      'skin-look': el => wear({ look: el.dataset.v }),
+      'skin-way': el => wear({ way: { ...SKIN.pick.way, [SKIN.pick.look]: +el.dataset.v } }),
+      'skin-icons': el => wear({ icons: el.dataset.v })
+    };
+  }
+
+  /* ---- the colors and backgrounds in CLASSIC ----
+     Each app has its own sets and keeps its own pick (key), under names of its own (C for the colors and B for the
+     background), but picking works the same in both. A new device starts on red with the first red graph paper. Red graph
+     paper turns the colors red too, so the paper and the app match, and a background without red brings the old ones back
+     (before). Picking colors yourself drops before, so those stay whatever background comes next.
+     A device saved before lv 3 moves once, and move says how. After that nothing moves a pick on its own. mine marks a pick
+     the person made, so any later move like that one can leave it alone. then draws the app again. */
+  function colorPick({ key, names: [C, B], colors, backs, red, move, then }) {
+    const has = (list, id) => list.some(x => x[0] === id);
+    const look = (() => {
+      let o = null;
+      try { o = JSON.parse(lsGet(key) || 'null'); } catch (e) {}
+      if (!o || typeof o !== 'object') return { [C]: 'red', [B]: red[0], lv: 3 };
+      const now = { [C]: has(colors, o[C]) ? o[C] : 'red', [B]: has(backs, o[B]) ? o[B] : red[0] };
+      if (o.lv >= 3) { const kept = Object.assign({}, o, now); if (!has(colors, kept.before)) delete kept.before; return kept; }
+      move(o, now);
+      now.lv = 3;
+      lsSet(key, JSON.stringify(now));
+      return now;
+    })();
+    const keep = () => { look.mine = 1; lsSet(key, JSON.stringify(look)); then(); };
+    return {
+      look,
+      pickColors(id) { if (!has(colors, id)) return; look[C] = id; delete look.before; keep(); },
+      pickBack(id) {
+        if (!has(backs, id)) return;
+        const isRed = red.includes(id);
+        if (isRed && !red.includes(look[B]) && look[C] !== 'red') { look.before = look[C]; look[C] = 'red'; }
+        else if (!isRed && look.before) { look[C] = look.before; delete look.before; }
+        look[B] = id;
+        keep();
+      }
+    };
+  }
+
+  /* ---- a message at the bottom of the screen ----
+     It stays up long enough to read, from 2.4 seconds to 7, longer when it has more words. html is for a message with
+     more to it than its words, pop makes it jump in again if one is already up, and least is the shortest it can stay. */
+  let toastT = 0;
+  function showToast(msg, { html, pop, least = 0 } = {}) {
+    const t = $('#toast');
+    if (html) t.innerHTML = html; else t.textContent = msg;
+    if (pop) { t.classList.remove('show'); void t.offsetWidth; }
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), Math.max(least, clamp(1800 + String(msg).length * 45, 2400, 7000)));
+  }
+
+  /* ---- holding a control ----
+     Holding a button for half a second on a touch screen shows what it does, in a bubble. A touch screen never shows the
+     explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. skip is what keeps its
+     own press and hold, as a selector. */
+  function holdTips(skip) {
+    let timer = 0, bubble = null, held = null, sx = 0, sy = 0;
+    const hide = () => { clearTimeout(timer); if (bubble) { bubble.remove(); bubble = null; } };
+    document.addEventListener('pointerdown', e => {
+      hide(); held = null;
+      if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+      const el = e.target.closest && e.target.closest('[title]');
+      if (!el || !el.title || el.closest(skip)) return;
+      sx = e.clientX; sy = e.clientY;
+      timer = setTimeout(() => {
+        held = el;
+        bubble = document.createElement('div');
+        bubble.className = 'holdtip'; bubble.setAttribute('role', 'tooltip'); bubble.textContent = el.title;
+        document.body.appendChild(bubble);
+        const r = el.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
+        const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+        bubble.style.left = x + 'px';
+        bubble.style.top = (r.top - h - 10 >= 8 ? r.top - h - 10 : Math.min(r.bottom + 10, innerHeight - h - 8)) + 'px';
+      }, 500);
+    }, true);
+    document.addEventListener('pointermove', e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(timer); }, true);
+    document.addEventListener('pointerup', () => { clearTimeout(timer); if (held) setTimeout(hide, 2600); }, true);
+    document.addEventListener('pointercancel', () => clearTimeout(timer), true);
+    // On window, so it runs before the app's own click handling on the document.
+    window.addEventListener('click', e => { if (held && e.target.closest && e.target.closest('[title]') === held) { e.preventDefault(); e.stopImmediatePropagation(); held = null; } }, true);
+    document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
+    window.addEventListener('scroll', hide, true);
+  }
+
+  /* ---- GitHub ----
+     Two repos. The site's own is public: the tracker's progress is on one branch, GH.branch, and the page art is on
+     another, PIC_BRANCH, so neither gets in the other's way. The private thumbthumb repo has ThumbThumb's boards, their
+     pictures, and the sends and notes the apps leave each other. */
+  const GH = { owner: 'thecrucibleborn', repo: 'thecrucibleborn', branch: 'tracker-data', path: 'progress.json' }, PIC_BRANCH = 'tracker-pictures';
+  const API = 'https://api.github.com/repos/', ghApi = path => `${API}${GH.owner}/${GH.repo}/${path}`;
+  const ghRawUrl = (branch, path) => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${branch}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  // Page art as anyone can see it, and the tracker's progress the same way, which needs no key.
+  const ghPicUrl = path => ghRawUrl(PIC_BRANCH, path), ghDataUrl = () => `${ghRawUrl(GH.branch, GH.path)}?t=${Date.now()}`;
+  // What a GitHub key looks like.
+  const isKey = v => /^(github_pat_|ghp_)\w{20,}$/.test(v);
+  // GitHub only takes and gives a file as base64.
+  function b64enc(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function b64dec(b64) {
+    const bin = atob(String(b64).replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  // status is GitHub's number for what went wrong, or 0 when it couldn't be reached at all.
+  const ghError = (status, msg) => Object.assign(new Error(msg || 'GitHub ' + status), { status });
+  async function ghFetch(url, opts) { try { return await fetch(url, opts); } catch (e) { throw ghError(0, 'offline'); } }
+  // What takes a key. An app hands over a function that gives the key it has right now.
+  function github(key) {
+    function ghHeaders(json, other) {
+      const h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, k = other || key();
+      if (k) h.Authorization = 'Bearer ' + k;
+      if (json) h['Content-Type'] = 'application/json';
+      return h;
+    }
+    // For a file as it is, with none of what GitHub says about it.
+    const ghRaw = () => Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' });
+    async function ghMakeBranch(name) {
+      const m = await ghFetch(ghApi('git/ref/heads/main'), { headers: ghHeaders(), cache: 'no-store' });
+      if (!m.ok) throw ghError(m.status);
+      const sha = (await m.json()).object.sha;
+      const c = await ghFetch(ghApi('git/refs'), { method: 'POST', headers: ghHeaders(true), body: JSON.stringify({ ref: 'refs/heads/' + name, sha }) });
+      if (!c.ok && c.status !== 422) throw ghError(c.status);
+    }
+    // Puts page art up and gives back GitHub's id for it.
+    async function ghPicPut(path, b64, message) {
+      const go = () => ghFetch(ghApi(`contents/${path}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message, content: b64, branch: PIC_BRANCH }) });
+      let r = await go();
+      // A missing branch comes back as a 404, or as a 422 that names the branch. Either way, make it and try once more.
+      if (r.status === 404 || r.status === 422) {
+        let msg = '';
+        try { msg = (await r.clone().json()).message || ''; } catch (e) {}
+        if (r.status === 404 || /branch/i.test(msg)) { await ghMakeBranch(PIC_BRANCH); r = await go(); }
+      }
+      if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
+      return (await r.json()).content.sha;
+    }
+    // Asks the private thumbthumb repo. opts.key tries a key that isn't saved yet.
+    function ttFetch(path, opts) {
+      const { key: other, ...o } = opts || {};
+      return ghFetch(`${API}${GH.owner}/thumbthumb${path ? '/' + path : ''}`, { ...o, headers: { ...ghHeaders(!!o.body, other), ...o.headers }, cache: 'no-store' });
+    }
+    return { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch };
+  }
+  // How to make a key that both apps can use. The tracker puts the names of GitHub's own buttons in quotes (q). boards goes
+  // on the end of the fourth step, and rest finishes the last sentence.
+  function keySteps(q, boards, rest) {
+    const n = (name, end = '') => (q ? `"${name}${end}"` : name + end);
+    return `<ol class="steps">
+      <li>On github.com, signed in as thecrucibleborn, open your profile menu, then Settings, then Developer settings.</li>
+      <li>Open Personal access tokens, then Fine-grained tokens, and tap ${n('Generate new token', '.')}</li>
+      <li>Name it ${n('Crucibleborn apps')} and pick the longest expiration it offers.</li>
+      <li>Under Repository access, choose ${n('Only select repositories')}${q ? '' : ','} and pick both TheCrucibleborn and thumbthumb.${boards}</li>
+      <li>Under Permissions, add Contents and set it to ${n('Read and write', '.')}</li>
+      <li>Tap ${n('Generate token', ',')} copy the key (it starts with github_pat_), and paste it here.</li></ol>
+      <p class="fine">If you already have a key, open it under Fine-grained tokens, tap Edit, add thumbthumb under Repository access, check that Contents says ${n('Read and write', ',')} and tap Update. The key itself stays the same, so ${rest}</p>`;
+  }
+
+  /* ---- what the apps leave each other ----
+     In one browser they see the same storage, so a send, what it changed and notes for the tracker's pages go there. A
+     Home Screen app has storage of its own, so its sends and notes go in one file in the private repo, SENDS. */
+  const SEND_KEY = 'thumbthumb-send', SENT_KEY = 'thumbthumb-sent', NOTES_KEY = 'thumbthumb-notes', SENDS = 'contents/sends/pending.json';
+
+  /* ---- switching between the two apps ----
+     On the iPad's Home Screen one app can't open the other, and neither can see what the other saved. So a Switch button
+     leaves a note in the private thumbthumb repo, next to the sends: which app you're going to, and the address of the
+     page you're on. The app you switch to looks for it when it comes to the front, and opens that page. A note works
+     once, for ten minutes, on the same kind of device. */
+  const NOTE = 'contents/sends/switch.json', TOOK = 'crucibleborn-switched';
+  const APPS = { tracker: { name: 'the tracker', at: '../progress/' }, thumbthumb: { name: 'ThumbThumb', at: '../thumbthumb/' } };
+  const isHomeApp = () => !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  const key = () => lsGet(TOKEN_KEY) || '', { ttFetch } = github(key);
+  function deviceKind() {
+    const ua = navigator.userAgent || '';
+    return /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android device' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows computer' : 'computer';
+  }
+  // GitHub's name for the note as it is now. Saving over a file takes it, so knowing it ahead of time saves a trip.
+  let sha = null;
+  async function readNote() {
+    const r = await ttFetch(NOTE);
+    if (r.status === 404) { sha = ''; return null; }
+    if (!r.ok) return null;
+    const j = await r.json();
+    sha = j.sha || '';
+    try { return JSON.parse(b64dec(j.content || '')); } catch (e) { return null; }
+  }
+  // Leaves the note. to is 'tracker' or 'thumbthumb', and go is the address there, from the # on. keepalive lets it
+  // finish after the app goes to the back.
+  async function leave(to, go) {
+    const body = () => JSON.stringify(Object.assign({ message: `Switching to ${APPS[to].name}`, content: b64enc(JSON.stringify({ v: 1, to, go, at: Date.now(), dev: deviceKind() })) }, sha ? { sha } : {}));
+    try {
+      if (sha === null) await readNote();
+      const put = () => ttFetch(NOTE, { method: 'PUT', keepalive: true, body: body() });
+      let r = await put();
+      if (r.status === 409 || r.status === 422) { await readNote(); r = await put(); }
+      if (!r.ok) return false;
+      sha = ((await r.json()).content || {}).sha || null;
+      return true;
+    } catch (e) { return false; }
+  }
+  // A Home Screen app catches taps on links to the other one here, since they can't work there. go is the app's own.
+  function onSwitch(to, go) {
+    document.addEventListener('click', e => {
+      if (!isHomeApp()) return;
+      const a = e.target.closest && e.target.closest(`a[href^="${APPS[to].at}"]`);
+      if (!a) return;
+      e.preventDefault(); e.stopPropagation(); go(a.getAttribute('href'));
+    }, true);
+  }
+  // Says how to switch, and leaves the page the link goes to for the other app to open. Without a GitHub key there's no
+  // way to pass that along, so then it only says how. opens says where it lands, like opens on Issue 2, page 5, and toast
+  // is the app's own.
+  function switchTo(to, go, opens, toast) {
+    const app = APPS[to].name, can = !!opens && !!key();
+    toast(`Swipe up from the bottom edge and tap ${app} in the Dock, or open it from the Home Screen.${can ? ` It ${opens}.` : ''}`, 3, 6500);
+    if (can) leave(to, go).then(ok => { if (!ok) toast(`Couldn't reach GitHub, so ${app} will open where you left it.`, 3); });
+  }
+  // Looks for a note to this app, a few times, since the other app may still be sending it. Touching the screen first
+  // calls it off, so the page never changes under your hand.
+  let looking = false;
+  async function arrive(me, open) {
+    if (looking || !isHomeApp() || !key()) return;
+    looking = true;
+    let hands = false;
+    const touch = () => { hands = true; };
+    window.addEventListener('pointerdown', touch, true); window.addEventListener('keydown', touch, true);
+    try {
+      for (const wait of [0, 1200, 2500]) {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        if (hands || document.hidden) break;
+        const n = await readNote().catch(() => null);
+        if (!n || n.v !== 1 || n.to !== me || n.dev !== deviceKind() || !/^#\/p\/[^\s"'<>]+$/.test(n.go || '') || Date.now() - n.at > 600000 || String(n.at) === lsGet(TOOK)) continue;
+        lsSet(TOOK, String(n.at));
+        if (!hands) open(n.go);
+        break;
+      }
+    } finally { looking = false; window.removeEventListener('pointerdown', touch, true); window.removeEventListener('keydown', touch, true); }
+  }
+
+  /* ---- starting up ----
+     The service worker keeps a copy of the app so it opens without signal, and it always tries the network first. The
+     browser also gets asked to hold on to what's saved on this device. */
+  function settle() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  }
+
+  return {
+    KEY, TOKEN_KEY, $, esc, uid, clamp, plural, joinList, capFirst, lsGet, lsSet, lsDel, saveFile, okId,
+    INK, f2, sw, SW, svg, line, face, starPts, ICONS,
+    pageIdFor, skipped, perPanel, sFrac, fmtPct, sheetMath,
+    FRONT, BACK, INSERTS, COVERS, names, said, PAGE_SIZES, inchSay, sizeSay, sizeOf, sizeAt,
+    fitCrop, tg, moreP, skinHTML, taps, colorPick, showToast, holdTips, keySteps, settle,
+    GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, ghError, ghFetch, github,
+    SEND_KEY, SENT_KEY, NOTES_KEY, SENDS, isHomeApp, deviceKind, onSwitch, switchTo, arrive
+  };
+})();
+</script>

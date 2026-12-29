@@ -106,7 +106,7 @@ await page.locator('#main .imptext').fill(script); await W(300);
 ok('pasting again finds the issue notes already there', (await page.locator('#main .impsum').textContent()).includes("Your notes up top are already in the issue's Notes."));
 await page.locator('#main .impbox [data-a="imp-go"]').tap(); await W(400);
 i3 = await iss(3);
-ok('so they are not doubled', (i3.notes.match(/ADD CONTENT WARNING/g) || []).length === 1 && i3.pg[19].note === 'When Pemo cries, Toll grows them a flower from the patch.');
+ok('so they are not doubled', (i3.notes.match(/ADD A MAP OF TOWN/g) || []).length === 1 && i3.pg[19].note === 'When Mo sneezes, the bell drops a feather in the yard.');
 
 // Clear one page: what it has shows up, the work stays unless switched on
 await page.evaluate(() => { const p = window.__cbp.state.projects[0].issues[2].pg[4]; p.fx.push({ id: 'fxa', text: 'eye highlights', done: false, pl: null }, { id: 'fxb', text: 'sigils', done: false, pl: p.pn[1].id }); p.h = 2.5; p.sk = { letters: true }; p.pn[0].d.pencils = true; });

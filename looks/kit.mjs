@@ -95,7 +95,7 @@ ${states(t)}`;
 // Every pale box in both apps, found by reading their own CSS, so a dark look can turn all of them dark, including any that get added later.
 export const pale = () => {
   const out = new Set(), skip = /::|\.tile|\.art\b|\.edpage|\.edstage|\.flipbook|\.flippage|\.swatch|\.sw\b|\.pat\b|\.mk|\.track|\.pic|\.shot|\.burst|\.skins|#skin|\bimg\b|canvas|\.crop(box|pic|stage)|\.miniboard|\.thumb|\.bar\b|\.fill|\.dots|\.num|\.cover|\.sheetpage|:root|html/;
-  for (const f of ['../src/app.html', '../thumbthumb/app.html']) {
+  for (const f of ['../shared/both.html', '../src/app.html', '../thumbthumb/app.html']) {
     const css = fs.readFileSync(path.join(here, f), 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const c = m[2].match(/(?:^|;)background(?:-color)?:\s*(#[0-9a-fA-F]{3,6}|rgba\(255, ?255, ?255, ?\.?[0-9.]+\))/); if (!c) continue;

@@ -42,9 +42,11 @@ async function gh(r, kept) {
 export const HOME = dev => ({ ...dev, home: true });
 // FRESH(IPAD) is a device that has never opened either app, with no key. OFF(IPAD) is one with no internet too.
 export const FRESH = dev => ({ ...dev, fresh: true }), OFF = dev => ({ ...dev, fresh: true, off: true });
-const DIST = new URL('../../dist/', import.meta.url).pathname;
+const DIST = process.env.DIST || new URL('../../dist/', import.meta.url).pathname;
 async function open({ home, fresh, off, ...dev }, url, ls = {}, kept = new Map()) {
   const ctx = await browser.newContext({ ...dev, serviceWorkers: 'block' });
+  // FIXED=1 stops the clock and makes the same random numbers every time, so two builds can be put side by side.
+  if (process.env.FIXED) { await ctx.clock.setFixedTime(new Date('2026-12-28T20:00:00')); await ctx.addInitScript(() => { let a = 7; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }); }
   if (home) await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
   await ctx.route(SITE + 'progress/**', r => r.fulfill({ path: DIST + (new URL(r.request().url()).pathname.replace(/^.*\/progress\//, '') || 'index.html') }));
   const hub = r => (off ? r.abort() : gh(r, kept));

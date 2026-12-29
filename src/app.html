@@ -14,37 +14,24 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-@font-face{font-family:"Fredoka";src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+/* The style both apps share goes in here, from shared/both.html. The rest is the tracker's own. */
+/*__BOTHCSS__*/
 :root{
-  --ink:#3d2b56;--ink2:#6b5a85;
-  --pink:#ff8fc1;--hot:#ff5ca8;--pinkpale:#ffe1ef;
-  --blue:#8fd6ff;--bluedeep:#47b2f0;--bluepale:#dff3ff;
-  --yellow:#ffe55c;--gold:#ffc93c;--yellowpale:#fff6c4;
-  --cream:#fffbea;--mint:#d3f5e2;--lilac:#eee8f4;
-  --r:20px;--sh:3px 3px 0 var(--ink);--b:2.5px solid var(--ink);
-  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),24px));
   /* Starting values for the header and page background, until applyLook sets the look picked on this device. */
   --hdr-c:#ff6b6b;--hdr-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M6.00 8.32C2.70 6.30 2.78 3.60 4.42 3.60C5.33 3.60 5.85 4.20 6.00 4.72C6.15 4.20 6.67 3.60 7.58 3.60C9.22 3.60 9.30 6.30 6.00 8.32Z' fill='%23fff' fill-opacity='.42'/%3E%3Cpolygon points='18.00,14.10 19.06,16.54 21.71,16.79 19.71,18.56 20.29,21.16 18.00,19.80 15.71,21.16 16.29,18.56 14.29,16.79 16.94,16.54' fill='%23fff' fill-opacity='.42'/%3E%3C/svg%3E");--hdr-size:24px 24px;
   --bg-c:#fffbea;--bg-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M10.00 13.56C4.94 10.46 5.06 6.32 7.58 6.32C8.96 6.32 9.77 7.24 10.00 8.04C10.23 7.24 11.04 6.32 12.41 6.32C14.95 6.32 15.06 10.46 10.00 13.56Z' fill='%23ffcde3'/%3E%3Cpolygon points='30.00,24.00 31.62,27.78 35.71,28.15 32.62,30.85 33.53,34.85 30.00,32.75 26.47,34.85 27.38,30.85 24.29,28.15 28.38,27.78' fill='%23c7ebff' stroke='%23c7ebff' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E");--bg-size:40px 40px;
 }
-*{box-sizing:border-box}
-.looks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;font-size:14.5px;font-weight:650}
+.looks{font-size:14.5px}
 .looks>span{min-width:96px}
-.looks button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
-.looks button.on{background:var(--yellow)}
-.looks .sw{width:18px;height:18px;flex:none;border:2px solid var(--ink);border-radius:50%;background:var(--swc)}
-.looks .pat{width:26px;height:20px;flex:none;border:2px solid var(--ink);border-radius:5px}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;min-height:100vh;font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",system-ui,-apple-system,sans-serif;font-weight:450;color:var(--ink);background-color:var(--bg-c);background-image:var(--bg-img);background-size:var(--bg-size);-webkit-tap-highlight-color:transparent}
-button,a,input,textarea{-webkit-tap-highlight-color:transparent}
-button{touch-action:manipulation}
+.looks button{font-size:14.5px}
+.looks .sw{flex:none}
+.looks .pat{width:26px;height:20px;flex:none}
+body,textarea{-webkit-tap-highlight-color:transparent}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-svg{display:block}
 
 /* header */
-#hdr{position:sticky;top:0;z-index:20;display:block;padding:calc(var(--safe-t) + 10px) 14px 12px;background-color:var(--hdr-c);background-image:var(--hdr-img);background-size:var(--hdr-size);border-bottom:var(--b);box-shadow:0 3px 0 var(--ink)}
-.htitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+#hdr{display:block;padding:calc(var(--safe-t) + 10px) 14px 12px}
 .htitle small{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
 .htitle span{font-size:22px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .htitle.center{align-items:center;text-align:center}
@@ -59,11 +46,11 @@ svg{display:block}
 
 /* layout */
 #main{max-width:820px;margin:0 auto;padding:18px 14px calc(112px + var(--safe-b))}
-.card{background:#fff;border:var(--b);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin:0 0 18px}
+.card{padding:16px;margin:0 0 18px}
 .card h3{margin:0 0 12px;font-size:19px;font-weight:650;display:flex;align-items:center;gap:8px}
 .card h3 svg{width:32px;height:32px;flex:none}
 .card h4{margin:18px 0 10px;font-size:15.5px;font-weight:650}
-.fine{font-size:14px;line-height:1.4;color:var(--ink2);margin:10px 0 0}
+.fine{margin:10px 0 0}
 .empty{font-size:15px;color:var(--ink2);text-align:center;padding:14px 6px;margin:0;border:2px dashed rgba(61,43,86,.3);border-radius:14px}
 .savewarn{background:#ffd0d0;border:var(--b);border-radius:16px;padding:12px 14px;margin:0 0 16px;font-weight:550}
 
@@ -245,19 +232,13 @@ svg{display:block}
 .dl.fx{background:var(--pinkpale)}
 .pg.filler{cursor:default;box-shadow:none;border-style:dashed;color:var(--ink2);background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(61,43,86,.07) 6px 12px)}
 .pg.filler:active{transform:none}
-.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btnrow{margin-top:14px}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;font:inherit;font-size:16px;font-weight:650;color:var(--ink);background:var(--pink);border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink);cursor:pointer;text-decoration:none}
-.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn{gap:8px;padding:10px 18px;font-size:16px}
 .btn:disabled{opacity:.35;box-shadow:none;cursor:default}
-.btn.ghost{background:#fff}
-.btn.blue{background:var(--blue)}
 .btn.small{padding:7px 14px;font-size:15px}
 .btn.big{width:100%;padding:12px 18px;font-size:19px}
-.btn.warn{background:#ff8a8a}
-/* With red buttons, the light red of a warning button would read as the calmer one, so warnings go deep red. */
-html[data-look="red"] .btn.warn{color:#fff;background:#b3261e}
 .btn .bic{width:38px;height:38px;flex:none;display:grid;place-items:center;background:#fff;border:2px solid var(--ink);border-radius:50%}
 .btn .bic svg{width:30px;height:30px}
 
@@ -271,8 +252,6 @@ html[data-look="red"] .btn.warn{color:#fff;background:#b3261e}
 .check.on .ctext{text-decoration:line-through;text-decoration-thickness:2px;opacity:.6}
 .todo{display:flex;align-items:center;gap:8px}
 .todo .check{flex:1;min-width:0}
-.x{width:34px;height:34px;flex:none;padding:0;display:grid;place-items:center;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:50%;cursor:pointer}
-.x svg{width:13px;height:13px}
 .addrow{display:flex;gap:8px;margin-top:12px}
 .addrow input:not([type=color]){flex:1;min-width:0;padding:9px 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px}
 .addrow input[type=color]{width:48px;height:44px;flex:none;padding:3px;background:#fff;border:2px solid var(--ink);border-radius:12px}
@@ -294,14 +273,6 @@ html[data-look="red"] .btn.warn{color:#fff;background:#b3261e}
 .swbtn b{display:block;font-size:14.5px;font-weight:650}
 .swbtn:active{background:var(--yellowpale)}
 .toggles{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px}
-.tg{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font:inherit;font-size:15.5px;color:var(--ink);text-align:left;background:none;border:none;cursor:pointer}
-.tgt{display:flex;flex-direction:column;gap:2px}
-.tgt b{font-weight:600}
-.tgt small{font-size:13.5px;color:var(--ink2);line-height:1.3}
-.track{position:relative;width:52px;height:30px;flex:none;background:var(--lilac);border:2.5px solid var(--ink);border-radius:99px;transition:background .2s}
-.track::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;background:#fff;border:2px solid var(--ink);border-radius:50%;transition:left .2s}
-.tg.on .track{background:var(--hot)}
-.tg.on .track::after{left:24px}
 .tg.mini{width:auto;padding:0}
 .tg.mini .track{width:46px;height:28px}
 .tg.mini .track::after{width:19px;height:19px}
@@ -335,8 +306,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline
 .mp.none{background:repeating-linear-gradient(45deg,#fff 0 4px,var(--lilac) 4px 8px)}
 .mp .mstar{position:absolute;top:5px;left:50%;width:18px;height:18px;transform:translateX(-50%)}
 .mp .mstar svg{width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:13.5px;color:var(--ink2)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend{gap:8px 16px;margin-top:16px;font-size:13.5px}
 .legend .sw{width:14px;height:19px;border-radius:3px}
 .legend .sw.dash{border-style:dashed;background:#fff}
 
@@ -511,7 +481,7 @@ a.crumb:active{transform:translate(1px,1px)}
    and in a page's card it's just the round icon. */
 .appbtn{flex:none;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px 0 5px;font-size:15px;font-weight:650;color:var(--ink);text-decoration:none;background:#fff;border:var(--b);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
 .appbtn:active{transform:translate(2px,2px);box-shadow:none}
-.appic{width:30px;height:30px;flex:none;display:block;border:2px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff}
+.appic{width:30px;height:30px;border-radius:9px}
 .appic svg{display:block;width:100%;height:100%}
 .sh-head .appbtn{width:44px;height:44px;padding:0;justify-content:center}
 .sh-head .appbtn .applab{display:none}
@@ -667,8 +637,6 @@ a.btn{text-decoration:none;color:var(--ink)}
 #undo{position:fixed;right:14px;bottom:calc(88px + var(--safe-b));z-index:55;display:none;align-items:center;gap:6px;padding:8px 16px 8px 11px;font:inherit;font-size:15.5px;font-weight:650;color:var(--ink);background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);cursor:pointer}
 #undo.show{display:flex;animation:fade .2s ease}
 /* Holding a button on a touch screen shows its explanation in this bubble. */
-.holdtip{position:fixed;z-index:200;max-width:min(330px,calc(100vw - 16px));padding:9px 12px;font-size:14px;line-height:1.4;color:#fff;background:#3d2b56;border-radius:12px;box-shadow:0 4px 14px rgba(61,43,86,.3);pointer-events:none}
-button,a,[role="tab"],[role="radio"],[role="switch"]{-webkit-touch-callout:none}
 #undo svg{width:21px;height:21px}
 #undo:active{transform:translate(2px,2px);box-shadow:none}
 .sheet-open #undo{bottom:calc(14px + var(--safe-b))}
@@ -729,7 +697,6 @@ label.filebtn{position:relative;cursor:pointer}
 .cropwrap{position:relative;margin-top:12px;line-height:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;user-select:none;-webkit-user-select:none}
 .cropwrap img{display:block;width:100%;height:auto;pointer-events:none}
 .cropframe{position:absolute;box-sizing:border-box;border:3px solid var(--hot);border-radius:2px;box-shadow:0 0 0 2px #fff,0 0 0 9999px rgba(61,43,86,.45);touch-action:none;cursor:move}
-.btnrow.col{flex-direction:column;align-items:stretch}
 .field input[type=range]{width:100%;padding:0;accent-color:var(--hot);background:none;border:none;box-shadow:none}
 .picbox .picgone{display:none;margin:0;padding:18px 10px;font-size:14px;line-height:1.4;color:var(--ink2);text-align:center}
 .picbox.gone a{display:none}
@@ -895,7 +862,6 @@ button.mb:active{transform:translate(1px,1px)}
 .pebtn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
 .dangerrow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:2px dashed rgba(61,43,86,.3)}
 .dangerfine{text-align:right;margin-top:8px}
-.btn.warn{background:#ff8a8a}
 .typechips button .usual{font-weight:500;color:var(--ink2)}.typechips button.on .usual{color:inherit}
 
 .swrow.two{grid-template-columns:repeat(2,1fr)}
@@ -903,8 +869,7 @@ button.mb:active{transform:translate(1px,1px)}
 .prows.two .prow{grid-template-columns:36px repeat(2,minmax(0,1fr))}
 .book.noins .edge.s{right:-9px;top:5px;bottom:5px;width:8px}
 /* toast + confetti */
-#toast{position:fixed;left:50%;bottom:calc(94px + var(--safe-b));z-index:60;width:max-content;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:8px;padding:7px 16px 7px 7px;font-size:15.5px;font-weight:650;background:#fff;border:var(--b);border-radius:99px;box-shadow:var(--sh);opacity:0;transform:translate(-50%,30px);pointer-events:none;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
-#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast{bottom:calc(94px + var(--safe-b));z-index:60;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:8px;padding:7px 16px 7px 7px;font-size:15.5px;font-weight:650;border-radius:99px;transform:translate(-50%,30px);transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .2s}
 #toast .ti{width:32px;height:32px;flex:none}
 #toast .ti svg{width:100%;height:100%}
 .sheet-open #toast{bottom:auto;top:calc(var(--safe-t) + 14px);transform:translate(-50%,-30px)}
@@ -915,10 +880,7 @@ button.mb:active{transform:translate(1px,1px)}
 /* v10: tab count, link buttons, and the Print run tab */
 .tabbtn{position:relative}
 .tabcount{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;padding:0 5px;font-size:12px;font-weight:700;line-height:1;color:#fff;background:var(--hot);border:2px solid var(--ink);border-radius:99px;vertical-align:1px}
-.linkbtn{display:inline;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:2px;text-underline-offset:2px;background:none;border:none;cursor:pointer}
-/* More and Less sit in a line of text, so their tap area reaches past the word on every side. */
-.morebtn{position:relative}
-.morebtn::after{content:"";position:absolute;inset:-12px -10px}
+.linkbtn{display:inline;font-weight:600;text-align:left;text-decoration-color:var(--hot);text-decoration-thickness:2px}
 .run{margin-top:16px}
 .run .xhead{flex-wrap:wrap;color:var(--ink)}
 .run .xhead b{font-weight:650}
@@ -1002,7 +964,6 @@ mark{padding:0 2px;color:var(--ink);background:var(--yellow);border-radius:4px}
 .impupd{margin-top:14px;padding:12px 14px 14px;background:var(--bluepale);border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
 .impupd > b{display:block;font-size:16px}
 .impupd > p{margin:4px 0 0;font-size:14.5px;color:var(--ink2)}
-.btnrow.center{justify-content:center}
 .impwarn{margin:14px 0 4px;padding:11px 14px 13px;font-size:14.5px;line-height:1.4;background:var(--yellowpale);border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
 .impwarn p{margin:6px 0 10px;color:var(--ink2)}
 .field textarea.imptext{min-height:120px;max-height:38vh;font-size:15px;line-height:1.45}
@@ -1048,7 +1009,6 @@ html:has(body.sheet-open),body.sheet-open{overscroll-behavior-x:none}
 .tabbtn{min-height:38px}
 .pnum{width:38px;height:38px}
 .round.sm{width:38px;height:38px}
-.x{width:38px;height:38px}
 .items.fx .x{width:36px;height:36px}
 .chipbtn,.typechips button{min-height:36px}
 .looks button{min-height:38px}
@@ -1077,40 +1037,19 @@ __BOTH__</script>
 'use strict';
 
 /* ================= basics ================= */
-const KEY = 'crucibleborn-progress-v1';
-const INK = '#3d2b56';
+// These come from shared/both.html, which ThumbThumb gets too. Fix one there and both apps have the fix.
+const {
+  KEY, TOKEN_KEY, $, esc, uid, clamp, plural, joinList, capFirst, lsGet, lsSet, lsDel, saveFile, okId,
+  INK, f2, sw, SW, svg, line, face, starPts, ICONS, tg, moreP, fitCrop,
+  pageIdFor, skipped, perPanel, sFrac, fmtPct, sheetMath, FRONT, BACK, INSERTS: INSERT_SLOTS,
+  GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, ghError, ghFetch,
+  SEND_KEY, SENT_KEY, NOTES_KEY, SENDS, isHomeApp
+} = BOTH;
 const DAY = 864e5;
-const $ = (s, r) => (r || document).querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = () => Math.random().toString(36).slice(2, 9);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
-const plural = (n, one, many) => n === 1 ? one : (many || one + 's');
-const joinList = a => (a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* ================= icons ================= */
-const sw = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const SW = sw(2.6);
-const svg = inner => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${inner}</svg>`;
-const f2 = n => Math.round(n * 100) / 100;
-function face(cx, cy, s) {
-  s = s || 1;
-  const e = 4 * s, r = f2(1.75 * s), hl = f2(.6 * s);
-  return `<circle cx="${f2(cx - e)}" cy="${cy}" r="${r}" fill="${INK}"/><circle cx="${f2(cx + e)}" cy="${cy}" r="${r}" fill="${INK}"/>` +
-    `<circle cx="${f2(cx - e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/><circle cx="${f2(cx + e - .55 * s)}" cy="${f2(cy - .6 * s)}" r="${hl}" fill="#fff"/>` +
-    `<path d="M${f2(cx - 1.9 * s)} ${f2(cy + 2.3 * s)} Q${cx} ${f2(cy + 4.3 * s)} ${f2(cx + 1.9 * s)} ${f2(cy + 2.3 * s)}" fill="none" ${sw(f2(1.6 * s))}/>` +
-    `<ellipse cx="${f2(cx - 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>` +
-    `<ellipse cx="${f2(cx + 7.2 * s)}" cy="${f2(cy + 2.7 * s)}" rx="${f2(2.3 * s)}" ry="${f2(1.45 * s)}" fill="#ff7fb6" opacity=".55"/>`;
-}
-function starPts(cx, cy, R, r) {
-  const p = [];
-  for (let k = 0; k < 10; k++) {
-    const a = (-90 + k * 36) * Math.PI / 180, d = k % 2 ? r : R;
-    p.push(f2(cx + d * Math.cos(a)) + ',' + f2(cy + d * Math.sin(a)));
-  }
-  return p.join(' ');
-}
 function gearD(cx, cy, R, r, n) {
   let d = '';
   const st = Math.PI * 2 / n;
@@ -1132,7 +1071,6 @@ function toneDots() {
   return o;
 }
 const HEART = 'M24 41.5C10.5 32.5 5 24.5 5 17.5 5 11.5 9.6 7 15.2 7c3.9 0 7 2.2 8.8 5.6C25.8 9.2 28.9 7 32.8 7 38.4 7 43 11.5 43 17.5c0 7-5.5 15-19 24Z';
-const line = d => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 const NIB = `<path d="M13 6.5Q24 2.5 35 6.5V19q0 11-11 25.5Q13 30 13 19Z" fill="#c4ebff" ${SW}/><path d="M13.5 19.5q10.5 4 21 0" fill="none" ${sw(1.8)}/><circle cx="24" cy="28.5" r="2.3" fill="#fff" ${sw(1.8)}/><path d="M24 30.8V43" ${sw(1.8)}/>${face(24, 12.5, .78)}`;
 function bookMascot(col) {
@@ -1143,7 +1081,7 @@ function bookMascot(col) {
     `<rect x="18.5" y="8.5" width="13" height="4.5" rx="2.2" fill="#fff" opacity=".85"/>${face(25, 23, .9)}`);
 }
 const ICON = {
-  thumbs: svg(`<rect x="9" y="5" width="30" height="38" rx="5" fill="#fff" ${SW}/><rect x="13.5" y="9.5" width="9.5" height="8.5" rx="2" fill="#bfe8ff" ${sw(1.8)}/><rect x="25" y="9.5" width="9.5" height="8.5" rx="2" fill="#ffe55c" ${sw(1.8)}/><rect x="13.5" y="20" width="21" height="6.5" rx="2" fill="#ffc2de" ${sw(1.8)}/>${face(24, 33.5, .85)}`),
+  ...ICONS,
   pencil: svg(`<g transform="rotate(40 24 24)"><rect x="17" y="2.5" width="14" height="8" rx="3.5" fill="#ff8fc1" ${SW}/><rect x="17" y="9.5" width="14" height="5" fill="#d5dcf3" ${SW}/><rect x="17" y="14.5" width="14" height="19.5" fill="#ffe55c" ${SW}/><path d="M17 34h14l-7 11.5z" fill="#ffe8cc" ${SW}/><path d="M21.7 41.2h4.6L24 45.5z" fill="${INK}"/>${face(24, 22.5, .72)}</g>`),
   nib: svg(NIB + `<path d="M41 29q3 5 0 7-3-2 0-7z" fill="${INK}"/>`),
   bubble: svg(`<path d="M24 6c12.5 0 19 6.5 19 14.5S36 35 25.5 35L17 42.5l1.5-9C10.5 31.5 5 26.5 5 20.5 5 12.5 11.5 6 24 6Z" fill="#ffc2de" ${SW}/>${face(24, 19.5, 1)}`),
@@ -1160,22 +1098,16 @@ const ICON = {
   clock: svg(`<circle cx="12" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><circle cx="36" cy="11" r="5.5" fill="#ff8fc1" ${SW}/><path d="M15 41l-3 4M33 41l3 4" ${SW}/><circle cx="24" cy="27" r="16" fill="#ffe55c" ${SW}/><circle cx="24" cy="27" r="11.5" fill="#fff" ${sw(2)}/><path d="M24 17.5v2M24 34.5v2M14.5 27h2M31.5 27h2" ${sw(1.8)}/>${face(24, 26.5, .78)}`),
   bottle: svg(`<rect x="17" y="3" width="14" height="7.5" rx="3" fill="#ffe55c" ${SW}/><rect x="19.5" y="10" width="9" height="5.5" fill="#e6f6ff" ${SW}/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="#8fd6ff"/><path d="M8 34q8-3.5 16 0t16 0a10 10 0 0 1-10 10H18A10 10 0 0 1 8 34Z" fill="${INK}"/><rect x="8" y="14.5" width="32" height="29.5" rx="10" fill="none" ${SW}/>${face(24, 24.5, 1)}<path d="M12.5 21.5q0-3 3-3.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`),
   scene: svg(`<rect x="4.5" y="7" width="39" height="34" rx="6" fill="#bfe8ff"/><circle cx="14" cy="15.5" r="4.6" fill="#ffe55c" ${sw(1.8)}/><path d="M14 40 29.5 13.5 43 36v1a4 4 0 0 1-4 4Z" fill="#dccdf7" ${sw(2)}/><path d="m25.3 20.7 4.2-7.2 4.3 7.2-2.2-1.2-2.1 2-2.1-2Z" fill="#fff" ${sw(1.6)}/><path d="M4.5 31.5Q14 22.5 26 29t17.5 3.5V35a6 6 0 0 1-6 6h-27a6 6 0 0 1-6-6Z" fill="#c6f1d8" ${sw(2)}/><rect x="4.5" y="7" width="39" height="34" rx="6" fill="none" ${SW}/>${face(17, 33.5, .62)}`),
-  book: svg(`<path d="M10 10a4 4 0 0 1 4-4h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H14a4 4 0 0 1-4-4Z" fill="#ff8fc1" ${SW}/><path d="M16 6v36" ${SW}/><polygon points="${starPts(28, 21, 7.5, 3.6)}" fill="#ffe55c" ${sw(2)}/><path d="M22 32h12" ${sw(2.2)}/>`),
   papers: svg(`<rect x="8" y="10" width="22" height="29" rx="3" fill="#8fd6ff" ${SW} transform="rotate(-14 19 24.5)"/><rect x="13" y="9" width="22" height="29" rx="3" fill="#ffe55c" ${SW} transform="rotate(1 24 23.5)"/><rect x="18" y="10" width="22" height="29" rx="3" fill="#ff8fc1" ${SW} transform="rotate(14 29 24.5)"/>`),
   gear: svg(`<path d="${gearD(24, 24, 21, 16.5, 9)}" fill="#ffe55c" ${SW}/><circle cx="24" cy="24" r="11" fill="#ffc2de" ${sw(2)}/>${face(24, 23.5, .7)}`),
   house: svg(`<rect x="31" y="9" width="5.5" height="10" rx="1.5" fill="#ff8fc1" ${SW}/><rect x="10.5" y="20" width="27" height="22" rx="3" fill="#ffe55c" ${SW}/><path d="M6.5 23.5 24 8l17.5 15.5" fill="#ff8fc1" ${SW}/><rect x="27" y="29" width="7" height="13" rx="2" fill="#8fd6ff" ${sw(2)}/>${face(18.5, 30.5, .62)}`),
   doc: svg(`<path d="M12 6h17l9 9v25a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z" fill="#c4ebff" ${SW}/><path d="M29 6v9h9" fill="#fff" ${SW}/><path d="M15 22h17M15 28h17M15 34h11" ${sw(2.4)}/>`),
   panels: svg(`<rect x="8" y="5" width="32" height="38" rx="5" fill="#fff" ${SW}/><rect x="12.5" y="9.5" width="11" height="12" rx="2" fill="#ffc2de" ${sw(1.8)}/><rect x="26.5" y="9.5" width="9" height="12" rx="2" fill="#ffe55c" ${sw(1.8)}/><rect x="12.5" y="24.5" width="23" height="14" rx="2" fill="#bfe8ff" ${sw(1.8)}/>${face(24, 30.5, .7)}`),
-  plus: line('M24 12v24M12 24h24'),
   search: svg(`<circle cx="20.5" cy="20.5" r="12.5" fill="#bfe8ff" ${SW}/><path d="M30 30 40.5 40.5" ${sw(6)}/><path d="M30 30 40.5 40.5" stroke="#ff8fc1" stroke-width="2.6" stroke-linecap="round"/><path d="M14.5 18a7 7 0 0 1 5-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
   minus: line('M12 24h24'),
-  close: line('M15 15l18 18M33 15 15 33'),
-  back: line('M29 11 16 24l13 13'),
-  chevR: line('M19 11l13 13-13 13'),
   up: line('M13 30l11-11 11 11'),
   down: line('M13 18l11 11 11-11'),
-  check: line('M12 25l8 8 16-17'),
-  undo: line('M17 12 8 21l9 9M9 21h19a11 11 0 0 1 0 22h-9')
+  check: line('M12 25l8 8 16-17')
 };
 const STAGE_ICONS = ['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'star', 'heart', 'clock', 'bottle', 'scene'];
 const STAGE_COLORS = ['#fff3b0', '#ffe55c', '#c4ebff', '#8fd6ff', '#ffc2de', '#dccdf7', '#c6f1d8', '#ffd2a8', '#b9efe9', '#e6f6ff'];
@@ -1230,7 +1162,6 @@ const DEFAULT_PTYPES = [
 ];
 const MASCOTS = [['book', 'Mini comic'], ['nib', 'G-pen nib'], ['pencil', 'Pencil'], ['thumbs', 'Thumbnails'], ['bubble', 'Speech bubble'], ['kneaded', 'Kneaded eraser'], ['heart', 'Heart'], ['star', 'Star'], ['bottle', 'Ink bottle'],
   ['tone', 'Screen tone'], ['brush', 'Brush'], ['eraser', 'Eraser'], ['ruler', 'Ruler'], ['script', 'Script'], ['panels', 'Panel page'], ['papers', 'Paper stack'], ['clock', 'Alarm clock'], ['gear', 'Gear'], ['house', 'House']];
-const { FRONT, BACK, INSERTS: INSERT_SLOTS } = BOTH;
 const DEFAULT_CHECK = [
   { id: 'script', name: 'Script written' },
   { id: 'layout', name: 'Laid out in InDesign' },
@@ -1249,8 +1180,6 @@ const DEFAULT_PAPERS = [
 
 // Version 18: each story page has an id that moves with it, so ThumbThumb (the pacing board) can tell pages apart.
 const newPage = () => ({ id: 'g' + uid(), d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
-const okPageId = v => (typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : '');
-function pageIdFor(issueId, i, seen) { let id = `g${issueId}-${i + 1}`, k = 0; while (seen && seen.has(id)) id = `g${issueId}-${i + 1}${'abcdefghijklmnopqrstuvwxyz'[k++ % 26]}${k > 26 ? k : ''}`; return id; }
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about. Version 19 changes no data
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
@@ -1341,7 +1270,7 @@ function normPage(p) {
   // sk marks stages a page doesn't need (a silent page with no lettering). They count as done.
   const sk = {};
   if (p.sk && typeof p.sk === 'object') for (const k in p.sk) if (p.sk[k]) sk[k] = true;
-  const out = withPic({ id: okPageId(p.id), d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
+  const out = withPic({ id: okId(p.id) || '', d, h: Math.max(0, +p.h || 0), note: String(p.note || ''), fx, pn, sk }, p);
   if (typeof p.script === 'string' && p.script.trim()) out.script = p.script.slice(0, 20000);
   // big: a big moment, like a reveal, for the page-turn planner. nowc: don't flag this page as wordy.
   if (p.big) out.big = true;
@@ -1529,16 +1458,11 @@ function normalize(s) {
   return out;
 }
 
-/* ================= storage ================= */
-const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
-
 /* ================= colors and background, for this device ================= */
 // The tracker's own colors and backgrounds, a different set from ThumbThumb's. They stay on this device and never go
 // in progress.json. Each color set has the header color, the page color and two pale colors for the pattern. Red
 // also brings its own pink, hot and pale, which take over --pink, --hot and --pinkpale, so the buttons, switches and
 // checks turn red with the top bar.
-const LOOK_KEY = KEY + '-look';
 const LOOKS = [
   ['red', 'Red', { hdr: '#ff6b6b', bg: '#fff7f5', a: '#ffcaca', b: '#ffe39a', pink: '#ff6b6b', hot: '#e5484d', pale: '#ffe3e3' }],
   ['pink', 'Pink', { hdr: '#ff8fc1', bg: '#fffbea', a: '#ffcde3', b: '#c7ebff' }],
@@ -1550,43 +1474,12 @@ const LOOKS = [
 // Red graph paper comes first, in three styles of the tracker's own, different from ThumbThumb's.
 const PATS = [['redgrid', 'Red graph'], ['redsmall', 'Small red squares'], ['redmargin', 'Red margin'], ['hearts', 'Hearts and stars'], ['checks', 'Checks'], ['waves', 'Waves'], ['confetti', 'Confetti'], ['plain', 'Plain']];
 const RED_PATS = ['redgrid', 'redsmall', 'redmargin'];
-// New devices start on red with Red graph. A device saved before lv 3 moves once: hearts and stars from before lv 2
-// goes to Red graph, and the old first colors, pink, turn red on red paper. Anything else it picked stays. After that
-// nothing moves a look on its own. mine marks a pick the person made, so any later move like this one can leave it
-// alone.
-const look = (() => {
-  let o = null;
-  try { o = JSON.parse(lsGet(LOOK_KEY) || 'null'); } catch (e) {}
-  if (!o || typeof o !== 'object') return { c: 'red', p: 'redgrid', lv: 3 };
-  let c = LOOKS.some(l => l[0] === o.c) ? o.c : 'red', p = PATS.some(x => x[0] === o.p) ? o.p : 'redgrid';
-  if (o.lv >= 3) {
-    const kept = Object.assign({}, o, { c, p });
-    if (!LOOKS.some(l => l[0] === kept.before)) delete kept.before;
-    return kept;
-  }
-  if (!o.lv && o.p === 'hearts') p = 'redgrid';
-  if (c === 'pink' && RED_PATS.includes(p)) c = 'red';
-  const moved = { c, p, lv: 3 };
-  lsSet(LOOK_KEY, JSON.stringify(moved));
-  return moved;
-})();
-// Picking a red graph paper from a background without red turns the colors red too, so the paper and the tracker
-// match, and keeps the colors from before in look.before. A background without red brings them back. Picking colors
-// yourself drops before, so those colors stay whatever background comes next.
-function pickLook(c, p) {
-  if (p) {
-    const isRed = RED_PATS.includes(p);
-    if (isRed && !RED_PATS.includes(look.p) && look.c !== 'red') { look.before = look.c; look.c = 'red'; }
-    else if (!isRed && look.before) { look.c = look.before; delete look.before; }
-    look.p = p;
-  }
-  if (c) { look.c = c; delete look.before; }
-  look.mine = 1;
-  lsSet(LOOK_KEY, JSON.stringify(look));
-  applyLook();
-  render();
-}
-function pickSkin(o) { SKIN.set(o).then(ok => { if (!ok) toast("That one didn't load. Check your signal and tap it again."); }); }
+// From before lv 3, hearts and stars go to Red graph, and the old first colors, pink, turn red on red paper.
+const { look, pickColors, pickBack } = BOTH.colorPick({
+  key: KEY + '-look', names: ['c', 'p'], colors: LOOKS, backs: PATS, red: RED_PATS,
+  move(o, now) { if (!o.lv && o.p === 'hearts') now.p = 'redgrid'; if (now.c === 'pink' && RED_PATS.includes(now.p)) now.c = 'red'; },
+  then() { applyLook(); render(); }
+});
 SKIN.on.push(() => { applyLook(); render(); });
 const lookColors = () => (LOOKS.find(l => l[0] === look.c) || LOOKS[0])[2];
 const svgUrl = x => `url("data:image/svg+xml,${encodeURIComponent(x)}")`;
@@ -1630,7 +1523,6 @@ function applyLook() {
   if (meta) meta.setAttribute('content', SKIN.bar || L.hdr);
 }
 applyLook();
-const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
 let saveOK = lsSet(KEY + '-probe', '1');
 const hadLocal = !!lsGet(KEY);
 function load() {
@@ -1670,9 +1562,8 @@ useProject(curId);
 /* ================= sync through GitHub =================
    Progress is saved as one JSON file on a branch of the site repo that the site itself doesn't publish.
    Anyone can read it. Saving needs a GitHub key, which stays in this browser and is never uploaded. */
-const GH = { owner: 'thecrucibleborn', repo: 'thecrucibleborn', branch: 'tracker-data', path: 'progress.json' };
 const SYNC_SITE = /(^|\.)thecrucibleborn\.com$/i.test(location.hostname) || /\.github\.io$/i.test(location.hostname);
-const TOKEN_KEY = KEY + '-github-key', META_KEY = KEY + '-sync';
+const META_KEY = KEY + '-sync';
 const sync = {
   token: lsGet(TOKEN_KEY) || '',
   meta: (() => { try { return JSON.parse(lsGet(META_KEY) || '{}') || {}; } catch (e) { return {}; } })(),
@@ -1681,34 +1572,13 @@ const sync = {
 sync.viewOnly = SYNC_SITE && !sync.token && !hadLocal;
 sync.status = sync.token ? 'synced' : 'off';
 const saveMeta = () => lsSet(META_KEY, JSON.stringify(sync.meta));
-const ghApi = path => `https://api.github.com/repos/${GH.owner}/${GH.repo}/${path}`;
-function ghHeaders(json) {
-  const h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-  if (sync.token) h.Authorization = 'Bearer ' + sync.token;
-  if (json) h['Content-Type'] = 'application/json';
-  return h;
-}
-function b64enc(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-function b64dec(b64) {
-  const bin = atob(String(b64).replace(/\s/g, ''));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-function ghError(status, msg) { const e = new Error(msg || 'GitHub ' + status); e.status = status; return e; }
-async function ghFetch(url, opts) {
-  try { return await fetch(url, opts); } catch (e) { throw ghError(0, 'offline'); }
-}
+// The calls that take the key, which is whichever one sync holds.
+const { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch } = BOTH.github(() => sync.token);
 async function ghRead() {
   const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(GH.branch)}`), { headers: ghHeaders(), cache: 'no-store' });
   if (r.status === 404) return null;
   if ((r.status === 403 || r.status === 429) && !sync.token) {
-    const raw = await ghFetch(`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${GH.path}?t=${Date.now()}`, { cache: 'no-store' });
+    const raw = await ghFetch(ghDataUrl(), { cache: 'no-store' });
     if (raw.status === 404) return null;
     if (!raw.ok) throw ghError(raw.status);
     return { sha: null, data: JSON.parse(await raw.text()) };
@@ -1718,24 +1588,17 @@ async function ghRead() {
   // Past 1 MB GitHub leaves the content out. Ask the API for the raw file then, instead of the download link, whose copy
   // can be a few minutes old and wouldn't match the sha.
   if (!j.content && j.size > 0) {
-    const raw = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(GH.branch)}`), { headers: Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' }), cache: 'no-store' });
+    const raw = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(GH.branch)}`), { headers: ghRaw(), cache: 'no-store' });
     if (!raw.ok) throw ghError(raw.status);
     return { sha: j.sha, data: JSON.parse(await raw.text()) };
   }
   return { sha: j.sha, data: JSON.parse(b64dec(j.content)) };
 }
-async function ghMakeBranch(name) {
-  const m = await ghFetch(ghApi('git/ref/heads/main'), { headers: ghHeaders(), cache: 'no-store' });
-  if (!m.ok) throw ghError(m.status);
-  const sha = (await m.json()).object.sha;
-  const c = await ghFetch(ghApi('git/refs'), { method: 'POST', headers: ghHeaders(true), body: JSON.stringify({ ref: 'refs/heads/' + (name || GH.branch), sha }) });
-  if (!c.ok && c.status !== 422) throw ghError(c.status);
-}
 async function ghWrite(text, sha, message) {
   const body = { message: message || 'Update progress tracker data', content: b64enc(text), branch: GH.branch };
   if (sha) body.sha = sha;
   const r = await ghFetch(ghApi(`contents/${GH.path}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify(body) });
-  if (r.status === 404 && !sync.branchTried) { sync.branchTried = true; await ghMakeBranch(); return ghWrite(text, sha, message); }
+  if (r.status === 404 && !sync.branchTried) { sync.branchTried = true; await ghMakeBranch(GH.branch); return ghWrite(text, sha, message); }
   if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
   const j = await r.json();
   sync.lastCommit = (j.commit && j.commit.sha) || '';
@@ -1743,21 +1606,7 @@ async function ghWrite(text, sha, message) {
 }
 /* Page pictures go on their own branch, so they never get in the way of saving progress. Anyone can see them there,
    like the progress file. The page keeps the file's path, and every device loads the picture straight from GitHub. */
-const PIC_BRANCH = 'tracker-pictures';
-const picUrl = path => `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${PIC_BRANCH}/${path.split('/').map(encodeURIComponent).join('/')}`;
 const picLocal = {};   // pictures this device just saved, shown from memory so they appear right away
-async function picPut(path, b64, message) {
-  const go = () => ghFetch(ghApi(`contents/${path}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message, content: b64, branch: PIC_BRANCH }) });
-  let r = await go();
-  // A missing branch comes back as a 404, or as a 422 that names the branch. Either way, make it and try once more.
-  if (r.status === 404 || r.status === 422) {
-    let msg = '';
-    try { msg = (await r.clone().json()).message || ''; } catch (e) {}
-    if (r.status === 404 || /branch/i.test(msg)) { await ghMakeBranch(PIC_BRANCH); r = await go(); }
-  }
-  if (!r.ok) { let msg = ''; try { msg = (await r.json()).message || ''; } catch (e) {} throw ghError(r.status, msg); }
-  return (await r.json()).content.sha;
-}
 // Deleting is best effort. If it fails, the old file just stays on the branch and nothing in the tracker points to it.
 async function picDel(pic) {
   if (!pic || !sync.token) return;
@@ -1846,7 +1695,7 @@ async function ghPeek(min) {
   sync.peekAt = Date.now();
   try {
     // The raw file, not the API: it has no hourly limit for devices without a key, and no size limit.
-    const r = await ghFetch(`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${GH.branch}/${GH.path}?t=${Date.now()}`, { cache: 'no-store' });
+    const r = await ghFetch(ghDataUrl(), { cache: 'no-store' });
     if (r.status !== 404 && !r.ok) throw ghError(r.status);
     const remote = r.status === 404 ? null : { data: JSON.parse(await r.text()) };
     const d = (remote && remote.data) || {}, at = remote ? +d.updatedAt || 1 : 0;
@@ -1955,7 +1804,7 @@ async function syncConflict(remote) {
 }
 async function syncConnect(key) {
   key = String(key || '').trim();
-  if (!/^(github_pat_|ghp_)\w{20,}$/.test(key)) { toast("That doesn't look like a GitHub key", 1); return; }
+  if (!isKey(key)) { toast("That doesn't look like a GitHub key", 1); return; }
   const prev = sync.token;
   sync.token = key;
   setSync('saving');
@@ -2002,10 +1851,7 @@ const stageLow = s => (/[a-z]/.test(s.name) ? s.name.toLowerCase() : s.name);
 const stageById = id => P.stages.find(s => s.id === id);
 // A stage marked "per panel" is done on a page once every panel has it. Pages with no panels use the page box.
 // p.d always mirrors the whole-page answer, so turning panels off later never loses anything.
-const perPanel = (p, s) => !!(s.panel && p.pn && p.pn.length);
-const skipped = (p, s) => !!(p.sk && p.sk[s.id]);
 function sDone(p, s) { if (skipped(p, s)) return true; return perPanel(p, s) ? p.pn.every(x => x.d[s.id]) : !!p.d[s.id]; }
-function sFrac(p, s) { if (skipped(p, s)) return 1; return perPanel(p, s) ? p.pn.filter(x => x.d[s.id]).length / p.pn.length : (p.d[s.id] ? 1 : 0); }
 // The next thing to check off on a page: the first unfinished stage, and on pages with panels, the first panel without it.
 function nextStep(p, st) {
   const open = st.filter(s => !sDone(p, s));
@@ -2049,7 +1895,7 @@ function avgPages() {
   const set = P.issues.filter(i => i.pages > 0);
   return set.length ? set.reduce((a, i) => a + i.pages, 0) / set.length : 24;
 }
-// What this issue calls a cover, insert or extras page: { name, short }. ThumbThumb asks the same code (shared/both.js).
+// What this issue calls a cover, insert or extras page: { name, short }. ThumbThumb asks the same code (shared/both.html).
 const pageName = (iss, id) => BOTH.names(P, iss).get(id) || { name: '', short: '' };
 // Cover, insert and extras pages all work the same way: a checklist, or a plain status when the list is empty.
 function tplPage(iss, t) {
@@ -2141,8 +1987,6 @@ function stats(iss) {
   return { st, counts, fracs, storyDone, storyTotal, pagesFinished, pageHours, exHours, spLeft, spDone, spTotal, ckDone,
     hours: pageHours + exHours + (iss.otherHours || 0), done, total, pct: total ? Math.min(1, done / total) : 0 };
 }
-const pmath = n => { const sheets = Math.ceil(n / 4); return { sheets, fit: sheets * 4, add: sheets * 4 - n }; };
-const fmtPct = p => (p >= 1 ? 100 : Math.floor(p * 100)) + '%';
 // One decimal place, so the big bars move with every panel you check off.
 const fmtPct1 = p => (p >= 1 ? '100%' : p <= 0 ? '0%' : Math.max(.1, Math.floor(p * 1000) / 10).toFixed(1) + '%');
 const fmtN = n => (Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : (Math.floor(n * 10) / 10).toFixed(1));
@@ -2321,24 +2165,6 @@ function mascotHTML(color, which) {
   const art = m === 'book' ? bookMascot(color) : m === 'nib' ? svg(`<g transform="rotate(35 24 24)">${NIB}</g>`) : (ICON[m] || ICON.bottle);
   return `<div class="mascot${draw ? ' draw' : ''}">${art}</div>`;
 }
-// A switch: its name, the line under it, and tip, the short explanation you see on hover or hold.
-function tg(action, on, label, attrs, sub, tip) {
-  return `<button class="tg${on ? ' on' : ''}" data-a="${action}" ${attrs || ''} role="switch" aria-checked="${on}" title="${esc(tip)}"><span class="tgt"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="track"></span></button>`;
-}
-// A paragraph on a screen is two sentences at most. When there's more to say, More opens the rest right under it, until
-// the tracker opens next. ThumbThumb has the same three.
-const moreOpen = new Set();
-const MORE_TIP = on => (on ? 'Fold the rest of this away.' : 'Read the rest of this.');
-function moreP(key, two, rest, style) {
-  const on = moreOpen.has(key);
-  return `<p class="fine"${style ? ` style="${style}"` : ''}>${two} <button class="linkbtn morebtn" data-a="more" data-v="${key}" aria-expanded="${on}">${on ? 'Less' : 'More'}</button></p><p class="fine morerest"${on ? '' : ' hidden'}>${rest}</p>`;
-}
-function moreTap(b) {
-  const k = b.dataset.v, on = !moreOpen.has(k), p = b.closest('p').nextElementSibling;
-  if (on) moreOpen.add(k); else moreOpen.delete(k);
-  b.textContent = on ? 'Less' : 'More'; b.title = MORE_TIP(on); b.setAttribute('aria-expanded', on);
-  if (p && p.classList.contains('morerest')) p.hidden = !on;
-}
 function trio(c, maybe, ins) {
   const one = id => { const h = hexOf(id); return `<span class="sw${h ? '' : ' none'}" style="--c:${h || '#fff'}"></span>`; };
   if (ins === false) return `<span class="trio${maybe ? ' maybe' : ''}" aria-label="Paper colors: cover, story">${one(c.cover)}${one(c.story)}</span>`;
@@ -2361,7 +2187,7 @@ const BURST = (() => {
 })();
 function miniRow(icon, color, name, f, total, unit, go, o) {
   const done = total > 0 && f >= total - 1e-9, tag = go ? 'button' : 'div', fill = o ? o.fill : total ? f / total : 0;
-  return `<${tag} class="mb${done ? ' done' : ''}"${go ? ` ${go}` : ''}><span class="sicwrap">${done ? `<span class="burst">${BURST}</span>` : ''}<span class="sic" style="--c:${color}">${icon}</span></span><span class="mbbody"><span class="mbtop"><span>${esc(name)}</span><small>${done ? `All ${total} ${unit}!` : o ? o.words : `${fmtN(f)} of ${total} ${unit}`}</small></span>${tbar(fill, color)}</span>${go ? `<span class="mbgo" aria-hidden="true">${ICON.chevR}</span>` : ''}</${tag}>`;
+  return `<${tag} class="mb${done ? ' done' : ''}"${go ? ` ${go}` : ''}><span class="sicwrap">${done ? `<span class="burst">${BURST}</span>` : ''}<span class="sic" style="--c:${color}">${icon}</span></span><span class="mbbody"><span class="mbtop"><span>${esc(name)}</span><small>${done ? `All ${total} ${unit}!` : o ? o.words : `${fmtN(f)} of ${total} ${unit}`}</small></span>${tbar(fill, color)}</span>${go ? `<span class="mbgo" aria-hidden="true">${ICON.next}</span>` : ''}</${tag}>`;
 }
 // The big bar. Tapping it opens a thin bar for every stage underneath.
 let heroMore = lsGet(KEY + '-heromore') === '1';
@@ -2403,7 +2229,7 @@ function syncHeart() {
 
 /* ================= views ================= */
 function header(r) {
-  const sep = `<span class="csep" aria-hidden="true">${ICON.chevR}</span>`;
+  const sep = `<span class="csep" aria-hidden="true">${ICON.next}</span>`;
   const link = (href, label) => `<a class="crumb" href="${href}">${label}</a>`;
   const here = label => `<span class="crumb here" aria-current="page">${label}</span>`;
   const trail = [];
@@ -2419,7 +2245,7 @@ function header(r) {
       trail.push(here('Issue ' + iss.n));
       title = iss.title && P.titles ? esc(iss.title) : 'Issue ' + iss.n;
       const canFind = !sync.viewOnly && P.issues.some(x => x.pg.some(canFindIn));
-      right = `<div class="hnav">${iss.pages ? ttAppBtn(ttHref(iss), 'Open this issue in ThumbThumb') : ''}${canFind ? `<button class="hbtn find" data-a="find-sheet" data-i="${iss.n}" aria-label="Find in the scripts, notes and touch-ups">${ICON.search}</button>` : ''}${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.chevR}</a>` : '<span class="hbtn off"></span>'}</div>`;
+      right = `<div class="hnav">${iss.pages ? ttAppBtn(ttHref(iss), 'Open this issue in ThumbThumb') : ''}${canFind ? `<button class="hbtn find" data-a="find-sheet" data-i="${iss.n}" aria-label="Find in the scripts, notes and touch-ups">${ICON.search}</button>` : ''}${r.n > 1 ? `<a class="hbtn" href="${H.issue(r.n - 1)}" aria-label="Previous issue">${ICON.back}</a>` : '<span class="hbtn off"></span>'}${r.n < P.issues.length ? `<a class="hbtn" href="${H.issue(r.n + 1)}" aria-label="Next issue">${ICON.next}</a>` : '<span class="hbtn off"></span>'}</div>`;
     }
   }
   return `<div class="crow"><nav class="crumbs" aria-label="You are here">${trail.join(sep)}</nav>${syncHeart()}</div><div class="hrow"><div class="htitle">${title}</div>${right}</div>`;
@@ -2573,7 +2399,7 @@ function tabsBar(iss) {
 
 const shownTab = () => (tabList().some(t => t[0] === curTab) ? curTab : 'pages');
 function viewIssue(iss) {
-  const S = stats(iss), c = colorsOf(iss), pm = pmath(storyPaper(iss)), tab = shownTab();
+  const S = stats(iss), c = colorsOf(iss), pm = sheetMath(storyPaper(iss)), tab = shownTab();
   let body;
   if (tab === 'print') body = countCard(iss, pm) + sheetsCard(iss, c) + paperCard(iss, c, pm) + copierCard(iss) + trimCard(iss) + guideLink();
   else if (tab === 'list') body = checklistCard(iss) + fxCard(iss) + notesCard(iss, S);
@@ -2625,7 +2451,7 @@ function countRow(iss, kind) {
 function countCard(iss, pm) {
   const T = storyPaper(iss);
   const whole = T ? `<p class="fine">Cover sheet (4)${hasIns(iss) ? ' + insert (4)' : ''} + story paper (${pm.fit}) = ${pm.fit + wrapPages(iss)} pages in the finished book.</p>` : '';
-  const tgs = `<div class="toggles">${tg('fill-toggle', iss.fill !== false, 'Extras fill out the last sheet', `data-i="${iss.n}"`, 'When the story page count changes, blank extras pages get added or taken away so no page prints blank. Extras with anything on them always stay.', 'Add or take away blank extras as the story page count changes, so no page prints blank.')}${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', `data-i="${iss.n}"`, 'A sheet in its own paper color that folds around the story pages. It holds the title page and the letter.', 'Put an insert in this issue, with the title page and the letter on it.')}</div>`;
+  const tgs = `<div class="toggles">${tg('fill-toggle', iss.fill !== false, 'Extras fill out the last sheet', 'When the story page count changes, blank extras pages get added or taken away so no page prints blank. Extras with anything on them always stay.', 'Add or take away blank extras as the story page count changes, so no page prints blank.', `data-i="${iss.n}"`)}${tg('inserts-toggle', hasIns(iss), 'This issue has an insert', 'A sheet in its own paper color that folds around the story pages. It holds the title page and the letter.', 'Put an insert in this issue, with the title page and the letter on it.', `data-i="${iss.n}"`)}</div>`;
   return sec('i-count', ICON.papers, 'Pages and sheets', `${countRow(iss, 'story')}${fillAsk(iss)}${countRow(iss, 'xp')}${printMath(iss, pm)}${fixBtns(iss, pm)}
     <p class="fine">Extras like compendium entries print on the story paper, after the story. You'll find them on the Pages tab under ${hasIns(iss) ? 'Cover, insert and extras' : 'Cover and extras'}.</p>${whole}${tgs}`, { badge: T ? `${pm.sheets} ${plural(pm.sheets, 'sheet')}` : '' });
 }
@@ -2795,7 +2621,7 @@ function paperCard(iss, c, pm) {
        <p class="fine">All 11 × 17 sheets. Grab a few extra for test prints.</p>`
     : '<p class="fine">Add the story page count to see how much paper a print run takes.</p>';
   const body = `<div class="swrow${hasIns(iss) ? '' : ' two'}">${swb('cover', 'Cover')}${hasIns(iss) ? swb('insert', 'Insert') : ''}${swb('story', 'Story pages')}</div>
-    <div class="toggles">${tg('match-toggle', iss.colors.match, 'Cover matches the story pages', `data-i="${iss.n}"`, '', 'Print the cover on the same paper as the story, or turn this off to pick its own.')}${tg('tentative-toggle', iss.colors.tentative, 'These colors are still a maybe', `data-i="${iss.n}"`, '', "Show this issue's paper colors faded on the Issues screen until you've decided on them.")}</div>
+    <div class="toggles">${tg('match-toggle', iss.colors.match, 'Cover matches the story pages', '', 'Print the cover on the same paper as the story, or turn this off to pick its own.', `data-i="${iss.n}"`)}${tg('tentative-toggle', iss.colors.tentative, 'These colors are still a maybe', '', "Show this issue's paper colors faded on the Issues screen until you've decided on them.", `data-i="${iss.n}"`)}</div>
     <label class="field"><span>Copies in this print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="copies" data-i="${iss.n}" value="${copies}"></label>
     <h4>Paper for the run</h4>${need}${hasIns(iss) ? '' : '<p class="fine">This issue has no insert. You can turn it back on under Pages and sheets, at the top of this tab.</p>'}`;
   return sec('i-paper', ICON.papers, 'Paper', body, { badge: trio(c, iss.colors.tentative, hasIns(iss)) });
@@ -2805,7 +2631,7 @@ function paperCard(iss, c, pm) {
 // Each paper is its own print run. A run of N pages prints on N/4 sheets, and Print Booklet makes a PDF with one page per side.
 function runTile(iss, id) { const p = pageName(iss, id); return { lab: p.short, name: p.name, part: P.extras.find(x => x.id === id).part }; }
 function printRuns(iss) {
-  const c = colorsOf(iss), pm = pmath(storyPaper(iss)), runs = [];
+  const c = colorsOf(iss), pm = sheetMath(storyPaper(iss)), runs = [];
   runs.push({ part: 'cover', title: 'Cover sheet', paper: c.cover, pages: ['fc', 'ifc', 'ibc', 'bc'].map(id => runTile(iss, id)) });
   if (hasIns(iss)) runs.push({ part: 'insert', title: 'Insert', paper: c.insert, pages: ['title', 'blank', 'letter', 'ins4'].map(id => runTile(iss, id)) });
   const xt = x => { const p = pageName(iss, x.id); return { lab: p.short, name: p.name, part: 'story', xtra: true }; };
@@ -2822,11 +2648,10 @@ function printRuns(iss) {
   return runs;
 }
 // "Pages 12 and 13" when both are story pages, otherwise each page by name.
-const twoPages = (a, b) => (a.n && b.n ? `Pages ${a.n} and ${b.n}` : `${cap(a.name)} and ${b.name}`);
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const twoPages = (a, b) => (a.n && b.n ? `Pages ${a.n} and ${b.n}` : `${capFirst(a.name)} and ${b.name}`);
 function sheetsCard(iss, c) {
   const runs = printRuns(iss), story = runs[runs.length - 1];
-  const tile = (o, part, hex) => `<span class="mp ${part}${o.xtra ? ' xtra' : ''}${o.filler ? ' filler' : ''}${hex || o.filler ? '' : ' none'} zero" style="--c:${hex || '#fff'}${onColor(hex)}" title="${esc(o.filler ? 'This page prints blank until you fill the last sheet.' : `${cap(tipThe(o.name))} prints here.`)}"><em>${esc(o.lab)}</em></span>`;
+  const tile = (o, part, hex) => `<span class="mp ${part}${o.xtra ? ' xtra' : ''}${o.filler ? ' filler' : ''}${hex || o.filler ? '' : ' none'} zero" style="--c:${hex || '#fff'}${onColor(hex)}" title="${esc(o.filler ? 'This page prints blank until you fill the last sheet.' : `${capFirst(tipThe(o.name))} prints here.`)}"><em>${esc(o.lab)}</em></span>`;
   let pdf = 0;
   const block = r => {
     const hex = hexOf(r.paper), pp = paper(r.paper), N = r.pages.length;
@@ -2859,8 +2684,8 @@ function copierCard(iss) {
   const runs = printRuns(iss), story = runs[runs.length - 1], N = story.pages.length;
   const row = (k, v) => `<li><b>${k}</b><span>${v}</span></li>`;
   const checks = N >= 4 ? [
-    `Fold the story sheets and nest them. ${cap(story.pages[0].name)} should be on the outside, with ${story.pages[N - 1].name} on the back.`,
-    `${cap(story.pages[1].name)} is behind ${story.pages[0].name}, the right way up.`,
+    `Fold the story sheets and nest them. ${capFirst(story.pages[0].name)} should be on the outside, with ${story.pages[N - 1].name} on the back.`,
+    `${capFirst(story.pages[1].name)} is behind ${story.pages[0].name}, the right way up.`,
     `${twoPages(story.pages[N / 2 - 1], story.pages[N / 2])} face each other in the middle.`,
     'On the cover sheet, the inside covers are the right way up too.',
     'Cut ticks show at the top and bottom of every sheet.'
@@ -2939,12 +2764,12 @@ function notesCard(iss, S) {
 // A dropdown in a form. Its arrow is one of the app's icons, so it's there in every look.
 const pickBox = select => `<span class="pickbox">${select}${ICON.down}</span>`;
 // The page size: the standard comic sizes, then Custom, which opens two boxes for any other size. ThumbThumb's pages, crop,
-// guides and dummy follow it (sizeOf in shared/both.js).
+// guides and dummy follow it (sizeOf in shared/both.html).
 const sizeIsOwn = () => ui.sizeOwn === P.id || (BOTH.sizeAt(P) < 0 && !!(P.trimW || P.trimH));
 const sizeNote = () => `${!sizeIsOwn() ? 'This is the finished page, after trimming.' : !(P.trimW || P.trimH) || BOTH.sizeOf(P) ? 'Type the finished page size in inches, after trimming.' : 'That size is hard to read, so type it in inches, like 6 5/8 or 6.625.'} The cutting steps on the Print run tab use it, and so does ThumbThumb.`;
 function sizeField() {
   const at = BOTH.sizeAt(P), none = !P.trimW && !P.trimH, own = sizeIsOwn();
-  return `<label class="field"><span>Page size</span>${pickBox(`<select data-f="pagesize">${none && !own ? '<option value="" selected disabled>Pick a size</option>' : ''}${BOTH.SIZES.map(([n, w, h], k) => `<option value="${k}"${!own && k === at ? ' selected' : ''}>${n}, ${w} × ${h} in</option>`).join('')}<option value="own"${own ? ' selected' : ''}>Custom</option></select>`)}</label>
+  return `<label class="field"><span>Page size</span>${pickBox(`<select data-f="pagesize">${none && !own ? '<option value="" selected disabled>Pick a size</option>' : ''}${BOTH.PAGE_SIZES.map(([n, w, h], k) => `<option value="${k}"${!own && k === at ? ' selected' : ''}>${n}, ${w} × ${h} in</option>`).join('')}<option value="own"${own ? ' selected' : ''}>Custom</option></select>`)}</label>
       ${own ? `<div class="two"><label class="field"><span>Trimmed width</span><input data-f="trimw" value="${esc(P.trimW)}" placeholder="6 5/8" maxlength="12" autocomplete="off"></label><label class="field"><span>Trimmed height</span><input data-f="trimh" value="${esc(P.trimH)}" placeholder="10 1/4" maxlength="12" autocomplete="off"></label></div>` : ''}
       <p class="fine sizenote">${sizeNote()}</p>`;
 }
@@ -2955,7 +2780,7 @@ function viewSettings() {
       <span class="stgname"><input data-f="stgname" data-s="${x.id}" value="${esc(x.name)}" maxlength="30" aria-label="Stage name"><small>${x.panel ? 'Per panel' : 'Whole page only'}</small></span>
       <button class="round sm white" data-a="stg-up" data-s="${x.id}" ${k === 0 ? 'disabled' : ''} aria-label="Move up">${ICON.up}</button>
       <button class="round sm white" data-a="stg-down" data-s="${x.id}" ${k === P.stages.length - 1 ? 'disabled' : ''} aria-label="Move down">${ICON.down}</button>
-      ${tg('stg-toggle', x.on, '', `data-s="${x.id}" aria-label="${esc(x.name)} on or off"`, '', `Show ${x.name} on your pages, and count it toward progress.`).replace('class="tg', 'class="tg mini').replace('<span class="tgt"><b></b></span>', '')}
+      ${tg('stg-toggle', x.on, '', '', `Show ${x.name} on your pages, and count it toward progress.`, `data-s="${x.id}" aria-label="${esc(x.name)} on or off"`).replace('class="tg', 'class="tg mini').replace('<span class="tgt"><b></b></span>', '')}
       ${x.custom ? `<button class="x" data-a="stg-del" data-s="${x.id}" aria-label="Delete ${esc(x.name)}">${ICON.close}</button>` : ''}</li>`).join('');
   const ck = P.checklist.map((c, k) => `<li>
       <input data-f="ckname" data-c="${c.id}" value="${esc(c.name)}" maxlength="60" aria-label="Checklist step">
@@ -2983,7 +2808,7 @@ function viewSettings() {
       ${switcher}
       <label class="field"><span>Project name</span><input data-f="projname" value="${esc(P.name)}" maxlength="60" autocomplete="off"></label>
       <label class="field"><span>Label under the name (optional)</span><input data-f="projlabel" value="${esc(P.label)}" maxlength="40" placeholder="Like Volume One" autocomplete="off"></label>
-      <div class="toggles">${tg('titles-toggle', P.titles, 'Issue titles', '', 'Give each issue its own title. Leave this off if your issues go by number.', 'Show a box on each issue for a title that takes the place of its number.')}</div>
+      <div class="toggles">${tg('titles-toggle', P.titles, 'Issue titles', 'Give each issue its own title. Leave this off if your issues go by number.', 'Show a box on each issue for a title that takes the place of its number.')}</div>
       <label class="field"><span>Number of issues</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="60" data-f="issuecount" value="${P.issues.length}"></label>
       <label class="field"><span>Default copies per print run</span><input type="number" inputmode="numeric" pattern="[0-9]*" min="0" data-f="defcopies" value="${P.copies}"></label>
       ${sizeField()}
@@ -3007,12 +2832,12 @@ function viewSettings() {
     <p class="fine setup-note">These go for every project, on every device you've connected.</p>
     ${sec('s-features', ICON.gear, 'Features', `
       <div class="toggles">
-        ${tg('set-toggle', s.deadlines, 'Deadlines', 'data-k="deadlines"', 'Set a target date for each issue and see a countdown, plus whether you\'re on pace.', 'Show a target date on each issue, with a countdown and your pace.')}
-        ${tg('set-toggle', s.hours, 'Hour tracking', 'data-k="hours"', 'Log time on each page and see totals.', 'Show a place to log your hours on each page, with totals for the issue.')}
-        ${tg('set-toggle', tileNow() !== 'fill', 'Pages on the tiles', 'data-k="tiles"', "Shows each page's art from ThumbThumb on the Pages tab. Only your devices with your GitHub key can see it, and everyone else gets the plain tiles.", "Show each page's art on its tile, on devices with your GitHub key.")}
-        ${tg('set-toggle', s.comic, 'Home opens on your comic', 'data-k="comic"', 'Puts your comic at the top of Home, with a piece of one of its pages. Off puts the greeting back on top.', 'Put your comic at the top of Home, in place of the greeting.')}
-        ${tg('set-toggle', s.celebrate, 'Confetti', 'data-k="celebrate"', 'Shows a little burst when you finish a page.', 'Throw a little confetti when you finish a page.')}
-        ${tg('set-toggle', s.motion, 'Animations', 'data-k="motion"', 'Covers the moving stripes, the wiggles and the hops. Turning it off keeps everything still, confetti included.', 'Let the stripes, wiggles, hops and confetti move, or turn this off to keep everything still.')}
+        ${tg('set-toggle', s.deadlines, 'Deadlines', 'Set a target date for each issue and see a countdown, plus whether you\'re on pace.', 'Show a target date on each issue, with a countdown and your pace.', 'data-k="deadlines"')}
+        ${tg('set-toggle', s.hours, 'Hour tracking', 'Log time on each page and see totals.', 'Show a place to log your hours on each page, with totals for the issue.', 'data-k="hours"')}
+        ${tg('set-toggle', tileNow() !== 'fill', 'Pages on the tiles', "Shows each page's art from ThumbThumb on the Pages tab. Only your devices with your GitHub key can see it, and everyone else gets the plain tiles.", "Show each page's art on its tile, on devices with your GitHub key.", 'data-k="tiles"')}
+        ${tg('set-toggle', s.comic, 'Home opens on your comic', 'Puts your comic at the top of Home, with a piece of one of its pages. Off puts the greeting back on top.', 'Put your comic at the top of Home, in place of the greeting.', 'data-k="comic"')}
+        ${tg('set-toggle', s.celebrate, 'Confetti', 'Shows a little burst when you finish a page.', 'Throw a little confetti when you finish a page.', 'data-k="celebrate"')}
+        ${tg('set-toggle', s.motion, 'Animations', 'Covers the moving stripes, the wiggles and the hops. Turning it off keeps everything still, confetti included.', 'Let the stripes, wiggles, hops and confetti move, or turn this off to keep everything still.', 'data-k="motion"')}
       </div>`, { open: false })}
     ${sec('s-buddy', ICON.star, 'Progress bar buddy', `
       <p class="fine" style="margin-top:0">Pick who rides the big progress bars. The mini comic wears each issue's cover color.</p>
@@ -3058,9 +2883,7 @@ function homeCard() {
 }
 // The look and the icons, for both apps on this device. SKIN (looks/skin.js) draws the lists.
 function skinCard() {
-  const [looks, icons, ways] = SKIN.html();
-  return sec('s-skin', ICON.star, 'Look and icons', `${moreP('look', 'These change the tracker and ThumbThumb together, on this device. Any icons go with any look, and every button stays where it is.', 'If you keep both apps on your Home Screen, pick them once in each app.', 'margin-top:0')}
-    <h4 class="skinh">Look</h4>${looks}${ways ? `<h4 class="skinh">Color way</h4>${ways}` : ''}<h4 class="skinh">Icons</h4>${icons}`, { open: false, badge: esc(SKIN.name()) });
+  return sec('s-skin', ICON.star, 'Look and icons', BOTH.skinHTML('the tracker', 'ThumbThumb', 'skinh'), { open: false, badge: esc(SKIN.name()) });
 }
 // Colors and background for the tracker on this device. Each background shows in the picked colors.
 function lookCard() {
@@ -3073,14 +2896,7 @@ function lookCard() {
     <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
 }
 function syncCard() {
-  const steps = `<details class="tpl" data-key="sync-help" ${openSet.has('sync-help') ? 'open' : ''}><summary><span>How to make a GitHub key</span></summary><div class="tplbody"><ol class="steps">
-      <li>On github.com, signed in as thecrucibleborn, open your profile menu, then Settings, then Developer settings.</li>
-      <li>Open Personal access tokens, then Fine-grained tokens, and tap "Generate new token."</li>
-      <li>Name it "Crucibleborn apps" and pick the longest expiration it offers.</li>
-      <li>Under Repository access, choose "Only select repositories" and pick both TheCrucibleborn and thumbthumb. ThumbThumb syncs its boards to thumbthumb.</li>
-      <li>Under Permissions, add Contents and set it to "Read and write."</li>
-      <li>Tap "Generate token," copy the key (it starts with github_pat_), and paste it here.</li></ol>
-      <p class="fine">If you already have a key, open it under Fine-grained tokens, tap Edit, add thumbthumb under Repository access, check that Contents says "Read and write," and tap Update. The key itself stays the same, so there's nothing to change on your devices.</p></div></details>`;
+  const steps = `<details class="tpl" data-key="sync-help" ${openSet.has('sync-help') ? 'open' : ''}><summary><span>How to make a GitHub key</span></summary><div class="tplbody">${BOTH.keySteps(true, ' ThumbThumb syncs its boards to thumbthumb.', "there's nothing to change on your devices.")}</div></details>`;
   const form = `<form class="addrow" data-form="sync" data-allow><input name="key" type="password" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn small" type="submit">Connect</button></form>`;
   let body;
   if (sync.viewOnly) body = `<p class="fine" style="margin-top:0">This device is showing a view-only copy. If it's yours, paste your GitHub key to edit and sync here.</p>${form}${steps}`;
@@ -3164,7 +2980,7 @@ async function addPic(d, file) {
     let img;
     try { img = await shrinkPic(file); } catch (e) { throw ghError(-1, 'image'); }
     const path = `pictures/${d.pid}/issue-${d.n}/${d.slug}-${uid()}.jpg`;
-    const sha = await picPut(path, img.data.slice(img.data.indexOf(',') + 1), `Add page art for Issue ${d.n}, ${d.label}`);
+    const sha = await ghPicPut(path, img.data.slice(img.data.indexOf(',') + 1), `Add page art for Issue ${d.n}, ${d.label}`);
     picLocal[path] = img.data;
     const t = picTarget(d);
     if (!t) { picDel({ path, sha }); return; }
@@ -3189,10 +3005,10 @@ async function addPic(d, file) {
 const trimRatio = () => { const s = BOTH.sizeOf(P); return s ? s.w / s.h : 8.5 / 11; };
 // The picture fills the width of its box. With a crop, the box takes the trim shape and only the part inside shows.
 function picView(d, pic) {
-  const src = esc(picLocal[pic.path] || picUrl(pic.path)), c = pic.w && pic.h ? pic.crop : null;
+  const src = esc(picLocal[pic.path] || ghPicUrl(pic.path)), c = pic.w && pic.h ? pic.crop : null;
   const img = c ? `<img src="${src}" alt="Page art for ${esc(d.label)}" loading="lazy" style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%">`
     : `<img src="${src}" alt="Page art for ${esc(d.label)}" loading="lazy"${pic.w && pic.h ? ` width="${pic.w}" height="${pic.h}"` : ''}>`;
-  return `<div class="picbox${c ? ' cropped' : ''}"${c ? ` style="aspect-ratio:${(c.w * pic.w / (c.h * pic.h)).toFixed(4)}"` : ''}><a href="${esc(picUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open all of the page art for ${esc(d.label)}">${img}</a>
+  return `<div class="picbox${c ? ' cropped' : ''}"${c ? ` style="aspect-ratio:${(c.w * pic.w / (c.h * pic.h)).toFixed(4)}"` : ''}><a href="${esc(ghPicUrl(pic.path))}" target="_blank" rel="noopener" aria-label="Open all of the page art for ${esc(d.label)}">${img}</a>
     <p class="picgone">This page art didn't load. You might be offline, or it was removed from GitHub.</p></div>`;
 }
 function picBody(d, pic) {
@@ -3254,7 +3070,7 @@ function scriptHead(line) {
   const m = line.match(HEAD_RE);
   return m ? pageNums(m[1], m[2], m[3]) : null;
 }
-// "Page 20: When Pemo cries..." goes on page 20. "Page 5, P2: ..." keeps its P2. "Pages 6 to 8: ..." goes on all three
+// "Page 20: When Mo sneezes..." goes on page 20. "Page 5, P2: ..." keeps its P2. "Pages 6 to 8: ..." goes on all three
 // and keeps "Pages 6 to 8" in front, so each page shows the note is shared.
 function noteLine(line) {
   const m = line.match(NOTE_RE);
@@ -3265,7 +3081,7 @@ function noteLine(line) {
   const lead = nums.length > 1 ? `${m[1].trim()}: ` : pl ? `${pl}: ` : '';
   return { nums, text: (lead + m[6].trim()).slice(0, 2000), line: line.trim() };
 }
-// "P4 RB" is panel 4. "P1.2 RA" is its own panel too. "P3 thru p6 a small squares" talks about panels, so it isn't one.
+// "P4 RB" is panel 4. "P1.2 RA" is its own panel too. "P3 thru p6 are tiny circles" talks about panels, so it isn't one.
 function panelMark(line) {
   const m = line.match(/^\s*(?:panel\s*|p\s?)(\d{1,2})(?:\s*\.\s*(\d{1,2}))?(?!\d)(.*)$/i);
   if (!m) return null;
@@ -3402,12 +3218,12 @@ function impBox(iss, plan, o, text, mode) {
     : `${o.redo && plan.diff ? 'Pages that already have panels change too.' : 'Only pages with no panels yet.'}${spreads.length ? ` Spreads like ${blockLabel(spreads[0])} stay at 0 so you can split them yourself.` : ''}`;
   const more = plan.top - plan.N;
   const tgs = `<div class="toggles">
-    ${tg('imp-tg', o.script, "Put each page's script on its page", `data-k="script" ${at}`, plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.', "Put each page's part of the script on that page's card.")}
-    ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', `data-k="panels" ${at}`, panSub, 'Count the lines that start with P1, P2 and so on, and give each page that many panels.')}
-    ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', `data-k="redo" ${at}`, `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`, "Change panel counts you've already set, and ask you first about any panel with progress.") : ''}
-    ${sc.top ? tg('imp-tg', o.inotes, "Put the notes up top in the issue's Notes", `data-k="inotes" ${at}`, 'Everything above the first page goes in Notes on the Checklist tab.', "Copy everything above the first page of the script into the issue's notes.") : ''}
-    ${sc.notes.length ? tg('imp-tg', o.notes, 'Put page notes on their pages too', `data-k="notes" ${at}`, esc(`Lines up top like "${trimTo(sc.notes[0].line, 34)}" also go in that page's Notes.`), 'Copy a note about a page, from the top of the script, onto that page too.') : ''}
-    ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, `data-k="grow" ${at}`, `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`, 'Add story pages until this issue is as long as the script.') : ''}
+    ${tg('imp-tg', o.script, "Put each page's script on its page", plan.replace && o.script ? `This replaces the script on ${plan.replace} ${plural(plan.replace, 'page')} that already ${plan.replace === 1 ? 'has' : 'have'} one.` : 'It goes on the Script tab of each page.', "Put each page's part of the script on that page's card.", `data-k="script" ${at}`)}
+    ${tg('imp-tg', o.panels, 'Set panel counts from P1, P2 and so on', panSub, 'Count the lines that start with P1, P2 and so on, and give each page that many panels.', `data-k="panels" ${at}`)}
+    ${o.panels && plan.diff ? tg('imp-tg', o.redo, 'Change pages that already have panels too', `${plan.diff} ${plural(plan.diff, 'page')} ${plan.diff === 1 ? 'has' : 'have'} a different number now. Panels with progress get a check first.`, "Change panel counts you've already set, and ask you first about any panel with progress.", `data-k="redo" ${at}`) : ''}
+    ${sc.top ? tg('imp-tg', o.inotes, "Put the notes up top in the issue's Notes", 'Everything above the first page goes in Notes on the Checklist tab.', "Copy everything above the first page of the script into the issue's notes.", `data-k="inotes" ${at}`) : ''}
+    ${sc.notes.length ? tg('imp-tg', o.notes, 'Put page notes on their pages too', esc(`Lines up top like "${trimTo(sc.notes[0].line, 34)}" also go in that page's Notes.`), 'Copy a note about a page, from the top of the script, onto that page too.', `data-k="notes" ${at}`) : ''}
+    ${more > 0 && plan.top <= 400 ? tg('imp-tg', o.grow, plan.N ? `Add ${more} ${plural(more, 'page')} so this issue has ${plan.top}` : `Give this issue ${plan.top} pages`, `The script goes up to page ${plan.top}${plan.N ? ` and this issue has ${plan.N} now` : ''}.`, 'Add story pages until this issue is as long as the script.', `data-k="grow" ${at}`) : ''}
   </div>`;
   const warn = sc.chapter && sc.chapter !== iss.n ? `<div class="impwarn"><b>This script says ${esc(sc.chapterLine)}, and this is Issue ${iss.n}.</b>${mode === 'add' && P.issues[sc.chapter - 1] ? `<p>If it belongs in Issue ${sc.chapter}, take it there. The text comes with you.</p><button class="btn small" data-a="imp-move" ${at} data-to="${sc.chapter}">Go to Issue ${sc.chapter}</button>` : mode === 'gdoc' ? '<p>If that tab is the wrong one, pick another one above.</p>' : ''}</div>` : '';
   if (!String(text || '').trim()) return `${tgs}<p class="fine">Paste the script and you'll see how it splits up before anything changes.</p>${impGo(iss, plan, text, mode)}`;
@@ -3800,7 +3616,7 @@ function sheetFind(iss) {
   return `<div class="sh-head"><span class="hspace"></span><h3>Find<small>${scriptFind.all ? 'Every issue' : `Issue ${iss.n}`}, scripts, page notes and touch-ups</small></h3>${closeBtn}</div>
     <div class="field findfield" style="margin-top:0"><span>A name or a word</span>
     <input type="search" data-f="sfind" data-i="${iss.n}" value="${esc(scriptFind.q)}" placeholder="Like Toll" autocomplete="off" spellcheck="false" enterkeyhint="search">
-    ${others ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', `data-i="${iss.n}"`, '', 'Look for these words in every issue, instead of only this one.')}</div>` : ''}
+    ${others ? `<div class="toggles" style="margin:4px 0 0">${tg('find-all', scriptFind.all, 'Look in every issue', '', 'Look for these words in every issue, instead of only this one.', `data-i="${iss.n}"`)}</div>` : ''}
     <div class="findres" data-i="${iss.n}">${findRes(iss)}</div></div>`;
 }
 // Each panel's own lines: the page script split at its P lines, in order.
@@ -3825,13 +3641,12 @@ function panelChunks(script) {
    update flags and the new page art (ThumbThumb already uploaded it), and adds an opening page if asked. Then it leaves
    what changed for ThumbThumb (thumbthumb-sent). ThumbThumb opens all this in a hidden frame and shows the summary
    itself, so you stay on the board (row 157). Opened the usual way, the tracker shows it. */
-const TT_SEND = 'thumbthumb-send', TT_SENT = 'thumbthumb-sent', isHomeApp = BOTH.isHomeApp;
 let ttWanted = /^#\/p\/[^/]+\/i\/\d+\/send\/?$/.test(location.hash);
 // True in the hidden frame ThumbThumb opens for a send. There the tracker only takes that send in. It skips the pages'
 // pictures, and it leaves notes and other sends for the next time you open it, so Undo the send is always the last step.
 const FRAMED = (() => { try { return window.parent !== window && !!window.parent.__thumbthumb; } catch (e) { return false; } })();
 function ttPending() {
-  try { const p = JSON.parse(lsGet(TT_SEND) || 'null'); return p && p.v === 1 && typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p : null; } catch (e) { return null; }
+  try { const p = JSON.parse(lsGet(SEND_KEY) || 'null'); return p && p.v === 1 && typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) ? p : null; } catch (e) { return null; }
 }
 const TT_ICON = '<svg class="tti" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // What a flag asks for, in full on the page's card and short in the list.
@@ -3865,7 +3680,7 @@ function ttChange(iss, pkg) {
   if (on.order && Array.isArray(pkg.order)) {
     const byId = new Map(old.map(p => [p.id, p])), next = [];
     for (const raw of pkg.order.slice(0, 400)) {
-      const id = okPageId(raw);
+      const id = okId(raw);
       if (!id || seen.has(id)) continue;
       seen.add(id);
       const hit = byId.get(id);
@@ -3901,7 +3716,7 @@ function ttChange(iss, pkg) {
     iss.pg = pg;
     iss.pages = pg.length;
   }
-  if (on.open && pkg.open && okPageId(pkg.open.id) && !iss.xp.some(x => x.id === pkg.open.id)) {
+  if (on.open && pkg.open && okId(pkg.open.id) && !iss.xp.some(x => x.id === pkg.open.id)) {
     // The opening page goes last among the extras before the story, right in front of page 1. It comes before the
     // flags, so a drawing on it gets flagged too.
     const x = { id: pkg.open.id, type: 'other', name: 'Opening page', place: 'before', items: [], s: 0, h: 0, note: '' };
@@ -3944,12 +3759,12 @@ async function ttWaitCheckpoint(ms) {
   while ((sync.busy || sync.cpMsg) && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 200));
 }
 // What happened to a send, for ThumbThumb in this browser: ok with the lines of its summary, or why it didn't go in.
-const ttSay = (id, o) => lsSet(TT_SENT, JSON.stringify(Object.assign({ id, ok: false, at: Date.now() }, o)));
+const ttSay = (id, o) => lsSet(SENT_KEY, JSON.stringify(Object.assign({ id, ok: false, at: Date.now() }, o)));
 async function ttApply(pkg) {
   const proj = state.projects.find(p => p.id === pkg.pid), iss = proj && proj.issues.find(x => x.id === pkg.iid);
   if (!proj || !iss) {
     ttSay(pkg.id, { why: 'gone' });
-    lsDel(TT_SEND);
+    lsDel(SEND_KEY);
     toast("ThumbThumb sent pages for an issue that isn't in the tracker anymore, so nothing changed", 2);
     return;
   }
@@ -3964,7 +3779,7 @@ async function ttApply(pkg) {
   commit();
   saveNow();
   ttSay(pkg.id, { ok: true, cp, lines: inProject(proj, () => ttLines(iss, sum, pkg, true)) });
-  lsDel(TT_SEND);
+  lsDel(SEND_KEY);
   ui.tt = { pkg, step: 'done', sum, cp, n: iss.n };
   if (ui.sheet && ui.sheet.type === 'ttsend') renderSheet(false);
 }
@@ -3981,7 +3796,7 @@ function ttTakeBack() {
 function ttStart() {
   ttNotesLocal();
   // A view-only copy can't take a send in. ThumbThumb says so when it's the one asking.
-  if (ttWanted && sync.viewOnly) { const pkg = ttPending(); if (pkg) { ttSay(pkg.id, { why: 'view' }); lsDel(TT_SEND); if (!FRAMED) toast('This copy is view only', 1); } }
+  if (ttWanted && sync.viewOnly) { const pkg = ttPending(); if (pkg) { ttSay(pkg.id, { why: 'view' }); lsDel(SEND_KEY); if (!FRAMED) toast('This copy is view only', 1); } }
   if (!ttWanted || sync.viewOnly) { ttRemote(); return; }
   ttWanted = false;
   const pkg = ttPending();
@@ -3990,12 +3805,11 @@ function ttStart() {
 // ThumbThumb running as its own Home Screen app can't reach this browser's storage, so it leaves its package in the
 // private thumbthumb repo, in sends/pending.json, one per issue. The tracker takes each one in once, then takes it out
 // of the file. The ids it took in are kept here too, in case taking one out of the file didn't work.
-const TT_REMOTE = 'https://api.github.com/repos/thecrucibleborn/thumbthumb/contents/sends/pending.json', TT_DONE = 'thumbthumb-sends-done';
+const TT_DONE = 'thumbthumb-sends-done';
 // Notes ThumbThumb wrote for the tracker's pages: in this browser's storage when both apps run in the same browser, and
 // on GitHub next to the sends when ThumbThumb has a GitHub key. Each one goes in once. A note sets the page's note when
 // nothing written here would be lost, and stays out when the page already has its words. When the page's note changed
 // here too, the page keeps both, with the new words after "From ThumbThumb:".
-const TT_NOTES = 'thumbthumb-notes';
 function ttNoteMerge(pg, e) {
   const cur = String(pg.note || ''), text = String(e.text).slice(0, 20000), bases = [String(e.was || '')].concat(Array.isArray(e.prior) ? e.prior.map(String) : []);
   if (cur === text) return 0;
@@ -4035,24 +3849,24 @@ function ttNotesLocal() {
   clearTimeout(ttNotesT);
   if (sync.viewOnly || sync.status === 'conflict' || (FRAMED && ui.tt)) return;
   let box = null;
-  try { box = JSON.parse(lsGet(TT_NOTES) || 'null'); } catch (e) { box = null; }
+  try { box = JSON.parse(lsGet(NOTES_KEY) || 'null'); } catch (e) { box = null; }
   if (!box || box.v !== 1 || !box.notes || typeof box.notes !== 'object') return;
   const r = ttNotesTake(box.notes, true);
   if (!r.taken.length) return;
   if (r.n) { undo.hint = 'type:ttnotes'; commit(); if (pendingSave) saveNow(); toast(ttNotesSay(r), 3); }
   // ThumbThumb may have written more in the meantime, so only the versions that went in get marked.
   let now = null;
-  try { now = JSON.parse(lsGet(TT_NOTES) || 'null'); } catch (e) { now = null; }
+  try { now = JSON.parse(lsGet(NOTES_KEY) || 'null'); } catch (e) { now = null; }
   if (!now || !now.notes) return;
   r.taken.forEach(([k, id, at]) => { const e = now.notes[k] && now.notes[k][id]; if (e && e.at === at) { e.took = at; e.prior = [...new Set([].concat(Array.isArray(e.prior) ? e.prior : [], e.text))].slice(-6); } });
-  lsSet(TT_NOTES, JSON.stringify(now));
+  lsSet(NOTES_KEY, JSON.stringify(now));
 }
 /* ---- her pages, from ThumbThumb ----
    ThumbThumb puts a picture of each page in the private thumbthumb repo, in pages/<project>/issue-<n>/, a small one for
    a tile and a big one for a page's card (its own code says how the files are named). This keeps the list of files in
    localStorage, so a page knows right away whether it has a picture, and the pictures in IndexedDB, so they show at
    once and offline. It takes the GitHub key to read that repo, so visitors never get any of this. */
-const PG_LS = KEY + '-pages', PG_URL = 'https://api.github.com/repos/thecrucibleborn/thumbthumb/contents/pages/';
+const PG_LS = KEY + '-pages';
 const pgs = { list: (() => { try { return JSON.parse(lsGet(PG_LS) || '{}') || {}; } catch (e) { return {}; } })(), img: new Map(), last: new Map(), wait: new Set(), asked: new Map(), db: null };
 const pgFile = (pid, n, id) => (sync.viewOnly ? '' : (pgs.list[`${pid}:${n}`] || {})[id] || '');
 const pgHas = (pid, n, id) => !!pgFile(pid, n, id);
@@ -4062,7 +3876,7 @@ function pgDb(mode, fn) {
   if (!pgs.db) pgs.db = new Promise((res, rej) => { const r = indexedDB.open('crucibleborn-pages', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   return pgs.db.then(db => new Promise((res, rej) => { const tx = db.transaction('files', mode), q = fn(tx.objectStore('files')); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => rej(tx.error); }));
 }
-const pgAsk = (path, raw) => fetch(PG_URL + path, { headers: Object.assign(ghHeaders(), raw ? { Accept: 'application/vnd.github.raw' } : {}), cache: 'no-store' });
+const pgAsk = (path, raw) => ttFetch('contents/pages/' + path, raw ? { headers: { Accept: 'application/vnd.github.raw' } } : {});
 // Asks what's there now, at most once a minute for each issue.
 async function pgCheck(pid, n) {
   const key = `${pid}:${n}`;
@@ -4126,19 +3940,12 @@ function pgLook(r) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pgLook(route()); });
 let ttRemoteAt = 0;
-// One Home Screen app can't open another, so from the tracker's a link to ThumbThumb says how to switch, and leaves the
-// page it goes to for ThumbThumb to open (leave and arrive in shared/both.js). Without a GitHub key there's no way to
-// pass that along, so then it only says how to switch.
-document.addEventListener('click', e => {
-  if (!isHomeApp()) return;
-  const a = e.target.closest && e.target.closest('a[href^="../thumbthumb/"]');
-  if (!a) return;
-  e.preventDefault(); e.stopPropagation();
-  const go = a.hash, m = /\/i\/(\d+)(?:\/pg\/(\d+)|\/(?:ex|xp)\/([\w-]+)|\/(add))?$/.exec(go) || [], iss = P.issues[m[1] - 1];
-  const opens = m[4] ? `opens Add page art on Issue ${m[1]}` : `opens on Issue ${m[1]}${m[2] ? `, page ${m[2]}` : m[3] && iss ? `, ${BOTH.said(pageName(iss, m[3]).name)}` : ''}`;
-  toast(`Swipe up from the bottom edge and tap ThumbThumb in the Dock, or open it from the Home Screen.${BOTH.key() ? ` It ${opens}.` : ''}`, 3, 6500);
-  if (BOTH.key()) BOTH.leave('thumbthumb', go).then(ok => { if (!ok) toast("Couldn't reach GitHub, so ThumbThumb will open where you left it.", 3); });
-}, true);
+// In the Home Screen app, a link to ThumbThumb says how to switch and leaves the page it goes to for ThumbThumb to open.
+BOTH.onSwitch('thumbthumb', href => {
+  const go = href.slice(href.indexOf('#')), m = /\/i\/(\d+)(?:\/pg\/(\d+)|\/(?:ex|xp)\/([\w-]+)|\/(add))?$/.exec(go), iss = m && P.issues[m[1] - 1];
+  const opens = !m ? '' : m[4] ? `opens Add page art on Issue ${m[1]}` : `opens on Issue ${m[1]}${m[2] ? `, page ${m[2]}` : m[3] && iss ? `, ${BOTH.said(pageName(iss, m[3]).name)}` : ''}`;
+  BOTH.switchTo('thumbthumb', go, opens, toast);
+});
 // Coming from ThumbThumb's Switch to the tracker, this opens the page it left. A send that's coming in, or two versions
 // to pick from, stays on screen.
 const ttArrive = () => BOTH.arrive('tracker', go => {
@@ -4159,7 +3966,7 @@ async function ttRemote() {
   if (FRAMED || !sync.token || sync.viewOnly || sync.status === 'conflict' || (ui.tt && ui.tt.step !== 'done') || Date.now() - ttRemoteAt < 20000) return;
   ttRemoteAt = Date.now();
   let j, box;
-  try { const r = await ghFetch(TT_REMOTE, { headers: ghHeaders(), cache: 'no-store' }); if (!r.ok) return; j = await r.json(); box = JSON.parse(b64dec(j.content || '')); } catch (e) { return; }
+  try { const r = await ttFetch(SENDS); if (!r.ok) return; j = await r.json(); box = JSON.parse(b64dec(j.content || '')); } catch (e) { return; }
   const packs = box && box.v === 1 && box.packs && typeof box.packs === 'object' ? box.packs : {}, notes = box && box.v === 1 && box.notes && typeof box.notes === 'object' ? box.notes : {};
   let done = [];
   try { done = JSON.parse(lsGet(TT_DONE) || '[]'); } catch (e) { done = []; }
@@ -4183,11 +3990,11 @@ async function ttRemote() {
   if (!stale.length && !(took && took.taken.length)) return;
   stale.forEach(k => delete packs[k]);
   const out = Object.keys(notes).length ? { v: 1, packs, notes } : { v: 1, packs };
-  try { await ghFetch(TT_REMOTE, { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message: stale.length ? 'The tracker took in a send from ThumbThumb' : 'The tracker took in notes from ThumbThumb', content: b64enc(JSON.stringify(out)), sha: j.sha }) }); } catch (e) {}
+  try { await ttFetch(SENDS, { method: 'PUT', body: JSON.stringify({ message: stale.length ? 'The tracker took in a send from ThumbThumb' : 'The tracker took in notes from ThumbThumb', content: b64enc(JSON.stringify(out)), sha: j.sha }) }); } catch (e) {}
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ttNotesLocal(); ttRemote(); } });
 // ThumbThumb open in another tab: its notes go in a moment after the typing stops.
-window.addEventListener('storage', e => { if (e.key === TT_NOTES && e.newValue) { clearTimeout(ttNotesT); ttNotesT = setTimeout(ttNotesLocal, 2500); } });
+window.addEventListener('storage', e => { if (e.key === NOTES_KEY && e.newValue) { clearTimeout(ttNotesT); ttNotesT = setTimeout(ttNotesLocal, 2500); } });
 function sheetTTSend(iss) {
   const t = ui.tt;
   if (!t || !iss) return '';
@@ -4272,7 +4079,7 @@ async function ghSaves(page) {
   return (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, at: Date.parse(((c.commit && (c.commit.committer || c.commit.author)) || {}).date) || 0, msg: String((c.commit && c.commit.message) || '') })).filter(c => c.sha && c.at);
 }
 async function ghAt(sha) {
-  const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(sha)}`), { headers: Object.assign(ghHeaders(), { Accept: 'application/vnd.github.raw' }), cache: 'no-store' });
+  const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(sha)}`), { headers: ghRaw(), cache: 'no-store' });
   if (!r.ok) throw ghError(r.status);
   return JSON.parse(await r.text());
 }
@@ -4463,7 +4270,7 @@ function sheetClear(iss) {
   const pl = { script: 'Page scripts', notes: 'Page notes', pics: 'Page art' };
   return `${head}
     <p class="fine" style="margin-top:0">${one ? 'Turn on what you want to clear, and the page itself stays in the book. To take it out, use Delete this page.' : 'Turn on what you want to clear. The title, paper colors, copies and target date always stay.'}</p>
-    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : pl[k] || label, `data-k="${k}"`, esc(clrSub(k, n, one)), clrTip(k))).join('')}</div>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], one ? label : pl[k] || label, esc(clrSub(k, n, one)), clrTip(k), `data-k="${k}"`)).join('')}</div>
     ${!one && n.pages && s.pick.pages ? '<p class="fine">Turn off Story pages to keep the pages and clear only what\'s on them.</p>' : ''}
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>${title}</button>
@@ -4520,7 +4327,7 @@ function sheetXClear(iss) {
   if (!kinds.length) return `${head}<p class="empty">This page is already empty.</p>`;
   return `${head}
     <p class="fine" style="margin-top:0">Turn on what you want to clear, and the page itself and its list of steps stay${s.kind === 'xp' ? '. To take the page out of the book, use Delete this page' : ''}.</p>
-    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, `data-k="${k}"`, esc(xclrSub(page, k)), clrTip(k))).join('')}</div>
+    <div class="toggles">${kinds.map(([k, label]) => tg('clr-tg', !!s.pick[k], label, esc(xclrSub(page, k)), clrTip(k), `data-k="${k}"`)).join('')}</div>
     <label class="field"><span>Type CLEAR to make sure</span><input data-f="clrword" value="${esc(s.word || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="CLEAR"></label>
     <button class="btn big warn" data-a="clr-go" style="margin-top:16px" ${clrReady() ? '' : 'disabled'}>Clear this page</button>
     <p class="fine">Undo brings it all back if you change your mind.</p>`;
@@ -4551,18 +4358,14 @@ function cardTabs(d, p, story) {
     ${cur ? `<div class="ctabbody">${cur === 'pic' ? picBody(d, p.pic) : scriptBody(d, p)}</div>` : ''}`;
 }
 /* ---- crop: a frame in the page's shape that you drag onto the crop line ---- */
-function cropFit(c, W, H) {
-  const r = trimRatio(), maxW = Math.min(1, H * r / W);
-  const w = clamp(c.w, 0.05, maxW), h = w * W / (H * r);
-  return { x: clamp(c.x, 0, 1 - w), y: clamp(c.y, 0, 1 - h), w, h };
-}
+const cropFit = (c, w, h) => fitCrop(c, { w, h }, trimRatio());
 function sheetCrop(iss) {
   const d = ui.sheet.d, t = picTarget(d), pic = t && t.get();
   if (!pic) return '';
   const c = ui.crop, story = d.kind === 'page';
-  return `<div class="sh-head"><button class="round white" data-a="crop-cancel" aria-label="Back">${ICON.back}</button><h3>Crop the page art<small>${esc(cap(d.label))}, Issue ${d.n}</small></h3>${closeBtn}</div>
+  return `<div class="sh-head"><button class="round white" data-a="crop-cancel" aria-label="Back">${ICON.back}</button><h3>Crop the page art<small>${esc(capFirst(d.label))}, Issue ${d.n}</small></h3>${closeBtn}</div>
     <p class="fine" style="margin-top:0">Drag the frame onto the crop line, and use the slider to size it in the shape of your trimmed page. Tapping the page art later still shows the whole thing.</p>
-    <div class="cropwrap"><img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="" draggable="false"><div class="cropframe" data-crop="frame" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.h * 100}%"></div></div>
+    <div class="cropwrap"><img src="${esc(picLocal[pic.path] || ghPicUrl(pic.path))}" alt="" draggable="false"><div class="cropframe" data-crop="frame" style="left:${c.x * 100}%;top:${c.y * 100}%;width:${c.w * 100}%;height:${c.h * 100}%"></div></div>
     <label class="field"><span>Frame size</span><input type="range" data-f="cropsize" min="5" max="${Math.round(cropFit({ x: 0, y: 0, w: 1 }, pic.w, pic.h).w * 1000)}" step="1" value="${Math.round(c.w * 1000)}"></label>
     <div class="btnrow col">${story ? `<button class="btn blue" data-a="crop-save" data-all="1">Use on every page in Issue ${d.n}</button>` : ''}<button class="btn${story ? ' ghost' : ' blue'}" data-a="crop-save">Use on this page${story ? ' only' : ''}</button>${pic.crop ? '<button class="btn ghost" data-a="crop-none">Show all of the page art</button>' : ''}</div>`;
 }
@@ -4658,7 +4461,7 @@ function cardHead(iss, kind, id, title, sub) {
   return `<div class="sh-head">${ttAppBtn(ttPageHref({ pid: P.id, n: iss.n, kind, id }), `Open ${kind === 'page' ? `page ${id + 1}` : 'this page'} in ThumbThumb`)}
       ${arrow(-1, 'sheet-prev', 'Previous page', ICON.back)}
       <h3>${title}<small>${sub}</small></h3>
-      ${arrow(1, 'sheet-next', 'Next page', ICON.chevR)}
+      ${arrow(1, 'sheet-next', 'Next page', ICON.next)}
       ${closeBtn}</div>`;
 }
 function pageBar(frac, color, extra) {
@@ -4690,7 +4493,7 @@ const editBtn = (iss, kind, id) => `<div class="pebtn"><button class="btn blue s
 function cardHalf(iss, p, hex, name) {
   const pic = p.pic, c = pic && pic.w && pic.h ? pic.crop : null;
   const inside = pgHas(P.id, iss.n, p.id) ? `<span data-art="${esc(`${P.id}:${iss.n}:${p.id}`)}" data-big="1"></span>`
-    : `<span class="noart" style="--c:${hex || '#fff'}${onColor(hex)}"><b>${esc(name)}</b>${pic ? `<img src="${esc(picLocal[pic.path] || picUrl(pic.path))}" alt="Page art for ${esc(name)}"${c ? ` style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%;height:auto"` : ''}>` : ''}</span>`;
+    : `<span class="noart" style="--c:${hex || '#fff'}${onColor(hex)}"><b>${esc(name)}</b>${pic ? `<img src="${esc(picLocal[pic.path] || ghPicUrl(pic.path))}" alt="Page art for ${esc(name)}"${c ? ` style="width:${(100 / c.w).toFixed(3)}%;left:${(-c.x / c.w * 100).toFixed(3)}%;top:${(-c.y / c.h * 100).toFixed(3)}%;height:auto"` : ''}>` : ''}</span>`;
   return [`<div class="pgpic">${inside}</div><div class="pgside">`, '</div>'];
 }
 function sheetExtra(iss, xid) {
@@ -4795,7 +4598,7 @@ function sheetFxRename(iss) {
     <form data-form="fxrename">
       <label class="field"><span>New words</span><input name="ftext" data-f="fxrename" value="${esc(s.text || '')}" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
       <p class="fine fxrnote" aria-live="polite">${fxRenameNote(iss)}</p>
-      ${others.length ? `<div class="toggles">${tg('fxr-all', !!s.all, 'Change it in every issue', 'type="button"', `It's also on ${away} ${plural(away, 'page')} in ${joinList(others.map(x => `Issue ${x.n}`))}.`, 'Rename this touch-up in every issue that has it.')}</div>` : ''}
+      ${others.length ? `<div class="toggles">${tg('fxr-all', !!s.all, 'Change it in every issue', `It's also on ${away} ${plural(away, 'page')} in ${joinList(others.map(x => `Issue ${x.n}`))}.`, 'Rename this touch-up in every issue that has it.', 'type="button"')}</div>` : ''}
       <button class="btn big" type="submit" style="margin-top:12px">Rename on ${total} ${plural(total, 'page')}</button>
     </form>`;
 }
@@ -4822,7 +4625,7 @@ function sheetStage(sid) {
     <h4 style="margin:18px 0 10px;font-size:15.5px">Color</h4>
     <div class="colorgrid">${STAGE_COLORS.map(col => `<button class="${s.color === col ? 'on' : ''}" style="--c:${col}" data-a="stg-color" data-color="${col}" aria-label="Color ${col}"></button>`).join('')}</div>
     <p class="fine">This color shows up on the stage's button, its chip on the Pages tab and its bar under the big progress bar.</p>
-    <div class="toggles" style="margin-top:16px">${tg('stg-panel', !!s.panel, 'Check off per panel', '', 'On pages with panels, this stage gets a box on every panel. It counts as done for the page once every panel has it.', 'Give this stage its own box on every panel.')}</div>`;
+    <div class="toggles" style="margin-top:16px">${tg('stg-panel', !!s.panel, 'Check off per panel', 'On pages with panels, this stage gets a box on every panel. It counts as done for the page once every panel has it.', 'Give this stage its own box on every panel.')}</div>`;
 }
 // Start over works like Clear: you type a word first. It also offers a backup, since Undo only lasts until the
 // tracker is closed.
@@ -5050,14 +4853,9 @@ function commit() {
 }
 
 /* ================= celebrations ================= */
-function toast(msg, level, ms) {
-  const t = $('#toast');
-  t.innerHTML = `<span class="ti">${level >= 2 ? ICON.star : ICON.heart}</span><span>${esc(msg)}</span>`;
-  t.classList.remove('show');
-  void t.offsetWidth;
-  t.classList.add('show');
-  clearTimeout(toast.tm);
-  toast.tm = setTimeout(() => t.classList.remove('show'), ms || (level >= 3 ? 3200 : 2200));
+// level is how big a deal it is: 2 and up gets the star, and 3 stays up for 3.2 seconds or longer.
+function toast(msg, level, least) {
+  BOTH.showToast(msg, { html: `<span class="ti">${level >= 2 ? ICON.star : ICON.heart}</span><span>${esc(msg)}</span>`, pop: true, least: least || (level >= 3 ? 3200 : 0) });
 }
 function confetti(n) {
   const box = $('#confetti'), cols = ['#ff8fc1', '#ffe55c', '#8fd6ff', '#ff5ca8'];
@@ -5233,15 +5031,14 @@ async function backupSave() {
     try { await navigator.share({ files: [file], title: name }); commit(); toast('Backup saved', 1); return; }
     catch (e) { if (e && e.name === 'AbortError') { state.lastBackup = 0; return; } }
   }
-  const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  saveFile(name, blob);
   commit();
   toast('Backup saved', 1);
 }
 
 /* ================= events ================= */
 const A = {
+  ...BOTH.taps(toast),
   'page': el => openSheet({ type: 'page', i: +el.dataset.i, p: +el.dataset.p, open: el.dataset.pl || null }),
   'sheet-close': () => closeSheet(),
   'sheet-prev': () => bookStep(-1),
@@ -5386,7 +5183,7 @@ const A = {
   'hours-add': el => { const t = sheetTarget(); if (!t) return; t.h = Math.round(((t.h || 0) + parseFloat(el.dataset.h)) * 100) / 100; commit(); toast(`${fmtH(t.h)} on this page`, 1); },
   'wordlimit-use': el => { const n = clamp(parseInt(el.dataset.n, 10) || 0, 0, 2000); if (!n) return; P.wordLimit = n; commit(); toast(`Flagging pages over ${n} words`, 1); },
   'pages-step': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + (+el.dataset.d)); },
-  'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + pmath(storyPaper(iss)).add); if (pmath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages, and every sheet is full`, 1); },
+  'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + sheetMath(storyPaper(iss)).add); if (sheetMath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages, and every sheet is full`, 1); },
   'xp-add': el => {
     const iss = P.issues[el.dataset.i - 1], c = +el.dataset.c;
     for (let k = 0; k < c; k++) iss.xp.push(newXPage(fillType()));
@@ -5473,11 +5270,8 @@ const A = {
     commit();
   },
   'set-mascot': el => { state.settings.mascot = el.dataset.m; commit(); hop(); },
-  'skin-look': el => pickSkin({ look: el.dataset.v }),
-  'skin-way': el => pickSkin({ way: { ...SKIN.pick.way, [SKIN.pick.look]: +el.dataset.v } }),
-  'skin-icons': el => pickSkin({ icons: el.dataset.v }),
-  'look-c': el => { if (LOOKS.some(l => l[0] === el.dataset.v)) pickLook(el.dataset.v); },
-  'look-p': el => { if (PATS.some(x => x[0] === el.dataset.v)) pickLook('', el.dataset.v); },
+  'look-c': el => pickColors(el.dataset.v),
+  'look-p': el => pickBack(el.dataset.v),
   'extra': el => openSheet({ type: 'extra', i: +el.dataset.i, x: el.dataset.x }),
   'extra-status': el => {
     const iss = curIss(), x = P.extras.find(z => z.id === ui.sheet.x), e = exOf(iss, x.id), v = +el.dataset.v, was = e.s, before = stats(iss).pct;
@@ -5552,7 +5346,6 @@ const A = {
     setState(freshState()); persist(); closeSheet(); location.hash = '#/'; render();
     toast('Fresh start. Undo brings it all back until you close the tracker.', 3);
   },
-  'more': el => moreTap(el),
   'set-cur': el => { useProject(el.dataset.p); render(); },
   'hero-view': el => { heroView = el.dataset.v === 'map' ? 'map' : 'bar'; lsSet(KEY + '-hero', heroView); render(); },
   'setgrp-fold': el => {
@@ -6020,7 +5813,7 @@ document.addEventListener('change', e => {
     case 'pagesize': {
       // Custom only opens the boxes, with the size it had, so there's nothing to save yet.
       if (el.value === 'own') { ui.sizeOwn = P.id; render(); return; }
-      const s = BOTH.SIZES[+el.value];
+      const s = BOTH.PAGE_SIZES[+el.value];
       if (!s) return;
       ui.sizeOwn = ''; P.trimW = s[1]; P.trimH = s[2];
       break;
@@ -6305,11 +6098,7 @@ window.addEventListener('storage', e => {
 });
 
 /* ================= start ================= */
-// The service worker keeps a copy of the tracker so it opens without signal. It always tries the network first.
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-}
-try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+BOTH.settle();
 // Which drawings an icon set can stand in for.
 SKIN.names(Object.assign({ mascot_book: bookMascot('#ffffff'), 'app:thumbthumb': APP_TT }, Object.fromEntries(['thumbs', 'pencil', 'nib', 'bubble', 'tone', 'script', 'ruler', 'eraser', 'brush', 'kneaded', 'star', 'heart', 'clock', 'bottle', 'gear', 'house', 'panels', 'scene', 'sync', 'booklet'].map(k => [k, ICON[k]]))));
 $('#undo').innerHTML = `${ICON.undo}<span>Undo</span>`;
@@ -6419,7 +6208,6 @@ const TIP_GOTO = { 'i-story': 'the story pages on the Pages tab', 'i-book': 'the
 const tipSay = v => (typeof v === 'function' ? v() : v);
 const TIPS = {
   'sync-info': () => syncTip(),
-  'more': el => MORE_TIP(el.getAttribute('aria-expanded') === 'true'),
   'find-sheet': () => 'Search the scripts, notes and touch-ups on your pages.',
   'undo': () => 'Take back your last change in the tracker.',
   'hero-more': () => (heroMore ? 'Hide the thin bars that show how far along each stage is.' : 'Show how far along each stage is, with a thin bar for each one.'),
@@ -6717,37 +6505,8 @@ function addTips(root) {
 }
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) addTips(n); }))).observe(document.body, { childList: true, subtree: true });
 addTips(document.body);
-// Holding a button for half a second on a touch screen shows what it does, in a bubble. A touch screen never shows
-// the explanations a mouse gets on hover. Letting go after the bubble shows doesn't press the button. Fields and the
-// crop frame keep their own touch.
-(() => {
-  let timer = 0, bubble = null, held = null, sx = 0, sy = 0;
-  const hide = () => { clearTimeout(timer); if (bubble) { bubble.remove(); bubble = null; } };
-  document.addEventListener('pointerdown', e => {
-    hide(); held = null;
-    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
-    const el = e.target.closest && e.target.closest('[title]');
-    if (!el || !el.title || el.closest('input, textarea, select, [data-crop]')) return;
-    sx = e.clientX; sy = e.clientY;
-    timer = setTimeout(() => {
-      held = el;
-      bubble = document.createElement('div');
-      bubble.className = 'holdtip'; bubble.setAttribute('role', 'tooltip'); bubble.textContent = el.title;
-      document.body.appendChild(bubble);
-      const r = el.getBoundingClientRect(), w = bubble.offsetWidth, h = bubble.offsetHeight;
-      const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
-      bubble.style.left = x + 'px';
-      bubble.style.top = (r.top - h - 10 >= 8 ? r.top - h - 10 : Math.min(r.bottom + 10, innerHeight - h - 8)) + 'px';
-    }, 500);
-  }, true);
-  document.addEventListener('pointermove', e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearTimeout(timer); }, true);
-  document.addEventListener('pointerup', () => { clearTimeout(timer); if (held) setTimeout(hide, 2600); }, true);
-  document.addEventListener('pointercancel', () => clearTimeout(timer), true);
-  // On window, so it runs before the app's own click handling on the document.
-  window.addEventListener('click', e => { if (held && e.target.closest && e.target.closest('[title]') === held) { e.preventDefault(); e.stopImmediatePropagation(); held = null; } }, true);
-  document.addEventListener('contextmenu', e => { if (held) e.preventDefault(); }, true);
-  window.addEventListener('scroll', hide, true);
-})();
+// Fields and the crop frame keep their own touch.
+BOTH.holdTips('input, textarea, select, [data-crop]');
 // ThumbThumb reaches in here from its hidden frame: undoSend takes a send back, and push saves to GitHub right away.
 window.__cbp = { get state() { return state; }, undoSend: ttTakeBack, sync, gdoc, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };
 })();

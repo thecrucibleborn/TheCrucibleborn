@@ -997,6 +997,42 @@ Don't read this top to bottom: search it for the name, key or field you need
   the cards' Page turns and sides switch in Print. Tests 52 and 62 read them.
   From here on, a row that asks for her call carries the whole sentence, where
   it shows up and a picture when that helps.
+- Phase 20, part C: the code both apps share is in one file, `shared/both.html`,
+  with its style and its script. It took the place of `shared/both.js`. Nothing
+  she sees changed except how long the tracker's messages stay up.
+  - Messages (`showToast`): 1.8 seconds plus 45 thousandths for each letter,
+    from 2.4 to 7. That was ThumbThumb's rule, and she picked it for the tracker.
+    A big one there (level 3, like a finished issue) still gets 3.2 at least.
+  - The apps take what they need from `BOTH` by name at the top of their script.
+    What an app does its own way gets handed over: `taps(toast)`,
+    `github(() => sync.token)` in the tracker and `github(() => lsGet(TOKEN_KEY))`
+    in ThumbThumb, `holdTips` with what keeps its own press and hold.
+  - New names, where the two apps called one thing two ways: `ghPicPut` and
+    `ghPicUrl` for page art on GitHub (`picPut` is a picture on the device in
+    ThumbThumb), `ttFetch` for anything in the private thumbthumb repo,
+    `ghHeaders`, `ghFetch` and `ghError`, `sheetMath`, `joinList`, `capFirst`.
+    `tg` takes any extra attributes last in both.
+  - `SEND_KEY`, `SENT_KEY`, `NOTES_KEY` and `SENDS` are where the apps leave
+    things for each other, so those can't drift apart.
+  - Style: a rule that was the same in both moved over whole. One that only
+    differed in size left its size in the app, like `.btn`. The shared part
+    comes first, so an app's own rule still wins. `pale()` in `looks/kit.mjs`
+    reads the shared file too, or the dark looks would miss its white boxes.
+  - Left apart on purpose: the colors and backgrounds in CLASSIC, which are
+    different sets (picking them is shared, `colorPick`), five icons with one
+    name and two drawings (star, heart, gear, up, down), `.syncdot`, `.seg`,
+    `.status` and `.pcard`, which mean different things, and the two ways of
+    fingerprinting text (`textHash` and `fp`), since saved data has them.
+  - `build.mjs` draws the Home Screen icons with the shared `face` and `starPts`
+    now. It had a third copy.
+  - How it got checked: `tests/bench/same.mjs` reads every element on a screen,
+    its words and all of its computed style, in the build that was live and in
+    this one. `screens.mjs` has the screens, and `live.mjs` uses them too.
+  - `test87.mjs` fails when an app makes its own copy of something shared, or
+    when the same long line of code is in both. It also has the only checks on
+    the script parser that run on GitHub, and it plays a visitor at the live
+    address, where More didn't open after part B.
+  - Every line of script in the tests and the comments is made up. Keep it that way.
 - Phase 20, part B: shorter words in the tracker, by the same rules as part A
   below. `test86.mjs` walks every screen, made-up data and all, and holds the
   words to them.
