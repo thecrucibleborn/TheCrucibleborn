@@ -1017,6 +1017,9 @@ Don't read this top to bottom: search it for the name, key or field you need
     button, and the rest fit in two sentences once they were joined up. The
     tracker's See each stage button had the class `morebtn` first, and it
     stretched More across the whole card, so that one is `.stagesbtn` now.
+  - A visitor can only use the controls listed in `VIEW_OK`, and More had to go
+    on it. The live site showed that it didn't open there. Anything new that
+    only shows or folds something goes on the list too.
   - The heart keeps when GitHub's copy is from, in parentheses (`when` in
     `offSay`). `test70.mjs` reads it.
   - Opening or closing a fold on a card gives its heading new words now. It
