@@ -738,9 +738,10 @@ button.tile.fixed{cursor:pointer}
 .tg.mini .tgt small{font-size:12px}
 .tg.mini:disabled{opacity:.75;cursor:default}
 /* The bar takes only the room its tab needs, up to a set height, so it covers as little of the board as it can (row
-   169). Past that height the body scrolls, for a page with extra rows (a broken link, a page that moved, what a new page
-   is for). */
+   169). Past that height the body scrolls, for a page with a broken link, say. A new page and one that moved have one
+   more row, What's it for? or Put it back, so on those the bar gets that much taller and the row shows (row 193). */
 #bar .barbody{max-height:172px;margin:10px -12px -12px;padding:0 12px 12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media (min-width:561px) and (min-height:600px){#bar .barbody.onemore{max-height:252px}}
 .bbtns{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .bbtns+.bbtns{margin-top:8px}
 .bset{display:flex;flex-wrap:wrap;gap:6px}
@@ -6077,7 +6078,7 @@ function barHTML(L) {
   const moveTip = way => lockTip || (many ? `Move ${gw} ${way} together, since they're linked.` : `Move this page one place ${way}.`);
   const nearTip = d => `Add a blank page ${d ? 'after' : 'before'} ${many ? `${gw}, since they're linked` : 'this one'}.`;
   const grpBox = (name, color, btns, cls) => `<section class="lgrp${cls ? ' ' + cls : ''}" style="--lg:${color}" aria-label="${esc(name)}"><h5>${esc(name)}</h5><div class="bset">${btns}</div></section>`;
-  return `<div class="in">${head}<div class="barbody">
+  return `<div class="in">${head}<div class="barbody${moved || isNew ? ' onemore' : ''}">
     <div class="lgroups">${grpBox('Move this page', 'var(--bluepale)', `<button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc(moveTip('earlier'))}">${ICON.left}Earlier</button>
       <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc(moveTip('later'))}">${ICON.right}Later</button>`)}
       ${grpBox('Add a page', 'var(--mint)', `<button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}New page before</button>
