@@ -1525,11 +1525,12 @@ function applyLook() {
 applyLook();
 let saveOK = lsSet(KEY + '-probe', '1');
 const hadLocal = !!lsGet(KEY);
+let unread = !hadLocal;   // nothing saved here, or nothing that opens
 function load() {
   const raw = lsGet(KEY);
   if (raw) {
     try { return normalize(JSON.parse(raw)); }
-    catch (e) { lsSet(KEY + '-unreadable-' + Date.now(), raw); }
+    catch (e) { unread = true; lsSet(KEY + '-unreadable-' + Date.now(), raw); }
   }
   return freshState();
 }
@@ -1570,6 +1571,9 @@ const sync = {
   viewOnly: false, loaded: false, status: 'off', error: '', busy: false, again: false, timer: null, version: 0, firstDirty: 0, branchTried: false
 };
 sync.viewOnly = SYNC_SITE && !sync.token && !hadLocal;
+// With nothing here to go by, GitHub's copy comes in, even if it's the one this device synced last. An empty tracker used
+// to count as synced then, and the next change would have saved it over the real one.
+if (sync.token && unread && sync.meta.sha) { sync.meta = {}; lsSet(META_KEY, '{}'); }
 sync.status = sync.token ? 'synced' : 'off';
 const saveMeta = () => lsSet(META_KEY, JSON.stringify(sync.meta));
 // The calls that take the key, which is whichever one sync holds.
@@ -1743,11 +1747,14 @@ async function syncPush() {
   if (!sync.meta.dirty) { setSync('synced'); return; }
   sync.busy = true;
   setSync('saving');
-  const v = sync.version, cp = sync.cpMsg || '';
+  const v = sync.version, cp = sync.cpMsg || '', text = JSON.stringify(state);
   let conflict = false;
+  sync.meta.tried = (sync.meta.tried || []).concat(textHash(text)).slice(-6);
+  saveMeta();
   try {
-    sync.meta.sha = await ghWrite(JSON.stringify(state), sync.meta.sha, cp);
+    sync.meta.sha = await ghWrite(text, sync.meta.sha, cp);
     sync.meta.syncedAt = Date.now();
+    delete sync.meta.tried;
     if (sync.version === v) { sync.meta.dirty = false; sync.firstDirty = 0; }
     saveMeta();
     if (cp) cpSaved(cp);
@@ -1758,6 +1765,18 @@ async function syncPush() {
   } finally { sync.busy = false; }
   if (conflict) return syncConflict();
   if (sync.again || (sync.meta.dirty && sync.version !== v && sync.status !== 'error')) { sync.again = false; clearTimeout(sync.timer); sync.timer = setTimeout(syncPush, 1500); }
+}
+// GitHub can take a save without its answer making it back, like when an iPad stops the app partway. So a fingerprint of
+// what's going up gets kept first (sync.meta.tried). When the copy there matches one, it's this device's own save, and
+// there's nothing to pick between.
+function ownSave(remote) {
+  const h = remote && remote.sha !== sync.meta.sha && (sync.meta.tried || []).length ? textHash(JSON.stringify(remote.data)) : '';
+  if (!h || !sync.meta.tried.includes(h)) return false;
+  Object.assign(sync.meta, { sha: remote.sha, syncedAt: Date.now() });
+  delete sync.meta.tried;
+  if (h === textHash(JSON.stringify(state))) { sync.meta.dirty = false; sync.firstDirty = 0; }
+  saveMeta();
+  return true;
 }
 // A device still running an older copy of the tracker reloads to pick up the new one before it touches newer data.
 function newerThanMe(data) {
@@ -1786,6 +1805,7 @@ async function syncPull(quiet) {
   let next = null;
   try {
     const remote = await ghRead();
+    ownSave(remote);
     if (!remote) { sync.meta.sha = null; next = 'push'; }
     else if (remote.sha === sync.meta.sha) { next = sync.meta.dirty ? 'push' : null; setSync(sync.meta.dirty ? 'waiting' : 'synced'); }
     else if (sync.meta.dirty) next = remote;
@@ -1798,6 +1818,7 @@ async function syncPull(quiet) {
 async function syncConflict(remote) {
   if (!remote) { try { remote = await ghRead(); } catch (e) { setSync('error', e); return; } }
   if (!remote) { sync.meta.sha = null; return syncPush(); }
+  if (ownSave(remote)) return syncPush();
   ui.choice = { remote, kind: 'conflict' };
   setSync('conflict');
   openSheet({ type: 'choice' });
@@ -3667,13 +3688,14 @@ function ttChange(iss, pkg) {
   const cuts = (Array.isArray(pkg.cut) ? pkg.cut : []).filter(c => c && typeof c.id === 'string');
   const choice = new Map(cuts.map(c => [c.id, c.keep !== false])), keptBefore = new Set(cuts.filter(c => c.old && c.keep !== false).map(c => c.id));
   const touched = new Set();
-  const setTT = (o, add, drop) => {
+  // quiet leaves a page out of the count, for a flag it already had.
+  const setTT = (o, add, drop, quiet) => {
     const t = Object.assign({}, o.tt || {});
     (drop || []).forEach(k => delete t[k]);
     Object.assign(t, add);
     t.at = now; t.lay = lay;
     const n = normTT(t);
-    if (n) { o.tt = n; touched.add(o); } else delete o.tt;
+    if (n) { o.tt = n; if (!quiet) touched.add(o); } else delete o.tt;
   };
   let pg = old;
   const seen = new Set();
@@ -3732,7 +3754,7 @@ function ttChange(iss, pkg) {
       if (!seen.has(p.id) && choice.has(p.id)) { if (!keptBefore.has(p.id)) setTT(p, { cut: 1 }, ['moved']); return; }
       if (!seen.has(p.id)) return;
       const from = (p.tt && p.tt.moved) || was + 1;
-      if (from !== i + 1) setTT(p, { moved: from }, ['cut']);
+      if (from !== i + 1) setTT(p, { moved: from }, ['cut'], was === i);
       else if (p.tt && (p.tt.moved || p.tt.cut)) setTT(p, {}, ['moved', 'cut']);
     });
     (Array.isArray(pkg.art) ? pkg.art : []).forEach(k => {
@@ -3768,6 +3790,7 @@ async function ttApply(pkg) {
     toast("ThumbThumb sent pages for an issue that isn't in the tracker anymore, so nothing changed", 2);
     return;
   }
+  if (iss.ttSent === pkg.id) { lsDel(SEND_KEY); return; }
   if (sync.status === 'conflict') { ttSay(pkg.id, { why: 'conflict' }); toast('Pick which version of your progress to keep first. Then send again from ThumbThumb.', 2); return; }
   if (P !== proj) useProject(proj.id);
   ui.tt = { pkg, step: 'cp' };
@@ -3797,10 +3820,13 @@ function ttStart() {
   ttNotesLocal();
   // A view-only copy can't take a send in. ThumbThumb says so when it's the one asking.
   if (ttWanted && sync.viewOnly) { const pkg = ttPending(); if (pkg) { ttSay(pkg.id, { why: 'view' }); lsDel(SEND_KEY); if (!FRAMED) toast('This copy is view only', 1); } }
-  if (!ttWanted || sync.viewOnly) { ttRemote(); return; }
+  if (sync.viewOnly) { ttRemote(); return; }
+  const asked = ttWanted, pkg = ttPending(), age = pkg ? Date.now() - pkg.at : 0;
   ttWanted = false;
-  const pkg = ttPending();
-  if (pkg) ttApply(pkg); else ttRemote();
+  // ThumbThumb can close before the tracker is done, and then the send waits here. It goes in the next time the tracker
+  // opens, once ThumbThumb's own hidden tracker has had its minute with it.
+  if (pkg && (asked || !(age < 60000))) ttApply(pkg);
+  else { ttRemote(); if (pkg) setTimeout(() => { const p = ttPending(); if (p && p.id === pkg.id && !(ui.tt && ui.tt.step !== 'done')) ttApply(p); }, 60500 - age); }
 }
 // ThumbThumb running as its own Home Screen app can't reach this browser's storage, so it leaves its package in the
 // private thumbthumb repo, in sends/pending.json, one per issue. The tracker takes each one in once, then takes it out
@@ -3874,7 +3900,7 @@ const pgHas = (pid, n, id) => !!pgFile(pid, n, id);
 function pgHome(p, iss) { const o = [iss].concat(p.issues).find(x => x.pg.some(g => pgHas(p.id, x.n, g.id))); if (!o) return ''; const g = o.pg[1] && pgHas(p.id, o.n, o.pg[1].id) ? o.pg[1] : o.pg.find(x => pgHas(p.id, o.n, x.id)); return `${p.id}:${o.n}:${g.id}`; }
 function pgDb(mode, fn) {
   if (!pgs.db) pgs.db = new Promise((res, rej) => { const r = indexedDB.open('crucibleborn-pages', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-  return pgs.db.then(db => new Promise((res, rej) => { const tx = db.transaction('files', mode), q = fn(tx.objectStore('files')); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => rej(tx.error); }));
+  return pgs.db.then(db => new Promise((res, rej) => { const tx = db.transaction('files', mode), q = fn(tx.objectStore('files')); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => rej(tx.error); })).catch(e => { pgs.db = null; throw e; });
 }
 const pgAsk = (path, raw) => ttFetch('contents/pages/' + path, raw ? { headers: { Accept: 'application/vnd.github.raw' } } : {});
 // Asks what's there now, at most once a minute for each issue.
@@ -4610,11 +4636,11 @@ function sheetChoice() {
   const text = c.kind === 'connect'
     ? 'This device has its own progress too. Pick the one to keep, and the other one gets replaced.'
     : 'Progress changed on another device after this one last synced. Pick the one to keep, and the other one gets replaced.';
-  const count = d => { try { const n = normalize(d); return n.projects.reduce((a, p) => a + inProject(p, () => p.issues.reduce((b, i) => b + stats(i).done, 0)), 0); } catch (e) { return 0; } };
+  const count = d => { try { const n = normalize(d); return n.projects.reduce((a, p) => a + inProject(p, () => p.issues.reduce((b, i) => b + stats(i).done, 0)), 0); } catch (e) { return 0; } }, stepsSay = d => { const n = Math.floor(count(d)); return `${n} ${plural(n, 'step')}`; };
   return `<div class="sh-head"><span class="hspace"></span><h3>${head}</h3>${closeBtn}</div>
     <p class="fine" style="margin:0 0 14px">${text}</p>
-    <button class="btn big blue stack" data-a="sync-use-remote">Use the GitHub version<small>Last change ${rt}, ${Math.floor(count(rd))} steps done</small></button>
-    <button class="btn big ghost stack" style="margin-top:10px" data-a="sync-keep-local">Keep this device's version<small>Last change ${lt}, ${Math.floor(count(state))} steps done</small></button>
+    <button class="btn big blue stack" data-a="sync-use-remote">Use the GitHub version<small>Last change ${rt}, ${stepsSay(rd)} done</small></button>
+    <button class="btn big ghost stack" style="margin-top:10px" data-a="sync-keep-local">Keep this device's version<small>Last change ${lt}, ${stepsSay(state)} done</small></button>
     <p class="fine">Not sure? Close this, save a backup in Settings, then sync again.</p>`;
 }
 function sheetStage(sid) {
@@ -5715,7 +5741,7 @@ const A = {
     sync.token = ''; sync.meta = loose ? { loose } : {}; if (loose) saveMeta();
     clearTimeout(sync.timer); sync.gh = null; aheadCheck(); setSync('off'); render(); ghPeek(0);
   },
-  'sync-use-remote': () => { const c = ui.choice; ui.choice = null; closeSheet(); if (!c) return; sync.status = 'synced'; takeRemote(c.remote); toast('Now using the GitHub version', 1); },
+  'sync-use-remote': () => { const c = ui.choice; ui.choice = null; closeSheet(); if (!c) return; const mine = snap(); sync.status = 'synced'; takeRemote(c.remote); if (sync.meta.sha !== c.remote.sha) return; undo.stack.push(mine); undoShow(); toast("Now using the GitHub version, and Undo brings back this device's", 1); },
   'sync-keep-local': () => { const c = ui.choice; ui.choice = null; closeSheet(); if (!c) return; sync.meta.sha = c.remote.sha; sync.meta.dirty = true; sync.status = 'waiting'; saveMeta(); syncPush().then(() => { if (sync.status === 'synced') toast('Saved this version to GitHub', 1); render(); }); },
   'viewer-retry': () => { sync.status = 'view'; sync.loaded = false; render(); viewerLoad(); }
 };
@@ -6093,7 +6119,8 @@ document.addEventListener('visibilitychange', () => {
 // Back online after working without signal: catch up with GitHub.
 window.addEventListener('online', () => { lastPull = Date.now(); if (sync.viewOnly) viewerLoad(true); else if (sync.token) syncPull(); else ghPeek(0); });
 window.addEventListener('storage', e => {
-  if (e.key === META_KEY && !sync.token) { try { sync.meta = JSON.parse(e.newValue || '{}') || {}; } catch (_) {} aheadCheck(); }
+  // The tracker open in another tab saved, here or to GitHub. Both tabs hold the same progress, so this one goes by it too.
+  if (e.key === META_KEY && !(sync.token && (sync.busy || sync.status === 'conflict'))) { try { sync.meta = JSON.parse(e.newValue || '{}') || {}; } catch (_) {} if (sync.token) setSync(sync.meta.dirty ? 'waiting' : 'synced'); aheadCheck(); }
   if (e.key === KEY && e.newValue && !sync.viewOnly) { try { setState(normalize(JSON.parse(e.newValue))); undoReset(); aheadCheck(); render(); } catch (_) {} }
 });
 
@@ -6306,7 +6333,8 @@ const TIPS = {
   'note-done': () => 'Stop editing, with everything saved.',
   'note-clear': () => 'Clear everything in this box.',
   'note-fx': () => 'Turn each line of these notes into its own touch-up on this page.',
-  'ptab': el => { const what = `this page's ${el.dataset.t === 'script' ? 'script' : 'art'}`; return el.classList.contains('on') ? `Fold up ${what}.` : `Show ${what}${el.querySelector('.cdot') ? '' : ' (none yet)'}.`; },
+  // The arrow at the end opens and folds the same thing its tab does, so it goes by the tab.
+  'ptab': el => { const t = el.parentNode.querySelector(`.ctab[data-t="${el.dataset.t}"]`) || el, what = `this page's ${el.dataset.t === 'script' ? 'script' : 'art'}`; return t.classList.contains('on') ? `Fold up ${what}.` : `Show ${what}${t.querySelector('.cdot') ? '' : ' (none yet)'}.`; },
   'crop-open': () => "Crop the page art to the page's trim shape, so only the page shows.",
   'crop-cancel': () => 'Go back without changing the crop.',
   'crop-save': el => (el.dataset.all ? 'Use this crop on every page in this issue that has page art.' : 'Use this crop on this page.'),
@@ -6357,7 +6385,7 @@ const TIPS = {
   'fill-out': () => 'Take the blank extras back out, and turn off the switch that adds them.',
   'sync-now': () => 'Sync now instead of waiting a few seconds.',
   'sync-off': () => 'Stop syncing this device, and keep its progress here, until you paste the key again.',
-  'sync-use-remote': () => "Use GitHub's version, and lose this device's changes since the last sync.",
+  'sync-use-remote': () => "Use GitHub's version in place of what's on this device.",
   'sync-keep-local': () => "Keep this device's version, which replaces the one on GitHub.",
   'viewer-retry': () => 'Try loading the tracker from GitHub again.',
   'imp-paste': () => 'Paste the whole script you copied, and see what it would change first.',

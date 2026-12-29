@@ -84,6 +84,9 @@ ${(t.s || G).map((c, i) => `.chips .chip:nth-child(${i + 1}),.stagelist li:nth-c
 ${t.bgi ? `button.setup-head,.setgrp-sum,.fine.setup-note,#main>.foot{padding:5px 11px;background:${t.paper};border:2px solid ${t.line};color:${t.ink}}button.setup-head{width:100%;margin-left:0;margin-right:0}.setup-head::after{opacity:.35}#main>.foot{width:max-content;margin-left:auto;margin-right:auto}` : ''}
 .panel::before{display:none!important}#sheet .panel{padding-top:14px}
 #mkart{border:2.5px solid ${t.pageLine || t.line}!important}
+/* A page's number hangs off its corner here, so the chain between two pages sits to the left of it. In the small boards of the layouts picker the number stays inside its page. */
+.board .linkchain.gut{left:calc(50% - 8px - clamp(11px,calc(var(--tw) * .1),14px));transform:translate(-50%,-78%)}
+.miniboard .tile.hasart .num{top:1px!important;left:1px!important;min-width:0!important;padding:0 2px!important;font-size:calc(var(--tw) * .3)!important;line-height:1.15!important;border-width:1px!important;box-shadow:none!important;transform:none!important}
 .act:disabled,.edundo .tbtn:disabled,.lbtn:disabled{opacity:1!important;background-color:#fff!important;color:color-mix(in srgb,${t.ink} 42%,#fff)!important}.act:disabled svg,.edundo .tbtn:disabled svg,.lbtn:disabled svg{opacity:.42;color:${t.ink}}
 .kring{color:${t.ink}}.kbang,.verdemo{background:${t.on ? t.on[0] : t.pick}!important;color:${t.on ? t.on[1] : t.ink}!important}
 details.tpl>summary::after{background-color:${t.twirl || t.pick}!important;border-color:${t.line}!important}

@@ -630,6 +630,7 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 .synccard{display:flex;gap:12px;align-items:flex-start;background:var(--bluepale)}
 .synccard p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
 .synccard .btnrow{margin-top:10px}
+.savewarn{margin:0 0 14px;padding:12px 14px;font-weight:550;background:#ffd0d0;border:var(--b);border-radius:16px}
 /* While a send gets ready, the board can't change under it. */
 body.sending>:not(#send):not(#toast){pointer-events:none}
 @media (max-width:560px){
@@ -918,7 +919,8 @@ button.tile.fixed{cursor:pointer}
 .open.rowend .linkchain.turn{right:0;transform:translate(35%,-50%)}
 span.linkchain{cursor:default}
 .flipbook .linkchain{width:32px;height:32px}
-.tile .linkbroke{position:absolute;z-index:4;top:-12px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:clamp(22px,calc(var(--tw) * .2),28px);height:clamp(22px,calc(var(--tw) * .2),28px);padding:3px;background:#ffe3e3;border:2px solid #c22a30;border-radius:50%;box-shadow:1.5px 1.5px 0 var(--ink)}
+.tile .linkbroke{position:absolute;z-index:4;top:-12px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:clamp(22px,calc(var(--tw) * .2),28px);height:clamp(22px,calc(var(--tw) * .2),28px);padding:3px;color:#c22a30;background:#ffe3e3;border:2px solid #c22a30;border-radius:50%;box-shadow:1.5px 1.5px 0 var(--ink)}
+html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22a30}
 .tile .linkbroke svg{width:100%;height:100%}
 .linkrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
 .lrlab{display:inline-flex;align-items:center;gap:5px;margin-right:2px;font-size:13.5px;font-weight:650;color:var(--ink2)}
@@ -1267,7 +1269,8 @@ const ICON = {
   gear: svg(`<path d="M24 4.5v6.5M24 37v6.5M4.5 24H11M37 24h6.5M10.2 10.2l4.6 4.6M33.2 33.2l4.6 4.6M10.2 37.8l4.6-4.6M33.2 14.8l4.6-4.6" fill="none" ${sw(4.4)}/><circle cx="24" cy="24" r="10.5" fill="#fff" ${sw(3)}/><circle cx="24" cy="24" r="4" fill="#ffe55c" ${sw(2.4)}/>`),
   link: line('M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4'),
   chain: svg(`<path d="M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 27.5l7-7M18 22.5l-4 4a6.4 6.4 0 0 0 9 9l4-4M30 25.5l4-4a6.4 6.4 0 0 0-9-9l-4 4" fill="none" ${sw(4.2)}/>`),
-  chainbroke: svg(`<path d="M17 21l-3 3a6.4 6.4 0 0 0 9 9l3-3M31 27l3-3a6.4 6.4 0 0 0-9-9l-3 3" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M17 21l-3 3a6.4 6.4 0 0 0 9 9l3-3M31 27l3-3a6.4 6.4 0 0 0-9-9l-3 3" fill="none" stroke="#e8343b" stroke-width="4.2" stroke-linecap="round"/><path d="M21 8l1.5 5M27 8l-1.5 5M21 40l1.5-5M27 40l-1.5-5" fill="none" stroke="#e8343b" stroke-width="3" stroke-linecap="round"/>`),
+  // In the color of the words around it, so it shows on whatever box a look gives it.
+  chainbroke: line('M17 21l-3 3a6.4 6.4 0 0 0 9 9l3-3M31 27l3-3a6.4 6.4 0 0 0-9-9l-3 3M21 8l1.5 5M27 8l-1.5 5M21 40l1.5-5M27 40l-1.5-5'),
   burst: svg(`<polygon points="${starPts(24, 24, 21, 11, 8)}" fill="#ff9a3c" ${SW}/>`),
   heart: svg(`<path d="M24 40C9 31 6 22 9.5 15.5c3.4-6.2 11.3-6.6 14.5-.6 3.2-6 11.1-5.6 14.5.6C42 22 39 31 24 40Z" fill="#ff8fc1" ${SW}/>`),
   kbd: svg(`<rect x="4.5" y="13" width="39" height="23" rx="4" fill="#fff" ${SW}/><path d="M11 20h2.5M17.5 20H20M24 20h2.5M30.5 20H33M37 20h.5M11 25.5h2.5M37 25.5h.5M17 30h14" fill="none" ${sw(2.8)}/>`),
@@ -1848,44 +1851,105 @@ function pickDel(id) {
 // The storage and the project files keep the name from before ThumbThumb was renamed (thumby), so older boards and
 // files still open.
 let dbp = null;
-// Version 2 of the storage adds pictures. An older copy open in another tab holds the upgrade until it closes.
+// Version 2 of the storage adds pictures. An older copy open in another tab holds the upgrade until it closes. When the
+// browser drops the connection, which an iPad does to an app that's been in the back for a while, the next save opens
+// a new one.
 function idb() {
-  if (!dbp) dbp = new Promise((res, rej) => {
+  if (dbp) return dbp;
+  const p = dbp = new Promise((res, rej) => {
     if (!window.indexedDB) { rej(new Error('no indexedDB')); return; }
-    const r = indexedDB.open('thumby', 2);
+    const r = indexedDB.open('thumby', 2), gone = () => { if (dbp === p) dbp = null; };
     r.onupgradeneeded = () => {
       const db = r.result;
       if (!db.objectStoreNames.contains('boards')) db.createObjectStore('boards');
       if (!db.objectStoreNames.contains('pics')) db.createObjectStore('pics');
     };
-    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); res(db); };
-    r.onerror = () => rej(r.error);
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); gone(); }; db.onclose = gone; res(db); };
+    r.onerror = () => { gone(); rej(r.error); };
     r.onblocked = () => toast('Close any other Thumby or ThumbThumb tabs, so this one can save');
   });
-  return dbp;
+  return p;
 }
+// Does one thing in the storage, in the list called store (boards or pics). fn gets the list, and a function that says
+// what comes back. A try that fails goes once more on a new connection, since the old one may have been dropped. A
+// device that's out of room fails as an abort, with no error of its own on the request.
+async function dbDo(store, mode, fn, again) {
+  const at = idb();
+  try {
+    const db = await at;
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(store, mode);
+      let out;
+      tx.oncomplete = () => res(out);
+      tx.onerror = e => rej((e.target && e.target.error) || tx.error);
+      tx.onabort = () => rej(tx.error || new Error('aborted'));
+      Promise.resolve(fn(tx.objectStore(store), v => { out = v; })).catch(rej);
+    });
+  } catch (e) {
+    if (again || noRoom(e)) throw e;
+    if (dbp === at) { dbp = null; at.then(db => db.close(), () => {}); }
+    return dbDo(store, mode, fn, true);
+  }
+}
+const noRoom = e => /quota/i.test(String(e && (e.name + ' ' + e.message)));
+// When the storage won't take a board, it goes in localStorage until the storage works again, so opening a board takes
+// whichever copy is newer.
+const lsBoard = key => { try { return JSON.parse(lsGet('thumby:' + key) || 'null'); } catch (e) { return null; } };
 async function dbGet(key) {
-  try {
-    const db = await idb();
-    return await new Promise((res, rej) => { const q = db.transaction('boards').objectStore('boards').get(key); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); });
-  } catch (e) { try { return JSON.parse(lsGet('thumby:' + key) || 'null'); } catch (er) { return null; } }
+  const a = await dbDo('boards', 'readonly', (st, done) => { const q = st.get(key); q.onsuccess = () => done(q.result || null); }).catch(() => null), b = lsBoard(key);
+  return b && (!a || (+b.at || 0) > (+a.at || 0)) ? b : a;
 }
+// True once the board is saved somewhere on this device.
 async function dbPut(key, val) {
-  try {
-    const db = await idb();
-    await new Promise((res, rej) => { const tx = db.transaction('boards', 'readwrite'); tx.objectStore('boards').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
-  } catch (e) { lsSet('thumby:' + key, JSON.stringify(val)); }
+  try { await dbDo('boards', 'readwrite', st => { st.put(val, key); }); lsDel('thumby:' + key); return true; } catch (e) { return lsSet('thumby:' + key, JSON.stringify(val)); }
 }
 let saveT = 0;
 function save() { if (!B) return; B.at = Date.now(); clearTimeout(saveT); saveT = setTimeout(saveNow, 250); syncSoon(); }
 let savedAs = '';   // the board the way storage has it
-function saveNow() { clearTimeout(saveT); if (!B || !boardKey) return; const s = JSON.stringify(B); savedAs = boardKey + s; return dbPut(boardKey, JSON.parse(s)); }
+let saveBad = false;   // the last save didn't fit anywhere on this device
+async function saveNow() {
+  clearTimeout(saveT);
+  if (!B || !boardKey) return;
+  const s = JSON.stringify(B), as = boardKey + s;
+  savedAs = as;
+  const ok = await dbPut(boardKey, JSON.parse(s));
+  if (!ok && savedAs === as) savedAs = '';
+  if (ok && tabs) tabs.postMessage(boardKey);
+  if (saveBad === ok) { saveBad = !ok; if (!ok) toast(SAVE_BAD); render(); }
+}
+const SAVE_BAD = "This device is out of room, so your last change isn't saved.";
 // Leaving the page saves what's left, and only when something is. Safari keeps the page you left for a while, and a save
 // it didn't get to finish locks the storage, so ThumbThumb came up empty when you went to the tracker and back. Opening a
 // board saves what changed on the way in too, like the pages a send linked up, so there's nothing left to save later.
 function saveLeft() { if (B && boardKey && savedAs !== boardKey + JSON.stringify(B)) saveNow(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) saveLeft(); else refreshLocal(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshLocal(); return; } saveLeft(); if (syncDue) syncNow(); });
 window.addEventListener('pagehide', saveLeft);
+/* ---- the same board open in two tabs ----
+   Each tab keeps the board it opened, so the tab that saved last used to put its copy over the other tab's work, here and
+   on GitHub. Now a tab that saves tells the others, and they read the board again, keeping their own zoom and layout. */
+const tabs = window.BroadcastChannel ? new BroadcastChannel('thumbthumb') : null;
+if (tabs) tabs.onmessage = e => { if (e.data === boardKey) tabRead(); };
+async function tabRead() {
+  const key = boardKey, b = normBoard(await dbGet(key));
+  if (!b || !B || key !== boardKey || b.at <= B.at || drag || ed.act || (ui.send && ui.send.busy)) return;
+  const open = ui.ed && ed.id;
+  boardPut(b);
+  savedAs = boardKey + JSON.stringify(B);
+  hist.undo = []; hist.redo = [];
+  picCache.forEach((v, k) => { if (v === 'missing') picCache.delete(k); });
+  if (open && edStory().some(x => x.it.id === open)) openEditor(open);
+  else if (open) { ed.session = ''; closeEditor(); }
+  render();
+}
+// Puts another copy of this board in place of the one here. It keeps this tab's zoom, and the layout and page you're on
+// when the other copy has them. A page is the same one when it has the same id, or the same page in the tracker.
+function boardPut(b) {
+  const old = B, was = sel && sel.kind === 'item' ? old.items.find(x => x.id === sel.id) : null, zoom = old.zoom;
+  B = layIds(b).includes(old.lid) ? boardAs(b, old.lid) : b;
+  B.zoom = zoom; histBy.clear();
+  const same = was && B.items.find(x => x.id === was.id || (was.ref && (x.ref === was.ref || x.ref2 === was.ref)));
+  sel = same ? { kind: 'item', id: same.id } : sel && sel.kind === 'fixed' ? sel : null;
+}
 
 /* ================= pictures ================= */
 // A picture is one page's art: a PDF page, or a PNG or JPEG, made about 1,600 px on its long side, plus a small copy
@@ -1924,7 +1988,7 @@ function normEdits(list) {
   if (!Array.isArray(list)) return [];
   const num = (v, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.round(clamp(v, lo, hi) * 10) / 10 : null);
   const out = [], ids = new Set();
-  for (const e of list.slice(0, 3000)) {
+  for (const e of list.slice(0, 20000)) {
     if (!e || typeof e !== 'object') continue;
     let id = okId(e.id);
     if (!id || ids.has(id)) id = 'e' + uid();
@@ -1993,17 +2057,7 @@ function normEdits(list) {
   }
   return out;
 }
-async function picTx(mode, fn) {
-  const db = await idb();
-  return new Promise((res, rej) => {
-    const tx = db.transaction('pics', mode), st = tx.objectStore('pics');
-    let out;
-    Promise.resolve(fn(st, v => { out = v; })).catch(rej);
-    tx.oncomplete = () => res(out);
-    tx.onerror = () => rej(tx.error);
-    tx.onabort = () => rej(tx.error || new Error('aborted'));
-  });
-}
+const picTx = (mode, fn) => dbDo('pics', mode, fn);
 const picPut = rec => picTx('readwrite', st => { st.put(rec, rec.id); });
 const picRead = id => picTx('readonly', (st, done) => { const q = st.get(id); q.onsuccess = () => done(q.result || null); });
 const picHas = id => picTx('readonly', (st, done) => { const q = st.count(id); q.onsuccess = () => done(q.result > 0); });
@@ -3062,8 +3116,8 @@ function itemPics(it, out) {
 // Pictures that no board on this device uses anymore, for clearing out.
 async function unusedPics() {
   const s = await storeInfo(true), used = new Set();
-  const db = await idb();
-  const boards = await new Promise((res, rej) => { const q = db.transaction('boards').objectStore('boards').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  const boards = await dbDo('boards', 'readonly', (st, done) => { const q = st.getAll(); q.onsuccess = () => done(q.result || []); });
+  Object.keys(localStorage).filter(k => k.startsWith('thumby:')).forEach(k => boards.push(lsBoard(k.slice(7))));
   const fromBoard = b => { if (!b || typeof b !== 'object') return; (Array.isArray(b.items) ? b.items : []).forEach(it => itemPics(it, used)); (Array.isArray(b.bin) ? b.bin : []).forEach(x => x && itemPics(x.it, used)); if (b.fixed && typeof b.fixed === 'object') Object.values(b.fixed).forEach(f => itemPics(f, used)); (Array.isArray(b.lays) ? b.lays : []).forEach(l => fromBoard(l)); };
   boards.concat(B ? [B] : []).forEach(fromBoard);
   const fromSnap = sn => { try { fromBoard(JSON.parse(sn)); } catch (e) {} };
@@ -3148,19 +3202,27 @@ function useData(d) {
 }
 async function openBoard() {
   if (!P || !I) { B = null; boardKey = ''; render(); return; }
-  const key = `${P.id}:${I.id}`;
+  const key = issKey();
   if (key !== boardKey) {
-    boardKey = key;
-    hist.undo = []; hist.redo = []; histBy.clear(); sel = null; note = '';
+    // The board you're leaving saves its last change under its own name first. This one comes in once the storage has
+    // answered, unless you went on to another issue by then.
+    saveLeft(); clearTimeout(saveT);
     const kept = await dbGet(key);
-    B = normBoard(kept) || newBoard();
-    // An old board can get new ids on the way in. Then reading it twice gives two answers, and it isn't saved yet.
-    savedAs = kept && JSON.stringify(normBoard(kept)) === JSON.stringify(B) ? key + JSON.stringify(B) : '';
-    B.pid = P.id; B.iid = I.id;
+    if (key !== issKey()) return;
+    if (key !== boardKey) boardIn(key, kept);
   }
   if (reconcile()) save(); else saveLeft();
   render();
   syncSoon(400);
+}
+// Shows the board the storage has for key, or starts one.
+function boardIn(key, kept) {
+  boardKey = key;
+  hist.undo = []; hist.redo = []; histBy.clear(); sel = null; note = '';
+  B = normBoard(kept) || newBoard();
+  // An old board can get new ids on the way in. Then reading it twice gives two answers, and it isn't saved yet.
+  savedAs = kept && JSON.stringify(normBoard(kept)) === JSON.stringify(B) ? key + JSON.stringify(B) : '';
+  B.pid = P.id; B.iid = I.id;
 }
 async function load() {
   useData(readLocal());
@@ -3465,7 +3527,8 @@ function sendFlags(pl, S) {
   const on = S.parts, rows = new Map();
   const add = (key, pos, lab, why) => { const r = rows.get(key) || rows.set(key, { pos, lab, why: [] }).get(key); r.why.push(why); };
   if (on.order) {
-    pl.moves.forEach(m => add(m.o.id, m.o.pos, `Page ${m.o.num}`, `moved from page ${m.from}`));
+    // A flag from an earlier send keeps the number the page has in Clip Studio, and a page that goes back there loses it.
+    pl.moves.forEach(m => { const tt = byId.get(m.o.id).p.tt, from = (tt && +tt.moved) || m.from; if (from !== m.o.num) add(m.o.id, m.o.pos, `Page ${m.o.num}`, `moved from page ${from}`); });
     pl.adds.forEach(o => add('n' + o.num, o.pos, sendLabel(o), 'new'));
     pl.offNew.filter(x => S.cut.get(x.id) !== false).forEach(x => add(x.id, 1e5 + x.num, `Tracker page ${x.num}`, 'off the board'));
   }
@@ -3989,13 +4052,16 @@ async function syncPicsUp(ids) {
     if (res.ok || res.status === 422) syncPicsAdd([id]); else throw ghError(res.status);
   }
 }
+// Pictures GitHub said it doesn't have, so every sync doesn't ask for them again.
+const picsGone = new Set();
 async function syncPicsDown(manifest) {
   if (!manifest || typeof manifest !== 'object') return 0;
-  const have = new Set(await picKeys()), need = Object.keys(manifest).filter(id => /^[\w.-]{1,90}$/.test(id) && !have.has(id));
+  const have = new Set(await picKeys()), need = Object.keys(manifest).filter(id => /^[\w.-]{1,90}$/.test(id) && !have.has(id) && !picsGone.has(id));
   let got = 0;
   for (const id of need) {
     const m = manifest[id] || {}, ext = ['png', 'webp', 'jpg'].includes(m.ext) ? m.ext : 'jpg';
     const res = await ttFetch(`contents/pictures/${id}.${ext}`, { headers: { Accept: 'application/vnd.github.raw' } }).catch(() => null);
+    if (res && res.status === 404) picsGone.add(id);
     if (!res || !res.ok) continue;
     await storePicBlob(id, new Blob([await res.blob()], { type: extType(ext) }), m.name || '', m.page || 1);
     syncPicsAdd([id]);
@@ -4004,30 +4070,33 @@ async function syncPicsDown(manifest) {
   if (got) render();
   return got;
 }
-async function syncPush(sha, canon, myFp) {
-  const ids = boardPicIds(canon);
+// at says which board this is, since you can go to another issue while its pictures go up. remote is what GitHub has now.
+async function syncPush(at, remote, canon, myFp) {
+  const ids = boardPicIds(canon), had = (remote && remote.data && remote.data.pics) || {}, pics = {};
   await syncPicsUp(ids);
-  const pics = {};
-  for (const id of ids) { const r = await picRead(id).catch(() => null); if (r && r.full) pics[id] = { ext: picExt(r.full.type), name: String(r.name || '').slice(0, 120), page: +r.page || 1 }; }
-  const body = { thumbthumb: 1, at: Date.now(), device: deviceName(), project: P.id, issue: I.id, n: I.n, board: canon, pics };
-  const r = await ttFetch(`contents/${syncPath()}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb board for Issue ${I.n}, from ${deviceName()}`, content: b64enc(JSON.stringify(body)) }, sha ? { sha } : {})) });
+  // A picture that hasn't come down to this device yet stays in the list, or no other device could get it either.
+  for (const id of ids) { const r = await picRead(id).catch(() => null); if (r && r.full) pics[id] = { ext: picExt(r.full.type), name: String(r.name || '').slice(0, 120), page: +r.page || 1 }; else if (had[id]) pics[id] = had[id]; }
+  const body = { thumbthumb: 1, at: Date.now(), device: deviceName(), project: at.pid, issue: at.iid, n: at.n, board: canon, pics };
+  // GitHub can take a save without its answer making it back, like when an iPad stops the app partway. So what's going up
+  // gets remembered first, and the next sync knows this device's own save when it sees it.
+  syncStPut(at.key, { tried: (syncSt(at.key).tried || []).concat(myFp).slice(-6) });
+  const r = await ttFetch(`contents/${at.path}`, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb board for Issue ${at.n}, from ${deviceName()}`, content: b64enc(JSON.stringify(body)) }, remote ? { sha: remote.sha } : {})) });
   if (!r.ok) throw ghError(r.status === 422 ? 409 : r.status);
-  syncStPut(boardKey, { sha: (await r.json()).content.sha, fp: myFp, fv: 2, at: Date.now() });
+  syncStPut(at.key, { sha: (await r.json()).content.sha, fp: myFp, fv: 2, at: Date.now(), tried: [] });
 }
 // Puts another board here: the other device's, or an older version from the history. This device keeps its zoom, the
 // layout it shows (when the other board has it) and any send still waiting for the tracker. Undo puts back the board
 // it had, and a note says what changed. how is 'sync', 'theirs' (picked in the sync card) or 'hist'.
 async function syncTake(remote, how, at) {
   const old = B, before = snapFull(), fresh = boardFresh(old), keep = layIds(remote.board).includes(old.lid);
-  const b = keep ? boardAs(remote.board, old.lid) : remote.board;
-  b.zoom = old.zoom; b.pend = old.pend; b.pid = P.id; b.iid = I.id;
-  B = b; histBy.clear(); sel = null;
+  boardPut(remote.board);
+  B.pend = old.pend; B.pid = P.id; B.iid = I.id;
   hist.undo = fresh ? [] : [before]; hist.redo = [];
   reconcile();
   await saveNow();
   // A version from the history goes to GitHub as a new change. Anything else is what GitHub has now.
   if (how === 'hist') syncStPut(boardKey, { fp: '', fv: 2 });
-  else syncStPut(boardKey, { sha: remote.sha, fp: fp(JSON.stringify(syncCanon(B))), fv: 2, at: Date.now() });
+  else syncStPut(boardKey, { sha: remote.sha, fp: fp(JSON.stringify(syncCanon(B))), fv: 2, at: Date.now(), tried: [] });
   const who = devSay(remote.data && remote.data.device), back = fresh ? '' : ' Undo puts back what you had.';
   if (how === 'hist') note = `Brought back the board from ${ago(at || 0)}.${back}`;
   else if (how === 'theirs') note = `This board is the one from ${who} now.${back}`;
@@ -4065,43 +4134,58 @@ function boardNews(a, b) {
   if (gone.length) bits.push(`${joinList(gone)} deleted`);
   return joinList(bits);
 }
-// Keep both: the other device's layouts come in as extra layouts here, unless one matches a layout already here.
+// Keep both: the other device's layouts come in as extra layouts here, unless one matches a layout already here. Gives
+// back how many came in, or -1 when there isn't room for all of them, and then none do.
 function syncMerge(theirs) {
-  const mine = [layCur()].concat(B.lays), key = l => JSON.stringify([l.items, l.cut, l.turns, l.links, l.fixed || {}]);
-  const have = new Set(mine.map(key));
-  let added = 0;
-  [{ id: theirs.lid, name: theirs.ln || 'Layout 1', items: theirs.items, cut: theirs.cut, turns: theirs.turns, links: theirs.links, bin: theirs.bin, fixed: theirs.fixed, sid: theirs.sid }].concat(theirs.lays || []).forEach(l => {
-    if (have.has(key(l)) || B.lays.length + 1 >= 12) return;
-    if (!B.ln) B.ln = 'Layout 1';
-    B.lays.push(Object.assign({}, l, { id: 'l' + uid(), name: verName(`${l.name} (other device)`) || 'Layout' }));
-    added++;
-  });
-  return added;
+  const key = l => JSON.stringify([l.items, l.cut, l.turns, l.links, l.fixed || {}]), have = new Set(layList(B).map(key)), add = layList(theirs).filter(l => !have.has(key(l)));
+  if (B.lays.length + 1 + add.length > 12) return -1;
+  if (add.length && !B.ln) B.ln = 'Layout 1';
+  add.forEach(l => B.lays.push(Object.assign({}, l, { id: 'l' + uid(), name: verName(`${l.name} (other device)`) || 'Layout' })));
+  return add.length;
 }
 const syncSay = e => (e && e.status === 0 ? "Couldn't reach GitHub. It tries again when you're back online." : e && (e.status === 401 || e.status === 403) ? "GitHub didn't let your key into the thumbthumb repo. Check access below." : e && e.status === 404 ? "Your key can't see the thumbthumb repo yet. Check access below." : e && e.status === 409 ? 'Another device saved at the same moment. Syncing again.' : "Sync didn't work this time. It tries again after your next change.");
-function syncSoon(ms) { clearTimeout(syncT); if (syncOn()) syncT = setTimeout(syncNow, ms == null ? 5000 : ms); }
+// What you change on the board goes up 5 seconds later. While Sketch & Edit is open it goes up every 5 minutes, between
+// strokes, and right away when you leave the app, so a long drawing session isn't only on this device. syncDue says
+// this device has something GitHub might not.
+let syncDue = false;
+const ED_EVERY = 300000;
+function syncSoon(ms) {
+  if (ms == null) { syncDue = true; ms = ui.ed ? Math.max(5000, ED_EVERY - (Date.now() - (syncSt(boardKey).at || 0))) : 5000; }
+  clearTimeout(syncT);
+  if (syncOn()) syncT = setTimeout(syncNow, ms);
+}
 async function syncNow() {
-  if (!syncOn() || !B || !boardKey || !P || !I || syncAsk) return;
-  if (syncBusy || pagesBusy || ui.ed || (ui.send && ui.send.busy)) { syncSoon(); return; }
-  const key = boardKey;
+  if (!syncOn() || !B || !boardKey || boardKey !== issKey() || syncAsked()) return;
+  if (syncBusy || pagesBusy || drag || (ui.ed && ed.act) || (ui.send && ui.send.busy)) { syncSoon(5000); return; }
+  const key = boardKey, at = { key, path: syncPath(), pid: P.id, iid: I.id, n: I.n };
   syncBusy = true; syncErr = '';
   syncDot();
   if (ui.over === 'set') renderSet();
   try {
+    const remote = await syncRead();
+    if (key !== boardKey || key !== issKey()) return;
+    // The board as it is now, since it can change while GitHub answers.
     const st = syncSt(key), canon = syncCanon(B), myFp = fp(JSON.stringify(canon));
     // Sync state from before December 10 counted the layout showing too. A board that matched then matches now.
     if (st.fp && st.fv !== 2) { if (fp(JSON.stringify(syncCanonV1(B))) === st.fp) st.fp = myFp; st.fv = 2; syncStPut(key, { fp: st.fp, fv: 2 }); }
-    const remote = await syncRead();
-    if (key !== boardKey) return;
+    if (remote && remote.sha !== st.sha && !remote.board) throw ghError(-2);
+    const theirFp = remote && remote.sha !== st.sha ? fp(JSON.stringify(syncCanon(remote.board))) : '';
+    // What's there is this device's own save, whose answer never made it back.
+    if (theirFp && (st.tried || []).includes(theirFp)) { Object.assign(st, { sha: remote.sha, fp: theirFp, tried: [] }); syncStPut(key, { sha: st.sha, fp: st.fp, fv: 2, tried: [] }); }
+    syncDue = false;
     if (remote && remote.sha !== st.sha) {
-      if (!remote.board) throw ghError(-2);
-      const theirFp = fp(JSON.stringify(syncCanon(remote.board))), changedHere = st.fp ? st.fp !== myFp : !boardFresh(B);
+      const changedHere = st.fp ? st.fp !== myFp : !boardFresh(B);
       if (theirFp === myFp) syncStPut(key, { sha: remote.sha, fp: myFp, fv: 2, at: Date.now() });
+      // Another device's board never comes in under your hand. It waits until you put the page down or close Sketch & Edit.
+      else if (ui.ed || drag) { syncDue = true; syncSoon(15000); }
       else if (!changedHere) await syncTake(remote, 'sync');
       else { syncAsk = { key, remote }; render(); }
-    } else if (!remote || myFp !== st.fp) await syncPush(remote ? remote.sha : null, canon, myFp);
+    } else if (!remote || myFp !== st.fp) await syncPush(at, remote, canon, myFp);
     else syncStPut(key, { at: Date.now() });
+    // A picture that didn't come down last time gets another try.
+    if (remote && key === boardKey && !ui.ed && !syncAsked()) { const use = new Set(boardPicIds(B)), all = (remote.data && remote.data.pics) || {}; await syncPicsDown(Object.fromEntries(Object.keys(all).filter(id => use.has(id)).map(id => [id, all[id]]))); }
   } catch (e) {
+    syncDue = true;
     syncErr = syncSay(e);
     if (e && e.status === 409) syncSoon(1500);
   } finally {
@@ -4109,8 +4193,11 @@ async function syncNow() {
     syncDot();
     if (ui.over === 'set') renderSet();
   }
-  if (!syncErr && !syncAsk && key === boardKey) pagesUp();
+  if (!syncErr && !syncAsked() && key === boardKey) pagesUp();
 }
+// The card at the top that asks which board to keep, when it's about the board that's showing. Another issue's card
+// doesn't stop this one from syncing.
+const syncAsked = () => !!syncAsk && syncAsk.key === boardKey;
 /* ---- a picture of each page, for the tracker ----
    The tracker shows her pages on its tiles and cards, but on an iPad the two Home Screen apps can't see each other's
    storage. So once a board has synced, each page whose picture, crop or drawing changed here goes to the private repo as
@@ -4129,7 +4216,7 @@ function pagesWant() {
   return out;
 }
 async function pagesUp() {
-  if (pagesBusy || !syncOn() || !B || !P || !I) return;
+  if (pagesBusy || ui.ed || !syncOn() || !B || !boardKey || boardKey !== issKey()) return;
   const key = boardKey, dir = `contents/pages/${P.id}/issue-${I.n}`, all = (() => { try { return JSON.parse(lsGet(PAGES_ST) || '{}') || {}; } catch (e) { return {}; } })(), knew = all[key] || {};
   const want = pagesWant().filter(w => (knew[w.ref] || '') !== w.fp);
   if (!want.length) return;
@@ -4170,11 +4257,12 @@ async function smallShot(data) {
 async function syncResolve(how) {
   const a = syncAsk;
   if (!a || a.key !== boardKey) { syncAsk = null; render(); return; }
+  let n = 0;
+  if (how === 'both') { layStash(); n = syncMerge(a.remote.board); if (n < 0) { toast("A board can keep up to 12 layouts, so there isn't room for the other device's. Delete one of yours, then tap Keep both again."); return; } }
   syncAsk = null;
   render();
   if (how === 'theirs') { await syncTake(a.remote, 'theirs'); return; }
-  let n = 0;
-  if (how === 'both') { layStash(); n = syncMerge(a.remote.board); save(); await saveNow(); render(); syncPicsDown(a.remote.data.pics); }
+  if (how === 'both') { save(); await saveNow(); render(); syncPicsDown(a.remote.data.pics); }
   syncStPut(a.key, { sha: a.remote.sha, fp: '', fv: 2 });
   toast(how === 'both' ? (n ? `Kept both. The other device's ${plural(n, 'layout')} ${n === 1 ? 'is' : 'are'} in the layout picker now.` : 'Kept both. The other device had no layout that isn\'t here already.') : "Kept this device's board. It goes to your other devices now.");
   syncNow();
@@ -4190,7 +4278,7 @@ function syncCardHTML() {
 const KEY_STEPS = `<details class="keyhow"><summary title="See the steps for making a key that both apps can use.">How to make a GitHub key</summary>${BOTH.keySteps(false, '', "your devices don't need a new one.")}</details>`;
 function syncSetHTML() {
   const key = !!lsGet(TOKEN_KEY), on = key && lsGet(SYNC_ON) === '1', st = boardKey ? syncSt(boardKey) : {};
-  const status = !key ? 'This device has no GitHub key yet. Paste yours here, and it stays on this device.' : !on ? 'Off on this device.' : syncBusy ? 'Syncing…' : syncErr || (syncAsk ? 'Waiting for you to pick what to keep, at the top of the board.' : st.at ? `This board synced ${ago(st.at)}.` : 'On. This board syncs in a moment.');
+  const status = !key ? 'This device has no GitHub key yet. Paste yours here, and it stays on this device.' : !on ? 'Off on this device.' : syncBusy ? 'Syncing…' : syncErr || (syncAsked() ? 'Waiting for you to pick what to keep, at the top of the board.' : st.at ? `This board synced ${ago(st.at)}.` : 'On. This board syncs in a moment.');
   const keyForm = key ? '' : `<form class="keyform" data-form="ghkey"><input name="key" type="password" placeholder="Paste your GitHub key" autocomplete="off" autocapitalize="off" spellcheck="false" title="Paste the GitHub key that starts with github_pat_, which stays on this device."><button class="btn small" type="submit" title="Save the key on this device and check that it works.">Save the key</button></form>`;
   return `<section class="card"><h3>Sync with your other devices</h3>
     ${keyForm}
@@ -4870,8 +4958,8 @@ async function doPrint() {
    when it needs you), and Send shows how many pages have changes the tracker doesn't have yet. */
 function syncDotHTML() {
   if (!syncOn()) return '';
-  const st = boardKey ? syncSt(boardKey) : {}, need = !!(syncErr || syncAsk), cls = need ? 'need' : syncBusy ? 'busy' : st.at ? 'ok' : 'busy';
-  const say = need ? (syncAsk ? 'Pick which board to keep, at the top.' : syncErr.replace(/\. .*$/, '.')) : syncBusy ? 'Syncing this board.' : st.at ? `This board synced ${ago(st.at)}.` : 'This board syncs in a moment.';
+  const st = boardKey ? syncSt(boardKey) : {}, need = !!(syncErr || syncAsked()), cls = need ? 'need' : syncBusy ? 'busy' : st.at ? 'ok' : 'busy';
+  const say = need ? (syncAsked() ? 'Pick which board to keep, at the top.' : syncErr.replace(/\. .*$/, '.')) : syncBusy ? 'Syncing this board.' : st.at ? `This board synced ${ago(st.at)}.` : 'This board syncs in a moment.';
   return `<i class="syncdot ${cls}" title="${esc(say)}"></i>`;
 }
 function syncDot() { const b = $('#hdr .setbtn'); if (!b) return; const old = b.querySelector('.syncdot'), html = syncDotHTML(); if (old) old.remove(); if (html) b.insertAdjacentHTML('beforeend', html); }
@@ -5214,7 +5302,7 @@ function body() {
   const hello = B.items.length && !anyPic ? `<div class="card hello"><span class="helloic">${ICON.image}</span><div><b>Put your page art on the board</b><p>Bring in a PDF from Clip Studio, or PNG and JPEG files. They go on the pages in order, and you can crop them to the trim.</p><button class="btn blue small" data-a="pics-add" title="Bring in a PDF, or PNG and JPEG files, and pick where they start.">${ICON.image}Add page art</button>${keyLine()}</div></div>` : '';
   movedNow = movedSet();
   linksScan();
-  return `${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
+  return `${saveBad ? `<div class="savewarn" role="alert">${SAVE_BAD} Free up some room on it, and keep ThumbThumb open until this goes away.</div>` : ''}${note ? `<div class="note">${ICON.star.replace('<svg', '<svg width="22" height="22"')}<span>${esc(note)}</span></div>` : ''}
     ${statusHTML(L, { fresh, gone, ghosts, inTracker })}
     ${syncCardHTML()}${empty}${hello}${boardHTML(L)}`;
 }
@@ -5258,18 +5346,18 @@ function keyHTML() {
         <li><i class="kic">${ICON.star}</i><span><b>Good page turn</b>The gap between two spreads is where a reader turns the page. Tap the faint star at the bottom of a gap to mark a turn that works well.</span></li>
         <li><i class="kic">${ICON.heart}</i><span><b>Reads well across</b>Tap the faint heart at the bottom of a spread when its two facing pages work well together.</span></li>
         <li><i class="kic">${ICON.chain}</i><span><b>Linked pages</b>Two pages that move together, as a page turn or facing each other. Set a link in a page's Marks tab, and ThumbThumb tells you if it breaks.</span></li>
-        <li><i class="kic">${ICON.chainbroke}</i><span><b>Broken link</b>Linked pages that aren't a page turn or facing pages anymore. This usually happens when a page goes in or comes out somewhere before them.</span></li>
+        <li><i class="kic broke">${ICON.chainbroke}</i><span><b>Broken link</b>Linked pages that aren't a page turn or facing pages anymore. This usually happens when a page goes in or comes out somewhere before them.</span></li>
       </ul>
       <h4>On a page</h4><ul class="keylist">
         <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side from the one it's on. Pick its side in the Marks tab: left for a reveal, right for a cliffhanger, or either.</span></li>
         <li><i class="kic"><b class="sidedemo">${ICON.right}</b></i><span><b>Wants a side</b>You picked a side for this page, and the arrow points to it. If the page lands on the other side, the arrow turns into a !.</span></li>
-        <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved out of the tracker's order, and it keeps tracker page 4's stages, notes and touch-ups. Pages that only shifted over don't get this tag.</span></li>
+        <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved out of the tracker's order, and it keeps tracker page 4's stages, notes and touch-ups. On small pages the tag only shows on the one you pick.</span></li>
         <li><i class="kic"><b class="verdemo">v2</b></i><span><b>Version</b>Which version of the page is showing, in the bottom left corner. Switch versions in the Art tab.</span></li>
         <li><i class="kic"><b class="pctdemo">62%</b></i><span><b>Percent done</b>How far along the page is in the tracker. Pick the page, then tap its percent to open it there.</span></li>
         <li><i class="kic"><span class="dotdemo"><i class="on"></i><i class="part"></i><i></i></span></i><span><b>Stage dots</b>One dot for each stage in the tracker: filled when it's done, half filled when it's started.</span></li>
         <li><i class="kic"><span class="opendemo">Open</span></i><span><b>Opening page</b>A page ThumbThumb puts in front of page 1 when you have the story open on the other side, in Settings. It isn't in the tracker until you add an extras page before the story there.</span></li>
       </ul>
-      ${moreP('kpages', 'Tap a page to pick it, then drag it somewhere else or use the bar that comes up. Tap it twice quickly to open it in Sketch &amp; Edit.', 'With a finger or the pencil, hold a page for a moment before you drag. Pinch to change the size of the pages, tap with two fingers to undo, or tap with three to redo.', 'margin-top:10px')}</section>
+      ${moreP('kpages', 'To move a page, hold it for a moment, then drag it somewhere else. Tap it once for the bar at the bottom, or twice quickly to open it in Sketch &amp; Edit.', 'With a mouse you can drag right away. Pinch to change the size of the pages, tap with two fingers to undo, or tap with three to redo.', 'margin-top:10px')}</section>
       <section class="keyrow keykeys" aria-label="Keyboard keys"><h3>Keyboard keys</h3>
         <div><h4>In Sketch &amp; Edit</h4><ul class="kkeys">${ED_KEYS.map(([id, name]) => `<li title="${esc(keySay(id))}"><span>${esc(name)}</span><b>${esc(keysAll(id) || 'No key')}</b></li>`).join('')}</ul>
           <p class="fine">Hold Space to move around the page with any tool, and press Escape to let go of what's picked or close Sketch &amp; Edit. Change these keys in Settings, under Keyboard keys.</p></div>
@@ -5678,6 +5766,13 @@ function addAt(k, msg) {
 }
 const locked = it => !!(it && it.st === 'keep' && !it.may);
 function lockedNote(it) { const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id); toast(`${e ? itemLabel(e) : 'This page'} is marked Perfect, don't move. Change its mark to move it.`); }
+// Takes the page at k off the board, and keeps it in the tray with everything on it.
+function offBoard(it, k) {
+  B.items.splice(k, 1);
+  [it.ref, it.ref2].forEach(r => { if (r && byId.has(r) && !B.cut.includes(r)) B.cut.push(r); });
+  B.bin.unshift({ it: JSON.parse(JSON.stringify(it)), at: k, t: Date.now() });
+  if (B.bin.length > 40) B.bin.length = 40;
+}
 function delSel() {
   const k = selIndex(), it = B.items[k];
   if (!it) return;
@@ -5685,18 +5780,14 @@ function delSel() {
   const linked = [it.ref, it.ref2].filter(r => r && byId.has(r));
   const q = linked.length ? `Take ${lab.toLowerCase()} off the board? ${linked.length > 1 ? 'They stay' : 'It stays'} in the tracker for now.` : `Delete ${lab.toLowerCase()}? It's a new page, so it's only on this board.`;
   if (!confirm(q)) return;
-  change(() => {
-    B.items.splice(k, 1);
-    linked.forEach(r => { if (!B.cut.includes(r)) B.cut.push(r); });
-    B.bin.unshift({ it: JSON.parse(JSON.stringify(it)), at: k, t: Date.now() });
-    if (B.bin.length > 40) B.bin.length = 40;
-  }, 'Deleted. It waits in Off the board at the top if you want it back.');
+  change(() => { offBoard(it, k); }, 'Deleted. It waits in Off the board at the top if you want it back.');
   const nx = B.items[k] || B.items[k - 1];
   sel = nx ? { kind: 'item', id: nx.id } : null;
   render();
 }
 // Copy keeps a page to paste as a new page. Cut takes the page off the board to paste somewhere else, and it keeps
-// its tracker page when it goes back on. Paste puts the page after the picked one, or at the end.
+// its tracker page when it goes back on. Paste puts the page after the picked one, or at the end. Until then a cut page
+// waits in Off the board, so closing ThumbThumb in between can't lose it.
 function copySel() {
   const it = selItem();
   if (!it) return;
@@ -5710,7 +5801,7 @@ function cutSel() {
   if (locked(it)) { lockedNote(it); return; }
   const at = selIndex();
   clip = { item: JSON.parse(JSON.stringify(it)), cut: true };
-  change(() => { B.items.splice(at, 1); }, 'Cut. Pick a page and Paste to put it after that one.');
+  change(() => { offBoard(it, at); }, 'Cut. Pick a page and Paste to put it after that one.');
   sel = B.items[at] ? { kind: 'item', id: B.items[at].id } : B.items[at - 1] ? { kind: 'item', id: B.items[at - 1].id } : null;
   render();
 }
@@ -5722,7 +5813,10 @@ function pasteSel() {
   const keep = clip.cut && !used.has(clip.item.ref) && !used.has(clip.item.ref2) && !B.items.some(i => i.id === clip.item.id);
   const nw = keep ? JSON.parse(JSON.stringify(clip.item)) : newItem(null, Object.assign({ span: clip.item.span, plan: clip.item.plan }, artOf(clip.item)));
   if (keep) clip = null;
-  change(() => { B.items.splice(at, 0, nw); }, keep ? 'Pasted. It kept its tracker page.' : 'Pasted a copy as a new page');
+  change(() => {
+    if (keep) { B.bin = B.bin.filter(x => x.it.id !== nw.id); B.cut = B.cut.filter(r => r !== nw.ref && r !== nw.ref2); }
+    B.items.splice(at, 0, nw);
+  }, keep ? 'Pasted. It kept its tracker page.' : 'Pasted a copy as a new page');
   sel = { kind: 'item', id: nw.id }; render(); scrollToSel();
 }
 // Put it back moves a page that left its neighbors back into the tracker's order: just before the first page that
@@ -5777,9 +5871,12 @@ function trayPutBack(key) {
   const e = layout().slots.find(z => z.t === 'story' && z.it.id === it.id), tp = [it.ref, it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean);
   toast(`${tp.length ? `Tracker page ${tp.map(y => y.i + 1).join(' & ')}` : 'The page'} is back on the board${e ? ` as ${itemLabel(e).toLowerCase()}` : ''}. Undo takes it off again.`);
 }
+const trayName = x => { const a = [x.it.ref, x.it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean); return a.length ? `tracker page ${a.map(y => y.i + 1).join(' & ')}` : x.it.span === 2 ? 'a new spread' : 'a new page'; };
 function trayForget(key) {
   const x = trayList().find(y => y.key === key);
   if (!x || !x.it) return;
+  const what = trayName(x);
+  if (!confirm(x.it.ref ? `Delete the art and drawing saved with ${what}? It stays in the tracker.` : `Delete ${what} and everything on it?`)) return;
   change(() => { B.bin.splice(x.n, 1); }, x.it.ref ? 'Forgot its art and drawing. Its tracker page is still off the board.' : 'Forgot that page');
   renderTray();
 }
@@ -6187,7 +6284,7 @@ const ED_KEY_SAY = {
   lasso: () => `Pick part of the page by tapping points around it${again('sel', 'box select')}.`,
   move: () => 'Move or size something you drew or pasted.',
   hand: () => "Drag to move around the page when you're zoomed in.",
-  undo: () => 'Take back the last change on this page.',
+  undo: () => 'Take back your last change, even if it was on another page.',
   redo: () => 'Put back the change you just took back.',
   copy: () => 'Copy what you picked, to paste on any page.',
   cut: () => 'Copy what you picked, then take it off the page.',
@@ -6286,6 +6383,7 @@ function edStepSize(up) {
 // The pages Sketch & Edit steps through: every page showing on the board, covers and extras included.
 function edStory() { return layout().slots.filter(e => e.t === 'story' || ((e.t === 'wrap' || e.t === 'extra') && shown(e))).map(e => (e.t === 'story' ? e : Object.assign({}, e, { it: { id: 'f:' + fixKey(e) } }))); }
 const edLabel = e => (!e ? 'Page' : e.t === 'story' ? itemLabel(e) : e.lab);
+const edSaid = it => { const e = edStory().find(x => x.it.id === it.id); return !e ? 'another page' : e.t === 'story' ? itemLabel(e).toLowerCase() : BOTH.said(e.lab); };
 // Two taps on the same page in a row, close together, open it in Sketch & Edit.
 let lastTap = null;
 function dblTap(k) { const now = Date.now(), two = !!lastTap && lastTap.k === k && now - lastTap.t < 420; lastTap = two ? null : { k, t: now }; return two; }
@@ -6803,7 +6901,7 @@ function edUndoRedo(back) {
   if (list.length) it.ed = list; else delete it.ed;
   if (ed.sel && !(it.ed || []).some(x => x.id === ed.sel)) ed.sel = null;
   edSave();
-  if (it.id !== ed.id) { ed.id = it.id; edBuild(); } else { edInk(); edTools(); }
+  if (it.id !== ed.id) { ed.id = it.id; edBuild(); toast(`${back ? 'Took back' : 'Put back'} your last change, which was on ${edSaid(it)}.`); } else { edInk(); edTools(); }
   rrSync(it);
   edHist();
 }
@@ -6953,7 +7051,7 @@ function edLiftPic(it, area, a) {
   if (!prep || prep.state !== 'ready' || !prep.rec || artById(it.id) !== it) return;
   prep.want = null;
   picCache.set(prep.rec.id, picEntry(prep.rec));
-  picPut(prep.rec).catch(() => {});
+  picPut(prep.rec).catch(() => toast("This device is out of room, so the piece you moved isn't saved. Undo puts it back."));
   const bb = prep.bb, rect = area.kind === 'rect';
   const made = normEdits([rect ? { t: 'wr', x: bb.x, y: bb.y, w: bb.w, h: bb.h } : { t: 'wpoly', p: prep.poly.map(v => Math.round(v * 10) / 10) }, { t: 'img', pic: prep.rec.id, x: bb.x, y: bb.y, w: bb.w, h: bb.h, r: 0 }]);
   if (made.length < 2) return;
@@ -9172,8 +9270,8 @@ document.addEventListener('touchcancel', () => { if (drag) endDrag(true); cancel
 SKIN.names({ thumbs: ICON.thumbs, 'app:tracker': APP_TRACKER });
 // Boards and pictures live only here until they sync, so it matters that the browser holds on to them.
 BOTH.settle();
-// Pages on the board, the drawing area and sliders keep their own press and hold.
-BOTH.holdTips('.tile, #edstage, input, textarea, select, .pg, .fliphero');
+// Pages on the board, the page in Sketch & Edit and sliders keep their own press and hold.
+BOTH.holdTips('.tile, .edpage, input, textarea, select, .pg, .fliphero');
 window.__thumbthumb = { drawPageInto, edInk, cards: () => cardList(printOpts).map(c => ({ kind: c.kind, big: c.big, line1: c.line1, line2: c.line2, paper: c.paper || '', pattern: !!c.pattern })), book: () => bookSeq(printOpts).map(x => x.label), dummySeq: () => dummyPlan(printOpts).seq.map(x => x.label), dummy: () => dummyPlan(printOpts).sides.map(s => [s.sheet, s.side, s.l.label, s.r.label]), pdfName: k => pdfName(k), print: printOpts, get board() { return B; }, syncNow, get sync() { return { busy: syncBusy, err: syncErr, ask: !!syncAsk, check: syncCheck }; }, get ed() { return ed; }, get issue() { return I; }, get sel() { return sel; }, get links() { return linksNow; }, layout: () => (B && I ? layout() : null), saveNow, picKeys, pic: id => pic(id), unusedPics, get clip() { return edClip; }, lay: e => layWords(e, e.fs), placed: e => wordsPlaced(e), notes: () => notesBox(), notesSync: () => notesSync(), get fixed() { return B && B.fixed; }, pieces: (key, srcs) => impPieces(key, srcs), sets: () => fixedSets(), pageInk: async n => { const it = B.items[n], c = document.createElement('canvas'); c.width = edW(it); c.height = PAGE_H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await drawPageInto(g, it, 'all'); return c.toDataURL('image/png'); }, fpOld: () => fp(JSON.stringify(syncCanonV1(B))), sendPlan: drw => { const p = sendPlan(drw); return { shots: p.shots.map(j => j.entries.map(sendLabel).join(' + ')), fixed: p.fixed.filter(f => f.shot).map(f => f.label) }; } };
 load().then(() => storeInfo(true)).catch(() => {});
 ttArrive();
