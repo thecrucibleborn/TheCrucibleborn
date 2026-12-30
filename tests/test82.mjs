@@ -80,7 +80,7 @@ const names = page => page.locator('.fxname').allTextContents(), chips = (page, 
   const t0 = Date.now(); await page.locator('.tabbtn[data-t="pages"]').click(); await page.locator('.pg[data-p="0"]').click(); await W(page, 300);
   await page.locator('#sheet form[data-form="fx"] input').last().fill('Fix the moon'); await page.keyboard.press('Enter'); await W(page, 300); await page.keyboard.press('Escape'); await W(page, 900);
   const s = await saved(page), f = s.projects[0].issues[0].pg[0].fx.find(x => x.text === 'Fix the moon');
-  ok('a new touch-up remembers when it was added, in version 23', s.v === 23 && f.t >= t0 && f.t <= Date.now() && !s.projects[0].issues[0].pg[1].fx[0].t, [s.v, f]);
+  ok('a new touch-up remembers when it was added, in version 24', s.v === 24 && f.t >= t0 && f.t <= Date.now() && !s.projects[0].issues[0].pg[1].fx[0].t, [s.v, f]);
   await page.reload(); await W(page, 900); await list(page);
   ok('it goes on top, and the pick of order lasts through a reload', (await names(page))[0] === 'Fix the moon' && await page.locator('[data-a="fx-sort"].on').textContent() === 'Newest', await names(page));
   await page.locator('[data-a="fx-sort"][data-v="page"]').click(); await W(page, 150);

@@ -14,3 +14,4 @@ progress*.json
 looks/draw/out/
 looks/draw/h.mjs
 looks/draw/__pycache__/
+__pycache__/

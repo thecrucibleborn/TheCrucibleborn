@@ -361,6 +361,9 @@ const BOTH = (() => {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(bytes);
   }
+  // The same whatever order the keys are in, since a copy from another device can have them in another one.
+  const canon = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(q => [q, v[q]])) : v));
+  const alike = (a, b) => a === b || canon(a) === canon(b);
   // status is GitHub's number for what went wrong, or 0 when it couldn't be reached at all.
   const ghError = (status, msg) => Object.assign(new Error(msg || 'GitHub ' + status), { status });
   async function ghFetch(url, opts) { try { return await fetch(url, opts); } catch (e) { throw ghError(0, 'offline'); } }
@@ -399,7 +402,35 @@ const BOTH = (() => {
       const { key: other, ...o } = opts || {};
       return ghFetch(`${API}${GH.owner}/thumbthumb${path ? '/' + path : ''}`, { ...o, headers: { ...ghHeaders(!!o.body, other), ...o.headers }, cache: 'no-store' });
     }
-    return { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch };
+    // What the last send changed in an issue, for Undo the send: the issue before it and after it, as the tracker had them. It
+    // stays in this browser's storage, and with a key in the private repo too, since the tracker that took the send in can be
+    // on another device. at is the project's id and the issue's, and id is the send's.
+    const backAll = () => { try { return JSON.parse(lsGet(BACK_KEY) || '{}') || {}; } catch (e) { return {}; } }, backPath = at => `contents/sends/back-${at.replace(/[^\w-]+/g, '.')}.json`;
+    async function backFile(at) {
+      const r = await ttFetch(backPath(at));
+      if (r.status === 404) return {};
+      if (!r.ok) throw ghError(r.status);
+      const j = await r.json(), b = j.content ? j : await (await ttFetch(`git/blobs/${j.sha}`)).json();
+      try { return { sha: j.sha, rec: JSON.parse(b64dec(b.content || '')) }; } catch (e) { return { sha: j.sha }; }
+    }
+    async function backPut(at, rec) {
+      // The newest few issues are enough here, and with no room for those, this one.
+      const all = Object.assign(backAll(), { [at]: rec }), some = n => Object.fromEntries(Object.entries(all).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, n));
+      if (!lsSet(BACK_KEY, JSON.stringify(some(3))) && !lsSet(BACK_KEY, JSON.stringify(some(1)))) lsDel(BACK_KEY);
+      if (!key()) return;
+      for (let tries = 0; tries < 3; tries++) {
+        const { sha } = await backFile(at), r = await ttFetch(backPath(at), { method: 'PUT', body: JSON.stringify(Object.assign({ message: 'What a send from ThumbThumb changed, for Undo the send', content: b64enc(JSON.stringify(rec)) }, sha ? { sha } : {})) });
+        if (r.ok) return;
+        if (r.status !== 409 && r.status !== 422) throw ghError(r.status);
+      }
+    }
+    async function backGet(at, id) {
+      const here = backAll()[at];
+      if (here && here.id === id) return here;
+      const { rec } = key() ? await backFile(at) : {};
+      return rec && rec.id === id && rec.before && rec.after ? rec : null;
+    }
+    return { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch, backPut, backGet };
   }
   // How to make a key that both apps can use. The tracker puts the names of GitHub's own buttons in quotes (q). boards goes
   // on the end of the fourth step, and rest finishes the last sentence.
@@ -418,7 +449,7 @@ const BOTH = (() => {
   /* ---- what the apps leave each other ----
      In one browser they see the same storage, so a send, what it changed and notes for the tracker's pages go there. A
      Home Screen app has storage of its own, so its sends and notes go in one file in the private repo, SENDS. */
-  const SEND_KEY = 'thumbthumb-send', SENT_KEY = 'thumbthumb-sent', NOTES_KEY = 'thumbthumb-notes', SENDS = 'contents/sends/pending.json';
+  const SEND_KEY = 'thumbthumb-send', SENT_KEY = 'thumbthumb-sent', NOTES_KEY = 'thumbthumb-notes', SENDS = 'contents/sends/pending.json', BACK_KEY = 'thumbthumb-back';
 
   /* ---- switching between the two apps ----
      On the iPad's Home Screen one app can't open the other, and neither can see what the other saved. So a Switch button
@@ -515,7 +546,7 @@ const BOTH = (() => {
     pageIdFor, skipped, perPanel, sFrac, fmtPct, sheetMath,
     FRONT, BACK, INSERTS, COVERS, names, said, PAGE_SIZES, inchSay, sizeSay, sizeOf, sizeAt,
     fitCrop, tg, moreP, skinHTML, taps, colorPick, showToast, holdTips, keySteps, settle,
-    GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, ghError, ghFetch, github,
+    GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, canon, alike, ghError, ghFetch, github,
     SEND_KEY, SENT_KEY, NOTES_KEY, SENDS, isHomeApp, deviceKind, onSwitch, switchTo, arrive
   };
 })();

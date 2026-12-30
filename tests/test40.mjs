@@ -86,7 +86,7 @@ await turnOn(A.page);
 await sync(A.page);
 let rb = remoteBoard();
 const picIds = (await Bd(A.page)).items.map(i => i.pic).filter(Boolean);
-ok('turning sync on sends the board to the repo', rb && rb.thumbthumb === 1 && rb.board.items.length === 8 && rb.board.items[1].st === 'keep' && rb.device === 'Safari on the iPad', rb && { n: rb.board.items.length, dev: rb.device });
+ok('turning sync on sends the board to the repo', rb && rb.thumbthumb === 2 && rb.board.items.length === 8 && rb.board.items[1].st === 'keep' && rb.device === 'Safari on the iPad', rb && { n: rb.board.items.length, dev: rb.device });
 ok("the board's pictures go up too, once each", picIds.length === 2 && picIds.every(id => repo.has(`pictures/${id}.jpg`)) && Object.keys(rb.pics).length === 2);
 ok("this device's zoom stays here", rb.board.zoom === undefined && rb.board.pend === undefined);
 await click(A.page, '#hdr [data-a="set-open"]'); await W(A.page, 200);

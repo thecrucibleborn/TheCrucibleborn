@@ -80,9 +80,9 @@ for (const [l, n] of [['h', 'RPG'], ['', 'CLASSIC']]) { const { ctx, open } = aw
   await tt.locator('#send [data-a="send-close"]').first().click(); await W(tt, 300);
   await tt.evaluate(() => { const t = window.__thumbthumb, b = t.board; b.items.push(b.items.shift()); t.saveNow && t.saveNow(); }); await tt.reload(); await W(tt, 2200);
   const n = await send.locator('.sdot').textContent();
-  ok('Send says what its number counts when you hold it', new RegExp(`^Show what changed on ${n} pages, then send the tracker`).test(await send.getAttribute('title')), [n, await send.getAttribute('title')]);
+  ok('Send says what its number counts when you hold it', new RegExp(`^Show what changed on ${n} pages, and pick what goes to the tracker`).test(await send.getAttribute('title')), [n, await send.getAttribute('title')]);
   await send.click(); await W(tt, 400);
-  ok('the top of the panel says it too', (await tt.locator('#send .sendsays').textContent()) === `${n} pages have changes the tracker doesn't have yet.`);
+  ok('the top of the panel says it too', (await tt.locator('#send .sendsays').textContent()) === `${n} pages have changes to send.`);
   ok('Page order gets its switch back once there is an order to send', await tt.locator('#send [data-a="send-part"][data-v="order"]').count() === 1);
   await ctx.close();
 }

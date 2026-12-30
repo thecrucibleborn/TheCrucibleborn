@@ -411,6 +411,19 @@ button.sic{cursor:pointer}
 .typechips{display:flex;flex-wrap:wrap;gap:7px}
 .typechips button{padding:7px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;cursor:pointer}
 .typechips button.on{background:var(--yellow);box-shadow:inset 0 0 0 1.5px var(--ink)}
+/* The card for things two devices both changed: what it is, then this device's version beside the other one's. */
+.bothone{margin:0 0 18px}
+.bothone h4{margin:0 0 7px;font-size:15.5px}
+.bothone h4 small{margin-left:7px;font-size:13px;font-weight:500;color:var(--ink2)}
+.bothpicks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bothpicks.three{grid-template-columns:1fr 1fr auto}
+.bothpicks button{min-width:0;padding:9px 12px;font-size:15px;line-height:1.3;text-align:left;overflow-wrap:anywhere;border-radius:14px}
+.bothpicks button small{display:block;margin-bottom:3px;font-size:12.5px;font-weight:500;color:var(--ink2)}
+.bothpicks button.on small{color:inherit}
+.bothpicks img{display:block;width:100%;max-width:190px;height:auto;border:2px solid var(--ink)}
+.bothpicks .bsw{display:inline-block;width:18px;height:18px;margin-right:7px;vertical-align:-3px;border:2px solid var(--ink)}
+.bothall{margin:0 0 16px}
+@media (max-width:460px){.bothpicks.three{grid-template-columns:1fr 1fr}.bothpicks.three button:last-child{grid-column:1/-1;text-align:center}}
 .seg.two{grid-template-columns:1fr 1fr}
 .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .items li{display:flex;align-items:center;gap:8px}
@@ -1043,7 +1056,7 @@ const {
   KEY, TOKEN_KEY, $, esc, uid, clamp, plural, joinList, capFirst, lsGet, lsSet, lsDel, saveFile, okId,
   INK, f2, sw, SW, svg, line, face, starPts, ICONS, tg, moreP, fitCrop,
   pageIdFor, skipped, perPanel, sFrac, fmtPct, sheetMath, FRONT, BACK, INSERTS: INSERT_SLOTS,
-  GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, ghError, ghFetch,
+  GH, PIC_BRANCH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, canon, alike, ghError, ghFetch,
   SEND_KEY, SENT_KEY, NOTES_KEY, SENDS, isHomeApp
 } = BOTH;
 const DAY = 864e5;
@@ -1181,12 +1194,19 @@ const DEFAULT_PAPERS = [
 
 // Version 18: each story page has an id that moves with it, so ThumbThumb (the pacing board) can tell pages apart.
 const newPage = () => ({ id: 'g' + uid(), d: {}, h: 0, note: '', fx: [], pn: [], sk: {} });
+// A story page that nothing has happened on yet.
+const blankPage = p => alike(Object.assign({}, p, { id: '' }), Object.assign(newPage(), { id: '' }));
+// What else a count makes (panels, blank extras, issues) gets its id from its place, so two devices that both count up to
+// panel 6 make the same panel 6. Putting the two together would double them otherwise. A story page gets one of its own,
+// since a page you delete and a new one in its place aren't the same page. together() pairs those up.
+const placeId = (id, taken) => { let x = id, k = 1; while (taken.has(x)) x = `${id}-${++k}`; return x; };
 // Version 11 added a picture to any page, and version 12 adds each story page's script and a crop for pictures.
 // Older copies reload before they save, so they can't drop things they don't know about. Version 19 changes no data
 // (it's the new layout and the Google Doc link), but the number still moves up so an older copy left open somewhere
 // reloads into the new layout. Version 20 adds update flags from ThumbThumb (tt) on pages, covers, inserts and extras.
-// Version 21 adds the BG stage.
-const SCHEMA = 23;
+// Version 21 adds the BG stage. Version 24 puts two devices' changes together, and a checkpoint saved before that has a
+// file of its own (f).
+const SCHEMA = 24;
 // The Print run tab's trimming steps and guide link. The Crucibleborn comes with the measurements from its InDesign to USB guide.
 const CB_PRINT = { trimW: '6 5/8', trimH: '10 1/4', guide: 'https://www.thecrucibleborn.com/print-guide/' };
 // Where the print guide used to live, before it got its own page on the site.
@@ -1201,6 +1221,13 @@ const defaultPtypes = () => DEFAULT_PTYPES.map(([id, name, short, items]) => ({ 
 function newXPage(type) {
   const t = P.ptypes.find(p => p.id === type) || P.ptypes[0] || { id: 'other', name: 'Extra page', items: [] };
   return { id: 'x' + uid(), type: t.id, name: t.name, place: 'after', items: t.items.map(text => ({ id: uid(), text, done: false })), s: 0, h: 0, note: '' };
+}
+// A blank extras page that a count adds, with ids from its place too.
+function addFill(iss) {
+  const x = newXPage(fillType()), k = iss.xp.length + 1;
+  x.id = placeId(`x${iss.id}-${k}`, new Set(iss.xp.map(y => y.id)));
+  x.items.forEach((i, n) => { i.id = 's' + (n + 1); });
+  iss.xp.push(x);
 }
 function newProject(name, opts) {
   opts = opts || {};
@@ -1455,7 +1482,7 @@ function normalize(s) {
   out.updatedAt = +s.updatedAt || 0;
   // Checkpoints: saves you named. Each one remembers the GitHub save it went into, once that save is done.
   out.checkpoints = (Array.isArray(s.checkpoints) ? s.checkpoints : []).filter(c => c && c.name && +c.at).slice(-100)
-    .map(c => ({ id: String(c.id || uid()), name: String(c.name).slice(0, 60), at: +c.at, sha: typeof c.sha === 'string' && /^[0-9a-f]{40}$/i.test(c.sha) ? c.sha : '' }));
+    .map(c => ({ id: String(c.id || uid()), name: String(c.name).slice(0, 60), at: +c.at, sha: typeof c.sha === 'string' && /^[0-9a-f]{40}$/i.test(c.sha) ? c.sha : '', ...(c.f ? { f: 1 } : {}) }));
   return out;
 }
 
@@ -1569,7 +1596,7 @@ const META_KEY = KEY + '-sync';
 const sync = {
   token: lsGet(TOKEN_KEY) || '',
   meta: (() => { try { return JSON.parse(lsGet(META_KEY) || '{}') || {}; } catch (e) { return {}; } })(),
-  viewOnly: false, loaded: false, status: 'off', error: '', busy: false, again: false, timer: null, version: 0, firstDirty: 0, branchTried: false
+  viewOnly: false, loaded: false, status: 'off', error: '', busy: false, joining: false, again: false, timer: null, version: 0, firstDirty: 0, branchTried: false
 };
 sync.viewOnly = SYNC_SITE && !sync.token && !hadLocal;
 // With nothing here to go by, GitHub's copy comes in, even if it's the one this device synced last. An empty tracker used
@@ -1578,7 +1605,7 @@ if (sync.token && unread && sync.meta.sha) { sync.meta = {}; lsSet(META_KEY, '{}
 sync.status = sync.token ? 'synced' : 'off';
 const saveMeta = () => lsSet(META_KEY, JSON.stringify(sync.meta));
 // The calls that take the key, which is whichever one sync holds.
-const { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch } = BOTH.github(() => sync.token);
+const { ghHeaders, ghRaw, ghMakeBranch, ghPicPut, ttFetch, backPut, backGet } = BOTH.github(() => sync.token);
 async function ghRead() {
   const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(GH.branch)}`), { headers: ghHeaders(), cache: 'no-store' });
   if (r.status === 404) return null;
@@ -1608,6 +1635,23 @@ async function ghWrite(text, sha, message) {
   const j = await r.json();
   sync.lastCommit = (j.commit && j.commit.sha) || '';
   return j.content.sha;
+}
+// An earlier save by GitHub's name for it, or null when GitHub doesn't have it.
+async function ghBlob(sha) {
+  const r = await ghFetch(ghApi('git/blobs/' + sha), { headers: ghHeaders(), cache: 'no-store' });
+  if (r.status === 404 || r.status === 422) return null;
+  if (!r.ok) throw ghError(r.status);
+  const j = await r.json();
+  return j.content ? JSON.parse(b64dec(j.content)) : null;
+}
+// Keeps a copy of the tracker in a file of its own beside progress.json, and says which save that was. Nothing reads it
+// but Go back in time, so the other devices never see this one's copy on its own.
+const keptPath = id => `kept/${id}.json`;
+async function ghKeep(id, text, message) {
+  const r = await ghFetch(ghApi(`contents/${keptPath(id)}`), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify({ message, content: b64enc(text), branch: GH.branch }) });
+  if (!r.ok) throw ghError(r.status);
+  const j = await r.json();
+  return (j.commit && j.commit.sha) || '';
 }
 /* Page pictures go on their own branch, so they never get in the way of saving progress. Anyone can see them there,
    like the progress file. The page keeps the file's path, and every device loads the picture straight from GitHub. */
@@ -1652,7 +1696,7 @@ function syncStatusText() {
     case 'saving': return 'Saving to GitHub…';
     case 'waiting': return 'Changes waiting to save…';
     case 'synced': return t ? `Synced. Last saved ${t}.` : 'Connected.';
-    case 'conflict': return 'Two versions need sorting out.';
+    case 'conflict': return ui.choice && ui.choice.kind === 'both' ? 'Two devices changed the same thing, so pick which to keep.' : 'Two versions need sorting out.';
     case 'error': return esc(sync.error);
     default: return 'Not connected.';
   }
@@ -1743,7 +1787,7 @@ function looseShow() {
 }
 async function syncPush() {
   if (!sync.token || sync.status === 'conflict') return;
-  if (sync.busy) { sync.again = true; return; }
+  if (sync.busy || sync.joining) { sync.again = true; return; }
   clearTimeout(sync.timer);
   if (!sync.meta.dirty) { setSync('synced'); return; }
   sync.busy = true;
@@ -1801,7 +1845,7 @@ function takeRemote(remote) {
   render();
 }
 async function syncPull(quiet) {
-  if (!sync.token || sync.busy || sync.status === 'conflict') return;
+  if (!sync.token || sync.busy || sync.joining || sync.status === 'conflict') return;
   sync.busy = true;
   let next = null;
   try {
@@ -1814,15 +1858,71 @@ async function syncPull(quiet) {
   } catch (e) { setSync('error', e); }
   finally { sync.busy = false; }
   if (next === 'push') { sync.meta.dirty = true; syncPush(); }
-  else if (next) syncConflict(next);
+  else if (next) await syncConflict(next);
 }
-async function syncConflict(remote) {
-  if (!remote) { try { remote = await ghRead(); } catch (e) { setSync('error', e); return; } }
-  if (!remote) { sync.meta.sha = null; return syncPush(); }
-  if (ownSave(remote)) return syncPush();
-  ui.choice = { remote, kind: 'conflict' };
-  setSync('conflict');
-  openSheet({ type: 'choice' });
+// GitHub has another device's save, and this device has changes of its own. The last save both of them had is still on
+// GitHub under the name this device kept (sync.meta.sha), and next to that one the two go together. Without it there's
+// nothing to compare with, so the card asks which whole version to keep, like when a device first connects.
+const syncConflict = remote => syncJoin(async () => {
+  if (!remote) remote = await ghRead();
+  if (!remote) { sync.meta.sha = null; return true; }
+  if (ownSave(remote)) return true;
+  if (newerThanMe(remote.data)) return false;
+  const base = sync.meta.sha ? await ghBlob(sync.meta.sha) : null;
+  if (base) return syncTogether({ kind: 'both', remote, base: normalize(base), theirs: normalize(remote.data), picks: {} });
+  syncAsk({ remote, kind: 'conflict' });
+  return false;
+});
+function syncAsk(c) { ui.choice = c; setSync('conflict'); openSheet({ type: 'choice' }); }
+// One at a time, with nothing else going up or coming down meanwhile. fn says whether there's something to send up after.
+// When GitHub doesn't answer, it all starts over in a while, and nothing here has changed yet.
+async function syncJoin(fn) {
+  if (sync.joining) return;
+  sync.joining = true;
+  let push = false;
+  try { push = await fn(); }
+  catch (e) { setSync('error', e); clearTimeout(sync.timer); sync.timer = setTimeout(syncPush, e.status === 409 || e.status === 422 ? 3000 : 30000); }
+  finally { sync.joining = false; }
+  if (push) return syncPush();
+}
+// Puts this device's changes and the other one's together, once nothing is left to pick. This device's copy goes to
+// GitHub first, in a file of its own that Go back in time lists as a checkpoint, so nothing here can be lost for good.
+const SELF_CPS = 5;   // how many of those the list keeps
+async function syncTogether(c) {
+  const same = (a, b) => alike(Object.assign({}, a, { updatedAt: 0 }), Object.assign({}, b, { updatedAt: 0 }));
+  if (pendingSave) saveNow();
+  let r = together(c.base, state, c.theirs, c.picks);
+  if (r.asks.some(a => !a.pick)) { syncAsk(c); return false; }
+  ui.choice = null;
+  const asked = r.asks.length;
+  // Nothing of this device's is missing from the other copy, so that one is all there is.
+  if (!asked && same(r.state, c.theirs)) { sync.status = 'synced'; takeRemote(c.remote); return false; }
+  let cp = null;
+  if (asked || !same(r.state, state)) {
+    const id = uid() + uid();
+    setSync('saving');
+    cp = { id, name: "Before two devices' changes went together", at: Date.now(), sha: await ghKeep(id, JSON.stringify(state), "This device's copy, before two devices' changes went together"), f: 1 };
+    // Whatever changed here while that went up counts too.
+    if (pendingSave) saveNow();
+    r = together(c.base, state, c.theirs, c.picks);
+    if (r.asks.some(a => !a.pick)) { syncAsk(c); return false; }
+    const cps = r.state.checkpoints.concat(cp), old = cps.filter(x => x.f).slice(0, -SELF_CPS);
+    r.state.checkpoints = cps.filter(x => !old.includes(x)).slice(-100);
+    // Undo still goes back through this device's own changes, and keeps the other device's (see undoStep).
+    if (undo.stack.length) undo.joins.push({ n: undo.stack.length, base: c.base, theirs: c.theirs, picks: c.picks });
+    setState(r.state);
+    undo.base = snap();
+    undo.lastHint = '';
+  }
+  sync.meta.sha = c.remote.sha;
+  sync.meta.dirty = true;
+  sync.version++;
+  saveMeta();
+  saveOK = lsSet(KEY, JSON.stringify(state));
+  sync.status = 'waiting';
+  render();
+  if (cp) toast(asked ? "Kept what you picked, and both devices' changes are together now." : "Your other device changed things too, and both sets of changes are together now.", 2);
+  return true;
 }
 async function syncConnect(key) {
   key = String(key || '').trim();
@@ -1835,6 +1935,8 @@ async function syncConnect(key) {
   catch (e) { sync.token = prev; setSync(prev ? 'synced' : 'off'); toast(syncProblem(e), 1); render(); return; }
   if (remote && +remote.data.v > SCHEMA) { sync.token = prev; newerThanMe(remote.data); return; }
   lsSet(TOKEN_KEY, key);
+  // A device that was connected before knows the last save it had, so its changes can go together with GitHub's.
+  const was = sync.meta.was || sync.meta.sha;
   sync.meta = {};
   saveMeta();
   if (sync.viewOnly) {
@@ -1848,6 +1950,14 @@ async function syncConnect(key) {
     await syncPush();
     render();
     if (sync.status === 'synced') toast('Connected to GitHub', 2);
+    return;
+  }
+  if (was) {
+    sync.meta = { sha: was, dirty: true };
+    saveMeta();
+    render();
+    if (remote.sha === was) await syncPush(); else await syncConflict(remote);
+    if (sync.status === 'synced') toast('Connected to GitHub, and this device is synced', 2);
     return;
   }
   setSync('conflict');
@@ -1864,6 +1974,265 @@ async function viewerLoad(quiet) {
   } catch (e) { sync.status = 'viewerror'; sync.error = syncProblem(e); }
   sync.loaded = true;
   if (!quiet || !ui.sheet) render();
+}
+
+/* ================= two devices, put together =================
+   When this device and another one both changed the tracker, GitHub still has the last copy they shared. Next to that
+   one it's plain what each of them changed, so both sets of changes stay. Pages, panels, touch-ups and the rest go by
+   their ids, so a page that moved is still the same page. Only a thing both of them changed, each in its own way, needs
+   a pick (asks). picks holds the picks so far, by the name each ask has (at): mine, theirs or both. */
+// The lines two texts have in common, as pairs of places.
+function sameLines(a, b) {
+  let s = 0, ea = a.length, eb = b.length;
+  const out = [], end = [];
+  while (s < ea && s < eb && a[s] === b[s]) { out.push([s, s]); s++; }
+  while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) { ea--; eb--; end.unshift([ea, eb]); }
+  const n = ea - s, m = eb - s;
+  if (!n || !m) return out.concat(end);
+  const w = m + 1, t = new Uint16Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) t[i * w + j] = a[s + i] === b[s + j] ? t[(i + 1) * w + j + 1] + 1 : Math.max(t[(i + 1) * w + j], t[i * w + j + 1]);
+  for (let i = 0, j = 0; i < n && j < m;) { if (a[s + i] === b[s + j]) { out.push([s + i, s + j]); i++; j++; } else if (t[(i + 1) * w + j] >= t[i * w + j + 1]) i++; else j++; }
+  return out.concat(end);
+}
+// Two texts that both started from base, a line at a time. Lines only one of them touched just go in. New lines stay from
+// both, and when one says everything the other does, the longer one stays. What's left is a clash: the lines they
+// disagree on, where the text keeps mine until there's a pick.
+function linesTogether(base, mine, theirs, pick) {
+  const b = base.split('\n'), m = mine.split('\n'), t = theirs.split('\n'), inM = new Map(sameLines(b, m)), inT = new Map(sameLines(b, t)), out = [], clash = [];
+  let ib = 0, im = 0, it = 0;
+  const part = (kb, km, kt) => {
+    const B = b.slice(ib, kb), M = m.slice(im, km), T = t.slice(it, kt), s = x => x.join('\n').trim();
+    // Where the old lines still sit whole in one of them, that one only added lines around them.
+    const whole = x => (B.length ? x.findIndex((l, k) => k + B.length <= x.length && B.every((y, n) => y === x[k + n])) : -1), wm = whole(M), wt = whole(T);
+    if (alike(M, T) || alike(T, B)) out.push(...M);
+    else if (alike(M, B)) out.push(...T);
+    else if (s(M) && s(T).includes(s(M))) out.push(...T);
+    else if (s(T) && s(M).includes(s(T))) out.push(...M);
+    else if (base.trim() && !s(B)) out.push(...M, ...T);
+    else if (s(B) && wm >= 0) out.push(...M.slice(0, wm), ...T, ...M.slice(wm + B.length));
+    else if (s(B) && wt >= 0) out.push(...T.slice(0, wt), ...M, ...T.slice(wt + B.length));
+    else { clash.push([M.join('\n'), T.join('\n')]); out.push(...(pick === 'theirs' ? T : pick === 'both' ? M.concat(T) : M)); }
+  };
+  for (let k = 0; k < b.length; k++) {
+    if (!inM.has(k) || !inT.has(k) || inM.get(k) < im || inT.get(k) < it) continue;
+    part(k, inM.get(k), inT.get(k));
+    out.push(b[k]); ib = k + 1; im = inM.get(k) + 1; it = inT.get(k) + 1;
+  }
+  part(b.length, m.length, t.length);
+  return { text: out.join('\n'), clash };
+}
+// The ids that left their neighbors on the way from one order to another: everything outside the longest run still in
+// the old order.
+function wentElsewhere(was, now) {
+  const at = new Map(was.map((x, i) => [x, i])), tops = [], prev = [];
+  now.forEach((x, k) => { let lo = 0, hi = tops.length; while (lo < hi) { const q = (lo + hi) >> 1; if (at.get(now[tops[q]]) < at.get(x)) lo = q + 1; else hi = q; } prev[k] = lo ? tops[lo - 1] : -1; tops[lo] = k; });
+  const stay = new Set();
+  for (let k = tops.length ? tops[tops.length - 1] : -1; k >= 0; k = prev[k]) stay.add(now[k]);
+  return new Set(now.filter(x => !stay.has(x)));
+}
+function together(base, mine, theirs, picks = {}) {
+  const asks = [];
+  const ask = (at, m, t, o) => { asks.push(Object.assign({ at, m, t, pick: picks[at] || '' }, o)); return picks[at] === 'theirs' ? t : m; };
+  // One value. Whoever changed it wins, and when both did it's a pick, or keep says which without asking.
+  const val = (at, b, m, t, o) => (alike(m, t) || alike(t, b) ? m : alike(m, b) ? t : typeof o === 'function' ? o(m, t) : ask(at, m, t, o));
+  const mineWins = m => m, on = (b, m, t) => (!!m !== !!b ? !!m : !!t);
+  const flags = (b, m, t) => { const o = {}; new Set([...Object.keys(m || {}), ...Object.keys(t || {})]).forEach(k => { if (on((b || {})[k], (m || {})[k], (t || {})[k])) o[k] = true; }); return o; };
+  const text = (at, b, m, t, o) => {
+    b = String(b || ''); m = String(m || ''); t = String(t || '');
+    if (m === t || t === b) return m;
+    if (m === b) return t;
+    const r = linesTogether(b, m, t, picks[at]);
+    if (r.clash.length) asks.push(Object.assign({ at, m: r.clash.map(c => c[0]).join('\n…\n'), t: r.clash.map(c => c[1]).join('\n…\n'), pick: picks[at] || '', both: true, words: true }, o));
+    return r.text;
+  };
+  // Things in a list, by id. one puts a thing they both have together. fresh is what a new one starts as, for one they both
+  // made. When only one side took a thing away, it goes, unless the other side changed it: gone says whether that's a pick
+  // (an ask), and with no gone it stays. order is the ask for two different orders, and with none this device's stands.
+  const list = (at, b, m, t, one, { fresh, gone, order, changed } = {}) => {
+    const by = l => new Map((l || []).map(x => [x.id, x])), B = by(b), M = by(m), T = by(t), have = new Map(), lost = new Set();
+    new Set([...M.keys(), ...T.keys()]).forEach(id => {
+      const w = B.get(id), x = M.get(id), y = T.get(id), here = `${at}/${id}`;
+      if (x && y) { have.set(id, one(here, w || (fresh ? fresh(x) : {}), x, y)); return; }
+      if (!w) { have.set(id, x || y); return; }
+      const left = x || y;
+      if (!(changed ? changed(w, left, !!x) : !alike(w, left))) { lost.add(id); return; }
+      if (!gone) { have.set(id, left); return; }
+      const how = `${here}/gone`, keep = picks[how] ? picks[how] === (x ? 'mine' : 'theirs') : true;
+      asks.push(Object.assign({ at: how, m: x ? 'stay' : 'go', t: x ? 'go' : 'stay', pick: picks[how] || '', gone: true, thing: left }, gone(left)));
+      if (keep) have.set(id, left); else lost.add(id);
+    });
+    const ids = l => (l || []).map(x => x.id), all = [ids(b), ids(m), ids(t)], every = all[0].filter(x => have.has(x) && M.has(x) && T.has(x)), set = new Set(every);
+    const [bo, mo, to] = all.map(l => l.filter(x => set.has(x)));
+    let out = alike(mo, bo) ? to : mo;
+    if (!alike(mo, bo) && !alike(to, bo) && !alike(mo, to)) {
+      const wm = wentElsewhere(bo, mo), wt = wentElsewhere(bo, to);
+      if ([...wt].some(x => wm.has(x)) && order) out = ask(`${at}/order`, mo, to, Object.assign({ order: true, was: bo }, order));
+      else {
+        out = mo.slice();
+        to.forEach((x, k) => { if (!wt.has(x) || wm.has(x)) return; out.splice(out.indexOf(x), 1); out.splice(k ? out.indexOf(to[k - 1]) + 1 : 0, 0, x); });
+      }
+    }
+    out = out.slice();
+    // What only one side has goes in after the neighbor it had there, with this device's own first.
+    [[all[1], T], [all[2], M]].forEach(([l, other], side) => l.forEach((x, k) => {
+      if (!have.has(x) || out.includes(x)) return;
+      let j = k - 1;
+      while (j >= 0 && !out.includes(l[j])) j--;
+      let to = j < 0 ? 0 : out.indexOf(l[j]) + 1;
+      if (side) while (to < out.length && !T.has(out[to]) && !B.has(out[to])) to++;
+      out.splice(to, 0, x);
+    }));
+    return { list: out.map(id => have.get(id)), lost };
+  };
+  // Two devices adding the same words to the same place only need them once.
+  const once = (l, b, m, t, key) => { const was = new Set((b || []).map(x => x.id)), my = new Map((m || []).filter(x => !was.has(x.id)).map(x => [key(x), x.id])), theirs = new Set((t || []).filter(x => !was.has(x.id) && !(m || []).some(y => y.id === x.id)).map(x => x.id)); return l.filter(x => { const twin = theirs.has(x.id) && l.find(y => y.id === my.get(key(x))); if (twin && x.done) twin.done = true; return !twin; }); };
+  // Words that can stay twice, like a touch-up: Keep both makes a second one.
+  const said = (at, b, m, t, o, rest) => { const r = Object.assign({}, m, rest(b, m, t)); r.text = val(at + '/text', b.text, m.text, t.text, Object.assign({ words: true, both: true }, o)); return picks[at + '/text'] === 'both' && !alike(m.text, t.text) && !alike(m.text, b.text) && !alike(t.text, b.text) ? [r, Object.assign({}, r, { id: r.id + 'b', text: t.text })] : [r]; };
+  const words = (at, b, m, t, key, o, rest = (b, m, t) => ({ done: on(b.done, m.done, t.done) })) => {
+    // One that came off on one device goes, checked off on the other or not. With new words there, it stays.
+    const two = [], r = list(at, b, m, t, (here, b, m, t) => { const [x, more] = said(here, b, m, t, o(m), rest); if (more) two.push([x.id, more]); return x; }, { changed: (w, x) => w.text !== x.text });
+    two.forEach(([id, more]) => r.list.splice(r.list.findIndex(x => x.id === id) + 1, 0, more));
+    return once(r.list, b, m, t, key);
+  };
+  const low = s => String(s || '').trim().toLowerCase();
+  const ticks = (at, b, m, t, o) => list(at, b, m, t, (here, b, m, t) => ({ id: m.id, text: val(here + '/text', b.text, m.text, t.text, Object.assign({ words: true }, o)), done: on(b.done, m.done, t.done) })).list;
+  // A flag from a send stays with whichever is newer, since checking it off and flagging it again are both changes.
+  const flagged = (b, m, t) => val('', b, m, t, (m, t) => ((+(t || {}).at || 0) > (+(m || {}).at || 0) ? t : m));
+  const picOf = p => { if (!p) return null; const { crop, ...file } = p; return file; };
+  // What a page, cover, insert or extras page has in common: its page art, its flag, its notes and its hours.
+  const about = (at, b, m, t, o) => {
+    const out = { note: text(at + '/note', b.note, m.note, t.note, { ...o, what: 'note' }), h: val(at + '/h', b.h || 0, m.h || 0, t.h || 0, { ...o, what: 'hours' }) };
+    const pic = val(at + '/pic', picOf(b.pic), picOf(m.pic), picOf(t.pic), { ...o, what: 'pic' });
+    if (pic) {
+      const from = x => (x.pic && alike(picOf(x.pic), pic) ? x.pic.crop : undefined), crop = alike(picOf(m.pic), picOf(t.pic)) ? val(at + '/crop', from(b), from(m), from(t), { ...o, what: 'crop' }) : alike(picOf(m.pic), pic) ? from(m) : from(t);
+      out.pic = Object.assign({}, pic, crop ? { crop } : {});
+    }
+    const tt = flagged(b.tt, m.tt, t.tt);
+    if (tt) out.tt = tt;
+    return out;
+  };
+  // A stage on a page: true when it's all done, false when none of it is, and null for partway.
+  const whole = (p, s) => { if (!p.pn || !p.pn.length) return !!(p.d || {})[s.id]; const n = p.pn.filter(x => x.d[s.id]).length; return n === p.pn.length ? true : n ? null : false; };
+  const page = (o, stages) => (at, b, m, t) => {
+    const w = { ...o, page: m.id }, touch = (p, id) => (p.fx || []).filter(f => f.pl === id);
+    const pn = list(at + '/pn', b.pn, m.pn, t.pn, (here, b, m, t) => ({ id: m.id, d: flags(b.d, m.d, t.d) }), {
+      changed: (was, x, mineHas) => !alike(was.d, x.d) || !alike(touch(b, x.id), touch(mineHas ? m : t, x.id)),
+      gone: x => ({ ...w, what: 'panel', panel: x.id })
+    });
+    const out = Object.assign({ id: m.id, d: flags(b.d, m.d, t.d) }, about(at, b, m, t, w), { pn: pn.list, sk: flags(b.sk, m.sk, t.sk) });
+    out.fx = words(at + '/fx', b.fx, m.fx, t.fx, f => low(f.text) + '|' + (f.pl || ''), f => ({ ...w, what: 'fx', panel: f.pl }), (b, m, t) => ({ done: on(b.done, m.done, t.done), pl: val('', b.pl || null, m.pl || null, t.pl || null, mineWins) })).filter(f => !f.pl || pn.list.some(x => x.id === f.pl));
+    const script = text(at + '/script', b.script, m.script, t.script, { ...w, what: 'script' });
+    if (script.trim()) out.script = script;
+    if (on(b.big, m.big, t.big)) out.big = true;
+    if (on(b.nowc, m.nowc, t.nowc)) out.nowc = true;
+    // A stage checked or cleared for the whole page on one device goes for the panels only the other one has, too.
+    stages.filter(s => s.panel && pn.list.length).forEach(s => {
+      [[m, t], [t, m]].forEach(([one]) => { const now = whole(one, s); if (now === null || now === whole(b, s)) return; pn.list.forEach(x => { if ((one.pn || []).some(y => y.id === x.id)) return; if (now) x.d[s.id] = true; else delete x.d[s.id]; }); });
+      if (pn.list.every(x => x.d[s.id])) out.d[s.id] = true; else delete out.d[s.id];
+    });
+    return out;
+  };
+  // When both devices counted up to page 24, or both put a blank page in the same spot, those are the same pages. So new
+  // pages after the same neighbor pair up in order, and a blank one makes room for the other device's.
+  const twins = (l, b, m, t) => {
+    const [old, my, their] = [b, m, t].map(x => new Set(x.map(p => p.id))), out = [];
+    let mine = [], theirs = [];
+    const run = () => {
+      const pair = (x, k) => theirs[k] && blankPage(x) && !blankPage(theirs[k]);
+      out.push(...mine.map((x, k) => (pair(x, k) ? theirs[k] : x)), ...theirs.filter((y, k) => !mine[k] || !(blankPage(y) || blankPage(mine[k]))));
+      mine = []; theirs = [];
+    };
+    l.forEach(x => { if (!old.has(x.id) && my.has(x.id) !== their.has(x.id)) { (my.has(x.id) ? mine : theirs).push(x); return; } run(); out.push(x); });
+    run();
+    return out;
+  };
+  // The notes a script put on the pages are kept by page number, so they go by the page's id while the two come together.
+  const byPage = (iss, pages) => { const o = {}; Object.keys(pages || {}).forEach(n => { const p = iss.pg[n - 1]; o[p ? p.id : '#' + n] = pages[n]; }); return o; };
+  const BLANK = { pg: [], xp: [], ex: {}, ck: {}, todos: [], colors: {} };
+  const issue = (pid, stages) => (at, b, m, t) => {
+    b = Object.assign({}, BLANK, b);
+    const o = { pid, iid: m.id }, out = Object.assign({}, m), v = (k, what) => val(`${at}/${k}`, b[k], m[k], t[k], { ...o, what });
+    ['title', 'target', 'copies', 'otherHours'].forEach(k => { out[k] = v(k, k); });
+    ['crop', 'fill'].forEach(k => { const x = v(k, k); if (x === undefined) delete out[k]; else out[k] = x; });
+    out.inserts = on(b.inserts, m.inserts, t.inserts);
+    out.notes = text(at + '/notes', b.notes, m.notes, t.notes, { ...o, what: 'inotes' });
+    out.colors = { match: on(b.colors.match, m.colors.match, t.colors.match), tentative: on(b.colors.tentative, m.colors.tentative, t.colors.tentative) };
+    ['cover', 'story', 'insert'].forEach(k => { out.colors[k] = val(`${at}/colors/${k}`, b.colors[k], m.colors[k], t.colors[k], { ...o, what: 'paper', part: k }); });
+    out.ck = flags(b.ck, m.ck, t.ck);
+    out.todos = words(at + '/todos', b.todos, m.todos, t.todos, x => low(x.text), () => ({ ...o, what: 'todo' }));
+    const pg = list(at + '/pg', b.pg, m.pg, t.pg, page(o, stages), { fresh: () => ({ d: {}, h: 0, note: '', fx: [], pn: [], sk: {} }), gone: x => ({ ...o, what: 'page', page: x.id }), order: { ...o, what: 'pages' } });
+    out.pg = twins(pg.list, b.pg, m.pg, t.pg); out.pages = out.pg.length;
+    const step = (at, b, m, t, o) => ticks(at, b, m, t, { ...o, what: 'step' });
+    out.xp = list(at + '/xp', b.xp, m.xp, t.xp, (here, b, m, t) => {
+      const w = { ...o, xp: m.id }, x = Object.assign({ id: m.id, name: val(here + '/name', b.name, m.name, t.name, { ...w, what: 'xname' }), place: val(here + '/place', b.place, m.place, t.place, { ...w, what: 'place' }), s: val(here + '/s', b.s || 0, m.s || 0, t.s || 0, { ...w, what: 'status' }) }, about(here, b, m, t, w));
+      // Another kind of page brings its own steps.
+      x.type = val(here + '/type', b.type, m.type, t.type, { ...w, what: 'type' });
+      x.items = m.type === t.type ? step(here + '/items', b.items, m.items, t.items, w) : (x.type === m.type ? m : t).items;
+      return x;
+    }, { gone: x => ({ ...o, what: 'xpage', xp: x.id }) }).list;
+    out.ex = {};
+    new Set([...Object.keys(m.ex || {}), ...Object.keys(t.ex || {})]).forEach(id => {
+      const none = { s: 0, h: 0, note: '', c: {} }, [x, y, z] = [b, m, t].map(i => (i.ex || {})[id] || none), here = `${at}/ex/${id}`, w = { ...o, ex: id };
+      const e = Object.assign({ s: val(here + '/s', x.s || 0, y.s || 0, z.s || 0, { ...w, what: 'status' }), c: flags(x.c, y.c, z.c) }, about(here, x, y, z, w));
+      const [p, q, r] = [x.ov, y.ov, z.ov], ov = q && r && q.type === r.type && q.name === r.name ? { type: q.type, name: q.name, items: step(here + '/ov', (p || {}).items, q.items, r.items, w) } : val(here + '/ov', p, q, r, { ...w, what: 'type' });
+      if (ov) e.ov = ov;
+      out.ex[id] = e;
+    });
+    const script = text(at + '/wscript', b.script, m.script, t.script, { ...o, what: 'wscript' });
+    if (script.trim()) out.script = script; else delete out.script;
+    // scriptSplit is a fingerprint of the script the pages have. Each page's part came together above, so when both devices'
+    // pages were up to date, these are too.
+    const upToDate = i => !i.script || i.scriptSplit === textHash(i.script), [my, their] = [m, t].map(i => i.script || '');
+    const split = my === their ? val('', b.scriptSplit, m.scriptSplit, t.scriptSplit, mineWins) : script === their ? t.scriptSplit : script !== my && upToDate(m) && upToDate(t) ? textHash(script) : m.scriptSplit;
+    if (split && out.script) out.scriptSplit = split; else delete out.scriptSplit;
+    const ins = i => i.scriptIns || { top: '', pages: {} }, kept = [b, m, t].map(i => byPage(i, ins(i).pages)), notes = {};
+    const place = new Map(out.pg.map((p, k) => [p.id, k + 1]));
+    new Set(kept.flatMap(Object.keys)).forEach(k => { const n = place.get(k) || (k[0] === '#' && +k.slice(1)), x = val('', kept[0][k], kept[1][k], kept[2][k], mineWins); if (n && x && !notes[n]) notes[n] = x; });
+    out.scriptIns = { top: val('', ins(b).top, ins(m).top, ins(t).top, mineWins) || '', pages: notes };
+    const sent = val('', b.ttSent, m.ttSent, t.ttSent, mineWins);
+    if (sent) out.ttSent = sent; else delete out.ttSent;
+    return out;
+  };
+  const project = (at, b, m, t) => {
+    b = Object.assign({ stages: [], extras: [], ptypes: [], checklist: [], issues: [] }, b);
+    const pid = m.id, o = { pid }, out = { id: pid };
+    ['name', 'label', 'copies', 'titles', 'trimW', 'trimH', 'guide', 'wordLimit'].forEach(k => { out[k] = val(`${at}/${k}`, b[k], m[k], t[k], { ...o, what: 'p' + k }); });
+    const named = (key, keys, what, extra) => list(`${at}/${key}`, b[key], m[key], t[key], (here, b, m, t) => Object.assign({ id: m.id }, Object.fromEntries(keys.map(k => [k, val(`${here}/${k}`, b[k], m[k], t[k], { ...o, what, part: k, name: m.name })]))), extra).list;
+    out.stages = named('stages', ['name', 'icon', 'color', 'on', 'custom', 'panel'], 'stage', { gone: x => ({ ...o, what: 'stage', part: 'gone', name: x.name }), order: { ...o, what: 'stages' } });
+    out.extras = list(`${at}/extras`, b.extras, m.extras, t.extras, (here, b, m, t) => ({ id: m.id, name: val(here + '/name', b.name, m.name, t.name, { ...o, what: 'extra', name: m.name }), part: m.part, items: ticks(here + '/items', b.items, m.items, t.items, { ...o, what: 'xstep', name: m.name }).map(({ id, text }) => ({ id, text })) })).list;
+    out.ptypes = list(`${at}/ptypes`, b.ptypes, m.ptypes, t.ptypes, (here, b, m, t) => ({ id: m.id, name: val(here + '/name', b.name, m.name, t.name, { ...o, what: 'ptype', name: m.name }), short: val('', b.short, m.short, t.short, mineWins), items: linesTogether((b.items || []).join('\n'), m.items.join('\n'), t.items.join('\n')).text.split('\n').filter(Boolean) })).list;
+    out.checklist = named('checklist', ['name'], 'check');
+    out.issues = list(`${at}/issues`, b.issues, m.issues, t.issues, issue(pid, out.stages), { gone: x => ({ ...o, what: 'issue', n: x.n }) }).list;
+    // Extras fill out the last sheet, so when both devices changed how many pages there are, count them again.
+    const total = i => i.pg.length + i.xp.length;
+    out.issues.forEach(i => { const [x, y, z] = [b, m, t].map(p => (p.issues || []).find(q => q.id === i.id)); if (x && y && z && total(i) % 4 && i.fill !== false && total(y) !== total(x) && total(z) !== total(x) && total(y) % 4 === 0) inProject(out, () => fillXp(i, total(y))); });
+    return out;
+  };
+  // The pace log names story pages by their place, so those go by the page's id too.
+  const logs = [base, mine, theirs].map(s => (s.log || []).map(e => { const x = /^p:(\d+):(.*)$/.exec(e.k), p = x && s.projects.find(q => q.id === e.p), i = p && p.issues[e.i - 1], g = i && i.pg[+x[1]]; return { e, iid: i ? i.id : '', k: g ? `@${g.id}:${x[2]}` : e.k }; }));
+  const sig = l => `${l.e.p}|${l.e.i}|${l.k}`, full = l => `${l.e.t}|${sig(l)}`;
+  const out = { v: SCHEMA, settings: {} };
+  new Set([...Object.keys(mine.settings), ...Object.keys(theirs.settings)]).forEach(k => { out.settings[k] = val('settings/' + k, base.settings[k], mine.settings[k], theirs.settings[k], { what: 'mascot' }); });
+  out.papers = list('papers', base.papers, mine.papers, theirs.papers, (at, b, m, t) => ({ id: m.id, name: val(at + '/name', b.name, m.name, t.name, { what: 'papername', name: m.name }), hex: val(at + '/hex', b.hex, m.hex, t.hex, { what: 'papercolor', name: m.name }), builtin: m.builtin })).list;
+  out.projects = list('projects', base.projects, mine.projects, theirs.projects, project, { gone: x => ({ what: 'project', name: x.name }) }).list;
+  {
+    const [b, m, t] = logs.map(l => new Set(l.map(full))), all = new Map();
+    logs.slice(1).forEach((l, side) => l.forEach(x => { const f = full(x), other = side ? m : t; if (all.has(f) || (b.has(f) && !other.has(f))) return; all.set(f, x); }));
+    // The same step checked off on both devices counts once.
+    const fresh = new Map();
+    [...all.values()].filter(x => !b.has(full(x))).sort((x, y) => x.e.t - y.e.t).forEach(x => { if (fresh.has(sig(x))) all.delete(full(x)); else fresh.set(sig(x), x); });
+    out.log = [...all.values()].sort((x, y) => x.e.t - y.e.t).map(({ e, k }) => {
+      const x = /^@([\w-]+):(.*)$/.exec(k), p = x && out.projects.find(q => q.id === e.p), i = p && p.issues[e.i - 1], n = i ? i.pg.findIndex(g => g.id === x[1]) : -1;
+      return x ? Object.assign({}, e, { k: n < 0 ? 'p:gone:' + x[2] : `p:${n}:${x[2]}` }) : e;
+    });
+    // Two devices can each do half of a page's panels, so the stage is done only now.
+    const did = (s, pid, iid, id, g) => { const p = s.projects.find(x => x.id === pid), i = p && p.issues.find(x => x.id === iid), q = i && i.pg.find(x => x.id === id); return !!q && whole(q, g) === true; };
+    out.projects.forEach(p => p.issues.forEach((i, n) => i.pg.forEach((g, k) => p.stages.forEach(s => { if (s.on && s.panel && whole(g, s) === true && !did(mine, p.id, i.id, g.id, s) && !did(theirs, p.id, i.id, g.id, s)) out.log.push({ t: Date.now(), p: p.id, i: n + 1, k: `p:${k}:${s.id}` }); }))));
+  }
+  out.checkpoints = list('checkpoints', base.checkpoints, mine.checkpoints, theirs.checkpoints, (at, b, m, t) => (m.sha ? m : t)).list.sort((x, y) => x.at - y.at);
+  out.lastBackup = Math.max(+mine.lastBackup || 0, +theirs.lastBackup || 0);
+  out.updatedAt = Date.now();
+  return { state: normalize(out), asks };
 }
 
 /* ================= numbers ================= */
@@ -1973,7 +2342,7 @@ function fillWant(iss, S, before) {
 }
 function fillXp(iss, before) {
   const E = iss.xp.length, want = fillWant(iss, iss.pages, before);
-  if (want > E) for (let k = E; k < want; k++) iss.xp.push(newXPage(fillType()));
+  if (want > E) for (let k = E; k < want; k++) addFill(iss);
   else if (want < E) return -xpDropBlank(iss, E - want);
   return want - E;
 }
@@ -2510,10 +2879,6 @@ function issueTools(iss) {
   const body = `<div class="btnrow" style="margin-top:0">${iss.pages ? `<button class="btn ghost small stack" data-a="bulk" data-i="${iss.n}">Catch up on past work<small>Check off a stage on every page at once</small></button>` : ''}${sync.token ? `<button class="btn ghost small stack" data-a="rs-open" data-i="${iss.n}">Go back in time<small>Checkpoints and earlier saves</small></button>` : ''}<button class="btn warn small stack" data-a="clr-open" data-scope="issue" data-i="${iss.n}">Clear this issue<small>Pick what to clear, then type CLEAR</small></button></div>`;
   return sec('i-tools', ICON.gear, 'For the whole issue', body);
 }
-// Which side of the book a story page lands on. Story paper page 1 is a right-hand page, since it faces the inside
-// front cover or the insert. So even places on the story paper are left-hand pages: readers see those first, right
-// after turning. Extras before the story move every story page over one, which flips the sides.
-const pageSide = (iss, i) => ((iss.xp.filter(x => x.place === 'before').length + i + 1) % 2 === 0 ? 'l' : 'r');
 // ThumbThumb, the pacing board, is its own page on the site. It reads this issue's pages and shows their progress.
 const ttHref = iss => `../thumbthumb/#/p/${encodeURIComponent(P.id)}/i/${iss.n}`;
 // ThumbThumb opens with this page picked: a story page by its number, and a cover, insert or extras page by its id.
@@ -2529,11 +2894,6 @@ const APP_TT = '__APPICON_TT__';
 // On the Home Screen it says Switch to ThumbThumb, since one app there can't open the other (row 152).
 const SWITCH_LAB = 'Switch to ThumbThumb';
 const ttAppBtn = (href, label) => { const sw = isHomeApp(); return sync.viewOnly ? '' : `<a class="appbtn${sw ? ' swapp' : ''}" href="${esc(href)}" aria-label="${esc(sw ? SWITCH_LAB : label)}"><span class="appic">${APP_TT}</span><span class="applab">${sw ? SWITCH_LAB : 'ThumbThumb'}</span></a>`; };
-// On a page's own sheet: which side it lands on. Which side a page wants is set in ThumbThumb's Marks tab.
-function turnSec(iss, i) {
-  const side = pageSide(iss, i);
-  return psec('turn', 'Page turn', `<p class="fine" style="margin-top:2px">${side === 'l' ? `Page ${i + 1} is a left-hand page, which readers see right after turning, so it suits a reveal.` : `Page ${i + 1} is a right-hand page, which readers see at the same time as the one on its left, so it suits a cliffhanger more than a reveal.`} You can pick which side a page wants in ThumbThumb's Marks tab.</p>`, side === 'l' ? 'Left page' : 'Right page');
-}
 function fxCard(iss) {
   if (!iss.pages) return '';
   const groups = fxGroups(iss), open = groups.filter(g => g.open.length), done = groups.filter(g => !g.open.length);
@@ -2871,7 +3231,7 @@ function viewSettings() {
     ${sec('s-reset', ICON.eraser, 'Start over', `
       <p class="fine" style="margin-top:0">Erases every project${sync.token ? ', here and on GitHub' : ' on this device'}. You type ERASE first, and you can save a backup on the way.</p>
       <div class="btnrow"><button class="btn warn" data-a="reset">Erase all progress</button></div>`, { open: false, cls: 'danger' })}`);
-  const device = setgrp('device', ['Sync', 'Look and icons', 'Colors and background', 'Home Screen apps'], `${syncCard()}${skinCard()}${lookCard()}${homeCard()}`);
+  const device = setgrp('device', ['Sync', 'Look and icons', ...(SKIN.bar ? [] : ['Colors and background']), 'Home Screen apps'], `${syncCard()}${skinCard()}${lookCard()}${homeCard()}`);
   return `${banner()}${sync.token ? comic + every + device : device + comic + every}
     <p class="foot">Progress tracker</p>`;
 }
@@ -2907,12 +3267,13 @@ function homeCard() {
 function skinCard() {
   return sec('s-skin', ICON.star, 'Look and icons', BOTH.skinHTML('the tracker', 'ThumbThumb', 'skinh'), { open: false, badge: esc(SKIN.name()) });
 }
-// Colors and background for the tracker on this device. Each background shows in the picked colors.
+// Colors and background for the tracker on this device. Each background shows in the picked colors. Every look but CLASSIC
+// has its own, so then this stays out of Settings (row 209).
 function lookCard() {
+  if (SKIN.bar) return '';
   const L = lookColors(), half = v => (v === 'auto' ? 'auto' : v.split(',').map(part => part.trim().split(' ').map(x => (/%$/.test(x) ? x : parseFloat(x) / 2 + 'px')).join(' ')).join(','));
   const cs = LOOKS.map(([id, name, c]) => `<button data-a="look-c" data-v="${id}" class="${look.c === id ? 'on' : ''}" aria-pressed="${look.c === id}"><i class="sw" style="--swc:${c.hdr}"></i>${name}</button>`).join('');
   const ps = PATS.map(([id, name]) => { const a = patArt(id, L); return `<button data-a="look-p" data-v="${id}" class="${look.p === id ? 'on' : ''}" aria-pressed="${look.p === id}"><i class="pat" style="background-color:${a.paper || L.bg};background-image:${esc(a.bg)};background-size:${half(a.bgSize)}"></i>${name}</button>`; }).join('');
-  if (SKIN.bar) return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick CLASSIC under Look and icons.</p>`, { open: false });
   return sec('s-look', ICON.star, 'Colors and background', `<p class="fine" style="margin-top:0">These are for the tracker on this device, and ThumbThumb has its own set in its Settings. A red graph paper background turns the colors red to match, and you can still pick other colors after that.</p>
     <div class="looks"><span>Colors</span>${cs}</div>
     <div class="looks"><span>Background</span>${ps}</div>`, { open: false, badge: esc((LOOKS.find(l => l[0] === look.c) || LOOKS[0])[1]) });
@@ -3787,12 +4148,15 @@ function ttChange(iss, pkg) {
 // Waits for the checkpoint to reach GitHub, so it holds the issue as it was before the send.
 async function ttWaitCheckpoint(ms) {
   const t0 = Date.now();
-  while ((sync.busy || sync.cpMsg) && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 200));
+  while ((sync.busy || sync.joining || sync.cpMsg) && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 200));
 }
 // What happened to a send, for ThumbThumb in this browser: ok with the lines of its summary, or why it didn't go in.
 const ttSay = (id, o) => lsSet(SENT_KEY, JSON.stringify(Object.assign({ id, ok: false, at: Date.now() }, o)));
+// True while what a send changed is on its way to GitHub.
+let ttBacking = false;
 async function ttApply(pkg) {
-  const proj = state.projects.find(p => p.id === pkg.pid), iss = proj && proj.issues.find(x => x.id === pkg.iid);
+  if (pkg.undo) return ttUndo(pkg);
+  let proj = state.projects.find(p => p.id === pkg.pid), iss = proj && proj.issues.find(x => x.id === pkg.iid);
   if (!proj || !iss) {
     ttSay(pkg.id, { why: 'gone' });
     lsDel(SEND_KEY);
@@ -3800,16 +4164,21 @@ async function ttApply(pkg) {
     return;
   }
   if (iss.ttSent === pkg.id) { lsDel(SEND_KEY); return; }
-  if (sync.status === 'conflict') { ttSay(pkg.id, { why: 'conflict' }); toast('Pick which version of your progress to keep first. Then send again from ThumbThumb.', 2); return; }
+  if (sync.status === 'conflict') { ttSay(pkg.id, { why: 'conflict' }); toast('Pick what to keep first. Then send again from ThumbThumb.', 2); return; }
   if (P !== proj) useProject(proj.id);
   ui.tt = { pkg, step: 'cp' };
   openSheet({ type: 'ttsend', i: iss.n });
   const cp = saveCheckpoint(`Before ThumbThumb's ${String(pkg.lay || 'layout').slice(0, 40)}`);
   if (sync.token) await ttWaitCheckpoint(12000);
-  const sum = inProject(proj, () => ttChange(iss, pkg));
+  // Another device's changes can come in while that saves, and then the pages are new ones too.
+  proj = state.projects.find(p => p.id === pkg.pid); iss = proj && proj.issues.find(x => x.id === pkg.iid);
+  if (!iss || sync.status === 'conflict') { ui.tt = null; closeSheet(); if (ui.choice) openSheet({ type: 'choice' }); ttSay(pkg.id, { why: iss ? 'conflict' : 'gone' }); if (!iss) lsDel(SEND_KEY); return; }
+  const before = JSON.parse(JSON.stringify(iss)), sum = inProject(proj, () => ttChange(iss, pkg));
   undo.hint = 'tt';
   commit();
   saveNow();
+  ttBacking = true;
+  backPut(`${pkg.pid}:${pkg.iid}`, { v: 1, id: pkg.id, at: Date.now(), cp, before, after: JSON.parse(JSON.stringify(iss)) }).catch(() => {}).then(() => { ttBacking = false; });
   ttSay(pkg.id, { ok: true, cp, lines: inProject(proj, () => ttLines(iss, sum, pkg, true)) });
   lsDel(SEND_KEY);
   ui.tt = { pkg, step: 'done', sum, cp, n: iss.n };
@@ -3823,6 +4192,44 @@ function ttTakeBack() {
   A['tt-undo']();
   saveNow();
   return !here();
+}
+// Undo the send, later on (row 207). ThumbThumb leaves this the way it leaves a send, with the id of the send to take back in
+// undo. Going from the issue after the send to the issue before it is one set of changes, and whatever happened here since
+// is another, so the two go together like two devices do. What changed since then stays, and so does a page the send added
+// once somebody worked on it.
+async function ttUndo(pkg) {
+  const look = () => { const proj = state.projects.find(p => p.id === pkg.pid), iss = proj && proj.issues.find(x => x.id === pkg.iid); return iss && iss.ttSent === pkg.undo ? { proj, iss } : null; };
+  const no = why => { ttSay(pkg.id, { why }); lsDel(SEND_KEY); return why; };
+  if (sync.status === 'conflict') return no('conflict');
+  if (!look()) return no('newer');
+  let rec = null;
+  try { rec = await backGet(`${pkg.pid}:${pkg.iid}`, pkg.undo); } catch (e) { return no('offline'); }
+  if (!rec) return no('norec');
+  const lay = String(pkg.lay || 'layout').slice(0, 40), cp = saveCheckpoint(`Before undoing ThumbThumb's ${lay}`);
+  if (sync.token) await ttWaitCheckpoint(12000);
+  // Another device's changes can come in while that saves.
+  const at = look();
+  if (sync.status === 'conflict') return no('conflict');
+  if (!at) return no('newer');
+  const { proj, iss } = at, old = iss.pg.map(p => p.id);
+  const copy = x => { const s = JSON.parse(JSON.stringify(Object.assign({}, state, { log: [] }))), p = s.projects.find(q => q.id === proj.id); p.issues = p.issues.map(i => (i.id === iss.id ? JSON.parse(JSON.stringify(x)) : i)); return normalize(s); };
+  const r = together(copy(rec.after), copy(iss), copy(rec.before)), out = r.state.projects.find(p => p.id === proj.id).issues.find(i => i.id === iss.id);
+  Object.keys(iss).forEach(k => delete iss[k]);
+  Object.assign(iss, out);
+  // The pace log keeps story pages by their place.
+  const place = new Map(iss.pg.map((p, i) => [p.id, i]));
+  state.log.forEach(e => {
+    const m = e.p === proj.id && e.i === iss.n && /^p:(\d+):(.*)$/.exec(e.k);
+    if (m && +m[1] < old.length) e.k = place.has(old[+m[1]]) ? `p:${place.get(old[+m[1]])}:${m[2]}` : 'p:gone:' + m[2];
+  });
+  undo.hint = 'tt';
+  commit();
+  saveNow();
+  const stay = r.asks.filter(x => x.gone && x.what === 'page' && x.m === 'stay').length;
+  ttSay(pkg.id, { ok: true, cp, stay });
+  lsDel(SEND_KEY);
+  if (!FRAMED) toast(`Took back ThumbThumb's send of ${lay}. ${stay ? `${stay} ${plural(stay, 'page')} it added ${stay === 1 ? 'stays' : 'stay'}, since you worked on ${stay === 1 ? 'it' : 'them'} after that.` : 'What you did after it is still here.'}`, 3, 6500);
+  return '';
 }
 // Runs once the first pull is done, when ThumbThumb opened the tracker to send. Then it looks for sends left on GitHub.
 function ttStart() {
@@ -4008,13 +4415,15 @@ async function ttRemote() {
   if (!Array.isArray(done)) done = [];
   const issOf = p => { const proj = state.projects.find(x => x.id === p.pid); return proj && proj.issues.find(x => x.id === p.iid); };
   const ok = p => p && p.v === 1 && typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id);
-  const stale = Object.keys(packs).filter(k => !ok(packs[k]) || done.includes(packs[k].id) || (issOf(packs[k]) && issOf(packs[k]).ttSent === packs[k].id));
+  // An Undo the send in the file is done once the issue's last send isn't the one it takes back.
+  const isIn = p => { const i = issOf(p); return !!i && (p.undo ? i.ttSent !== p.undo : i.ttSent === p.id); };
+  const stale = Object.keys(packs).filter(k => !ok(packs[k]) || done.includes(packs[k].id) || isIn(packs[k]));
   const key = Object.keys(packs).find(k => !stale.includes(k) && ok(packs[k]));
   if (key) {
     // A send the tracker can't take yet (a sync conflict, say) stays in the file for next time.
-    const pkg = packs[key], had = !!issOf(pkg);
-    await ttApply(pkg);
-    if (!had || (issOf(pkg) && issOf(pkg).ttSent === pkg.id)) { lsSet(TT_DONE, JSON.stringify(done.concat(pkg.id).slice(-50))); stale.push(key); }
+    const pkg = packs[key], had = !!issOf(pkg), why = await ttApply(pkg);
+    if (why === 'norec') toast(`ThumbThumb asked to undo its last send, but nothing says what that one changed. Go back in time in Settings can do it, from the checkpoint before that send.`, 3, 7000);
+    if (!had || why === 'norec' || isIn(pkg)) { lsSet(TT_DONE, JSON.stringify(done.concat(pkg.id).slice(-50))); stale.push(key); }
   }
   // Notes from ThumbThumb go in too, and come out of the file with the sends. A send's own message comes first.
   const took = Object.keys(notes).length ? ttNotesTake(notes, false) : null;
@@ -4113,8 +4522,8 @@ async function ghSaves(page) {
   const j = await r.json();
   return (Array.isArray(j) ? j : []).map(c => ({ sha: c.sha, at: Date.parse(((c.commit && (c.commit.committer || c.commit.author)) || {}).date) || 0, msg: String((c.commit && c.commit.message) || '') })).filter(c => c.sha && c.at);
 }
-async function ghAt(sha) {
-  const r = await ghFetch(ghApi(`contents/${GH.path}?ref=${encodeURIComponent(sha)}`), { headers: ghRaw(), cache: 'no-store' });
+async function ghAt(sha, path = GH.path) {
+  const r = await ghFetch(ghApi(`contents/${path}?ref=${encodeURIComponent(sha)}`), { headers: ghRaw(), cache: 'no-store' });
   if (!r.ok) throw ghError(r.status);
   return JSON.parse(await r.text());
 }
@@ -4205,7 +4614,7 @@ function rsOpenSave() {
   if (!s || s.type !== 'restore' || !s.pick) return;
   const pick = s.pick;
   s.err = null;
-  ghAt(pick.sha).then(data => {
+  ghAt(pick.sha, pick.path).then(data => {
     if (ui.sheet !== s || s.pick !== pick) return;
     const proj = normalize(data).projects.find(x => x.id === P.id), old = proj && proj.issues[s.i - 1];
     if (old) s.old = old; else s.err = `That save doesn't have Issue ${s.i} yet.`;
@@ -4424,7 +4833,6 @@ function sheetPage(iss, i) {
     ${fxSection(p)}
     ${hoursSec(p.h, 'phours')}
     ${psec('notes', 'Notes', noteBlock(`p:${P.id}:${iss.n}:${i}`, 'pnote', p.note, 'Longer notes: what happens on this page, references, ideas', { fx: true, bare: true, hi: ui.find }), notesCnt(p.note))}
-    ${turnSec(iss, i)}
     ${dangerRow('<button class="btn warn small" data-a="clr-open" data-scope="page">Clear this page</button>', '<button class="btn warn small" data-a="del-open" data-kind="page">Delete this page</button>')}${pgHas(P.id, iss.n, p.id) ? '</div>' : ''}`;
 }
 // Clear empties a page and keeps it. Delete takes the page out of the book. Both are red and both ask you to type a word.
@@ -4637,7 +5045,61 @@ function sheetFxRename(iss) {
       <button class="btn big" type="submit" style="margin-top:12px">Rename on ${total} ${plural(total, 'page')}</button>
     </form>`;
 }
+// The card for things two devices both changed. Each one shows both versions, and nothing gets saved until all of them
+// have a pick. What each thing is called, and how its two versions look, are here too.
+function bothSay(a, st) {
+  const find = l => (l || []).find(x => x.id === a.pid), at = s => { const p = find(s.projects), i = p && p.issues.find(x => x.id === a.iid); return [p, i]; };
+  const [p, iss] = at(st), old = at(state)[1], where = [iss ? `Issue ${iss.n}` : '', p && st.projects.length > 1 ? p.name : ''].filter(Boolean).join(', ');
+  const k = [iss, old, at(ui.choice.theirs)[1]].map(i => (i ? i.pg.findIndex(g => g.id === a.page) : -1)).find(n => n >= 0), spot = !iss ? '' : a.page ? `page ${k + 1}` : a.ex || a.xp ? inProject(p, () => BOTH.said(pageName(iss, a.ex || a.xp).name)) || 'an extras page' : '';
+  const pg = iss && [iss, old, at(ui.choice.theirs)[1]].map(i => i && i.pg.find(g => g.id === a.page)).filter(Boolean), pn = a.panel ? (pg || []).map(g => g.pn.findIndex(x => x.id === a.panel)).find(n => n >= 0) : -1, panel = pn >= 0 ? pn + 1 : 0;
+  const S = {
+    note: `The note on ${spot}`, hours: `The hours on ${spot}`, pic: `The page art on ${spot}`, status: `How far along ${spot} is`, script: `The script for ${spot}`, step: `A step on ${spot}`, type: `What kind of page ${spot} is`,
+    fx: `A touch-up on ${spot}${panel ? `, panel ${panel}` : ''}`, panel: `Panel ${panel} on ${spot}`, page: capFirst(spot), xpage: capFirst(spot), xname: `The name of ${spot}`, place: `Where ${spot} goes`, pages: 'The order of the pages',
+    crop: spot ? `The crop on ${spot}` : 'The crop for every page', title: "The issue's title", target: 'The target date', copies: 'How many copies to print', otherHours: "The issue's other hours", inotes: "The issue's notes", wscript: 'The whole script', todo: 'A to-do',
+    paper: { cover: "The cover's paper color", story: "The story pages' paper color", insert: "The insert's paper color" }[a.part],
+    pname: "The comic's name", plabel: "The line under the comic's name", pcopies: 'The usual number of copies', ptrimW: 'How wide a page is', ptrimH: 'How tall a page is', pguide: 'The link to the print guide', pwordLimit: 'The most words on a page',
+    stage: a.part === 'color' ? `The color for ${a.name}` : a.part === 'icon' ? `The icon for ${a.name}` : a.part === 'name' ? "A stage's name" : `The ${a.name} stage`, stages: 'The order of the stages',
+    extra: 'The name of a page every issue gets', xstep: `A step every ${a.name} gets`, ptype: 'The name of a kind of page', check: 'A step on the checklist', papername: "A paper's name", papercolor: `The color of ${a.name} paper`,
+    project: `The project ${a.name}`, issue: `Issue ${a.n}`, mascot: 'Who rides the progress bars'
+  };
+  return [S[a.what] || 'One of your settings', where];
+}
+function bothShow(a, v, st) {
+  const none = '<i>Nothing</i>', p = st.projects.find(x => x.id === a.pid), sw = (hex, name) => `<span class="bsw" style="background:${esc(hex)}"></span>${esc(name)}`;
+  if (a.gone) return v === 'go' ? 'Took it out' : 'Changed something on it';
+  if (a.order) {
+    if (a.what !== 'pages') return esc(v.map(id => ((p && p.stages.find(s => s.id === id)) || {}).name).filter(Boolean).join(', '));
+    const went = [...wentElsewhere(a.was, v)], one = id => `Page ${a.was.indexOf(id) + 1} went to ${v.indexOf(id) + 1}`;
+    return esc(went.slice(0, 3).map(one).join('. ') + (went.length > 3 ? `. And ${went.length - 3} more moved` : '')) + '.';
+  }
+  if (a.words) { const t = String(v || '').trim(); return t ? esc(t.length > 600 ? t.slice(0, 600) + '…' : t).replace(/\n/g, '<br>') : none; }
+  if (a.what === 'pic') return v ? `<img src="${esc(picLocal[v.path] || ghPicUrl(v.path))}" alt="">` : 'No page art';
+  if (a.what === 'crop') return v ? 'Cropped its own way' : 'Not cropped';
+  if (a.what === 'paper') { const x = st.papers.find(y => y.id === v); return x ? sw(x.hex, x.name) : 'No paper picked'; }
+  if (a.what === 'papercolor' || a.part === 'color') return sw(v, v);
+  if (a.part === 'icon') return `<span class="bic">${ICON[v] || ''}</span>`;
+  if (a.what === 'status') return ['To do', 'Working', 'Done'][v || 0];
+  if (a.what === 'hours' || a.what === 'otherHours') return fmtH(v);
+  if (a.what === 'place') return v === 'before' ? 'Before the story' : 'After the story';
+  if (a.what === 'type') { const x = typeof v === 'string' ? (p && p.ptypes.find(y => y.id === v)) || { name: v } : v; return x ? esc(x.name) : 'The usual page'; }
+  if (a.what === 'mascot') return esc((MASCOTS.find(m => m[0] === v) || ['', v])[1]);
+  if (a.what === 'target') return v ? esc(new Date(v + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })) : 'No date';
+  if (a.what === 'copies' && v == null) return 'The usual number';
+  return v === '' || v == null ? none : esc(v);
+}
+function sheetBoth(c) {
+  const r = together(c.base, state, c.theirs, c.picks), n = r.asks.length, left = r.asks.filter(a => !a.pick).length;
+  const btn = (a, v, who, inner) => `<button data-a="both-pick" data-k="${esc(a.at)}" data-v="${v}" class="${a.pick === v ? 'on' : ''}" aria-pressed="${a.pick === v}">${who ? `<small>${who}</small>` : ''}${inner}</button>`;
+  const things = r.asks.map(a => { const [what, where] = bothSay(a, r.state); return `<div class="bothone"><h4>${esc(what)}${where && where !== what ? ` <small>${esc(where)}</small>` : ''}</h4><div class="typechips bothpicks${a.both ? ' three' : ''}" role="group" aria-label="${esc(what)}">${btn(a, 'mine', 'This device', bothShow(a, a.m, r.state))}${btn(a, 'theirs', 'The other one', bothShow(a, a.t, r.state))}${a.both ? btn(a, 'both', '', 'Keep both') : ''}</div></div>`; }).join('');
+  return `<div class="sh-head"><span class="hspace"></span><h3>Pick which to keep</h3>${closeBtn}</div>
+    <p class="fine" style="margin:0 0 16px">${n ? `This device and your other one both changed ${n === 1 ? 'this' : `these ${n} things`}. Everything else from both goes together by itself.` : 'These match now, so there\'s nothing left to pick.'}</p>
+    ${n > 2 ? `<div class="btnrow bothall"><button class="btn small ghost" data-a="both-all" data-v="mine">All of this device's</button><button class="btn small ghost" data-a="both-all" data-v="theirs">All of the other one's</button></div>` : ''}
+    ${things}
+    <button class="btn big blue" data-a="both-go" ${left ? 'disabled' : ''}>${n === 1 ? 'Keep this' : 'Keep these'}</button>
+    <p class="fine">This device's copy gets saved as a checkpoint first, so Go back in time can bring it back.</p>`;
+}
 function sheetChoice() {
+  if (ui.choice.kind === 'both') return sheetBoth(ui.choice);
   const c = ui.choice, rd = c.remote.data || {};
   const rt = rd.updatedAt ? fmtWhen(rd.updatedAt) : 'a while ago';
   const lt = state.updatedAt ? fmtWhen(state.updatedAt) : 'a while ago';
@@ -4745,10 +5207,12 @@ function growAll(root) { if (root) root.querySelectorAll('textarea.grow').forEac
 /* ================= undo =================
    Every change to the saved progress is remembered here, newest last, so the Undo button in the corner
    can step back through them. Typing in one box counts as one change until you pause for a while. */
-const undo = { stack: [], base: null, hint: '', lastHint: '', lastT: 0, busy: false };
+// joins has each time another device's changes came in next to this one's: n steps were on the stack then, and those get
+// the other device's changes put in again on the way back, so Undo only ever takes back what this device did.
+const undo = { stack: [], base: null, hint: '', lastHint: '', lastT: 0, busy: false, joins: [] };
 const snap = () => JSON.stringify(Object.assign({}, state, { updatedAt: 0 }));
 function undoShow() { const b = $('#undo'); if (b) b.classList.toggle('show', undo.stack.length > 0 && !sync.viewOnly); }
-function undoReset() { undo.stack = []; undo.base = snap(); undo.lastHint = ''; undoShow(); }
+function undoReset() { undo.stack = []; undo.joins = []; undo.base = snap(); undo.lastHint = ''; undoShow(); }
 function undoTrack() {
   if (undo.busy || sync.viewOnly) return;
   const now = snap();
@@ -4757,7 +5221,7 @@ function undoTrack() {
   const typing = undo.hint.indexOf('type:') === 0;
   if (!(typing && undo.hint === undo.lastHint && Date.now() - undo.lastT < 8000)) {
     undo.stack.push(undo.base);
-    if (undo.stack.length > 60) undo.stack.shift();
+    if (undo.stack.length > 60) { undo.stack.shift(); undo.joins.forEach(j => { j.n--; }); }
   }
   undo.lastHint = undo.hint; undo.lastT = Date.now(); undo.hint = '';
   undo.base = now;
@@ -4769,7 +5233,11 @@ function undoStep() {
   const prev = undo.stack.pop();
   if (!prev) { undoShow(); return; }
   let next;
-  try { next = normalize(JSON.parse(prev)); } catch (e) { undoShow(); return; }
+  try {
+    next = normalize(JSON.parse(prev));
+    undo.joins.forEach(j => { if (undo.stack.length < j.n) { next = together(j.base, next, j.theirs, j.picks).state; j.n = undo.stack.length; } });
+  } catch (e) { undoShow(); return; }
+  undo.joins = undo.joins.filter(j => j.n > 0);
   undo.busy = true;
   setState(next);
   persist();
@@ -4963,7 +5431,7 @@ function setXpCount(iss, n) {
   n = clamp(n | 0, 0, 200);
   const E = iss.xp.length;
   if (n === E) { render(); return; }
-  if (n > E) { for (let k = E; k < n; k++) iss.xp.push(newXPage(fillType())); commit(); return; }
+  if (n > E) { for (let k = E; k < n; k++) addFill(iss); commit(); return; }
   let gone = xpDropBlank(iss, E - n);
   if (gone < E - n) {
     const order = iss.xp.filter(y => y.place === 'before').concat(iss.xp.filter(y => y.place === 'after')).reverse().slice(0, E - n - gone);
@@ -5007,7 +5475,8 @@ function panelsTo(iss, i, n, asked) {
     // New panels start with whatever the whole page already has, so adding panels to a finished stage keeps it finished.
     const base = {};
     P.stages.forEach(s => { if (s.panel && p.d[s.id]) base[s.id] = true; });
-    while (p.pn.length < n) p.pn.push({ id: 'n' + uid(), d: Object.assign({}, base) });
+    const taken = new Set(p.pn.map(x => x.id));
+    while (p.pn.length < n) { const id = placeId('n' + (p.pn.length + 1), taken); taken.add(id); p.pn.push({ id, d: Object.assign({}, base) }); }
   }
   P.stages.forEach(s => syncPageFlag(p, s));
   return true;
@@ -5043,7 +5512,8 @@ function setIssueCount(n) {
     P.issues.length = n;
     state.log = state.log.filter(e => e.p !== P.id || e.i <= n);
   } else {
-    for (let k = L + 1; k <= n; k++) P.issues.push(newIssue(k));
+    const taken = new Set(P.issues.map(x => x.id));
+    for (let k = L + 1; k <= n; k++) { const x = newIssue(k); x.id = placeId(`i${k}-${P.id}`.slice(0, 30), taken); taken.add(x.id); P.issues.push(x); }
   }
   commit();
 }
@@ -5130,7 +5600,8 @@ const A = {
     ui.filter = { p: P.id, i: n, s: s.id };
     render();
   },
-  'sync-info': () => openSheet({ type: 'sync' }),
+  // While something waits for a pick, the heart goes straight to it.
+  'sync-info': () => openSheet({ type: ui.choice ? 'choice' : 'sync' }),
   // Opens a tab and, if asked, one section on it (opened up if it was closed), then scrolls there.
   'goto': el => {
     const k = el.dataset.k;
@@ -5221,7 +5692,7 @@ const A = {
   'pages-fill': el => { const iss = P.issues[el.dataset.i - 1]; setPages(iss, iss.pages + sheetMath(storyPaper(iss)).add); if (sheetMath(storyPaper(iss)).add === 0) toast(`${iss.pages} story pages, and every sheet is full`, 1); },
   'xp-add': el => {
     const iss = P.issues[el.dataset.i - 1], c = +el.dataset.c;
-    for (let k = 0; k < c; k++) iss.xp.push(newXPage(fillType()));
+    for (let k = 0; k < c; k++) addFill(iss);
     commit();
     toast(`Added ${c} extras ${plural(c, 'page')}. ${c === 1 ? 'It\'s' : 'They\'re'} on the Pages tab.`, 1);
   },
@@ -5611,7 +6082,7 @@ const A = {
     }, typeIt);
   },
   'rs-open': el => { openSheet({ type: 'restore', i: +el.dataset.i, list: null, page: 1, more: false, pick: null, old: null, err: null }); rsLoad(); },
-  'rs-cp': el => { const s = ui.sheet, c = state.checkpoints.find(x => x.id === el.dataset.id); if (!s || s.type !== 'restore' || !c || !c.sha) return; s.pick = { sha: c.sha, at: c.at, name: c.name }; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
+  'rs-cp': el => { const s = ui.sheet, c = state.checkpoints.find(x => x.id === el.dataset.id); if (!s || s.type !== 'restore' || !c || !c.sha) return; s.pick = { sha: c.sha, at: c.at, name: c.name, path: c.f ? keptPath(c.id) : undefined }; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
   'rs-more': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.page++; rsLoad(); },
   'rs-pick': el => { const s = ui.sheet; if (!s || s.type !== 'restore' || !s.list) return; s.pick = s.list[+el.dataset.k]; s.old = null; renderSheet(false); $('#sheet .panel').scrollTop = 0; rsOpenSave(); },
   'rs-back': () => { const s = ui.sheet; if (!s || s.type !== 'restore') return; s.pick = null; s.old = null; s.err = null; renderSheet(false); },
@@ -5741,13 +6212,16 @@ const A = {
     commit();
     toast('Project deleted', 1);
   },
-  'sync-now': () => { if (sync.meta.dirty) syncPush(); else syncPull(); },
+  'sync-now': () => { if (ui.choice) openSheet({ type: 'choice' }); else if (sync.meta.dirty) syncPush(); else syncPull(); },
+  'both-pick': el => { const c = ui.choice; if (!c || !c.picks) return; c.picks[el.dataset.k] = el.dataset.v; renderSheet(false); },
+  'both-all': el => { const c = ui.choice; if (!c || !c.picks) return; together(c.base, state, c.theirs, c.picks).asks.forEach(a => { c.picks[a.at] = el.dataset.v; }); renderSheet(false); },
+  'both-go': () => { const c = ui.choice; if (!c || !c.picks || together(c.base, state, c.theirs, c.picks).asks.some(a => !a.pick)) return; closeSheet(); syncJoin(() => syncTogether(c)); },
   'sync-off': () => {
     if (!confirm('Disconnect this device? Its progress stays here, but it stops syncing until you paste the key again.')) return;
     // Changes that never made it up stay loose, so the heart keeps its dot for them.
-    const loose = sync.meta.dirty ? sync.firstDirty || Date.now() : 0;
+    const loose = sync.meta.dirty ? sync.firstDirty || Date.now() : 0, was = sync.meta.sha;
     lsDel(TOKEN_KEY); lsDel(META_KEY);
-    sync.token = ''; sync.meta = loose ? { loose } : {}; if (loose) saveMeta();
+    sync.token = ''; sync.meta = Object.assign(loose ? { loose } : {}, was ? { was } : {}); if (loose || was) saveMeta();
     clearTimeout(sync.timer); sync.gh = null; aheadCheck(); setSync('off'); render(); ghPeek(0);
   },
   'sync-use-remote': () => { const c = ui.choice; ui.choice = null; closeSheet(); if (!c) return; const mine = snap(); sync.status = 'synced'; takeRemote(c.remote); if (sync.meta.sha !== c.remote.sha) return; undo.stack.push(mine); undoShow(); toast("Now using the GitHub version, and Undo brings back this device's", 1); },
@@ -6129,7 +6603,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => { lastPull = Date.now(); if (sync.viewOnly) viewerLoad(true); else if (sync.token) syncPull(); else ghPeek(0); });
 window.addEventListener('storage', e => {
   // The tracker open in another tab saved, here or to GitHub. Both tabs hold the same progress, so this one goes by it too.
-  if (e.key === META_KEY && !(sync.token && (sync.busy || sync.status === 'conflict'))) { try { sync.meta = JSON.parse(e.newValue || '{}') || {}; } catch (_) {} if (sync.token) setSync(sync.meta.dirty ? 'waiting' : 'synced'); aheadCheck(); }
+  if (e.key === META_KEY && !(sync.token && (sync.busy || sync.joining || sync.status === 'conflict'))) { try { sync.meta = JSON.parse(e.newValue || '{}') || {}; } catch (_) {} if (sync.token) setSync(sync.meta.dirty ? 'waiting' : 'synced'); aheadCheck(); }
   if (e.key === KEY && e.newValue && !sync.viewOnly) { try { setState(normalize(JSON.parse(e.newValue))); undoReset(); aheadCheck(); render(); } catch (_) {} }
 });
 
@@ -6218,7 +6692,7 @@ const TIP_SYNC = {
   waiting: 'Changes save to GitHub a few seconds after your last one, and a tap shows the details.',
   saving: 'Your changes are saving to GitHub right now, and a tap shows the details.',
   error: 'Sync ran into a problem, and a tap shows what to do about it.',
-  conflict: 'This device and GitHub both changed, so tap to pick which version to keep.'
+  conflict: 'Two devices changed the same thing, so tap to pick which to keep.'
 };
 // The heart's words change when this device has something GitHub doesn't, or the other way around.
 function syncTip() {
@@ -6392,7 +6866,10 @@ const TIPS = {
   'reset-go': () => `Erase every project${sync.token ? ', here and on GitHub' : ' on this device'}.`,
   'fill-keep': () => 'Keep the blank extras pages, so every printed sheet is full.',
   'fill-out': () => 'Take the blank extras back out, and turn off the switch that adds them.',
-  'sync-now': () => 'Sync now instead of waiting a few seconds.',
+  'sync-now': () => (ui.choice ? 'Go to the card that asks which to keep.' : 'Sync now instead of waiting a few seconds.'),
+  'both-pick': el => ({ mine: 'Keep what this device has.', theirs: 'Keep what your other device has.', both: 'Keep both, one after the other.' }[el.dataset.v]),
+  'both-all': el => (el.dataset.v === 'mine' ? 'Pick what this device has for all of them.' : 'Pick what your other device has for all of them.'),
+  'both-go': el => (el.disabled ? 'Pick one for each thing first.' : "Put both devices' changes together, with what you picked."),
   'sync-off': () => 'Stop syncing this device, and keep its progress here, until you paste the key again.',
   'sync-use-remote': () => "Use GitHub's version in place of what's on this device.",
   'sync-keep-local': () => "Keep this device's version, which replaces the one on GitHub.",
@@ -6480,7 +6957,6 @@ const TIP_FOLD = {
   'Touch-ups': 'the small fixes this page needs, to check off once they are done',
   'Hours on this page': "the hours you've spent on this page",
   Notes: "this page's notes",
-  'Page turn': 'the note on which side of the book this page lands on',
   'Your papers': 'the papers you can print on, with a box for adding more',
   'Map key': 'the key to the colors and marks on the book map',
   'From other issues': 'touch-ups you used in other issues, to add here in one tap',
@@ -6544,8 +7020,9 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nod
 addTips(document.body);
 // Fields and the crop frame keep their own touch.
 BOTH.holdTips('input, textarea, select, [data-crop]');
-// ThumbThumb reaches in here from its hidden frame: undoSend takes a send back, and push saves to GitHub right away.
-window.__cbp = { get state() { return state; }, undoSend: ttTakeBack, sync, gdoc, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };
+// ThumbThumb reaches in here from its hidden frame: undoSend takes a send back, push saves to GitHub right away, and busy says
+// whether there's still something on its way there.
+window.__cbp = { get state() { return state; }, undoSend: ttTakeBack, busy: () => !!(sync.token && (ttBacking || (sync.meta.dirty && !/conflict|error/.test(sync.status)))), together: (b, m, t, picks) => together(normalize(b), normalize(m), normalize(t), picks), normalize, commit: () => commit(), sync, gdoc, pull: () => syncPull(), push: () => syncPush(), parseScript, letterCount, panelChunks };
 })();
 </script>
 </body>

@@ -112,6 +112,7 @@ select{-webkit-tap-highlight-color:transparent}
 .tile.story:active{cursor:grabbing}
 .tile .num{font-size:calc(var(--tw) * .3);font-weight:650;line-height:1}
 .tile.wide .num{font-size:calc(var(--tw) * .26)}
+.tile.lk .num{display:flex;align-items:center;white-space:nowrap}.tile.lk .num svg{flex:none;width:.95em;height:.95em;margin:0 .12em 0 -.05em}
 .tile .lab{max-width:100%;padding:0 5px;font-size:clamp(9px,calc(var(--tw) * .115),15px);font-weight:600;line-height:1.15;overflow-wrap:anywhere}
 .tile .sub{font-size:clamp(8px,calc(var(--tw) * .1),13px);font-weight:600;color:var(--ink2)}
 .tile .pbar{position:absolute;left:12%;right:12%;bottom:8%;height:clamp(5px,calc(var(--tw) * .07),10px);background:#fff;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden}
@@ -266,7 +267,6 @@ body.dragmode{cursor:grabbing;-webkit-user-select:none;user-select:none}
 html[data-pat="white"] #flip{background:#fff}
 /* Flip through is for reading, so its pages leave off the marks, the green lines and how far along they are. */
 .flipbook .tile.marked,.flipbook .tile.marked.maybe{box-shadow:2px 2px 0 var(--ink)}
-.flipbook .tile.perfect::after{display:none}
 .flipbook .tile .rcol,.flipbook .tile .was,.flipbook .tile .linkbroke,.flipbook .tile .verpill,.flipbook .tile .dots,.flipbook .tile .pct,.flipbook .tile .pbar,.flipbook .tile .lab,.flipbook .tile .sub{display:none}
 #toast{bottom:calc(24px + var(--safe-b));z-index:70;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:10px 16px;font-size:15px;font-weight:600;text-align:center;line-height:1.3;border-radius:22px;transition:opacity .2s,transform .2s}
 body.hasbar #toast{bottom:calc(var(--barh,130px) + 14px + var(--safe-b))}
@@ -421,7 +421,8 @@ body.editing #toast.show{transform:translate(-50%,0)}
 .edpage .art .half.missing em{font-size:40px;font-style:normal;font-weight:600;color:var(--ink2)}
 .edink{position:absolute;left:0;top:0;overflow:visible}
 .edlive{position:absolute;left:0;top:0;pointer-events:none}
-.edzoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:5px;background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
+/* The zoom buttons stand in a column along the right edge, out of the way of the drawing (row 208). */
+.edzoom{position:absolute;right:8px;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px;background:#fff;border:2px solid var(--ink);border-radius:99px;box-shadow:2px 2px 0 var(--ink)}
 .edzoom .tbtn{box-shadow:none}
 .edpct{min-width:46px;font-size:13.5px;font-weight:650;text-align:center}
 .edmain{position:relative;flex:1;min-height:0;display:flex;flex-direction:column-reverse}
@@ -584,6 +585,7 @@ body[data-over="send"] #toast,body[data-over="print"] #toast{right:auto}
 .sendsec{margin:0 0 12px;padding:6px 13px 8px;background:#fff;border:2px solid var(--ink);border-radius:14px}
 .sendsec.off{background:transparent;border-style:dashed}
 .sendnone{margin:0 0 12px;padding:2px 2px 2px 13px;font-size:14px;line-height:1.4;color:var(--ink2);opacity:.86}.sendnone b{font-weight:650}
+.sendlast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:0 0 12px;padding:8px 8px 8px 13px;font-size:14.5px;line-height:1.35;background:#fff;border:2px solid var(--ink);border-radius:14px}.sendlast span{flex:1 1 190px}
 .sendsays{margin:0 0 6px;font-size:15.5px;font-weight:650;line-height:1.35}
 .sendsec h4{margin:4px 0 0;font-size:15.5px;font-weight:650}
 .sendin{margin-top:4px;padding-top:8px;border-top:2px dotted rgba(61,43,86,.2)}
@@ -654,10 +656,10 @@ body.sending>:not(#send):not(#toast){pointer-events:none}
 .tile.sel .pctg svg{display:inline}
 @media (hover:hover){.tile:hover .pctg{color:var(--ink2);background:#e2dcec}.tile.sel .pctg:hover{color:#fff;background:#f53d95}}
 .no-bar .tile .pctg{display:none}
-/* A maybe mark is fainter. A sure Perfect, don't move gets faint green lines across the page. */
+/* A maybe mark is fainter. A locked page gets faint green lines across it, and a padlock by its number. */
 .tile.marked.maybe{box-shadow:2px 2px 0 var(--ink),0 0 0 3px #fff,0 0 0 7.5px color-mix(in srgb,var(--mk) 36%,transparent)}
 .mksign.maybe{opacity:.5}
-.tile.perfect::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4.5px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.26) 0 2.5px,transparent 2.5px 10px)}
+.tile.lk::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4.5px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.26) 0 2.5px,transparent 2.5px 10px)}
 .outkey button.maybe i{opacity:.5}
 .outkey button.on.maybe{box-shadow:0 0 0 3.5px color-mix(in srgb,var(--mk) 40%,transparent)}
 .bartab .tabdot.maybe{opacity:.5}
@@ -676,7 +678,7 @@ body.sending>:not(#send):not(#toast){pointer-events:none}
 .edstage.marked.maybe{background-color:color-mix(in srgb,var(--mk) 10%,var(--bg-c));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--mk) 40%,transparent)}
 .kring.maybe{opacity:1;background:color-mix(in srgb,var(--mk) 45%,#fff);box-shadow:0 0 0 2.5px #fff,0 0 0 5px color-mix(in srgb,var(--mk) 36%,transparent)}
 .kring.maybe svg{opacity:.55}
-.perfdemo{display:block;width:26px;height:34px;border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.45) 0 2.5px,#fff 2.5px 8px);box-shadow:0 0 0 2px #fff,0 0 0 4.5px #22a35a}
+.lockdemo{display:grid;place-items:center;width:28px;height:36px;color:var(--ink);border:2px solid var(--ink);border-radius:4px;background:repeating-linear-gradient(-45deg,rgba(34,163,90,.45) 0 2.5px,#fff 2.5px 8px)}.lockdemo svg{width:20px;height:20px}
 .sidedemo{display:grid;place-items:center;width:22px;height:22px;background:#fff;border:2px solid var(--ink);border-radius:50%}
 .sidedemo svg{width:15px;height:15px}
 .pctdemo{padding:0 6px;font-size:12px;font-weight:700;line-height:1.6;color:#8b8299;background:#ece9f2;border-radius:5px}
@@ -714,7 +716,7 @@ button.tile.fixed{cursor:pointer}
 #bar .barbody .act.warn{background:#ffe0e0}
 #bar .barbody .bartip,#bar .barbody .kinds{margin-top:10px}
 .barnote{margin:12px 2px 0}
-/* The Layout tab's buttons in small boxes, one color for each kind of change, with Delete page alone at the end (row
+/* The Layout tab's buttons in small boxes, one color for each kind of change, with Take it off alone at the end (row
    148). */
 .lgroups{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
 .lgrp{display:flex;flex-direction:column;gap:5px;padding:5px 8px 8px;background:var(--lg);border:2px solid var(--ink);border-radius:14px}
@@ -1081,7 +1083,7 @@ html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22
 .tsizes .tslide{flex:1 1 auto;margin:0}
 .edside .edopts .tsizes .tslide{flex:1 1 auto}
 .act.draw{background:var(--yellowpale)}
-@media (max-width:560px){.edzoom{right:8px;bottom:8px;gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edopts{gap:6px 10px;margin-top:5px}.edtop{gap:4px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
+@media (max-width:560px){.edzoom{gap:3px;padding:3px}.edzoom .tbtn{width:34px;height:34px}.edpct{min-width:38px;font-size:12.5px}.edtool{min-width:56px}.edopts{gap:6px 10px;margin-top:5px}.edtop{gap:4px}.edtop .tbtn:not(.icon){padding-left:10px;padding-right:12px}}
 /* On a phone, each row of buttons in the bar scrolls sideways, so the bar covers less of the board. */
 @media (max-width:560px){
   .setbtn span{display:none}
@@ -1178,9 +1180,6 @@ html:not([data-skin]) :is(.statbtn.warn,.kic.broke,.bartip.broke) svg{color:#c22
 .rrlist .tbtn.icon svg{width:16px;height:16px}
 .rrnone{margin:0;font-size:13px;color:var(--ink2)}
 @media (max-width:699px){
-  .edrrbtn span{display:none}
-  .edrrbtn{width:42px;padding:0;justify-content:center}
-  .edrrbtn svg{width:24px;height:24px}
   .rrpanel{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px}
   .rrhead{flex:1 1 100%}
   .rrsteps{flex:1 1 100%}
@@ -1243,16 +1242,17 @@ const {
   KEY, TOKEN_KEY, $, esc, uid, clamp, plural, joinList, capFirst, lsGet, lsSet, lsDel, saveFile, okId,
   INK, f2, sw, SW, svg, line, face, starPts, ICONS, tg, moreP, fitCrop,
   pageIdFor, skipped, perPanel, sFrac, fmtPct, sheetMath, FRONT, BACK, INSERTS: INSERT_SLOTS,
-  GH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, ghError,
+  GH, ghApi, ghPicUrl, ghDataUrl, isKey, b64enc, b64dec, alike, ghError,
   SEND_KEY, SENT_KEY, NOTES_KEY, SENDS, isHomeApp, deviceKind
 } = BOTH;
 // The calls that take the key, which is whichever one is saved in this browser.
-const { ghRaw, ghPicPut, ttFetch } = BOTH.github(() => lsGet(TOKEN_KEY));
+const { ghRaw, ghPicPut, ttFetch, backGet } = BOTH.github(() => lsGet(TOKEN_KEY));
 // The usual page size: four pages across on a phone, bigger on an iPad or a computer.
 // A phone starts with pages small enough for two spreads across, next to the size control on the right.
 const defaultZoom = () => (window.innerWidth < 520 ? 0.1 : 0.28);
 
 /* ================= icons ================= */
+const inWords = w => sw(w).replace(INK, 'currentColor');
 const ICON = {
   ...ICONS,
   star: svg(`<polygon points="${starPts(24, 25.5, 20.5, 9.8)}" fill="#ffe55c" ${SW}/>`),
@@ -1267,6 +1267,9 @@ const ICON = {
   split: line('M6 12h14v26H6zM28 12h14v26H28z'),
   down: line('M24 8v24M14 23l10 10 10-10M10 40h28'),
   caret: line('M14 19l10 10 10-10'),
+  // In the color of the words around it, since a page's number sits on a dark box in some looks.
+  lock: svg(`<rect x="10" y="21" width="28" height="20" rx="3" fill="#fff" ${inWords(4)}/><path d="M16 21v-6a8 8 0 0 1 16 0v6" fill="none" ${inWords(4.4)}/>`),
+  unlock: svg(`<rect x="10" y="21" width="28" height="20" rx="3" fill="#fff" ${inWords(4)}/><path d="M16 21v-9a8 8 0 0 1 15.4-3" fill="none" ${inWords(4.4)}/>`),
   up: line('M24 33V9M14 18l10-10 10 10M10 40h28'),
   image: svg(`<rect x="7" y="10" width="34" height="28" rx="4" fill="#fff" ${SW}/><circle cx="17" cy="19" r="3.5" fill="#ffe55c" ${sw(2)}/><path d="M9 35l10-10 7 7 5-5 8 8" fill="none" ${sw(2.4)}/>`),
   crop: line('M14 6v28h28M6 14h28v28'),
@@ -1398,9 +1401,9 @@ function normArt(x, span) {
 }
 const verName = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 40);
 // Marks show as a colored outline and a small sign on the page. Each one comes sure or as a maybe, and a maybe is drawn
-// fainter. A sure Perfect, don't move keeps a page from moving and gets faint green lines across it.
+// fainter. A mark only says something about a page. What keeps a page on its number is the lock (lk, in holdLocks).
 const MARKS = {
-  keep: { name: "Perfect, don't move", maybe: 'Maybe perfect', color: '#22a35a', sign: 'lock', kind: 'sit' },
+  keep: { name: 'Perfect', maybe: 'Maybe perfect', color: '#22a35a', sign: 'check', kind: 'sit' },
   fix: { name: 'Needs work', maybe: 'Might need work', color: '#ff8a1f', sign: 'fix', kind: 'page' },
   move: { name: 'Move it', maybe: 'Might move', color: '#2f86e8', sign: 'move', kind: 'sit' },
   cut: { name: 'Cut it', maybe: 'Might cut', color: '#e8343b', sign: 'cut', kind: 'sit' },
@@ -1414,12 +1417,11 @@ const MARKS = {
   redraw: { name: 'Redraw it', maybe: 'Might redraw it', color: '#546e7a', sign: 'redraw', kind: 'page' },
   show: { name: 'Show someone', maybe: 'Maybe show someone', color: '#ff6f91', sign: 'show', kind: 'page' }
 };
-// Two kinds of marks, so a page can be Perfect where it sits and still Need work. A page keeps one of each: st and may
-// for its placement, wk and wmay for what the page needs.
+// Two kinds of marks. A page keeps one of each: st and may for its placement, wk and wmay for what the page needs.
 const MARK_KINDS = [['sit', 'Marks for Page Placement'], ['page', 'Marks for Page Fixes']];
 const MK_KEY = { sit: ['st', 'may'], page: ['wk', 'wmay'] };
 const MARK_DESC = {
-  keep: "This page is done and can't move.",
+  keep: 'This page needs no editing.',
   fix: "This page needs more work before it's ready.",
   move: 'This page should go somewhere else in the issue.',
   cut: 'This page should come out of the issue.',
@@ -1434,7 +1436,7 @@ const MARK_DESC = {
   show: 'Show this page to someone, like at a crit, and see how it reads.'
 };
 const MARK_MAYBE_DESC = {
-  keep: 'This page might be done, but it can still move.',
+  keep: 'This page might not need any editing.',
   fix: 'This page might need more work.',
   move: 'This page might go somewhere else in the issue.',
   cut: 'This page might come out of the issue.',
@@ -1453,11 +1455,12 @@ const markName = (st, may) => (MARKS[st] ? (may ? MARKS[st].maybe : MARKS[st].na
 const marksOf = it => (it ? [['sit', it.st, !!it.may], ['page', it.wk, !!it.wmay]].filter(x => MARKS[x[1]] && MARKS[x[1]].kind === x[0]).map(([kind, m, may]) => ({ kind, m, may, mk: MARKS[m], name: markName(m, may) })) : []);
 const markNamesOf = it => marksOf(it).map(x => x.name);
 // One short line per mark for the Marks tab, so every mark fits. The Key and each mark's hover text say it in full.
-const MARK_SHORT = { keep: ["Done. It can't move.", 'Might be done.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'], crowd: ['Too many panels or words.', 'Might be too busy.'], follow: ["Doesn't read clearly.", 'Might not read clearly.'], cont: ['Continuity is off.', 'Continuity might be off.'], redraw: ['Start the page over.', 'Might start over.'], show: ['Get a second opinion.', 'Might want a second opinion.'] };
+const MARK_SHORT = { keep: ['Page needs no editing.', 'Might not need editing.'], fix: ['Needs more work.', 'Might need work.'], move: ['Belongs elsewhere.', 'Might move.'], cut: ['Comes out of the issue.', 'Might come out.'], split: ['Too much for one page.', 'Might be too much.'], spread: ['Wants two facing pages.', 'Might want two pages.'], squeeze: ['Could join a neighbor.', 'Might join a neighbor.'], script: ["Doesn't match the script.", 'Script might not match.'], crowd: ['Too many panels or words.', 'Might be too busy.'], follow: ["Doesn't read clearly.", 'Might not read clearly.'], cont: ['Continuity is off.', 'Continuity might be off.'], redraw: ['Start the page over.', 'Might start over.'], show: ['Get a second opinion.', 'Might want a second opinion.'] };
 const markShort = (st, may) => (MARK_SHORT[st] ? MARK_SHORT[st][may ? 1 : 0] : '');
 const markDesc = (st, may) => (MARKS[st] ? (may ? MARK_MAYBE_DESC[st] : MARK_DESC[st]) : '');
 function normItems(list) {
   const ids = new Set(), refs = new Set();
+  let held = 0;   // the last number a lock holds so far, so two locks can't hold the same one
   const ref = v => { const r = okId(v); if (!r || refs.has(r)) return null; refs.add(r); return r; };
   return (Array.isArray(list) ? list : []).filter(x => x && typeof x === 'object').slice(0, 400).map(x => {
     let id = okId(x.id);
@@ -1469,6 +1472,7 @@ function normItems(list) {
     else if (MARKS[x.st] && !MARKS[x.wk]) { it.wk = x.st; if (x.may) it.wmay = true; }
     if (MARKS[x.wk] && MARKS[x.wk].kind === 'page') { it.wk = x.wk; if (x.wmay) it.wmay = true; else delete it.wmay; }
     // Big moments are gone. A page that was one wants a left-hand page, which is all a big moment did here.
+    if (Number.isInteger(x.lk) && x.lk > held && x.lk <= 800) { it.lk = x.lk; held = x.lk + span - 1; }
     if (['l', 'r', 'x'].includes(x.want)) it.want = x.want;
     else if (x.big && span !== 2) it.want = 'l';
     const vers = (Array.isArray(x.vers) ? x.vers : []).filter(v => v && typeof v === 'object').slice(0, 11).map(v => Object.assign({ id: okId(v.id) || 'v' + uid(), name: verName(v.name) || 'Version' }, normArt(v, span)));
@@ -1491,15 +1495,24 @@ function normTTS(t) {
   ['shot', 'ed', 'ed2', 's1', 's2'].forEach(k => { if (typeof t[k] === 'string' && /^[\w-]{1,40}$/.test(t[k])) o[k] = t[k]; });
   return Object.keys(o).length ? o : null;
 }
+// Which board page and side each new tracker page belongs to.
+const normRefs = r => { const o = {}; if (r && typeof r === 'object') Object.keys(r).slice(0, 400).forEach(k => { const v = r[k]; if (okId(k) && Array.isArray(v) && okId(v[0]) && (v[1] === 1 || v[1] === 2)) o[k] = [v[0], v[1]]; }); return o; };
+// What this board had before a send, for Undo the send (row 207). It waits in pend until the tracker has the send. Then it's
+// the board's back, until the next send. at is when it went out, seen is the tracker's first save with it, was is the send
+// the tracker had before it, and undo is when a Home Screen app asked the tracker to take it back.
+function normBack(k) {
+  if (!k || typeof k !== 'object' || !okId(k.id) || !okId(k.lid)) return undefined;
+  const had = (l, re) => (Array.isArray(l) ? l : []).slice(0, 400).filter(x => Array.isArray(x) && re.test(x[0])).map(x => [x[0], normTTS(x[1])]);
+  return { id: k.id, lid: k.lid, lay: verName(k.lay) || 'Layout 1', at: +k.at || 0, seen: +k.seen || 0, was: okId(k.was) || '', undo: +k.undo || 0, sid: okId(k.sid) || '', kept: normCut(k.kept).slice(0, 400), cut: normCut(k.cut).slice(0, 400), open: okId(k.open) || '', refs: normRefs(k.refs), tts: had(k.tts, /^[\w-]{1,40}$/), ftts: had(k.ftts, /^(w|x):[\w-]{1,40}$/) };
+}
 // A send that the tracker hasn't taken in yet. refs gives each new tracker page the board page and side it belongs to,
 // and tts what each page sent, both applied once the tracker has them.
 function normPend(p) {
   if (!p || typeof p !== 'object' || !okId(p.id) || !okId(p.lid)) return null;
-  const refs = {}, tts = {}, ftts = {};
-  if (p.refs && typeof p.refs === 'object') Object.keys(p.refs).slice(0, 400).forEach(k => { const v = p.refs[k]; if (okId(k) && Array.isArray(v) && okId(v[0]) && (v[1] === 1 || v[1] === 2)) refs[k] = [v[0], v[1]]; });
+  const refs = normRefs(p.refs), tts = {}, ftts = {};
   if (p.tts && typeof p.tts === 'object') Object.keys(p.tts).slice(0, 400).forEach(k => { const t = normTTS(p.tts[k]); if (okId(k) && t) tts[k] = t; });
   if (p.ftts && typeof p.ftts === 'object') Object.keys(p.ftts).slice(0, 80).forEach(k => { const t = normTTS(p.ftts[k]); if (/^(w|x):[\w-]{1,40}$/.test(k) && t) ftts[k] = t; });
-  return { id: p.id, lid: p.lid, at: +p.at || 0, refs, tts, ftts, open: okId(p.open) || '', kept: normCut(p.kept).slice(0, 400) };
+  return { id: p.id, lid: p.lid, at: +p.at || 0, refs, tts, ftts, open: okId(p.open) || '', kept: normCut(p.kept).slice(0, 400), back: normBack(p.back) };
 }
 // Stars are kept for the two pages they sit between: a page turn, or the two pages of a spread.
 const normTurns = t => (Array.isArray(t) ? t : []).filter(k => typeof k === 'string' && /^[\w-]{1,40}>[\w-]{1,40}$/.test(k)).slice(0, 800);
@@ -1547,14 +1560,18 @@ function normBoard(b) {
     lids.add(id);
     return { id, name: verName(l.name) || 'Layout', items: normItems(l.items), cut: normCut(l.cut), turns: normTurns(l.turns), links: normLinks(l.links), bin: normBin(l.bin), fixed: normFixed(l.fixed), sid: okId(l.sid) || '' };
   });
-  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), kept: normCut(b.kept).slice(0, 400), bigMoved: b.bigMoved ? 1 : 0, lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, guides: normGuides(b.guides), showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
+  return { v: 1, pid: String(b.pid || ''), iid: String(b.iid || ''), items: normItems(b.items), cut: normCut(b.cut), crops: { single: box(cr.single), spread: box(cr.spread) }, turns: normTurns(b.turns), links: normLinks(b.links), bin: normBin(b.bin), fixed: normFixed(b.fixed), sid: okId(b.sid) || '', pend: normPend(b.pend), back: normBack(b.back), kept: normCut(b.kept).slice(0, 400), bigMoved: b.bigMoved ? 1 : 0, lays, ln: verName(b.ln) || (lays.length ? 'Layout 1' : ''), lid, guides: normGuides(b.guides), showExtras: b.showExtras !== false, showCover: (b.showCover === undefined ? b.showWrap : b.showCover) !== false, showInserts: (b.showInserts === undefined ? b.showWrap : b.showInserts) !== false, opens: b.opens === 'l' || b.opens === 'r' ? b.opens : '', zoom: clamp(b.zoom == null || isNaN(+b.zoom) || (+b.zoom === 0.12 && window.innerWidth < 520) ? defaultZoom() : +b.zoom, 0, 1), at: +b.at || 0 };
 }
 // Pages that are new in the tracker go on the end. Pages the tracker no longer has stay, marked, until you take them off.
 // The tracker took in a send: new tracker pages get their board pages, and each page remembers what it sent. The
 // opening page's drawing moves to the extras page the tracker made for it, in every layout.
 function applyPend() {
-  const pd = B.pend;
-  if (!pd || pd.lid !== B.lid || !I) return;
+  const pd = B.pend, k = B.back;
+  if (!I) return;
+  // The tracker is back to the send before this one, so this one got undone, from here or over there.
+  if (k && k.seen && (I.ttSent || '') === k.was && (+T.updatedAt || 0) > k.seen) sendBack(k);
+  if (pd && pd.back && I.ttSent === pd.id) { B.back = Object.assign(pd.back, { seen: +T.updatedAt || 0 }); delete pd.back; }
+  if (!pd || pd.lid !== B.lid) return;
   Object.keys(pd.refs).forEach(tid => {
     if (!byId.has(tid)) return;
     const [iid, slot] = pd.refs[tid], it = B.items.find(x => x.id === iid);
@@ -1575,6 +1592,20 @@ function applyPend() {
   }
   if (pd.done && !Object.keys(pd.refs).length) delete B.pend;
 }
+// Puts this board's own record of a send back how it was before that one: which pages were new, what each page had sent, and
+// which pages were off the board. A page the tracker kept, since you worked on it after the send, stays linked to it.
+function sendBack(k) {
+  const l = B.lid === k.lid ? B : B.lays.find(x => x.id === k.lid), was = (o, v) => { if (o) { if (v) o.tts = v; else delete o.tts; } };
+  delete B.back;
+  if (!l) return;
+  // The opening page's drawing goes back to the board's own opening page.
+  if (k.open) [B].concat(B.lays).forEach(x => { const o = x.fixed && x.fixed['x:' + k.open]; if (o && !x.fixed['w:open']) { x.fixed['w:open'] = Object.assign(o, { id: 'f:w:open' }); delete x.fixed['x:' + k.open]; } });
+  l.cut = [...new Set(l.cut.concat(k.cut))];
+  Object.keys(k.refs).forEach(tid => { if (byId.has(tid)) return; const [iid, slot] = k.refs[tid], it = l.items.find(x => x.id === iid); if (it && slot === 2 && it.ref2 === tid) it.ref2 = null; else if (it && it.ref === tid) it.ref = null; });
+  k.tts.forEach(([id, v]) => was(l.items.find(x => x.id === id), v));
+  k.ftts.forEach(([key, v]) => was((l.fixed || {})[key], v));
+  l.sid = k.sid; B.kept = k.kept;
+}
 function reconcile() {
   applyPend();
   const used = new Set();
@@ -1593,9 +1624,13 @@ function reconcile() {
   return add.length > 0;
 }
 const snapItems = () => JSON.stringify({ items: B.items, cut: B.cut, crops: B.crops, turns: B.turns, links: B.links, bin: B.bin, fixed: B.fixed || {}, opens: B.opens || '' });
-function change(fn, msg) {
-  const before = snapItems(), lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
+// msg is what to say, or a function that says it once the pages are in place. stay is the pages this change puts right in
+// front of something, which a lock there leaves alone (holdLocks).
+function change(fn, msg, stay) {
+  const before = snapItems(), L0 = layout(), st = linkState(L0), lb = B.links.length ? new Set(st.broken.map(l => l.k)) : null, sb = new Set(wrongSides(L0).map(e => e.it.id));
   fn();
+  const held = holdLocks(B.items, stay, st.ok);
+  B.items = held.items;
   pruneLinks();
   if (snapItems() === before) { render(); return false; }
   note = '';
@@ -1604,7 +1639,7 @@ function change(fn, msg) {
   hist.redo = [];
   save();
   render();
-  const say = joinSay(joinSay(msg || '', lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb));
+  const say = [lockNews(held, L0), lb || B.links.length ? linkNews(lb || new Set()) : '', sideNews(sb)].reduce(joinSay, (typeof msg === 'function' ? msg() : msg) || '');
   if (say) toast(say);
   return true;
 }
@@ -1930,8 +1965,30 @@ const SAVE_BAD = "This device is out of room, so your last change isn't saved.";
 // it didn't get to finish locks the storage, so ThumbThumb came up empty when you went to the tracker and back. Opening a
 // board saves what changed on the way in too, like the pages a send linked up, so there's nothing left to save later.
 function saveLeft() { if (B && boardKey && savedAs !== boardKey + JSON.stringify(B)) saveNow(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshLocal(); return; } saveLeft(); if (syncDue) syncNow(); });
-window.addEventListener('pagehide', saveLeft);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshLocal(); return; } undoKeep(); saveLeft(); if (syncDue) syncNow(); });
+window.addEventListener('pagehide', () => { undoKeep(); saveLeft(); });
+/* ---- Undo, after a trip to the tracker ----
+   In a browser tab, going to the tracker closes this page, and every step you could undo went with it. So on the way out
+   they go in the tab's own storage, the newest ones first when there isn't room for all of them. They come back when the
+   board is still the way it was then, and with anything else changed on it they stay gone. */
+const UNDO_KEY = 'thumbthumb-undo', UNDO_ROOM = 1500000;
+// What's on a board, the same whatever order it was put on in.
+const boardSig = () => { const o = normBoard(JSON.parse(JSON.stringify(B))); delete o.at; return fp(JSON.stringify(o)); };
+function undoKeep() {
+  if (!B || !boardKey) return;
+  let room = UNDO_ROOM;
+  const fit = l => { const out = []; for (let k = l.length - 1; k >= 0 && (room -= l[k].length) > 0; k--) out.unshift(l[k]); return out; }, both = h => ({ undo: fit(h.undo), redo: fit(h.redo) });
+  // A drawing that's still open in Sketch & Edit counts as one step, like it does when you leave there.
+  const open = ui.ed && ed.session && snapItems() !== ed.session ? { undo: hist.undo.concat(ed.session), redo: [] } : hist;
+  try { sessionStorage.setItem(UNDO_KEY, JSON.stringify(Object.assign({ key: boardKey, was: boardSig() }, both(open), { by: [...histBy].map(([id, h]) => [id, both(h)]) }))); } catch (e) { try { sessionStorage.removeItem(UNDO_KEY); } catch (er) {} }
+}
+function undoBack() {
+  let u = null;
+  try { u = JSON.parse(sessionStorage.getItem(UNDO_KEY) || 'null'); } catch (e) {}
+  if (!u || u.key !== boardKey || u.was !== boardSig()) return;
+  hist.undo = u.undo; hist.redo = u.redo;
+  u.by.forEach(([id, h]) => histBy.set(id, h));
+}
 /* ---- the same board open in two tabs ----
    Each tab keeps the board it opened, so the tab that saved last used to put its copy over the other tab's work, here and
    on GitHub. Now a tab that saves tells the others, and they read the board again, keeping their own zoom and layout. */
@@ -3231,6 +3288,7 @@ function boardIn(key, kept) {
   // An old board can get new ids on the way in. Then reading it twice gives two answers, and it isn't saved yet.
   savedAs = kept && JSON.stringify(normBoard(kept)) === JSON.stringify(B) ? key + JSON.stringify(B) : '';
   B.pid = P.id; B.iid = I.id;
+  undoBack();
 }
 async function load() {
   useData(readLocal());
@@ -3276,6 +3334,7 @@ window.addEventListener('hashchange', async () => {
 // Every page gets a place in the book. Place 0 is the front cover, alone on the right. After that, odd places are
 // left-hand pages and even ones are right-hand pages, so story page 1 lands on the right, across from insert page 2.
 // A spread has to start on a left-hand page. When it would start on a right-hand page, a page is needed in front of it.
+// The same goes for a locked page with too few pages in front of it to stay on its number.
 function layout() {
   const slots = [], ins = I.inserts !== false, nm = BOTH.names(P, I), called = id => { const { name, short } = nm.get(id); return { id, lab: name, short }; };
   let pos = 0, num = 1;
@@ -3286,6 +3345,7 @@ function layout() {
   if ((B.opens === 'l' || B.opens === 'r') && B.opens !== (pos % 2 === 0 ? 'r' : 'l')) put({ t: 'wrap', id: 'open', lab: 'Opening page', short: 'Opening', part: 'open' });
   B.items.forEach((it, k) => {
     const span = it.span === 2 ? 2 : 1;
+    while (it.lk && num < it.lk) put({ t: 'ghost', at: k, num: num++, lk: it.id });
     if (span === 2 && pos % 2 === 0) put({ t: 'ghost', at: k, num: num++ });
     put({ t: 'story', it, k, num, span });
     num += span;
@@ -3348,9 +3408,8 @@ function stageSay(p, st) {
   return done.length || on.length ? `This page has ${[done.length && `finished ${joinList(done)}`, on.length && `started ${joinList(on)}`].filter(Boolean).join(', and ')}.` : 'No stage has started on this page yet.';
 }
 // What a mark's sign and a version's tag say, and what tapping a page does.
-const markSaid = x => (x.m === 'keep' && !x.may ? 'Perfect' : x.name);
-const signSay = x => `This page is marked ${markSaid(x)}${x.m === 'keep' && !x.may ? ', so it stays where it is' : ''}.`;
-const marksSay = ms => `This page is marked ${joinList(ms.map(markSaid))}.`;
+const signSay = x => `This page is marked ${x.name}.`;
+const marksSay = ms => `This page is marked ${joinList(ms.map(x => x.name))}.`;
 const versSay = it => `This page is showing ${it.vn || 'Version 1'}, one of ${(it.vers || []).length + 1} versions.`;
 const tapSay = (name, them) => `Tap ${name} to see what you can do with ${them || 'it'}`;
 function tile(e, big) {
@@ -3367,8 +3426,8 @@ function tile(e, big) {
     return `<button class="tile fixed${open ? ' opening' : ''}${art ? ' hasart' : ''}${on ? ' sel' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}" style="--c:${c}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel-fixed" data-k="${esc(key)}" aria-pressed="${!!on}" aria-label="${esc(`${e.lab}${has ? ', ' + has : ''}`)}" title="${esc(about)}">${art}${sign ? `<span class="rcol">${sign}</span>` : ''}${vers}<span class="lab" data-f="${esc(e.lab)}" data-s="${esc(e.short)}">${esc(e.lab)}</span></button>`;
   }
   if (e.t === 'ghost') {
-    const on = sel && sel.kind === 'ghost' && sel.at === e.at;
-    return `<button class="tile ghost${on ? ' sel' : ''}" data-a="sel-ghost" data-k="${e.at}" aria-label="Page ${e.num} is needed here, so the spread after it doesn't cross a page turn" title="Put a page here, so the spread after it starts on the left."><span class="num">${e.num}</span><span class="lab">Page needed</span></button>`;
+    const on = sel && sel.kind === 'ghost' && sel.at === e.at && sel.num === e.num, by = e.lk && slotMap(layout()).get(e.lk), who = by ? `${itemLabel(by)} ${by.span === 2 ? 'are' : 'is'} locked` : '';
+    return `<button class="tile ghost${on ? ' sel' : ''}" data-a="sel-ghost" data-k="${e.at}" data-n="${e.num}" aria-label="${esc(who ? `Page ${e.num} is needed here, because ${who.toLowerCase()}` : `Page ${e.num} is needed here, so the spread after it doesn't cross a page turn`)}" title="${esc(who ? `${who}, so this spot stays open for another page.` : 'Put a page here, so the spread after it starts on the left.')}"><span class="num">${e.num}</span><span class="lab">Page needed</span></button>`;
   }
   const it = e.it, a = it.ref ? byId.get(it.ref) : null, b = it.ref2 ? byId.get(it.ref2) : null;
   const linked = [a, b].filter(Boolean), gone = (it.ref && !a) || (it.ref2 && !b), isNew = !linked.length && !gone;
@@ -3379,7 +3438,7 @@ function tile(e, big) {
   const kind = isNew ? (PLANS[it.plan] || 'New') : gone ? 'Not in the tracker' : '';
   const where = linked.length ? `Tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '';
   const said = [itemLabel(e), e.side === 'l' ? 'left-hand page' : 'right-hand page', isNew ? (PLANS[it.plan] ? `new page, ${PLANS[it.plan].toLowerCase()}` : 'new page') : gone ? 'not in the tracker' : `${fmtPct(frac)} done`, wrong ? `wants ${sideWord(want)}` : ''].filter(Boolean).join(', ');
-  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), ms = marksOf(it), ring = ms[0] || null, mk = ring ? ring.mk : null, may = !!(ring && ring.may), perfect = it.st === 'keep' && !it.may;
+  const on = sel && sel.kind === 'item' && sel.id === it.id, art = artHTML(it, big), ms = marksOf(it), ring = ms[0] || null, mk = ring ? ring.mk : null, may = !!(ring && ring.may), lk = locked(it) && !big;
   const mkName = joinList(ms.map(x => x.name));
   const vers = it.vers && it.vers.length ? `<span class="verpill" title="${esc(versSay(it))}">${esc(verShort(it))}</span>` : '';
   const wn = linked.map(x => x.i + 1).join(' & ');
@@ -3394,14 +3453,14 @@ function tile(e, big) {
   const pctg = linked.length && !big ? `<span class="pctg" data-go="${esc(trackerPageHref(linked[0]))}" title="${esc(on ? `Open page ${linked[0].i + 1} in the tracker, where it's ${fmtPct(frac)} done.` : `This page is ${fmtPct(frac)} done, and once it's picked, tapping here opens it in the tracker.`)}">${fmtPct(frac)}${ICON.go}</span>` : '';
   const bottom = big ? `${linked.length ? dots : ''}${linked.length ? `<span class="pct">${fmtPct(frac)}</span><span class="pbar" data-go="${esc(trackerPageHref(linked[0]))}" data-pct="${fmtPct(frac)}" title="${esc(`Open page ${linked[0].i + 1} in the tracker, where it's ${fmtPct(frac)} done.`)}"><i style="width:${(frac * 100).toFixed(1)}%"></i></span>` : ''}`
     : (linked.length && dots) || pctg ? `<span class="bcol">${linked.length ? dots : ''}${pctg}</span>` : '';
-  const extra = [it.pic ? 'has page art' : '', mk ? `marked ${mkName}` : '', vers ? `showing ${verOf(it)}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
+  const extra = [lk ? 'locked' : '', it.pic ? 'has page art' : '', mk ? `marked ${mkName}` : '', vers ? `showing ${verOf(it)}` : '', was ? `moved, was tracker page ${linked.map(x => x.i + 1).join(' & ')}` : '', lb ? 'broken link' : ''].filter(Boolean).join(', ');
   // On the board the words say what a tap does, since the page shows the rest. In Flip through they say where the page is.
   const two = it.span === 2, nm = itemLabel(e), them = two ? 'them' : 'it';
   const tip = big ? `${nm} ${two ? 'are a spread' : `is on the ${sideShort(e.side)}`}, and ${two ? "they're" : "it's"} ${linked.length ? `${fmtPct(frac)} done` : 'not in the tracker'}.`
-    : perfect ? `${tapSay(nm.toLowerCase(), them)}, but ${two ? "they can't move while they're" : "it can't move while it's"} marked Perfect.` : `${tapSay(nm.toLowerCase(), them)}, or drag ${them} to move ${them}.`;
-  return `<button title="${esc(tip)}" class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}${perfect ? ' perfect' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
+    : lk ? `${tapSay(nm.toLowerCase(), them)}, but ${two ? "they can't move while they're" : "it can't move while it's"} locked.` : `${tapSay(nm.toLowerCase(), them)}, or drag ${them} to move ${them}.`;
+  return `<button title="${esc(tip)}" class="tile story${it.span === 2 ? ' wide' : ''}${isNew ? ' isnew' : ''}${gone ? ' gone' : ''}${on ? ' sel' : ''}${art ? ' hasart' : ''}${mk ? ' marked' : ''}${may ? ' maybe' : ''}${lk ? ' lk' : ''}" style="--c:${col.story}${mk ? `;--mk:${mk.color}` : ''}" data-a="sel" data-id="${it.id}" data-k="${e.k}" aria-pressed="${!!on}" aria-label="${esc(said + (extra ? ', ' + extra : ''))}">
     ${art}${was}${broke}${sign || burst || sideTag ? `<span class="rcol">${sign}${burst}${sideTag}</span>` : ''}${vers}
-    <span class="num">${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
+    <span class="num">${lk ? ICON.lock : ''}${it.span === 2 ? `${e.num} & ${e.num + 1}` : e.num}</span>
     ${kind ? `<span class="lab">${esc(kind)}</span>` : ''}${big && where ? `<span class="sub">${esc(where)}</span>` : ''}${bottom}</button>`;
 }
 // A page's versions in the order they were made. The one showing sits at it.vk among them, and the rest wait in it.vers
@@ -3413,7 +3472,9 @@ function verList(it) { const vs = (it.vers || []).map(v => ({ id: v.id, name: v.
 function verShort(it) { return 'v' + (verK(it) + 1); }
 const verOf = it => `${it.vn || 'Version 1'}, version ${verK(it) + 1} of ${(it.vers || []).length + 1}`;
 const MARK_SIGN = {
-  lock: svg(`<rect x="12" y="21" width="24" height="18" rx="3" fill="#fff" ${sw(3)}/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" ${sw(3)}/>`),
+  // White with a black line around it in every look, which is how she asked for it (row 206). A look turns a color that's
+  // written as a number into its own, and leaves these two names alone.
+  check: svg(`<path d="M4.5 26.5 12 19l7.5 7.5L36.5 7.5 44 15 19.5 41.5Z" fill="white" ${sw(3.4).replace(INK, 'black')}/>`),
   fix: svg(`<path d="M24 9 41 38H7Z" fill="#fff" ${sw(3)}/><path d="M24 20v8M24 33v.5" ${sw(3.4)}/>`),
   move: line('M8 24h32M14 17l-7 7 7 7M34 17l7 7-7 7'),
   split: svg(`<rect x="13" y="8" width="22" height="32" rx="2" fill="#fff" ${sw(3)}/><path d="M7 24h34" fill="none" stroke-dasharray="4.5 4" ${sw(3.2)}/>`),
@@ -3487,7 +3548,7 @@ function fixedTarget(key, openId) {
 function sendPlan(drw) {
   const L = layout(), at = new Map(pages.map((x, i) => [x.id, i])), used = new Set(), order = [];
   for (const e of L.slots) {
-    if (e.t === 'ghost') { order.push({ id: null, ghost: true, at: e.at, pos: e.pos }); continue; }
+    if (e.t === 'ghost') { order.push({ id: null, ghost: true, at: e.at, pos: e.pos, by: e.lk && slotMap(L).get(e.lk) }); continue; }
     if (e.t !== 'story') continue;
     const it = e.it, refs = it.span === 2 ? [it.ref, it.ref2] : [it.ref];
     refs.forEach((r, h) => { const ok = !!r && at.has(r) && !used.has(r); if (ok) used.add(r); order.push({ id: ok ? r : null, it, half: it.span === 2 ? h : null, pos: e.pos + h }); });
@@ -3525,10 +3586,11 @@ function sendPlan(drw) {
   });
   return { L, order, moves, adds, off, offNew, art, open, shots, fixed, same: !moves.length && !adds.length && !offNew.length };
 }
-// What the number on Send counts, in words. The button says it when it's held, and so does the top of the panel.
-const sendSays = n => `${n} ${plural(n, 'page has', 'pages have')} changes the tracker doesn't have yet`;
+// What the number on Send counts, in words: pages with something to send in the parts that are turned on (row 204). The
+// button says it when it's held, and so does the top of the panel.
+const sendSays = n => `${n} ${plural(n, 'page has', 'pages have')} changes to send`;
 const sendTip = () => (B.pend && B.pend.lid === B.lid && !B.pend.done ? "Send again, because your last send isn't in the tracker."
-  : sendN ? `Show what changed on ${sendN} ${plural(sendN, 'page')}, then send the tracker your page order, page art and flags for what to redo.` : 'Send the tracker this layout: its page order, its page art and flags for what to redo in Clip Studio.');
+  : sendN ? `Show what changed on ${sendN} ${plural(sendN, 'page')}, and pick what goes to the tracker.` : 'Send the tracker this layout: its page order, its page art and flags for what to redo in Clip Studio.');
 const sendLabel = o => (o.ghost || !o.id ? `New page ${o.num}` : `Page ${o.num}`);
 // What the update flags would say, one line per page in reading order, given the switches and Keep or Remove.
 function sendFlags(pl, S) {
@@ -3551,12 +3613,14 @@ function sendShots(pl, on) {
   pl.fixed.filter(f => f.shot && fixedTarget(f.key, on.open ? 'x' : '')).forEach(f => rows.push({ pos: f.pos, lab: f.label }));
   return rows.sort((a, b) => a.pos - b.pos).map(r => r.lab);
 }
+// How the switches start. Page art starts off, since it goes on a page anyone can see (row 204), and so does Drawings, so
+// page art goes up without your rough marks unless you ask for them (row 170). This device remembers your last choice for
+// those two, so a page sent with its drawing doesn't ask to go up again without it next time.
+const sendStart = () => ({ order: true, flags: true, pics: !!lsGet(TOKEN_KEY) && lsGet('thumbthumb-send-pics') === '1', drw: lsGet('thumbthumb-send-drw') === '1', keepOld: true, open: true });
 // The panel: what each part does, with a yes or no for each, and Keep or Remove for pages off the board.
 function openSend() {
   if (!B || !I) return;
-  // Drawings starts off, so page art goes up without your rough marks unless you ask for them (row 170). This device
-  // remembers your last choice, so a page sent with its drawing doesn't ask to go up again without it next time.
-  ui.send = { parts: { order: true, flags: true, pics: !!lsGet(TOKEN_KEY), drw: lsGet('thumbthumb-send-drw') === '1', keepOld: true, open: true }, cut: new Map(), busy: '', err: '', more: {} };
+  ui.send = { parts: sendStart(), cut: new Map(), busy: '', err: '', more: {} };
   sendDotCount();
   openOver('send');
   renderSend();
@@ -3568,12 +3632,23 @@ function sendDoneHTML(S, lay) {
   const done = `<button class="btn blue" data-a="send-close" title="Go back to the board.">Done</button>`;
   const go = `<a class="btn ghost" href="${esc(trackerHref())}" title="${isHomeApp() ? `Open Issue ${I.n} in the tracker, which takes the send in.` : `Open Issue ${I.n} in the tracker.`}">${ICON.go}${isHomeApp() ? 'Switch to the tracker' : 'Open in the tracker'}</a>`;
   if (S.done === 'github') return `<div class="sendbusy" role="status"><b>Sent through GitHub</b><p class="fine">Open the tracker app now, and it saves a checkpoint, takes in ${esc(lay)} and shows what changed. Undo there takes the whole send back.</p>${stay}<div class="sendgo">${go}${done}</div></div>`;
-  if (S.done === 'undone') return `<div class="sendbusy" role="status"><b>The send is undone</b><p class="fine">Issue ${I.n} in the tracker is back the way it was.</p><div class="sendgo">${done}</div></div>`;
+  if (S.done === 'undone') return `<div class="sendbusy" role="status"><b>The send is undone</b><p class="fine">${S.none ? "The tracker hadn't taken it in yet, so nothing changed there." : S.since ? `What it changed in Issue ${I.n} is back the way it was, and what you did in the tracker since then is still there.${S.stays ? ` That includes ${S.stays} ${plural(S.stays, 'page')} it added.` : ''}` : `Issue ${I.n} in the tracker is back the way it was.`}</p><div class="sendgo">${done}</div></div>`;
+  if (S.done === 'back') return `<div class="sendbusy" role="status"><b>One more step</b><p class="fine">Open the tracker app now, and it takes the send back. What you did there since then stays.</p><div class="sendgo">${go}${done}</div></div>`;
   return `<p class="sendsays" role="status">${esc(lay)} is in the tracker now.</p>
     <ul class="sendlist">${S.done.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
-    ${stay}<p class="fine">Undo the send puts Issue ${I.n} in the tracker back the way it was.${lsGet(TOKEN_KEY) ? ` After you close this, the checkpoint "${esc(S.done.cp)}" can do the same, under Go back in time in the tracker.` : ''}</p>
+    ${stay}<p class="fine">Undo the send puts Issue ${I.n} in the tracker back the way it was. It stays at the top of this panel until your next send.</p>
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}</p>` : ''}
     <div class="sendgo three"><button class="btn ghost" data-a="send-undo" title="Put Issue ${I.n} in the tracker back how it was before this send.">Undo the send</button>${go}${done}</div>`;
+}
+// The top of the panel, until the next send: the last one, with Undo the send (row 207). lastSend is that send, or null.
+const lastSend = () => (B.pend && !B.pend.done && B.pend.back) || (B.back && I && I.ttSent === B.back.id ? B.back : null);
+function sendLastHTML() {
+  const k = lastSend();
+  if (!k) return '';
+  // The tracker saved something a while after it got asked, so it isn't going to.
+  const asked = k.undo && (+T.updatedAt || 0) < k.undo + 60000;
+  const say = !k.seen ? `Your last send, ${k.lay}, is waiting for the tracker.` : asked ? 'The tracker takes your last send back the next time you open it.' : `Your last send was ${k.lay}, ${ago(k.at)}.`;
+  return `<div class="sendlast"><span>${esc(say)}</span>${asked ? '' : `<button class="btn ghost small" data-a="send-undo" title="${k.seen ? `Put back what this send changed in Issue ${I.n} in the tracker.` : 'Stop this send before the tracker takes it in.'}">Undo the send</button>`}</div>`;
 }
 // Hover and hold texts for the switches in Send.
 const SEND_TIPS = {
@@ -3593,7 +3668,7 @@ function renderSend() {
   const toggle = (key, title, sub, can) => tg('send-part', on[key] && can !== false, title, sub, SEND_TIPS[key]).replace('data-a="send-part"', `data-a="send-part" data-v="${key}"${can === false ? ' disabled' : ''}`);
   const sec = (key, title, sub, body, can) => `<section class="sendsec${on[key] && can !== false ? '' : ' off'}">${toggle(key, title, sub, can)}${on[key] && can !== false && body ? `<div class="sendin">${body}</div>` : ''}</section>`;
   const none = (title, sub) => `<p class="sendnone"><b>${title}</b> ${sub}</p>`;
-  const orderRows = pl.moves.map(m => `Tracker page ${m.from} becomes page ${m.o.num}.`).concat(pl.adds.map(o => o.ghost ? `New page ${o.num}, a blank page in front of a spread so the spread starts on a left-hand page.` : `New page ${o.num}${o.it && o.it.span === 2 ? `, part of the spread on pages ${o.half ? o.num - 1 : o.num} & ${o.half ? o.num : o.num + 1}` : ''}.`));
+  const orderRows = pl.moves.map(m => `Tracker page ${m.from} becomes page ${m.o.num}.`).concat(pl.adds.map(o => o.by ? `New page ${o.num}, a blank page for the open spot in front of ${itemLabel(o.by).toLowerCase()}, which ${o.by.span === 2 ? 'are' : 'is'} locked.` : o.ghost ? `New page ${o.num}, a blank page in front of a spread so the spread starts on a left-hand page.` : `New page ${o.num}${o.it && o.it.span === 2 ? `, part of the spread on pages ${o.half ? o.num - 1 : o.num} & ${o.half ? o.num : o.num + 1}` : ''}.`));
   const orderSub = pl.same ? 'The tracker already has these pages in this order.' : [pl.moves.length ? `${pl.moves.length} ${plural(pl.moves.length, 'page moves', 'pages move')}` : '', pl.adds.length ? `${pl.adds.length} new ${plural(pl.adds.length, 'page')}` : '', pl.offNew.length ? `${pl.offNew.length} off the board` : ''].filter(Boolean).join(', ') + '.';
   const offRows = pl.off.map(x => { const keep = S.cut.get(x.id) !== false; return `<li><span><b>Tracker page ${x.num}</b><small>${!keep ? 'Gets deleted from the tracker, checks and notes included.' : x.old ? 'Stays at the end of the issue, where an earlier send put it.' : 'Moves to the end of the issue with a Cut flag.'}</small></span><div class="seg" role="radiogroup" aria-label="Tracker page ${x.num}"><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="1" class="${keep ? 'on' : ''}" aria-checked="${keep}" title="Keep this page at the end of the issue in the tracker${x.old ? '' : ', with a Cut flag'}.">Keep</button><button role="radio" data-a="send-cut" data-id="${esc(x.id)}" data-v="0" class="${keep ? '' : 'on'}" aria-checked="${!keep}" title="Delete this page from the tracker, with its stage checks, notes and page art.">Remove</button></div></li>`; }).join('');
   const offSec = pl.off.length && on.order ? `<section class="sendsec"><h4>Pages off the board</h4><p class="fine">${pl.off.length === 1 ? 'This tracker page isn\'t' : 'These tracker pages aren\'t'} anywhere in ${esc(lay)}. Pick what happens to ${pl.off.length === 1 ? 'it' : 'each one'}.</p><ul class="sendoff">${offRows}</ul></section>` : '';
@@ -3602,12 +3677,14 @@ function renderSend() {
   const shotRows = sendShots(pl, on);
   const sum = [on.order && (!pl.same || dropOld), on.flags && flagN, on.pics && token && shotRows.length, on.open && pl.open].some(Boolean);
   // The word public comes first, since these go on a page anyone can see (row 170).
-  const shotSub = !token ? "This device isn't connected to GitHub, so page art can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length ? (shotRows.length === 1 ? "Public: this page art shows on your progress page for anyone to see. It takes the place of the tracker's old art for that page." : `Public: the art for these ${shotRows.length} pages shows on your progress page for anyone to see. It takes the place of the tracker's old art for those pages.`) : 'The page art in the tracker already matches.';
+  const only = shotRows.length === 1, shotSub = !token ? "This device isn't connected to GitHub, so page art can't go up. Paste your GitHub key in Settings, under Syncing your devices." : shotRows.length && !on.pics ? `Public: turn this on to show the art for ${only ? 'this page' : `these ${shotRows.length} pages`} on your progress page, where anyone can see it.` : shotRows.length ? (only ? "Public: this page art shows on your progress page for anyone to see. It takes the place of the tracker's old art for that page." : `Public: the art for these ${shotRows.length} pages shows on your progress page for anyone to see. It takes the place of the tracker's old art for those pages.`) : 'The page art in the tracker already matches.';
+  // Something to send, in a part that's turned off.
+  const offHas = (!on.order && !pl.same) || (!on.flags && flagN) || (!on.pics && token && shotRows.length) || (!on.open && pl.open);
   // Drawings stays when turning it on or off would give Page art something to send.
   const drwSel = !!token && (!!shotRows.length || !!sendShots(sendPlan(!on.drw), on).length);
   const drwTg = toggle('drw', 'Drawings', on.drw ? 'What you drew in Sketch & Edit goes along, on top of the page art.' : 'Off sends just the page art, without what you drew in Sketch & Edit.');
   el.innerHTML = `${head}<div class="overbody sendbody">
-    ${sendN ? `<p class="sendsays">${esc(sendSays(sendN))}.</p>` : ''}
+    ${sendLastHTML()}${sendN ? `<p class="sendsays">${esc(sendSays(sendN))}.</p>` : ''}
     <p class="fine" style="margin-top:0">${isHomeApp() ? `Sends ${esc(lay)} to Issue ${I.n} in the tracker through GitHub. The tracker takes it in the next time you open it, saves a checkpoint first, and Undo there takes the whole send back.` : `Sends ${esc(lay)} to Issue ${I.n} in the tracker. The tracker saves a checkpoint first, and Undo the send takes the whole thing back.`}</p>
     ${pl.same && !dropOld ? none('Page order', orderSub) : sec('order', 'Page order', orderSub, orderRows.length ? list('order', orderRows) : '')}
     ${offSec}
@@ -3615,7 +3692,7 @@ function renderSend() {
     ${!token || !shotRows.length ? none('Page art', shotSub) + (drwSel ? `<section class="sendsec">${drwTg}</section>` : '') : sec('pics', 'Page art', shotSub, (shotRows.length ? list('pics', shotRows) : '') + drwTg + (shotRows.length ? toggle('keepOld', 'Keep the old page art here', 'Old art for a story page becomes a version of that page in ThumbThumb, on this device and in the project file.') : ''), token)}
     ${pl.open ? sec('open', 'Opening page', `Adds an Opening page in front of page 1 in the tracker, as an extras page, so the story opens on ${sideWord(B.opens)} there too.`, '') : ''}
     ${S.err ? `<p class="senderr" role="alert">${esc(S.err)}${S.fix ? ` <a href="${esc(S.fix)}" title="Open Issue ${I.n} in the tracker.">Open the tracker</a>` : ''}</p>` : ''}
-    <div class="sendgo"><button class="btn ghost" data-a="send-close" title="Close this without sending anything.">Cancel</button><button class="btn blue" data-a="send-go" ${sum ? '' : 'disabled'} title="${sum ? `Send ${esc(lay)} to the tracker, which saves a checkpoint before it changes anything.` : "The tracker already matches this layout, so there's nothing to send."}">${ICON.send}Send to the tracker</button></div>
+    <div class="sendgo"><button class="btn ghost" data-a="send-close" title="Close this without sending anything.">Cancel</button><button class="btn blue" data-a="send-go" ${sum ? '' : 'disabled'} title="${sum ? `Send ${esc(lay)} to the tracker, which saves a checkpoint before it changes anything.` : offHas ? 'Turn on a part that has something to send first.' : "The tracker already matches this layout, so there's nothing to send."}">${ICON.send}Send to the tracker</button></div>
   </div>`;
   el.scrollTop = top;
 }
@@ -3829,7 +3906,7 @@ async function sendPut(pkg) {
     if (!box || box.v !== 1) box = { v: 1, packs: {} };
     if (!box.packs || typeof box.packs !== 'object') box.packs = {};
     box.packs[`${pkg.pid}:${pkg.iid}`] = pkg;
-    const r = await ttFetch(SENDS, { method: 'PUT', body: JSON.stringify(Object.assign({ message: `ThumbThumb sends Issue ${pkg.n} to the tracker, from ${deviceName()}`, content: b64enc(JSON.stringify(box)) }, sha ? { sha } : {})) });
+    const r = await ttFetch(SENDS, { method: 'PUT', body: JSON.stringify(Object.assign({ message: pkg.undo ? `ThumbThumb takes back its last send for Issue ${pkg.n}, from ${deviceName()}` : `ThumbThumb sends Issue ${pkg.n} to the tracker, from ${deviceName()}`, content: b64enc(JSON.stringify(box)) }, sha ? { sha } : {})) });
     if (r.ok) return;
     if (r.status !== 409 && r.status !== 422) throw ghError(r.status);
   }
@@ -3881,9 +3958,9 @@ async function doSend() {
         }
       }
     }
-    // A needed spot in front of a spread becomes a new blank page here too, so the board matches the tracker. It
-    // happens after the uploads, so a send that fails leaves the board as it was.
-    if (on.order && pl.order.some(o => o.ghost)) change(() => { pl.order.filter(o => o.ghost).sort((a, b) => b.at - a.at).forEach(o => { o.it = newItem(null, {}); B.items.splice(o.at, 0, o.it); }); }, '');
+    // A needed spot in front of a spread or a locked page becomes a new blank page here too, so the board matches the
+    // tracker. It happens after the uploads, so a send that fails leaves the board as it was.
+    if (on.order && pl.order.some(o => o.ghost)) change(() => { pl.order.filter(o => o.ghost).sort((a, b) => b.pos - a.pos).forEach(o => { o.it = newItem(null, {}); B.items.splice(o.at, 0, o.it); }); }, '');
     if (on.order) pl.order.forEach(o => { if (!o.id && o.it) pend.refs[o.newId] = [o.it.id, o.half === 1 ? 2 : 1]; });
     pend.kept = on.order ? pl.off.filter(x => S.cut.get(x.id) !== false).map(x => x.id) : (B.kept || []).slice();
     const art = [];
@@ -3895,7 +3972,7 @@ async function doSend() {
       parts: { order: !!on.order, flags: !!on.flags, pics: !!on.pics, open: !!openId },
       order: pl.order.map(tid).filter(Boolean), cut: on.order ? pl.off.map(x => ({ id: x.id, keep: S.cut.get(x.id) !== false, old: x.old })) : [], art, big: [], pics, open: openId ? { id: openId } : null };
     // What this send is about to change here, for Undo the send.
-    S.back = { lid: B.lid, sid: B.sid || '', kept: (B.kept || []).slice(), cut: B.cut.slice(), open: openId, refs: Object.assign({}, pend.refs), tts: Object.keys(pend.tts).map(id => [id, (B.items.find(x => x.id === id) || {}).tts]), ftts: Object.keys(pend.ftts).map(k => [k, ((B.fixed || {})[k] || {}).tts]) };
+    pend.back = { id: sendId, lid: B.lid, lay, at: Date.now(), seen: 0, was: I.ttSent || '', undo: 0, sid: B.sid || '', kept: (B.kept || []).slice(), cut: B.cut.slice(), open: openId, refs: Object.assign({}, pend.refs), tts: Object.keys(pend.tts).map(id => [id, (B.items.find(x => x.id === id) || {}).tts]), ftts: Object.keys(pend.ftts).map(k => [k, ((B.fixed || {})[k] || {}).tts]) };
     B.pend = pend;
     await saveNow();
     if (isHomeApp()) {
@@ -3926,12 +4003,15 @@ function errShow(sel) {
    In a browser the tracker takes a send in by itself. A hidden frame opens it at #/p/<project>/i/<issue>/send, it saves
    its checkpoint and changes the pages, and it leaves what changed in this browser's storage (thumbthumb-sent). The
    frame stays while the summary is up, so Undo the send can use the tracker's own Undo. Closing the panel takes it away,
-   once the tracker has saved to GitHub. */
+   once the tracker has saved to GitHub. Undo the send opens it again later on, the same way. */
 const SEND_WHY = {
-  conflict: 'The tracker has two versions of your progress, and you have to pick one before it can take anything in. Pick one there, then send again.',
+  conflict: 'Your devices both changed the same thing in the tracker. Open it and pick which to keep, then try again.',
   gone: "This issue isn't in the tracker anymore, so nothing changed.",
-  view: 'The tracker in this browser is a view-only copy. Connect it with your GitHub key in its Settings, then send again.',
-  late: "The tracker didn't answer. Your send is waiting for it, so open it to finish."
+  view: 'The tracker in this browser is a view-only copy. Connect it with your GitHub key in its Settings, then try again.',
+  late: "The tracker didn't answer. Open it, and it finishes this by itself.",
+  newer: 'The tracker took in another send after this one, so this one can\'t be undone anymore.',
+  norec: 'Nothing says what this send changed anymore. Go back in time in the tracker still has the checkpoint from right before it.',
+  offline: "Couldn't reach GitHub. Try again once you're online."
 };
 let trk = null, trkGone = Promise.resolve();
 const trkIn = () => { try { return (trk && trk.contentWindow.__cbp) || null; } catch (e) { return null; } };
@@ -3956,31 +4036,67 @@ function trackerBye() {
   if (!f) return;
   trk = null;
   trkGone = (async () => {
-    try { for (let k = 0; c && c.sync.token && c.sync.meta.dirty && !/conflict|error/.test(c.sync.status) && k < 60; k++) { c.push(); await new Promise(r => setTimeout(r, 500)); } } catch (e) {}
+    try { for (let k = 0; c && c.busy() && k < 60; k++) { c.push(); await new Promise(r => setTimeout(r, 500)); } } catch (e) {}
     f.remove();
   })();
 }
-// Takes the send back in the tracker, then puts this board's own record of it back too: which pages were new, and what
-// each page had sent before.
-function sendUndo() {
-  const S = ui.send, c = trkIn(), k = S && S.back;
-  if (!S || !S.done) return;
-  if (!c || !c.undoSend()) { S.err = "The tracker changed since then, so this can't undo it anymore. Use the checkpoint instead."; renderSend(); errShow('#send'); return; }
-  if (k && k.lid === B.lid) {
-    // The opening page's drawing goes back to the board's own opening page, and pages the send deleted from the tracker
-    // are off the board again.
-    if (k.open) [B].concat(B.lays).forEach(l => { const f = l.fixed && l.fixed['x:' + k.open]; if (f && !l.fixed['w:open']) { l.fixed['w:open'] = Object.assign(f, { id: 'f:w:open' }); delete l.fixed['x:' + k.open]; } });
-    B.cut = [...new Set(B.cut.concat(k.cut))];
-    Object.keys(k.refs).forEach(tid => { const [iid, slot] = k.refs[tid], it = B.items.find(x => x.id === iid); if (it && slot === 2 && it.ref2 === tid) it.ref2 = null; else if (it && it.ref === tid) it.ref = null; });
-    const was = (o, v) => { if (o) { if (v) o.tts = v; else delete o.tts; } };
-    k.tts.forEach(([id, v]) => was(B.items.find(x => x.id === id), v));
-    k.ftts.forEach(([key, v]) => was((B.fixed || {})[key], v));
-    B.sid = k.sid; B.kept = k.kept; delete B.pend;
-    save();
+// A send still waiting for the tracker just comes back out. True when it was still there.
+async function sendCancel(id) {
+  if (!isHomeApp()) {
+    let p = null;
+    try { p = JSON.parse(lsGet(SEND_KEY) || 'null'); } catch (e) {}
+    if (!p || p.id !== id) return false;
+    lsDel(SEND_KEY);
+    return true;
   }
-  S.done = 'undone';
-  refreshLocal();
-  render();
+  for (let tries = 0; tries < 3; tries++) {
+    const cur = await ttFetch(SENDS);
+    if (cur.status === 404) return false;
+    if (!cur.ok) throw ghError(cur.status);
+    const j = await cur.json(), box = JSON.parse(b64dec(j.content || '')), at = Object.keys(box.packs || {}).find(k => box.packs[k] && box.packs[k].id === id);
+    if (!at) return false;
+    delete box.packs[at];
+    const r = await ttFetch(SENDS, { method: 'PUT', body: JSON.stringify({ message: `ThumbThumb took back a send for Issue ${I.n}, from ${deviceName()}`, content: b64enc(JSON.stringify(box)), sha: j.sha }) });
+    if (r.ok) return true;
+    if (r.status !== 409 && r.status !== 422) throw ghError(r.status);
+  }
+  throw ghError(409);
+}
+// Undo the send. Right after a send, the hidden tracker is still open and takes it back by itself. Later on, the tracker
+// gets a request the way it gets a send (ttUndo there), and it asks first when the issue changed since. Once the
+// tracker's copy shows the send before this one again, this board's own record goes back too (sendBack).
+async function sendUndo() {
+  const S = ui.send, c = trkIn();
+  let k = lastSend();
+  if (!S || S.busy || !B || !I || (!k && !S.done)) return;
+  const at = `${P.id}:${I.id}`, end = done => { S.busy = ''; S.done = done; refreshLocal(); render(); renderSend(); }, no = why => { S.busy = ''; S.err = SEND_WHY[why] || SEND_WHY.late; renderSend(); errShow('#send'); };
+  S.err = S.fix = '';
+  try {
+    if (S.done && c && c.undoSend()) { end('undone'); return; }
+    S.busy = 'Checking the tracker…'; renderSend();
+    if (k && !k.seen) {
+      if (await sendCancel(k.id)) { delete B.pend; save(); S.none = true; end('undone'); return; }
+      // The tracker has it already, so this gets the tracker's newest pages and goes on.
+      await refreshRemote(true); refreshLocal(); k = lastSend();
+      if (!k || !k.seen) { no('late'); return; }
+    }
+    const rec = k && await backGet(at, k.id);
+    if (!rec) { no('norec'); return; }
+    const all = [readLocal(), lsGet(TOKEN_KEY) ? await readRemote() : null].filter(Boolean).sort((a, b) => (+b.updatedAt || 0) - (+a.updatedAt || 0)), proj = all.length && all[0].projects.find(p => p.id === P.id), now = proj && proj.issues.find(i => i.id === I.id);
+    S.since = !alike(now, rec.after);
+    if (S.since && !confirm(`Issue ${I.n} changed in the tracker after this send. Undo the send anyway? Only what it changed goes back, and what you did since then stays.`)) { S.busy = ''; renderSend(); return; }
+    const pkg = { v: 1, id: 'u' + uid() + uid(), undo: k.id, at: Date.now(), pid: P.id, iid: I.id, n: I.n, lay: k.lay };
+    if (isHomeApp()) {
+      S.busy = 'Sending through GitHub…'; renderSend();
+      await sendPut(pkg);
+      k.undo = pkg.at; save(); end('back');
+      return;
+    }
+    if (!lsSet(SEND_KEY, JSON.stringify(pkg))) throw Object.assign(new Error('store'), { status: 'store' });
+    S.busy = 'Taking the send back…'; renderSend();
+    const r = await trackerTake(pkg.id);
+    if (r.ok) { S.stays = r.stay || 0; end('undone'); } else no(r.why);
+  } catch (e) { S.busy = ''; S.err = e && e.status === 'store' ? sendSay(e) : e && e.status === 0 ? SEND_WHY.offline : e && (e.status === 401 || e.status === 403 || e.status === 404) ? "GitHub didn't let your key in. Check the key in Settings." : "Something went wrong, and nothing changed in the tracker. Try again."; renderSend(); errShow('#send'); }
 }
 
 /* ================= board sync between devices =================
@@ -4045,7 +4161,10 @@ function boardPicIds(b) {
   return [...all];
 }
 // A board nobody has worked on yet: the tracker's pages in order, with nothing drawn, marked, cut or linked.
-const boardFresh = b => !b.lays.length && !b.cut.length && !b.turns.length && !b.links.length && !b.bin.length && !Object.keys(b.fixed || {}).length && !b.opens && b.items.every(it => it.ref && it.span !== 2 && !it.pic && !it.pic2 && !(it.ed && it.ed.length) && !it.st && !it.wk && !it.want && !it.vers);
+const boardFresh = b => !b.lays.length && !b.cut.length && !b.turns.length && !b.links.length && !b.bin.length && !Object.keys(b.fixed || {}).length && !b.opens && b.items.every(it => it.ref && it.span !== 2 && !it.pic && !it.pic2 && !(it.ed && it.ed.length) && !it.st && !it.wk && !it.want && !it.vers && !it.lk);
+// The number a board on GitHub starts with. 2 came with locks, so a ThumbThumb from before that, still open somewhere, asks
+// for a newer copy instead of saving a board without them.
+const BOARD_V = 2, boardFrom = d => (d && (d.thumbthumb === 1 || d.thumbthumb === BOARD_V) ? normBoard(d.board) : null);
 async function syncRead() {
   const r = await ttFetch(`contents/${syncPath()}`);
   if (r.status === 404) return null;
@@ -4055,7 +4174,7 @@ async function syncRead() {
   if (j.encoding === 'base64' && j.content) text = b64dec(j.content);
   else { const b = await ttFetch(`git/blobs/${j.sha}`); if (!b.ok) throw ghError(b.status); text = b64dec((await b.json()).content); }
   const data = JSON.parse(text);
-  return { sha: j.sha, data, board: data && data.thumbthumb === 1 ? normBoard(data.board) : null };
+  return { sha: j.sha, data, board: boardFrom(data) };
 }
 async function syncPicsUp(ids) {
   const done = syncPicsDone();
@@ -4092,7 +4211,7 @@ async function syncPush(at, remote, canon, myFp) {
   await syncPicsUp(ids);
   // A picture that hasn't come down to this device yet stays in the list, or no other device could get it either.
   for (const id of ids) { const r = await picRead(id).catch(() => null); if (r && r.full) pics[id] = { ext: picExt(r.full.type), name: String(r.name || '').slice(0, 120), page: +r.page || 1 }; else if (had[id]) pics[id] = had[id]; }
-  const body = { thumbthumb: 1, at: Date.now(), device: deviceName(), project: at.pid, issue: at.iid, n: at.n, board: canon, pics };
+  const body = { thumbthumb: BOARD_V, at: Date.now(), device: deviceName(), project: at.pid, issue: at.iid, n: at.n, board: canon, pics };
   // GitHub can take a save without its answer making it back, like when an iPad stops the app partway. So what's going up
   // gets remembered first, and the next sync knows this device's own save when it sees it.
   syncStPut(at.key, { tried: (syncSt(at.key).tried || []).concat(myFp).slice(-6) });
@@ -4129,17 +4248,19 @@ function boardNews(a, b) {
   const ia = new Map(a.items.map(it => [it.id, it])), common = b.items.filter(it => ia.has(it.id)).map(it => it.id);
   const was = a.items.filter(it => common.includes(it.id)).map(it => it.id);
   const added = b.items.filter(it => !ia.has(it.id)).length, off = a.items.filter(it => !b.items.some(x => x.id === it.id)).length;
-  let marks = 0, art = 0;
+  let marks = 0, art = 0, locks = 0;
   b.items.forEach(it => {
     const x = ia.get(it.id);
     if (!x) return;
     if ((x.st || '') !== (it.st || '') || !x.may !== !it.may || (x.wk || '') !== (it.wk || '') || !x.wmay !== !it.wmay) marks++;
+    if ((x.lk || 0) !== (it.lk || 0)) locks++;
     if (JSON.stringify([x.pic, x.pic2, x.crop, x.crop2, x.ed || [], x.vers || []]) !== JSON.stringify([it.pic, it.pic2, it.crop, it.crop2, it.ed || [], it.vers || []])) art++;
   });
   if (common.join() !== was.join()) bits.push('a new page order');
   if (added) bits.push(`${added} new ${plural(added, 'page')}`);
   if (off) bits.push(`${off} ${plural(off, 'page')} taken off`);
   if (marks) bits.push(`${marks} ${plural(marks, 'mark')}`);
+  if (locks) bits.push(`${locks} ${plural(locks, 'lock')}`);
   if (art) bits.push(`new art or drawing on ${art} ${plural(art, 'page')}`);
   if (JSON.stringify([a.turns, a.links]) !== JSON.stringify([b.turns, b.links])) bits.push('stars, hearts or links');
   const body = l => JSON.stringify([l.items, l.cut, l.turns, l.links, l.bin, l.fixed]);
@@ -4314,7 +4435,7 @@ async function syncReadAt(sha) {
   const r = await ttFetch(`contents/${syncPath()}?ref=${encodeURIComponent(sha)}`, { headers: { Accept: 'application/vnd.github.raw' } });
   if (!r.ok) throw ghError(r.status);
   const data = JSON.parse(await r.text());
-  return { sha, data, board: data && data.thumbthumb === 1 ? normBoard(data.board) : null };
+  return { sha, data, board: boardFrom(data) };
 }
 // A short summary of a version: each layout with its pages, marks and drawings.
 function boardSum(b) {
@@ -4521,7 +4642,7 @@ function cardList(o) {
         const line2 = [two ? `spread with p. ${h ? num - 1 : num + 1}` : ''].concat(o.cturns ? cardTurns(e, h, ops) : []).filter(Boolean).join(' · ');
         out.push({ kind: 'page', art: it, half: two ? h : null, num, big: o.cnums ? `p. ${num}` : '', line1, line2 });
       }
-    } else if (e.t === 'ghost') out.push({ kind: 'ghost', num: e.num, big: o.cnums ? `p. ${e.num}` : '', line1: 'page needed here', line2: 'so the spread after it starts on the left' });
+    } else if (e.t === 'ghost') { const by = e.lk && slotMap(L).get(e.lk); out.push({ kind: 'ghost', num: e.num, big: o.cnums ? `p. ${e.num}` : '', line1: 'page needed here', line2: by ? `because ${itemLabel(by).toLowerCase()} ${by.span === 2 ? 'are' : 'is'} locked` : 'so the spread after it starts on the left' }); }
     else if (e === facing || ((e.t === 'wrap' || e.t === 'extra') && shown(e) && printShows(e, o, true))) out.push(fixedCard(e, e === facing));
   });
   if (o.cblanks) for (let k = 0; k < 6; k++) out.push({ kind: 'blank', big: 'new page', line1: 'goes after p. ____', line2: '' });
@@ -4971,7 +5092,7 @@ async function doPrint() {
 }
 
 /* The header's dots. Settings shows how sync is doing (green when this board is synced, blue while it syncs, pink
-   when it needs you), and Send shows how many pages have changes the tracker doesn't have yet. */
+   when it needs you), and Send shows how many pages have something to send in the parts that are turned on. */
 function syncDotHTML() {
   if (!syncOn()) return '';
   const st = boardKey ? syncSt(boardKey) : {}, need = !!(syncErr || syncAsked()), cls = need ? 'need' : syncBusy ? 'busy' : st.at ? 'ok' : 'busy';
@@ -4985,11 +5106,11 @@ function sendDotCount() {
   if (!B || !I || ui.ed) return;
   let n = 0;
   try {
-    const pl = sendPlan(), keys = new Set();
-    pl.moves.forEach(m => keys.add(m.o.num)); pl.adds.forEach(o => keys.add(o.num)); pl.offNew.forEach(x => keys.add('t' + x.num)); pl.art.forEach(o => keys.add(o.num));
-    pl.fixed.forEach(f => { if (f.drew || lsGet(TOKEN_KEY)) keys.add(f.key); });
-    if (pl.open) keys.add('open');
-    if (lsGet(TOKEN_KEY)) pl.shots.forEach(sh => sh.entries.forEach(o => keys.add(o.num)));
+    const on = ui.send && !ui.send.done ? ui.send.parts : sendStart(), pl = sendPlan(on.drw), keys = new Set(), goes = o => o.id || on.order, there = f => fixedTarget(f.key, on.open ? 'x' : '');
+    if (on.order) { pl.moves.forEach(m => keys.add(m.o.num)); pl.adds.forEach(o => keys.add(o.num)); pl.offNew.forEach(x => keys.add('t' + x.num)); }
+    if (on.flags) { pl.art.filter(goes).forEach(o => keys.add(o.num)); pl.fixed.filter(f => f.drew && there(f)).forEach(f => keys.add(f.key)); }
+    if (on.pics) { pl.shots.forEach(sh => sh.entries.filter(goes).forEach(o => keys.add(o.num))); pl.fixed.filter(f => f.shot && there(f)).forEach(f => keys.add(f.key)); }
+    if (on.open && pl.open) keys.add('open');
     n = keys.size;
   } catch (e) { n = 0; }
   if (n === sendN) return;
@@ -5047,11 +5168,72 @@ function unitsOf(items, gid) {
   items.forEach((it, k) => { const g = gid.get(it.id), u = out[out.length - 1]; if (u && g && u.g === g) u.n++; else out.push({ g, from: k, n: 1 }); });
   return out;
 }
+const asIf = (items, fn) => { const keep = B.items; B.items = items; try { return fn(); } finally { B.items = keep; } };
 // Tries a page order without keeping it, to see whether some links would hold.
-function tryOrder(items, links) {
-  const keep = B.items;
-  B.items = items;
-  try { const m = slotMap(layout()); return { holds: links.every(l => linkHolds(l, m) === true), m }; } finally { B.items = keep; }
+function tryOrder(items, links, stay) {
+  const at = holdLocks(items, stay, linkState().ok).items;
+  return asIf(at, () => { const m = slotMap(layout()); return { holds: links.every(l => linkHolds(l, m) === true), m }; });
+}
+/* ---- locks ----
+   A locked page keeps its number (lk, and for a spread that's the number of its left page). With too few pages in front
+   of it, layout() leaves the spots right before it open. With too many, the page right before the lock goes after it, so
+   no page she didn't touch changes places otherwise (row 206). */
+const locked = it => !!(it && it.lk);
+// Works that out for a new page order. stay is the pages that were put right in front of something, so the page before
+// them goes instead. Linked pages go together, and out of the nearest few, the one that breaks no links and leaves no
+// open spots goes first. ok is the links that held before. A spread can't start on the right, so when its number moved
+// over to that side, it locks on the number it has now.
+function holdLocks(items, stay, ok) {
+  const went = [], reset = [], gid = linkGroups({ ok }), put = id => !!stay && stay.includes(id);
+  for (let n = 0; n < 2000 && items.some(locked); n++) {
+    const e = asIf(items, layout).slots.find(x => x.t === 'story' && locked(x.it) && x.num !== x.it.lk);
+    if (!e) break;
+    const it = e.it, run = runOf(it.id, gid, items), end = run.from + run.n;
+    let from = e.k;
+    while (from > 0 && !locked(items[from - 1])) from--;
+    const all = unitsOf(items.slice(from, e.k), gid).map(u => ({ from: from + u.from, n: u.n })).reverse(), free = all.filter(u => u.from < run.from), best = free.filter(u => !items.slice(u.from, u.from + u.n).some(x => put(x.id)));
+    const near = best.length ? best : free.length ? free : e.k > from ? [{ from: e.k - 1, n: 1 }] : [];
+    if (!near.length || (e.span === 2 && (e.pos - e.num + it.lk) % 2 === 0)) { items = items.map(x => (x === it ? Object.assign({}, x, { lk: e.num }) : x)); reset.push(it.id); continue; }
+    const hop = u => items.slice(0, u.from).concat(items.slice(u.from + u.n, end), items.slice(u.from, u.from + u.n), items.slice(end));
+    const cost = (u, far) => asIf(hop(u), () => { const L = layout(), m = slotMap(L); return ok.filter(l => linkHolds(l, m) === false).length * 10 + L.slots.filter(x => x.t === 'ghost').length * 3 + (m.get(it.id).num - it.lk) * 2 + far; });
+    const go = near.slice(0, 4).map((u, k) => ({ u, c: cost(u, k) })).sort((a, b) => a.c - b.c)[0].u;
+    items.slice(go.from, go.from + go.n).forEach(x => went.push({ id: x.id, by: it.id }));
+    items = hop(go);
+  }
+  return { items, went, reset };
+}
+// After a change: say which page went after a locked one, or which spot a lock left open. L0 is the board before it.
+function lockNews(h, L0) {
+  const L = layout(), m = slotMap(L), was = slotMap(L0), name = e => itemLabel(e), are = e => (e.span === 2 ? 'are' : 'is');
+  const ids = [...new Set(h.went.map(x => x.id))].filter(id => m.has(id)), by = ids.length && m.get(h.went[0].by);
+  if (by) {
+    const e = m.get(ids[0]), o = was.get(ids[0]), lock = `${name(by)} ${are(by)} locked`, back = e.it.ref || e.it.ref2;
+    return ids.length > 1 ? `${lock}, so ${ids.length} pages went after ${by.span === 2 ? 'them' : 'it'}.` : `${lock}, so ${o ? name(o).toLowerCase() : `${back ? (e.span === 2 ? 'those' : 'that') : 'the new'} ${plural(e.span, 'page')}`} went after ${by.span === 2 ? 'them' : 'it'} and ${are(e)} ${name(e).toLowerCase()} now.`;
+  }
+  const moved = h.reset.map(id => m.get(id)).filter(e => e && was.has(e.it.id) && was.get(e.it.id).num !== e.num);
+  if (moved.length) return `${name(moved[0])} ${are(moved[0])} locked there now, since a spread can't start on a right-hand page.`;
+  // The open spots right in front of each page, before and after.
+  const open = X => { const o = new Map(); let n = 0; X.slots.forEach(x => { if (x.t === 'ghost') n++; else { if (n) o.set(x.it ? x.it.id : '', n); n = 0; } }); return o; };
+  const o0 = open(L0), more = [...open(L)].find(([id, n]) => m.has(id) && was.has(id) && locked(m.get(id).it) && n > (o0.get(id) || 0));
+  if (!more) return '';
+  const e = m.get(more[0]);
+  return `${name(e)} ${are(e)} locked, so ${more[1] === 1 ? 'the spot' : `the ${more[1]} spots`} in front of ${e.span === 2 ? 'them' : 'it'} ${more[1] === 1 ? 'stays' : 'stay'} open.`;
+}
+// Where a page goes to land on number n, or as near to it as there are pages.
+const spotAt = n => { const e = layout().slots.find(x => x.t === 'story' && x.num + x.span > n); return e ? e.k : B.items.length; };
+function lockSel() {
+  const it = selItem(), L = layout(), e = it && slotMap(L).get(it.id);
+  if (!e) return;
+  const two = e.span === 2, name = itemLabel(e);
+  if (!locked(it)) { change(() => { it.lk = e.num; }, `${name} ${two ? 'are' : 'is'} locked, so ${two ? 'they keep their numbers' : 'it keeps its number'} while other pages move.`); return; }
+  unlockAt(it.id);
+}
+// Unlocking closes the spots the lock held open.
+function unlockAt(id) {
+  const it = B.items.find(x => x.id === id), e = it && slotMap(layout()).get(id);
+  if (!e || !locked(it)) return;
+  const two = e.span === 2, now = asIf(B.items.map(x => (x === it ? Object.assign({}, x, { lk: 0 }) : x)), () => slotMap(layout()).get(id));
+  change(() => { delete it.lk; }, now.num === e.num ? `${itemLabel(e)} ${two ? 'are' : 'is'} unlocked.` : `${itemLabel(e)} ${two ? 'are' : 'is'} unlocked, and ${two ? "they're" : "it's"} ${itemLabel(now).toLowerCase()} now.`);
 }
 // Words for pages as the board numbers them now, like "pages 6 and 7" or "page 5 and the spread on pages 6 & 7".
 function linkWords(l, m) {
@@ -5129,7 +5311,7 @@ function unlink(k) {
   change(() => { B.links = B.links.filter(l => l !== cur); }, `Unlinked ${w}.`);
 }
 // A fix for a broken link that moves as little as it can: it slides the linked pages over by a page, or brings them
-// back together. It never moves a page marked Perfect, don't move, and never breaks a link that holds.
+// back together. It never moves a locked page or sends one after a lock, and never breaks a link that holds.
 function linkFix(k) {
   const l = B.links.find(x => x.k === k);
   if (!l) return null;
@@ -5172,7 +5354,7 @@ function linkFix(k) {
   }
   let best = null;
   cands.forEach(c => {
-    if (c.moved.some(locked)) return;
+    if (c.moved.some(locked) || holdLocks(c.out, [], st.ok).went.length) return;
     if (!tryOrder(c.out, [l]).holds || !tryOrder(c.out, st.ok).holds) return;
     const cost = c.out.reduce((s, x, i) => s + (items[i] === x ? 0 : 1), 0);
     if (!best || cost < best.cost) best = Object.assign(c, { cost });
@@ -5181,7 +5363,7 @@ function linkFix(k) {
 }
 function fixLink(k) {
   const fx = linkFix(k);
-  if (!fx) { toast("ThumbThumb can't fix this link without moving a page marked Perfect, don't move, or breaking another link. Move a page yourself, or unlink them."); return; }
+  if (!fx) { toast("ThumbThumb can't fix this link without moving a locked page or breaking another link. Move a page yourself, or unlink them."); return; }
   change(() => { B.items = fx.out; }, 'Fixed the link.');
   scrollToSel();
 }
@@ -5230,14 +5412,19 @@ function moveBy(d) {
   let u = units.findIndex(x => x.from >= r.from);
   if (u < 0) u = units.length;
   const own = st.ok.filter(l => ids.some(x => x.id === l.k.split('>')[0]));
-  let pick = null, first = null;
-  for (let s = 1; s <= (own.length ? 3 : 1); s++) {
+  // Going earlier puts a page right in front of another one, so a lock there sends the page before it over instead. With
+  // two locks in a row there's no room between them, so the page goes past both.
+  const stay = d < 0 ? ids.map(x => x.id) : [], same = B.items.map(x => x.id).join();
+  let pick = null, first = null, tries = 0;
+  for (let s = 1; tries < (own.length ? 3 : 1); s++) {
     const nu = u + (d > 0 ? s : -s);
     if (nu < 0 || nu > units.length) break;
     const at = nu < units.length ? units[nu].from : rest.length, cand = rest.slice(0, at).concat(ids, rest.slice(at));
+    if (holdLocks(cand, stay, st.ok).items.map(x => x.id).join() === same) continue;
+    tries++;
     const go = { cand, nu, s };
     if (!first) first = go;
-    if (!own.length || tryOrder(cand, own).holds) { pick = go; break; }
+    if (!own.length || tryOrder(cand, own, stay).holds) { pick = go; break; }
   }
   const go = pick || first;
   if (!go) return;
@@ -5248,7 +5435,7 @@ function moveBy(d) {
     msg = `${capFirst(runWords(ids, st.m))} are linked, so they moved together.`;
     if (pick && go.s > 1) msg += ` They went ${pages} pages ${d > 0 ? 'later' : 'earlier'} instead of one, so they still ${own.length === 1 ? linkGoal(own[0].t) : 'keep their links'}.`;
   } else if (passed.some(g => g.length > 1)) msg = `${capFirst(runWords(ids, st.m))} went past ${runWords(passed.find(g => g.length > 1), st.m)} in one step, since they're linked and stay together.`;
-  change(() => { B.items = go.cand; }, msg);
+  change(() => { B.items = go.cand; }, msg, stay);
   scrollToSel();
 }
 // Each gap between openings is a page turn. A star there marks a good one: it's kept for the two pages on either side,
@@ -5329,7 +5516,8 @@ function statusHTML(L, c) {
   bits.push(`<span title="${esc(same ? `The board and the tracker have the same ${L.total} story ${plural(L.total, 'page')}.` : `The board has ${L.total} story ${plural(L.total, 'page')}, and the tracker has ${pages.length}.`)}">${same ? `${L.total} ${plural(L.total, 'page')}` : `${L.total} ${plural(L.total, 'page')} · the tracker has ${pages.length}`}</span>`);
   if (c.fresh) bits.push(`<span title="${plural(c.fresh, "This page isn't", "These pages aren't")} in the tracker until you send ${c.fresh === 1 ? 'it' : 'them'}.">${c.fresh} new</span>`);
   if (c.gone) bits.push(`<span title="${plural(c.gone, 'This page was', 'These pages were')} deleted in the tracker, but not here.">${c.gone} gone from the tracker</span>`);
-  if (c.ghosts) bits.push(`<span title="Fill the dashed spot, so the spread after it starts on the left.">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
+  const held = L.slots.filter(e => e.lk).length;
+  if (c.ghosts) bits.push(`<span title="${held ? `Fill the dashed ${plural(c.ghosts, 'spot', 'spots')}, or unlock the page after ${plural(c.ghosts, 'it', 'them')}.` : 'Fill the dashed spot, so the spread after it starts on the left.'}">${c.ghosts} ${plural(c.ghosts, 'spot needs', 'spots need')} a page</span>`);
   const nb = linksNow.broken.length;
   if (nb) bits.push(`<button class="statbtn warn" data-a="links-broken" title="Go to the first page with a broken link.">${ICON.chainbroke}<span>${nb} broken ${plural(nb, 'link')}</span></button>`);
   const ws = wrongSides(L).length;
@@ -5355,9 +5543,8 @@ function keyHTML() {
   const marks = MARK_KINDS.map(([kind, label]) => `<li class="khead"><b>${label}</b></li>${Object.keys(MARKS).filter(m => MARKS[m].kind === kind).map(markLi).join('')}`).join('');
   return `<div class="overhead"><b>What the signs mean</b><button class="x" data-a="key-toggle" aria-label="Close the key" title="Close the key and go back to the board.">${ICON.close}</button></div>
     <div class="overbody">
-      <section class="keyrow" aria-label="Marks"><h3>Marks</h3>${moreP('kmarks', 'A mark is a colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom.', 'A page can have one Mark for Page Placement and one Mark for Page Fixes, so it can be Perfect where it is and still Need work. The ring shows the first one.')}<ul class="keylist">${marks}
-        <li><i class="kring maybe" style="--mk:#ff8a1f">${MARK_SIGN.fix}</i><span><b>A maybe</b>A maybe has a fainter ring and sign, and a maybe Perfect doesn't lock the page. Pick Sure or Maybe at the top of the Marks tab.</span></li>
-        <li><i class="kic"><span class="perfdemo"></span></i><span><b>Faint green lines</b>A page marked Perfect, don't move for sure. It can't move until you take the mark off.</span></li></ul></section>
+      <section class="keyrow" aria-label="Marks"><h3>Marks</h3>${moreP('kmarks', 'A mark is a colored ring and a sign in the top right corner of a page. Pick a page, then open the Marks tab in the bar at the bottom.', 'A page can have one Mark for Page Placement and one Mark for Page Fixes, like Move it and Needs work. The ring shows the first one.')}<ul class="keylist">${marks}
+        <li><i class="kring maybe" style="--mk:#ff8a1f">${MARK_SIGN.fix}</i><span><b>A maybe</b>A maybe has a fainter ring and sign. Pick Sure or Maybe at the top of the Marks tab.</span></li></ul></section>
       <section class="keyrow" aria-label="Signs"><h3>Signs</h3><h4>Between pages</h4><ul class="keylist">
         <li><i class="kic">${ICON.star}</i><span><b>Good page turn</b>The gap between two spreads is where a reader turns the page. Tap the faint star at the bottom of a gap to mark a turn that works well.</span></li>
         <li><i class="kic">${ICON.heart}</i><span><b>Reads well across</b>Tap the faint heart at the bottom of a spread when its two facing pages work well together.</span></li>
@@ -5365,6 +5552,7 @@ function keyHTML() {
         <li><i class="kic broke">${ICON.chainbroke}</i><span><b>Broken link</b>Linked pages that aren't a page turn or facing pages anymore. This usually happens when a page goes in or comes out somewhere before them.</span></li>
       </ul>
       <h4>On a page</h4><ul class="keylist">
+        <li><i class="kic"><span class="lockdemo">${ICON.lock}</span></i><span><b>Locked</b>A padlock and faint green lines mean this page keeps its number while other pages move. Lock or unlock it on the Layout tab.</span></li>
         <li><i class="kic"><b class="kbang">!</b></i><span><b>On the wrong side</b>The page wants the other side from the one it's on. Pick its side in the Marks tab: left for a reveal, right for a cliffhanger, or either.</span></li>
         <li><i class="kic"><b class="sidedemo">${ICON.right}</b></i><span><b>Wants a side</b>You picked a side for this page, and the arrow points to it. If the page lands on the other side, the arrow turns into a !.</span></li>
         <li><i class="kic"><b class="wasdemo">${ICON.link}was 4</b></i><span><b>Moved</b>The page moved out of the tracker's order, and it keeps tracker page 4's stages, notes and touch-ups. On small pages the tag only shows on the one you pick.</span></li>
@@ -5381,7 +5569,8 @@ function keyHTML() {
       </section>
     </div>`;
 }
-// Settings, from the button at the top: what shows on the board, the colors, the project file and the page art here.
+// Settings, from the button at the top: what shows on the board, the colors, the project file and the page art here. Every look
+// but CLASSIC has its own colors, so Colors and background only shows in that one (row 209).
 // Settings come in groups with plain names. Each one folds shut, and the device remembers which are shut.
 const SET_GROUPS = { 'On the board': ['board', 'What the board shows'], 'Look': ['look', 'Look and icons'], 'Colors': ['colors', 'Colors and background'], 'Sync with your other devices': ['sync', 'Syncing your devices'], 'Keys in Sketch &amp; Edit': ['keys', 'Keyboard keys'], 'Backup and storage': ['backup', 'Backups and page art'], 'Start over': ['restart', 'Start over'] };
 const setShut = new Set((() => { try { return JSON.parse(lsGet('thumbthumb-setfold') || '[]'); } catch (e) { return []; } })());
@@ -5412,7 +5601,7 @@ function renderSet() {
         ${SHOWS.map(([k, name, sub, tip]) => tg('show-' + k, show[k], name, sub, tip)).join('')}
       </section>
       ${skinSetHTML()}
-      ${SKIN.bar ? `<section class="card"><h3>Colors</h3><p class="fine" style="margin-top:0">${esc(SKIN.name())} has its own colors and background. Yours come back when you pick CLASSIC under Look and icons.</p><p class="fine">Paper colors are on the tracker's Print run tab.</p></section>` : `<section class="card"><h3>Colors</h3>
+      ${SKIN.bar ? '' : `<section class="card"><h3>Colors</h3>
         <div class="looks"><span>Colors</span>${LOOKS.map(([id, name, c]) => `<button data-a="look" data-v="${id}" class="${look.look === id ? 'on' : ''}" aria-pressed="${look.look === id}" title="${lookTip(id, name)}"><i class="sw" style="--swc:${c}"></i>${name}</button>`).join('')}</div>
         <div class="looks"><span>Background</span>${PATS.map(([id, name]) => `<button data-a="pat" data-v="${id}" class="${look.pat === id ? 'on' : ''}" aria-pressed="${look.pat === id}" title="${patTip(id, name)}"><i class="pat" style="background-image:${PAT_PREVIEW[id]};background-size:${PAT_SWATCH[id] || 'auto'}${PAT_PAPER[id] ? ';background-color:' + PAT_PAPER[id] : ''}"></i>${name}</button>`).join('')}</div>
         ${moreP('colors', 'Sketch &amp; Edit uses the same background around the page. A red graph paper background turns the colors red to match.', "You can still pick other colors after that. Paper colors are on the tracker's Print run tab.")}
@@ -5521,7 +5710,7 @@ function linkRowsHTML(L, e) {
   }).join('')}</div>` : '';
   const brokeRows = linksNow.broken.filter(l => l.k.split('>').includes(it.id)).map(l => {
     const fx = linkFix(l.k);
-    return `<div class="bartip broke">${ICON.chainbroke}<span>${esc(capFirst(linkWords(l, linksNow.m)))} should ${linkGoal(l.t)}, but ${esc(linkNow(l, linksNow.m))}.${fx ? '' : " ThumbThumb can't fix it without moving a page marked Perfect, don't move, or breaking another link, so move a page yourself or unlink them."}</span>${fx ? `<button class="act small" data-a="link-fix" data-v="${esc(l.k)}" title="${esc(fx.say)}">${ICON.chain}Fix it</button>` : ''}<button class="act small" data-a="link-off" data-v="${esc(l.k)}" title="Remove this link and its broken chain, and leave the pages where they are.">Unlink</button></div>`;
+    return `<div class="bartip broke">${ICON.chainbroke}<span>${esc(capFirst(linkWords(l, linksNow.m)))} should ${linkGoal(l.t)}, but ${esc(linkNow(l, linksNow.m))}.${fx ? '' : " ThumbThumb can't fix it without moving a locked page or breaking another link, so move a page yourself or unlink them."}</span>${fx ? `<button class="act small" data-a="link-fix" data-v="${esc(l.k)}" title="${esc(fx.say)}">${ICON.chain}Fix it</button>` : ''}<button class="act small" data-a="link-off" data-v="${esc(l.k)}" title="Remove this link and its broken chain, and leave the pages where they are.">Unlink</button></div>`;
   }).join('');
   return linkRow + brokeRows;
 }
@@ -5557,11 +5746,11 @@ function barHTML(L) {
   if (!sel) return '';
   if (sel.kind === 'fixed') return fixedBarHTML(L);
   if (sel.kind === 'ghost') {
-    const g = L.slots.find(e => e.t === 'ghost' && e.at === sel.at);
+    const g = L.slots.find(e => e.t === 'ghost' && e.at === sel.at && e.num === sel.num);
     if (!g) { sel = null; return ''; }
-    const prev = B.items[g.at - 1];
-    return `<div class="in"><div class="barhead"><div><b>Page ${g.num} is needed here</b><small>A spread can't cross a page turn, so the spot in front of it needs a page.</small></div><button class="x" data-a="desel" aria-label="Close" title="Close the bar and let go of this spot.">${ICON.close}</button></div>
-      <div class="acts"><button class="act" data-a="ghost-fill" title="Add a blank page here, so the spread after it starts on the left.">${ICON.plus}Add a page here</button>${prev && prev.span !== 2 ? `<button class="act" data-a="ghost-pull" title="Move the spread in front of the page before it, so this spot goes away.">${ICON.left}Move the spread a page earlier</button>` : ''}</div></div>`;
+    const prev = B.items[g.at - 1], by = g.lk && slotMap(L).get(g.lk), who = by ? itemLabel(by) : '';
+    return `<div class="in"><div class="barhead"><div><b>Page ${g.num} is needed here</b><small>${by ? `${who} ${by.span === 2 ? 'are' : 'is'} locked, so this spot stays open until you put a page here.` : "A spread can't cross a page turn, so the spot in front of it needs a page."}</small></div><button class="x" data-a="desel" aria-label="Close" title="Close the bar and let go of this spot.">${ICON.close}</button></div>
+      <div class="acts"><button class="act" data-a="ghost-fill" title="${esc(by ? `Add a blank page here, in front of ${who.toLowerCase()}.` : 'Add a blank page here, so the spread after it starts on the left.')}">${ICON.plus}Add a page here</button>${by ? `<button class="act" data-a="unlock-by" data-id="${esc(g.lk)}" title="${esc(`Let ${who.toLowerCase()} move again, which closes this spot.`)}">${ICON.unlock}Unlock ${esc(who.toLowerCase())}</button>` : prev && prev.span !== 2 && !locked(prev) ? `<button class="act" data-a="ghost-pull" title="Move the spread in front of the page before it, so this spot goes away.">${ICON.left}Move the spread a page earlier</button>` : ''}</div></div>`;
   }
   const e = L.slots.find(x => x.t === 'story' && x.it.id === sel.id);
   if (!e) { sel = null; return ''; }
@@ -5617,23 +5806,25 @@ function barHTML(L) {
   // Linked pages move together, so the buttons say what happens to the whole group.
   const gid = linkGroups(linksNow), run = runOf(it.id, gid), grp = B.items.slice(run.from, run.from + run.n), many = grp.length > 1;
   const gw = many ? runWords(grp, linksNow.m) : '', lockedIn = grp.find(locked);
-  const lockTip = !lockedIn ? '' : lockedIn === it ? 'Take the Perfect mark off to move this page.' : `Take the Perfect mark off ${itemLabel(linksNow.m.get(lockedIn.id)).toLowerCase()} first, since this page is linked to it.`;
+  const two = it.span === 2, lockTip = !lockedIn ? '' : lockedIn === it ? `Unlock ${two ? 'these pages to move them' : 'this page to move it'}.` : `Unlock ${itemLabel(linksNow.m.get(lockedIn.id)).toLowerCase()} first, since this page is linked to it.`;
+  const lockBtn = locked(it) ? `<button class="act on" data-a="lock" aria-pressed="true" title="Let ${two ? 'these pages' : 'this page'} change numbers again when other pages move.">${ICON.unlock}Unlock it</button>` : `<button class="act" data-a="lock" aria-pressed="false" title="Keep ${two ? 'these pages on their numbers' : 'this page on its number'} while other pages move around ${two ? 'them' : 'it'}.">${ICON.lock}Lock it here</button>`;
   const moveTip = way => lockTip || (many ? `Move ${gw} ${way} together, since they're linked.` : `Move this page one place ${way}.`);
   const nearTip = d => `Add a blank page ${d ? 'after' : 'before'} ${many ? `${gw}, since they're linked` : 'this one'}.`;
   const grpBox = (name, color, btns, cls) => `<section class="lgrp${cls ? ' ' + cls : ''}" style="--lg:${color}" aria-label="${esc(name)}"><h5>${esc(name)}</h5><div class="bset">${btns}</div></section>`;
   return `<div class="in">${head}<div class="barbody${moved || isNew ? ' onemore' : ''}">
     <div class="lgroups">${grpBox('Move this page', 'var(--bluepale)', `<button class="act" data-a="move" data-d="-1" ${run.from > 0 && !lockedIn ? '' : 'disabled'} title="${esc(moveTip('earlier'))}">${ICON.left}Earlier</button>
-      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc(moveTip('later'))}">${ICON.right}Later</button>`)}
+      <button class="act" data-a="move" data-d="1" ${run.from + run.n < B.items.length && !lockedIn ? '' : 'disabled'} title="${esc(moveTip('later'))}">${ICON.right}Later</button>
+      ${lockBtn}`)}
       ${grpBox('Add a page', 'var(--mint)', `<button class="act" data-a="add-near" data-d="0" title="${esc(nearTip(0))}">${ICON.plus}New page before</button>
       <button class="act" data-a="add-near" data-d="1" title="${esc(nearTip(1))}">${ICON.plus}New page after</button>
       <button class="act" data-a="dup" title="Add a copy of this page, with its art and drawing, right after it.">${ICON.copy}Duplicate page</button>`)}
       ${grpBox(it.span === 2 ? 'Split' : 'Join', 'var(--yellowpale)', it.span === 2 ? `<button class="act" data-a="split" title="Turn this spread back into two pages, with the art split between them.">${ICON.split}Split the spread</button>` : `<button class="act" data-a="join" title="${next && next.span !== 2 ? 'Join this page and the next one into a spread.' : 'Make this page a spread across two facing pages.'}">${ICON.spread}${next && next.span !== 2 ? 'Spread with the next page' : 'Make it a spread'}</button>`)}
       ${grpBox('Copy and cut', 'var(--lilac)', `<button class="act" data-a="copy-page" title="Copy this page, to paste it after another one (Ctrl or Cmd + C).">${ICON.copy}Copy page</button>
-      <button class="act" data-a="cut-page" ${locked(it) ? 'disabled' : ''} title="${esc(locked(it) ? 'Take the Perfect mark off to cut this page.' : 'Take this page off, to paste it after another one (Ctrl or Cmd + X).')}">${edIcon.cut}Cut page</button>
+      <button class="act" data-a="cut-page" ${locked(it) ? 'disabled' : ''} title="${esc(locked(it) ? `Unlock ${two ? 'these pages to cut them' : 'this page to cut it'}.` : 'Take this page off, to paste it after another one (Ctrl or Cmd + X).')}">${edIcon.cut}Cut page</button>
       ${clip ? `<button class="act" data-a="paste-page" title="${esc(clip.cut ? `Put the page you cut after ${lab}` : `Put a copy of the page you copied after ${lab}`)} (Ctrl or Cmd + V).">${edIcon.paste}Paste after</button>` : ''}`)}
-      ${grpBox('Off the board', 'var(--pinkpale)', `<button class="act warn" data-a="del" title="Take this page off the board until you put it back.">${ICON.trash}Delete page</button>`, 'del')}
+      ${grpBox('Off the board', 'var(--pinkpale)', `<button class="act warn" data-a="del" title="Take this page off the board until you put it back.">${ICON.trash}Take it off</button>`, 'del')}
     </div>
-    ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved out of the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="Move this page back to its place in the tracker's order.">${ICON.undo}Put it back</button></div>` : ''}
+    ${moved ? `<div class="bartip moved">${ICON.link}<span>This page moved out of the tracker's order. Tracker page ${linked.map(x => x.i + 1).join(' & ')}'s stages, notes and touch-ups go with it.</span><button class="act small" data-a="put-back" ${locked(it) ? 'disabled' : ''} title="${locked(it) ? 'Unlock this page to put it back.' : "Move this page back to its place in the tracker's order."}">${ICON.undo}Put it back</button></div>` : ''}
     ${isNew ? `<div class="kinds"><span title="Say what this new page is for.">What's it for?</span>${Object.keys(PLANS).map(p => `<button data-a="plan" data-v="${p}" class="${it.plan === p ? 'on' : ''}" aria-pressed="${it.plan === p}" title="${it.plan === p ? 'Take this label off.' : PLAN_TIPS[p]}">${PLANS[p]}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 // One line under the Art tab's buttons: what this page has now.
@@ -5773,15 +5964,15 @@ const selItem = () => (sel && sel.kind === 'item' ? B.items.find(i => i.id === s
 const selArt = make => (sel && sel.kind === 'fixed' ? (make ? fixedMake(sel.key) : fixedArt(sel.key)) : selItem());
 const selFixed = () => !!(sel && sel.kind === 'fixed');
 const selIndex = () => (sel && sel.kind === 'item' ? B.items.findIndex(i => i.id === sel.id) : -1);
-function addAt(k, msg) {
+// before is true for a page that goes right in front of another one.
+function addAt(k, msg, before) {
   const it = newItem(null);
-  change(() => { B.items.splice(clamp(k, 0, B.items.length), 0, it); }, msg || 'Page added');
+  change(() => { B.items.splice(clamp(k, 0, B.items.length), 0, it); }, msg || 'Page added', before ? [it.id] : []);
   sel = { kind: 'item', id: it.id };
   render();
   scrollToSel();
 }
-const locked = it => !!(it && it.st === 'keep' && !it.may);
-function lockedNote(it) { const e = layout().slots.find(x => x.t === 'story' && x.it.id === it.id); toast(`${e ? itemLabel(e) : 'This page'} is marked Perfect, don't move. Change its mark to move it.`); }
+function lockedNote(it) { const e = slotMap(layout()).get(it.id), two = it.span === 2; toast(`${e ? itemLabel(e) : 'This page'} ${two ? 'are' : 'is'} locked. Unlock ${two ? 'them' : 'it'} on the Layout tab to move ${two ? 'them' : 'it'}.`); }
 // Takes the page at k off the board, and keeps it in the tray with everything on it.
 function offBoard(it, k) {
   B.items.splice(k, 1);
@@ -5794,9 +5985,9 @@ function delSel() {
   if (!it) return;
   const L = layout(), e = L.slots.find(x => x.t === 'story' && x.it.id === it.id), lab = itemLabel(e);
   const linked = [it.ref, it.ref2].filter(r => r && byId.has(r));
-  const q = linked.length ? `Take ${lab.toLowerCase()} off the board? ${linked.length > 1 ? 'They stay' : 'It stays'} in the tracker for now.` : `Delete ${lab.toLowerCase()}? It's a new page, so it's only on this board.`;
+  const q = linked.length ? `Take ${lab.toLowerCase()} off the board? ${linked.length > 1 ? 'They stay' : 'It stays'} in the tracker for now.` : `Take ${lab.toLowerCase()} off the board? It's a new page, so it's only on this board.`;
   if (!confirm(q)) return;
-  change(() => { offBoard(it, k); }, 'Deleted. It waits in Off the board at the top if you want it back.');
+  change(() => { offBoard(it, k); }, 'Took it off. It waits in Off the board at the top if you want it back.');
   const nx = B.items[k] || B.items[k - 1];
   sel = nx ? { kind: 'item', id: nx.id } : null;
   render();
@@ -5846,7 +6037,7 @@ function putBackInOrder() {
     let to = B.items.findIndex(x => { const b = byId.get(x.ref || x.ref2 || ''); return b && b.i > a.i; });
     if (to < 0) to = B.items.length;
     B.items.splice(to, 0, it);
-  }, `Put it back between its tracker neighbors`);
+  }, 'Put it back between its tracker neighbors', [it.id]);
   render(); scrollToSel();
 }
 // The tray: pages taken off this layout. A page from the tracker that's back on the board drops out of it.
@@ -5869,7 +6060,9 @@ function trayPutBack(key) {
   if (x.it) {
     it = JSON.parse(JSON.stringify(x.it));
     if (B.items.some(i => i.id === it.id)) it.id = 'b' + uid();
-    at = clamp(x.at, 0, B.items.length);
+    // A locked page goes back on its number, unless another page got locked there since.
+    if (it.lk && B.items.some(i => i.lk && i.lk < it.lk + it.span && it.lk < i.lk + i.span)) delete it.lk;
+    at = it.lk ? spotAt(it.lk) : clamp(x.at, 0, B.items.length);
   } else {
     it = newItem(x.ref);
     const t = byId.get(x.ref).i;
@@ -5880,12 +6073,10 @@ function trayPutBack(key) {
     if (x.it) B.bin.splice(x.n, 1);
     [it.ref, it.ref2].forEach(r => { if (r) B.cut = B.cut.filter(c => c !== r); });
     B.items.splice(at, 0, it);
-  });
+  }, () => { const e = slotMap(layout()).get(it.id), tp = [it.ref, it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean); return `${tp.length ? `Tracker page ${tp.map(y => y.i + 1).join(' & ')}` : 'The page'} is back on the board${e ? ` as ${itemLabel(e).toLowerCase()}` : ''}. Undo takes it off again.`; });
   sel = { kind: 'item', id: it.id };
   closeOver();
   render(); scrollToSel();
-  const e = layout().slots.find(z => z.t === 'story' && z.it.id === it.id), tp = [it.ref, it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean);
-  toast(`${tp.length ? `Tracker page ${tp.map(y => y.i + 1).join(' & ')}` : 'The page'} is back on the board${e ? ` as ${itemLabel(e).toLowerCase()}` : ''}. Undo takes it off again.`);
 }
 const trayName = x => { const a = [x.it.ref, x.it.ref2].map(r => (r ? byId.get(r) : null)).filter(Boolean); return a.length ? `tracker page ${a.map(y => y.i + 1).join(' & ')}` : x.it.span === 2 ? 'a new spread' : 'a new page'; };
 function trayForget(key) {
@@ -5893,7 +6084,7 @@ function trayForget(key) {
   if (!x || !x.it) return;
   const what = trayName(x);
   if (!confirm(x.it.ref ? `Delete the art and drawing saved with ${what}? It stays in the tracker.` : `Delete ${what} and everything on it?`)) return;
-  change(() => { B.bin.splice(x.n, 1); }, x.it.ref ? 'Forgot its art and drawing. Its tracker page is still off the board.' : 'Forgot that page');
+  change(() => { B.bin.splice(x.n, 1); }, x.it.ref ? 'Deleted its art and drawing. Its tracker page is still off the board.' : 'Deleted that page. Undo brings it back.');
   renderTray();
 }
 // A small picture of a page for lists: its art, or its page number on its paper color.
@@ -5911,7 +6102,7 @@ function renderTray() {
     const name = a.length ? `Tracker page ${a.map(y => y.i + 1).join(' & ')}` : x.it && x.it.span === 2 ? 'A new spread' : 'A new page';
     const has = x.it ? [x.it.pic || x.it.pic2 ? 'art' : '', x.it.ed && x.it.ed.length ? 'drawing' : ''].filter(Boolean) : [], sub = x.it ? [when(x.t), has.length ? `with its ${joinList(has)}` : '', markNamesOf(x.it).length ? `marked ${joinList(markNamesOf(x.it))}` : ''].filter(Boolean).join(', ') : 'Taken off the board earlier. It has no page art or drawing saved here.';
     return `<li>${x.it ? miniTile(x.it, a.length ? String(a[0].i + 1) : 'New') : miniTile(newItem(x.ref), String(a[0].i + 1))}<div class="traytext"><b>${esc(name)}</b><small>${esc(sub)}</small>${a.length ? '<small>It\'s still in the tracker.</small>' : ''}</div>
-      <div class="trayacts"><button class="btn blue small" data-a="tray-back" data-k="${esc(x.key)}" title="Put this page back ${x.it ? 'on the board where it was' : "in its place in the tracker's order"}.">Put back</button>${x.it ? `<button class="btn ghost small" data-a="tray-forget" data-k="${esc(x.key)}" title="${a.length ? 'Delete the art and drawing saved with this page.' : 'Delete this page and everything on it, which only Undo can bring back.'}">Forget it</button>` : ''}</div></li>`;
+      <div class="trayacts"><button class="btn blue small" data-a="tray-back" data-k="${esc(x.key)}" title="Put this page back ${x.it ? 'on the board where it was' : "in its place in the tracker's order"}.">Put back</button>${x.it ? `<button class="btn ghost small" data-a="tray-forget" data-k="${esc(x.key)}" title="${a.length ? 'Delete the art and drawing saved with this page.' : 'Delete this page and everything on it, which only Undo can bring back.'}">Delete for good</button>` : ''}</div></li>`;
   }).join('');
   el.innerHTML = `<div class="overhead"><b>Off the board</b><button class="x" data-a="tray-close" aria-label="Close" title="Go back to the board.">${ICON.close}</button></div>
     <div class="overbody"><p class="fine" style="margin-top:0">Pages you took off ${esc(B.ln || 'this layout')} wait here with their art, drawings and marks. Pages from the tracker stay in the tracker while they're off the board.</p>
@@ -6513,9 +6704,12 @@ const edGroupHTML = ([g, name, color, all, tip]) => {
   // A touch screen has no Hand tool, so Pick and move says nothing about moving around the page there.
   const ids = all.filter(id => id !== 'hand' || edHandOK());
   if (g === 'pick' && !edHandOK()) tip = 'Pick part of the page, or move what you drew.';
+  // A phone's top bar has no room for Rearrange, so it stands with the panel tools there, with its name on it.
+  const rr = g === 'panels' && !ed.wide ? rrBtnHTML().replace('class="tbtn edrrbtn', 'class="edtool edrrbtn') : '';
+  if (rr) tip = 'Draw panel borders, or move panels around.';
   return `<div class="edgroup${edShut.has(g) ? ' shut' : ''}" style="--gc:${color}" role="group" aria-label="${esc(name)}">
       <button class="edghead" data-a="ed-group" data-v="${g}" aria-expanded="${!edShut.has(g)}" title="${esc(tip)}"><i class="gdot"></i><span>${name}</span>${ICON.caret}</button>
-      <div class="edgtools">${ids.map(id => { const [, label] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(tipKey(TOOL_TIPS[id], id))}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}</div></div>`;
+      <div class="edgtools">${ids.map(id => { const [, label] = TOOLS.find(t => t[0] === id); return `<button class="edtool" data-a="ed-tool" data-v="${id}" aria-pressed="false" title="${esc(tipKey(TOOL_TIPS[id], id))}">${edIcon[id]}<span>${label}</span></button>`; }).join('')}${rr}</div></div>`;
 };
 function edBuild() {
   const it = edItem();
@@ -6532,8 +6726,8 @@ function edBuild() {
   const layFold = lsGet('thumbthumb-layfold') === '1';
   const spreadBtn = `<button class="tbtn edspread" data-a="ed-spread" ${it.span === 2 || fixed || ed.rr ? 'disabled' : ''} title="${ed.rr ? 'Finish rearranging before you make this a spread.' : fixed ? 'Covers, inserts and extras stay single pages.' : it.span === 2 ? 'This page is already a spread.' : 'Make this page a spread across two facing pages.'}">${ICON.spread}<span>Make it a spread</span></button>`;
   const pageTools = wide || ed.rr ? '' : `<div class="edgroup${edShut.has('page') ? ' shut' : ''}" style="--gc:#c9b8ff" role="group" aria-label="Page">
-      <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="Lock or hide marks, make a spread, or rearrange panels."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
-      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Lock a kind of mark so it can't be picked, moved or rubbed out, or hide it while you work on the rest.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}${rrBtnHTML().replace('class="tbtn edrrbtn', 'class="edtool pagetool edrrbtn')}</div></div>`;
+      <button class="edghead" data-a="ed-group" data-v="page" aria-expanded="${!edShut.has('page')}" title="Lock or hide marks, or make a spread."><i class="gdot"></i><span>Page</span>${ICON.caret}</button>
+      <div class="edgtools"><button class="edtool pagetool${ed.layersOpen ? ' on' : ''}" data-a="ed-layers" aria-pressed="${!!ed.layersOpen}" title="Lock a kind of mark so it can't be picked, moved or rubbed out, or hide it while you work on the rest.">${ICON.layers}<span>Layers</span><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i></button>${spreadBtn.replace('class="tbtn edspread"', 'class="edtool pagetool"')}</div></div>`;
   const right = !wide ? '' : `<div class="edbar edside edright">
       <div class="edopts edopts2"></div>
       <section class="edbox${layFold ? ' shut' : ''}" style="--gc:#c9b8ff" aria-label="Layers"><button class="edboxhead" data-a="ed-layfold" aria-expanded="${!layFold}" title="Lock a kind of mark so it can't be picked, moved or rubbed out, or hide it while you work on the rest."><i class="gdot"></i><b>Layers</b><i class="ldot"${edLay.lock.size || edLay.hide.size ? '' : ' hidden'}></i>${ICON.caret}</button><ul class="edlaylist"${layFold ? ' hidden' : ''}></ul></section>
@@ -6552,7 +6746,7 @@ function edBuild() {
       <div class="edwords" hidden role="dialog" aria-label="The words"></div>
       <div class="edhidden" hidden role="status"></div>
       <button class="eddesel" data-a="ed-unselect" hidden title="${esc(`Let go of what's picked (Escape${keysSay('desel') ? `, or ${keysSay('desel')}` : ''}).`)}">${ICON.close}Deselect</button>
-      <div class="edzoom"><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${orFingers('zout', 'pinch in with two fingers', ',')}.`)}">${edIcon.zout}</button><span class="edpct" title="At 100%, the whole page fits on the screen."></span><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${orFingers('zin', 'pinch out with two fingers', ',')}.`)}">${edIcon.zin}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}.`)}">${edIcon.fit}</button>${edGuidesBtn()}</div></div>
+      <div class="edzoom"><button class="tbtn icon" data-a="ed-zin" aria-label="Zoom in" title="${esc(`Zoom in for detail${orFingers('zin', 'pinch out with two fingers', ',')}.`)}">${edIcon.zin}</button><span class="edpct" title="At 100%, the whole page fits on the screen."></span><button class="tbtn icon" data-a="ed-zout" aria-label="Zoom out" title="${esc(`Zoom out to see more of the page${orFingers('zout', 'pinch in with two fingers', ',')}.`)}">${edIcon.zout}</button><button class="tbtn icon" data-a="ed-fit" aria-label="Fit the page" title="${esc(`Fit the whole page on the screen again${inKeys('fit')}.`)}">${edIcon.fit}</button>${edGuidesBtn()}</div></div>
     ${right}</div>
     <div class="edsheet" hidden></div>`;
   const stage = $('#edstage');
@@ -6933,8 +7127,8 @@ function edUndoRedo(back) {
   if (!it) { edHist(); return; }
   if (step.item) {
     // Making a spread changes the whole page: its width, its pictures and every version.
-    to.push({ id: it.id, item: edPageState(it) });
-    edPageRestore(it, step.item);
+    to.push({ id: it.id, item: edPageState(it), order: edPlaces() });
+    edPageRestore(it, step.item); edPlacesBack(step.order);
     pruneLinks(); edSave();
     ed.id = it.id; ed.sel = null; ed.area = null; ed.view.fit = true; edBuild(); edHist();
     toast(back ? 'Undid it. The page is back how it was.' : 'Made it a spread again.');
@@ -6949,6 +7143,12 @@ function edUndoRedo(back) {
   rrSync(it);
   edHist();
 }
+// A spread takes one more page, so a lock after it can send a page over. Undo puts the order back too.
+const edPlaces = () => B.items.map(x => [x.id, x.lk || 0]);
+function edPlacesBack(o) {
+  if (!o || o.length !== B.items.length || !o.every(([id]) => B.items.some(x => x.id === id))) return;
+  B.items = o.map(([id, lk]) => { const x = B.items.find(y => y.id === id); if (lk) x.lk = lk; else delete x.lk; return x; });
+}
 const PAGE_KEYS = ['span', 'ref', 'ref2', 'pic', 'pic2', 'crop', 'crop2', 'ed', 'vers'];
 const edPageState = it => JSON.stringify(PAGE_KEYS.reduce((o, k) => { if (it[k] !== undefined) o[k] = it[k]; return o; }, {}));
 function edPageRestore(it, json) { const o = JSON.parse(json); PAGE_KEYS.forEach(k => { if (o[k] !== undefined) it[k] = o[k]; else delete it[k]; }); if (!it.span) it.span = 1; }
@@ -6959,19 +7159,22 @@ function edMakeSpread(side) {
   ed.sheet = ''; edSheet();
   if (!it || it.span === 2 || edFixed() || (side !== 'l' && side !== 'r')) return;
   edEndAct(true);
-  const lb = B.links.length ? new Set(linkState().broken.map(l => l.k)) : null, sb = new Set(wrongSides().map(e => e.it.id));
-  ed.hist.push({ id: it.id, item: edPageState(it) }); if (ed.hist.length > 300) ed.hist.shift(); ed.redo = [];
+  const L0 = layout(), st = linkState(L0), lb = B.links.length ? new Set(st.broken.map(l => l.k)) : null, sb = new Set(wrongSides(L0).map(e => e.it.id));
+  ed.hist.push({ id: it.id, item: edPageState(it), order: edPlaces() }); if (ed.hist.length > 300) ed.hist.shift(); ed.redo = [];
   it.span = 2;
   if (side === 'r') {
     const mv = a => { if (a.pic) { a.pic2 = a.pic; delete a.pic; if (a.crop) { a.crop2 = a.crop; delete a.crop; } } if (a.ed) a.ed = a.ed.map(m => edShift(m, PAGE_W, 0)); };
     mv(it); (it.vers || []).forEach(mv);
-    // Its tracker page goes with it to the right page. The left page is new.
+    // Its tracker page goes with it to the right page. The left page is new, and a lock keeps the number this page has.
     it.ref2 = it.ref; it.ref = null;
+    if (it.lk > 1) it.lk--;
   }
+  const held = holdLocks(B.items, [], st.ok);
+  B.items = held.items;
   pruneLinks(); edSave();
   ed.sel = null; ed.area = null; ed.view.fit = true;
   edBuild();
-  toast(joinSay(joinSay(side === 'r' ? 'Made it a spread, with this page on the right. The left page starts blank.' : 'Made it a spread, with this page on the left. The right page starts blank.', lb || B.links.length ? linkNews(lb || new Set()) : ''), sideNews(sb)));
+  toast([lockNews(held, L0), lb || B.links.length ? linkNews(lb || new Set()) : '', sideNews(sb)].reduce(joinSay, side === 'r' ? 'Made it a spread, with this page on the right. The left page starts blank.' : 'Made it a spread, with this page on the left. The right page starts blank.'));
 }
 // Bring to the front and send to the back: the drawing's order on the page is the order it's drawn in.
 // What's picked: one mark, or every mark that moves with a shape you drew around part of the page.
@@ -8737,7 +8940,7 @@ document.addEventListener('keyup', e => { if (ui.ed && e.key === ' ' && ed.space
 const A = {
   ...BOTH.taps(toast),
   'sel': (el, e) => { const id = el.dataset.id; if (dblTap('i:' + id, e)) { sel = { kind: 'item', id }; openEditor(id); return; } sel = sel && sel.kind === 'item' && sel.id === id ? null : { kind: 'item', id }; render(); keepSelInView(); },
-  'sel-ghost': el => { const at = +el.dataset.k; sel = sel && sel.kind === 'ghost' && sel.at === at ? null : { kind: 'ghost', at }; render(); },
+  'sel-ghost': el => { const at = +el.dataset.k, num = +el.dataset.n; sel = sel && sel.kind === 'ghost' && sel.at === at && sel.num === num ? null : { kind: 'ghost', at, num }; render(); },
   'desel': () => { sel = null; render(); },
   'key-toggle': () => { if (ui.over === 'key') { closeOver(); return; } openOver('key'); renderKey(); render(); setTimeout(markRowEnds, 40); },
   'add-menu': () => { ui.addMenu = !ui.addMenu; render(); },
@@ -8778,7 +8981,7 @@ const A = {
   'sync-mine': () => syncResolve('mine'),
   'sync-theirs': () => { if (confirm("Use the other device's board here? This device's changes to this board go away.")) syncResolve('theirs'); },
   'send-close': () => { if (!(ui.send && ui.send.busy)) closeOver(); },
-  'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; if (k === 'drw') lsSet('thumbthumb-send-drw', S.parts.drw ? '1' : '0'); renderSend(); },
+  'send-part': b => { const S = ui.send, k = b.dataset.v; if (!S || S.busy || !(k in S.parts) || b.disabled) return; S.parts[k] = !S.parts[k]; if (k === 'drw' || k === 'pics') lsSet('thumbthumb-send-' + k, S.parts[k] ? '1' : '0'); sendDotCount(); renderSend(); },
   'send-cut': b => { const S = ui.send; if (!S || S.busy) return; S.cut.set(b.dataset.id, b.dataset.v === '1'); renderSend(); },
   'send-more': b => { const S = ui.send; if (!S) return; S.more[b.dataset.v] = !S.more[b.dataset.v]; renderSend(); },
   'send-go': () => doSend(),
@@ -8797,10 +9000,12 @@ const A = {
     const k = selIndex(), d = +el.dataset.d;
     if (k < 0) return;
     const at = outOfLinks(k + d, d > 0);
-    if (at === k + d) { addAt(at); return; }
+    if (at === k + d) { addAt(at, '', !d); return; }
     const gid = linkGroups(linkState()), r = runOf(B.items[k].id, gid), w = runWords(B.items.slice(r.from, r.from + r.n), slotMap(layout()));
-    addAt(at, `Added a new page ${d > 0 ? 'after' : 'before'} ${w}, since they're linked and stay together.`);
+    addAt(at, `Added a new page ${d > 0 ? 'after' : 'before'} ${w}, since they're linked and stay together.`, !d);
   },
+  'lock': () => lockSel(),
+  'unlock-by': el => { sel = { kind: 'item', id: el.dataset.id }; unlockAt(el.dataset.id); },
   'move': el => moveBy(+el.dataset.d),
   'dup': () => dupSel(),
   'del': () => delSel(),
@@ -8819,6 +9024,7 @@ const A = {
         if (marks.length) sp.ed = marks;
         if (it.st) { sp.st = it.st; if (it.may) sp.may = true; }
         if (it.wk) { sp.wk = it.wk; if (it.wmay) sp.wmay = true; }
+        if (it.lk || nx.lk) sp.lk = it.lk || nx.lk - 1 || 1;
         B.items.splice(k, 2, sp);
         B.links = B.links.filter(l => l.k !== `${it.id}>${nx.id}`).map(l => { const [x, y] = l.k.split('>'); return x === nx.id ? { k: `${it.id}>${y}`, t: l.t } : l; });
       } else it.span = 2;
@@ -8835,6 +9041,7 @@ const A = {
       (it.ed || []).forEach(m => { const bx = edBounds(m), right = bx.x + bx.w / 2 >= PAGE_W; (right ? (b.ed || (b.ed = [])) : (a.ed || (a.ed = []))).push(right ? edShift(m, -PAGE_W, 0) : m); });
       if (it.st) { a.st = it.st; if (it.may) a.may = true; }
       if (it.wk) { a.wk = it.wk; if (it.wmay) a.wmay = true; }
+      if (it.lk) { a.lk = it.lk; b.lk = it.lk + 1; }
       const nb = newItem(it.ref2, b);
       B.items.splice(k, 1, newItem(it.ref, a), nb);
       B.links = B.links.map(l => { const [x, y] = l.k.split('>'); return x === it.id && l.t === 'turn' ? { k: `${nb.id}>${y}`, t: 'turn' } : l; });
@@ -8846,7 +9053,7 @@ const A = {
     if (!sel || sel.kind !== 'ghost') return;
     const at = sel.at, it = B.items[at];
     if (!it || at < 1) return;
-    change(() => { B.items.splice(at, 1); B.items.splice(at - 1, 0, it); }, 'Moved the spread a page earlier');
+    change(() => { B.items.splice(at, 1); B.items.splice(at - 1, 0, it); }, 'Moved the spread a page earlier', [it.id]);
     sel = { kind: 'item', id: it.id }; render();
   },
   'cover-toggle': () => { B.showCover = !B.showCover; save(); render(); },
@@ -8871,7 +9078,7 @@ const A = {
     const v = el.dataset.v, may = el.dataset.m === '1', cur = selArt(false);
     if ((!cur && !selFixed()) || !MARKS[v] || (selFixed() && MARKS[v].kind !== 'page')) return;
     const [key, mkey] = MK_KEY[MARKS[v].kind], off = !!cur && cur[key] === v;
-    change(() => { const it = selArt(true); if (off) { delete it[key]; delete it[mkey]; } else { it[key] = v; if (may) it[mkey] = true; else delete it[mkey]; } if (selFixed()) fixedTidy(sel.key); }, off ? 'Took the mark off' : `Marked ${markName(v, may)}${v === 'keep' && !may ? ". It can't move until you take the mark off." : ''}`);
+    change(() => { const it = selArt(true); if (off) { delete it[key]; delete it[mkey]; } else { it[key] = v; if (may) it[mkey] = true; else delete it[mkey]; } if (selFixed()) fixedTidy(sel.key); }, off ? 'Took the mark off' : `Marked ${markName(v, may)}`);
   },
   'mark-may': el => {
     const it = selArt(false), may = el.dataset.v === '1', kind = el.dataset.k === 'page' ? 'page' : 'sit', [key, mkey] = MK_KEY[kind];
@@ -9229,7 +9436,7 @@ function moveDrag(x, y) {
   drag.to = null;
   if (t && t.dataset.k != null) {
     const r = t.getBoundingClientRect(), k = +t.dataset.k, after = t.classList.contains('story') && x > r.left + r.width / 2;
-    drag.to = after ? k + 1 : k;
+    drag.to = after ? k + 1 : k; drag.front = !after;
     mark.style.display = 'block';
     mark.style.left = (after ? r.right + 2 : r.left - 2) + 'px';
     mark.style.top = (r.top - 4) + 'px';
@@ -9261,12 +9468,12 @@ function endDrag(cancel) {
   const inside = units.find(x => x.n > 1 && at > x.from && at < x.from + x.n);
   if (inside) { at = at - inside.from <= inside.n / 2 ? inside.from : inside.from + inside.n; msg = `Moved it next to ${runWords(rest.slice(inside.from, inside.from + inside.n), st.m)} instead of between them, since they're linked.`; }
   // Linked pages land where they keep their links: the drop spot, or the nearest spot a step or two away.
-  const own = st.ok.filter(l => ids.some(x => x.id === l.k.split('>')[0]));
+  const own = st.ok.filter(l => ids.some(x => x.id === l.k.split('>')[0])), stay = d.front ? ids.map(x => x.id) : [];
   if (ids.length > 1) {
     let to = at;
-    if (own.length && !tryOrder(place(at), own).holds) {
+    if (own.length && !tryOrder(place(at), own, stay).holds) {
       const spots = units.map(x => x.from).concat(rest.length), bi = spots.indexOf(at);
-      for (const dd of [1, -1, 2, -2]) { const j = bi + dd; if (j >= 0 && j < spots.length && tryOrder(place(spots[j]), own).holds) { to = spots[j]; break; } }
+      for (const dd of [1, -1, 2, -2]) { const j = bi + dd; if (j >= 0 && j < spots.length && tryOrder(place(spots[j]), own, stay).holds) { to = spots[j]; break; } }
     }
     msg = `${capFirst(runWords(ids, st.m))} are linked, so they moved together.`;
     if (to !== at) {
@@ -9275,7 +9482,7 @@ function endDrag(cancel) {
     }
     at = to;
   }
-  change(() => { B.items = place(at); }, msg);
+  change(() => { B.items = place(at); }, msg, stay);
 }
 function quiet() { swallow = true; setTimeout(() => { swallow = false; }, 400); }
 document.addEventListener('pointerdown', e => {

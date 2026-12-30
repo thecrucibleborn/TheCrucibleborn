@@ -205,11 +205,14 @@ async function waitDone(page, n) {
   ok('opening the file brings the board and its pictures', b2.items.length === 7 && (await keys(two.page)).length === 8 && !!b2.crops.single, { n: b2.items.length, k: (await keys(two.page)).length });
   await W(two.page, 500);
   ok('and the tiles show them', await two.page.locator('#board .tile.story .art img').count() === 8);
-  // Clearing out unused pictures, after a reload so undo can't need them anymore
+  // Clearing out unused pictures, in a new tab, since this one's Undo can still need them after a reload
   await two.page.locator('#board .tile.story[data-k="0"]').click(); await W(two.page);
   await tab(two.page, 'art');
   await two.page.locator('#bar [data-a="pic-off"]').click(); await W(two.page, 400);
   await two.page.reload(); await W(two.page, 1200);
+  await openSet(two.page); await two.page.locator('#set [data-a="pics-clean"]').click(); await W(two.page, 800);
+  ok('a picture Undo still needs stays, even after a reload', (await keys(two.page)).length === 8);
+  await two.page.close(); two.page = await two.ctx.newPage(); two.page.on('dialog', d => d.accept()); await two.page.goto(SITE + 'thumbthumb/#/p/crucibleborn/i/1'); await W(two.page, 1200);
   await openSet(two.page);
   await two.page.locator('#set [data-a="pics-clean"]').click(); await W(two.page, 800);
   ok('Clear out removes the picture no board uses', (await keys(two.page)).length === 7);

@@ -82,8 +82,8 @@ const hdr = page => page.evaluate(() => { const h = document.querySelector('#hdr
   ok('Flip through covers the board completely', !/rgba\(.*, 0\.\d+\)$/.test(fl.bg), fl);
   ok('and its pages leave off the marks and how far along they are', fl.rcol === 0 && fl.pbar === 0 && fl.dots === 0 && fl.pct === 0, fl);
   for (let i = 0; i < 8 && !(await page.locator('#flip .tile.marked').count()); i++) { await page.locator('#flip [data-a="flip-next"]').click(); await W(page, 350); }
-  const marked = await page.evaluate(() => { const t = document.querySelector('#flip .tile.marked'); return t ? { shadow: getComputedStyle(t).boxShadow, lines: getComputedStyle(t, '::after').display } : null; });
-  ok('a Perfect page shows no ring and no green lines there', marked && !/rgb\(34, 163, 90\)/.test(marked.shadow) && marked.lines === 'none', marked);
+  const marked = await page.evaluate(() => { const t = document.querySelector('#flip .tile.marked'); return t ? { shadow: getComputedStyle(t).boxShadow, lines: getComputedStyle(t, '::after').content === 'none' ? 'none' : getComputedStyle(t, '::after').display, pad: t.querySelectorAll('.num svg').length } : null; });
+  ok('a Perfect page shows no ring there, and a locked one no green lines or padlock', marked && !/rgb\(34, 163, 90\)/.test(marked.shadow) && marked.lines === 'none' && !marked.pad, marked);
   const star = page.locator('#flip .flipturn[data-a="turn"]');
   ok('the star explains itself', await star.count() === 1 && /^Mark this as a good page turn\.$/.test(await star.getAttribute('title')));
   await page.screenshot({ path: `${DIR}/flip.png` });

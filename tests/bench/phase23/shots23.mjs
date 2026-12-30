@@ -1,0 +1,24 @@
+// Everything phase 23 changed, on her real pages. node shots23.mjs <looks> <what,...>
+import { openTT, openTracker, IPAD, PHONE, COMP, browser } from '/home/claude/tracker-source/tests/bench/harness.mjs'; import { still } from '/home/claude/tracker-source/tests/bench/screens.mjs';
+const W = (p, ms) => p.waitForTimeout(ms), OUT = '/home/claude/work/shots/p23-', looks = (process.argv[2] || 'g3').split(','), what = (process.argv[3] || 'board,marks,key,send,edit,phone,card,set').split(','), on = k => what.includes(k);
+const skin = look => { const [l, w] = look.split('-'); return { 'crucibleborn-skin': JSON.stringify({ look: l === 'o' ? '' : l, way: w ? { [l]: +w - 1 } : {} }) }; };
+const BOTHCARD = ls => { // the card with a pick for each thing, on her real issue
+  const s = __cbp.state, cl = x => JSON.parse(JSON.stringify(x)), base = cl(s), mine = cl(s), theirs = cl(s), i = x => x.projects[0].issues[0];
+  i(mine).pg[3].note = 'Make the hand bigger'; i(theirs).pg[3].note = 'Redraw the hand, and move the lamp to the left'; i(mine).colors.story = 'pink'; i(theirs).colors.story = 'yellow'; i(mine).pg[4].h = 3; i(theirs).pg[4].h = 5; i(theirs).pg[20].note = 'Theirs'; i(mine).pg.splice(20, 1); i(mine).pages--;
+  return [base, mine, theirs];
+};
+for (const look of looks) {
+  if (['board', 'marks', 'key', 'send', 'edit'].some(on)) {
+    const p = await openTT(IPAD, 1, skin(look)); await still(p); const shot = n => p.screenshot({ path: `${OUT}${n}-${look}.png` });
+    if (on('board')) { await p.evaluate(() => { B.zoom = .24; sel = { kind: 'item', id: B.items[9].id }; barTab = 'layout'; barFold = false; lockSel(); change(() => { const [x] = B.items.splice(3, 1); B.items.splice(10, 0, x); }, 'Moved'); const g = layout().slots.find(e => e.t === 'ghost'); sel = { kind: 'ghost', at: g.at, num: g.num }; render(); window.scrollTo(0, 120); }); await W(p, 900); await shot('board'); await p.evaluate(() => { undoStep(); undoStep(); sel = null; render(); }); }
+    if (on('marks')) { await p.evaluate(() => { sel = { kind: 'item', id: B.items[9].id }; barTab = 'outlines'; barFold = false; render(); window.scrollTo(0, 0); }); await W(p, 700); await shot('marks'); await p.evaluate(() => { sel = null; render(); }); }
+    if (on('key')) { await p.evaluate(() => A['key-toggle']()); await W(p, 700); await shot('key'); await p.evaluate(() => { document.querySelector('#key').scrollTop = 0; const e = document.querySelector('#key .lockdemo'); e.scrollIntoView({ block: 'center' }); }); await W(p, 400); await shot('key2'); await p.evaluate(() => closeOver()); }
+    if (on('send')) { await p.evaluate(() => { B.back = normBack({ id: 'sx', lid: B.lid, lay: 'Layout 1', at: Date.now() - 6e5, seen: 1, was: 'zz' }); I.ttSent = 'sx'; openSend(); }); await W(p, 700); await shot('send'); await p.evaluate(() => { document.querySelector('#send .overbody').scrollIntoView(); A['send-part']({ dataset: { v: 'pics' }, disabled: false }); }); await W(p, 400); await shot('send2'); await p.evaluate(() => { A['send-part']({ dataset: { v: 'pics' }, disabled: false }); closeOver(); }); }
+    if (on('edit')) { await p.evaluate(() => openEditor(B.items[8].id)); await W(p, 1500); await shot('edit'); }
+    await p.context().close();
+  }
+  if (on('phone')) { const p = await openTT(PHONE, 1, skin(look)); await still(p); const shot = n => p.screenshot({ path: `${OUT}${n}-${look}.png` }); await p.evaluate(() => { sel = { kind: 'item', id: B.items[9].id }; barTab = 'layout'; barFold = false; lockSel(); render(); }); await W(p, 700); await shot('plock'); await p.evaluate(() => { sel = null; openEditor(B.items[8].id); }); await W(p, 1500); await shot('pedit'); await p.evaluate(() => { document.querySelector('#ed .edrrbtn').scrollIntoView({ inline: 'center', block: 'nearest' }); }); await W(p, 400); await shot('pedit2'); await p.evaluate(() => { closeEditor(); B.back = normBack({ id: 'sx', lid: B.lid, lay: 'Layout 1', at: Date.now() - 6e5, seen: 1, was: 'zz' }); I.ttSent = 'sx'; openSend(); }); await W(p, 700); await shot('psend'); await p.context().close(); }
+  if (on('card')) for (const [n, dev] of [['card', IPAD], ['pcard', PHONE]]) { const p = await openTracker(dev, 'progress/#/p/crucibleborn/i/1', skin(look)); await W(p, 1500); await p.evaluate(([src]) => { const [b, m, t] = (0, eval)('(' + src + ')')(); __cbp.show(b, m, t); }, [BOTHCARD.toString()]).catch(e => console.log(n, e.message.slice(0, 200))); await W(p, 900); await p.screenshot({ path: `${OUT}${n}-${look}.png` }); await p.context().close(); }
+  if (on('set')) { const p = await openTT(IPAD, 1, skin(look)); await still(p); await p.evaluate(() => A['set-open']()); await W(p, 800); await p.screenshot({ path: `${OUT}set-${look}.png` }); await p.context().close(); const q = await openTracker(IPAD, '#/settings', skin(look)); await W(q, 900); await q.screenshot({ path: `${OUT}tset-${look}.png` }); await q.context().close(); }
+}
+await browser.close();

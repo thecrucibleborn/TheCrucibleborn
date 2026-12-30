@@ -1,5 +1,5 @@
 // Version 16: extras that follow the story page count, Delete page, a clear that takes everything, touch-up
-// suggestions per issue, Find in the header, checkpoints, page turns, the word limit and Spot blacks. (Version 16 also
+// suggestions per issue, Find in the header, checkpoints, no page turns, the word limit and Spot blacks. (Version 16 also
 // added a Step-back check stage, and version 17 took it back out.)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -179,23 +179,11 @@ await page.locator('#sheet .tg[data-a="find-all"]').tap(); await W(page, 300);
 ok('every issue brings in Issue 2', (await page.locator('#sheet .findlist b').allTextContents()).some(t => t.startsWith('Issue 2, page')));
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
-// ---- page turns: the view is gone (ThumbThumb shows the book now), and each page keeps its big moment switch ----
+// ---- page turns: ThumbThumb shows the book, so the tracker says nothing about sides or big moments (since phase 23) ----
 ok('Story has no Page turns view anymore', await page.locator('[data-a="pview"][data-v="turns"]').count() === 0 && await page.locator('#main .trow').count() === 0);
 await page.locator('[data-a="tab"][data-t="pages"]').tap(); await W(page, 300);
 await page.locator('.pg[data-p="5"]').tap(); await W(page, 400);
-await page.evaluate(() => { document.querySelector('#sheet details.psec[data-pkey="turn"]').open = true; }); await W(page, 150);
-ok("page 6's sheet says it's a left-hand page", (await page.locator('#sheet details.psec[data-pkey="turn"] .cnt').textContent()) === 'Left page' && (await page.locator('#sheet details.psec[data-pkey="turn"] .fine').textContent()).startsWith('Page 6 is a left-hand page'));
-await page.locator('#sheet .tg[data-a="big-toggle"]').tap(); await W(page, 300);
-ok('the switch marks a big moment', (await iss(page, 3)).pg[5].big === true && (await page.locator('#sheet details.psec[data-pkey="turn"] .cnt').textContent()) === 'Big moment');
-ok('and says ThumbThumb shows it', (await page.locator('#sheet .tg[data-a="big-toggle"] small').textContent()).includes('ThumbThumb'));
-await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
-await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'before'; });
-await page.locator('.pg[data-p="5"]').tap(); await W(page, 400);
-await page.evaluate(() => { document.querySelector('#sheet details.psec[data-pkey="turn"]').open = true; }); await W(page, 150);
-ok('an extra up front flips the sides', (await page.locator('#sheet details.psec[data-pkey="turn"] .fine').textContent()).startsWith('Page 6 is a right-hand page'));
-await page.evaluate(() => { window.__cbp.state.projects[0].issues[2].xp[0].place = 'after'; });
-await page.locator('#sheet .tg[data-a="big-toggle"]').tap(); await W(page, 300);
-ok('and can unmark the big moment', !(await iss(page, 3)).pg[5].big);
+ok("and a page's sheet has no Page turn section", await page.locator('#sheet details.psec[data-pkey="turn"], #sheet [data-a="big-toggle"]').count() === 0 && !/Page turn|left-hand|right-hand/.test(await page.locator('#sheet').textContent()));
 await page.locator('#sheet .sh-head .close').tap(); await W(page, 300);
 
 // ---- the word limit ----

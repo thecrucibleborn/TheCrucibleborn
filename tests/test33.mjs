@@ -1,4 +1,4 @@
-// ThumbThumb phase 4: colors and backgrounds, hiding the extras, page marks (and the lock on Perfect, don't move),
+// ThumbThumb phase 4: colors and backgrounds, hiding the extras, page marks and the lock,
 // good-turn stars, page versions, the tools on the left on an iPad or computer, box select and point lasso with
 // copy, cut, white out and paste onto another page, and moving, sizing and turning a pasted piece.
 // Runs on made-up data, so it needs no private files.
@@ -99,17 +99,21 @@ const handles = page => page.evaluate(() => [...document.querySelectorAll('#ed .
   it = (await items(page))[1];
   ok('a page has one mark of each kind, so Perfect sits beside Needs work', it.st === 'keep' && it.wk === 'fix' && await page.locator('#board .tile.story.marked[data-k="1"] .mksign').count() === 2);
   await tab(page, 'layout');
-  ok("Perfect, don't move turns off Earlier and Later", await page.locator('#bar [data-a="move"][data-d="-1"]').isDisabled() && await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled());
+  ok('Perfect leaves Earlier and Later on', !(await page.locator('#bar [data-a="move"][data-d="-1"]').isDisabled()) && !(await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled()));
+  await page.locator('#bar [data-a="lock"]').click(); await W(page);
+  ok('Lock it here turns them off', await page.locator('#bar [data-a="move"][data-d="-1"]').isDisabled() && await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled());
   const order0 = (await items(page)).map(x => x.id).join();
   await page.keyboard.press('Shift+ArrowRight'); await W(page);
-  ok('and Shift + arrow leaves it where it is', (await items(page)).map(x => x.id).join() === order0 && (await page.locator('#toast').textContent()).includes("Perfect, don't move"));
+  ok('and Shift + arrow leaves it where it is', (await items(page)).map(x => x.id).join() === order0 && (await page.locator('#toast').textContent()).includes('Page 2 is locked'));
   const tA = await page.locator('#board .tile.story[data-k="1"]').boundingBox(), tB = await page.locator('#board .tile.story[data-k="3"]').boundingBox();
   await dragPx(page, { x: tA.x + tA.width / 2, y: tA.y + tA.height / 2 }, { x: tB.x + tB.width / 2, y: tB.y + tB.height / 2 }, 14);
   ok('dragging it does nothing too', (await items(page)).map(x => x.id).join() === order0);
+  await page.locator('#bar [data-a="lock"]').click(); await W(page);
+  ok('Unlock it turns them back on', !(await items(page))[1].lk && !(await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled()));
   await tab(page, 'outlines');
   await page.locator('#bar [data-a="mark"][data-v="keep"]').click(); await W(page);
   await tab(page, 'layout');
-  ok('tapping the same mark takes it off', !(await items(page))[1].st && !(await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled()));
+  ok('tapping the same mark takes it off', !(await items(page))[1].st);
 
   // good-turn stars
   const stars = page.locator('#board .turnstar.turn');

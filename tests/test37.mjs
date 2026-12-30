@@ -1,4 +1,4 @@
-// ThumbThumb, round two of the audit: maybe marks and Perfect lines, which side a page wants and the ! when it lands
+// ThumbThumb, round two of the audit: maybe marks, which side a page wants and the ! when it lands
 // on the other one, big moments set here, which side the story opens on, the percent on each page, Settings as a side
 // panel with separate cover and insert switches, the picker's tap to pick and tap again to open, one size for both
 // layouts in Compare, Sketch & Edit (pink, see-through pens, layers with lock and hide, to the front and to the back,
@@ -62,14 +62,14 @@ async function addPictures(page, files) {
   ok('Move it and Cut it, with their maybes', /Move it/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')) && /Cut it/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')));
   await click(page, '#bar [data-a="mark"][data-v="keep"]'); await W(page, 200);
   let t2 = await tileOf(page, 2);
-  ok('a sure Perfect gets the green lines and locks', (await t2.getAttribute('class')).includes('perfect') && /can't move/.test(await toastText(page)));
+  ok('Perfect is only a mark, with no green lines and no lock', !/\blk\b/.test(await t2.getAttribute('class')) && /^Marked Perfect$/.test((await toastText(page)).trim()), await toastText(page));
   await pickNum(page, 3);
   await click(page, '#bar [data-a="mark-may"][data-v="1"]'); await W(page);
   ok('Maybe names the marks as maybes', /Might move/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')) && /Maybe perfect/.test((await page.locator('#bar .outkey').allTextContents()).join(' ')));
   await click(page, '#bar [data-a="mark"][data-v="keep"]'); await W(page, 200);
   let b = await Bd(page);
   const it3 = b.items.find(i => i.id === (b.items[2] || {}).id);
-  ok('a maybe Perfect is saved as a maybe and does not lock', it3.st === 'keep' && it3.may === true && !(await (await tileOf(page, 3)).getAttribute('class')).includes('perfect'));
+  ok('a maybe Perfect is saved as a maybe', it3.st === 'keep' && it3.may === true);
   await tab(page, 'layout');
   ok('a maybe Perfect page can still move', !(await page.locator('#bar [data-a="move"][data-d="1"]').isDisabled()));
   await tab(page, 'outlines');

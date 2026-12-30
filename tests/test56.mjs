@@ -53,9 +53,9 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   // on the board
   const t2 = await page.evaluate(() => { const t = document.querySelectorAll('#board .tile.story')[2]; return { cls: t.className, signs: [...t.querySelectorAll('.mksign')].map(s => s.getAttribute('style')), says: [...t.querySelectorAll('.mksign')].map(s => s.title), read: t.getAttribute('aria-label'), ring: getComputedStyle(t).getPropertyValue('--mk').trim(), title: t.title }; });
   ok('that page shows both signs', t2.signs.length === 2 && /#22a35a/.test(t2.signs[0]) && /#ff8a1f/.test(t2.signs[1]), t2);
-  ok('its ring is Perfect\'s green, with the green lines', t2.ring === '#22a35a' && /marked/.test(t2.cls) && /perfect/.test(t2.cls), t2);
-  ok('each sign says its mark, and a screen reader hears both', t2.says.join('|') === 'This page is marked Perfect, so it stays where it is.|This page is marked Needs work.' && /Perfect, don't move and Needs work/.test(t2.read), t2);
-  ok('and the page says what a tap does, and that Perfect holds it still', /^Tap page 3 to see what you can do with it, but it can't move while it's marked Perfect\.$/.test(t2.title), t2.title);
+  ok('its ring is Perfect\'s green', t2.ring === '#22a35a' && /marked/.test(t2.cls), t2);
+  ok('each sign says its mark, and a screen reader hears both', t2.says.join('|') === 'This page is marked Perfect.|This page is marked Needs work.' && /Perfect and Needs work/.test(t2.read), t2);
+  ok('and the page says what a tap does, and that it can still move', /^Tap page 3 to see what you can do with it, or drag it to move it\.$/.test(t2.title), t2.title);
   const t0 = await page.evaluate(() => { const t = document.querySelectorAll('#board .tile.story')[0]; return { ring: getComputedStyle(t).getPropertyValue('--mk').trim(), signs: t.querySelectorAll('.mksign').length }; });
   ok('a page with only Needs work still gets its orange ring', t0.ring === '#ff8a1f' && t0.signs === 1, t0);
 
@@ -85,9 +85,6 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   it = await items(page);
   ok('Undo puts it back', it[3].wk === 'fix');
 
-  // a locked page stays locked with a page mark on it
-  ok('a page that is Perfect for sure still can\'t move, with Needs work on it too', await page.evaluate(() => { const b = window.__thumbthumb.board; return b.items[2].st === 'keep' && !b.items[2].may; }));
-
   // the Key and Sketch & Edit
   await page.keyboard.press('Escape'); await W(page, 150);
   await page.locator('.status .keychip').click(); await W(page, 300);
@@ -97,7 +94,7 @@ const tap = async (page, m) => { await page.locator(`#bar [data-a="mark"][data-v
   await page.locator('#key [data-a="key-toggle"]').click(); await W(page, 200);
   await page.locator('#board .tile.story[data-k="2"]').click(); await W(page, 120); await page.locator('#board .tile.story[data-k="2"]').click(); await W(page, 900);
   const em = await page.evaluate(() => { const e = document.querySelector('#ed .edmark'); return e ? { text: e.textContent, signs: e.querySelectorAll('i').length, title: e.title } : null; });
-  ok('Sketch & Edit names both marks up top', em && /Marked as: Perfect, don't move and Needs work/.test(em.text) && em.signs === 2 && em.title === "This page is marked Perfect and Needs work.", em);
+  ok('Sketch & Edit names both marks up top', em && /Marked as: Perfect and Needs work/.test(em.text) && em.signs === 2 && em.title === "This page is marked Perfect and Needs work.", em);
   await page.screenshot({ path: `${DIR}/ed-marks.png` });
   await ctx.close();
 }

@@ -90,7 +90,7 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
   const card = () => tr.evaluate(() => { const p = document.querySelector('#sheet .panel'), r = p.getBoundingClientRect(), a = document.querySelector('.pgpic img'), s = document.querySelector('.pgside'), q = a && a.getBoundingClientRect(), z = s && s.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), wide: p.classList.contains('wide'), tall: q ? Math.round(q.height) : 0, sharp: a ? a.naturalHeight : 0, left: q && z ? q.right <= z.left : false, title: p.querySelector('h3').textContent, over: s ? s.scrollHeight > s.clientHeight : false }; });
   const d = await card();
   ok('on the iPad held sideways the card fills the screen, with the page on the left and the rest on the right', d.wide && d.w > 1100 && d.h > 750 && d.left && d.tall > 600 && d.sharp === 1400, d);
-  ok('nothing about the page is missing from the right side', await tr.evaluate(() => ['Stages', 'Panels', 'Touch-ups', 'Notes', 'Page turn'].every(t => document.querySelector('.pgside').textContent.includes(t))));
+  ok('nothing about the page is missing from the right side', await tr.evaluate(() => ['Stages', 'Panels', 'Touch-ups', 'Notes'].every(t => document.querySelector('.pgside').textContent.includes(t))));
   await tr.evaluate(() => { window.im = document.querySelector('.pgpic img'); document.querySelector('.pgside').scrollTop = 200; });
   await tr.locator('#sheet [data-a="stage-toggle"]').nth(2).click(); await W(tr, 400);
   ok('checking off a stage leaves the picture alone and keeps your place', await tr.evaluate(() => window.im === document.querySelector('.pgpic img') && Math.abs(document.querySelector('.pgside').scrollTop - 200) < 3 && window.__cbp.state.projects[0].issues[0].pg[0].d.bg === true));
@@ -104,7 +104,7 @@ const pages = () => [...repo.keys()].filter(k => k.startsWith('pages/')).map(k =
 
   // ---- the switches ----
   await tr.goto(SITE + '#/settings'); await W(tr, 700); if (await tr.locator('[data-sec="s-features"].closed').count()) { await tr.locator('[data-sec="s-features"] .sechead').click(); await W(tr); }
-  ok('both switches start on', await tr.evaluate(() => ['tiles', 'comic'].every(k => document.querySelector(`[data-a="set-toggle"][data-k="${k}"]`).getAttribute('aria-checked') === 'true') && window.__cbp.state.v === 23));
+  ok('both switches start on', await tr.evaluate(() => ['tiles', 'comic'].every(k => document.querySelector(`[data-a="set-toggle"][data-k="${k}"]`).getAttribute('aria-checked') === 'true') && window.__cbp.state.v === 24));
   const same = await tr.evaluate(async () => { const bad = [], icon = k => document.querySelector(`[data-sec="${k}"] .sectitle svg`).innerHTML, heart = document.createElement('div');
     for (const look of ['', 'a', 'b', 'c', 'g', 'g2', 'g3', 'g4', 'h', 'i']) { await SKIN.set({ look }); await new Promise(r => setTimeout(r, 500)); const set = ['s-sync', 's-tpl', 's-reset'].map(icon); if (new Set(set).size < 3 || set.some(x => x.length < 60) || set.includes(document.querySelector('.syncheart svg').innerHTML)) bad.push(look || 'CLASSIC'); } await SKIN.set({ look: '' }); return bad; });
   ok('Sync, Cover and insert pages and Start over each have an icon of their own, in every look', !same.length, same);

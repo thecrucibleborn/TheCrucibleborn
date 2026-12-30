@@ -125,7 +125,7 @@ for (const [name, dev] of [['iPad held sideways', IPAD], ['computer', COMPUTER]]
   const grps = await page.locator('#bar .lgrp').evaluateAll(els => els.map(e => ({ h: e.querySelector('h5').textContent, bg: getComputedStyle(e).backgroundColor, del: !!e.querySelector('[data-a="del"]') })));
   ok(`${name}: the Layout tab has five labeled groups`, JSON.stringify(grps.map(g => g.h)) === JSON.stringify(['Move this page', 'Add a page', 'Join', 'Copy and cut', 'Off the board']), grps);
   ok(`${name}: each group has its own color`, new Set(grps.map(g => g.bg)).size === 5);
-  ok(`${name}: Delete page sits alone in the last group`, grps[4].del && grps.slice(0, 4).every(g => !g.del) && await page.locator('#bar .lgrp.del button').count() === 1);
+  ok(`${name}: Take it off sits alone in the last group`, grps[4].del && grps.slice(0, 4).every(g => !g.del) && await page.locator('#bar .lgrp.del button').count() === 1);
   // Row 169: the bar fits its tab.
   const hLay = await page.locator('#bar .barbody').evaluate(e => e.getBoundingClientRect().height);
   await tap(page, '#bar [data-a="bartab"][data-v="notes"]');
@@ -195,6 +195,8 @@ for (const [name, dev] of [['iPad held sideways', IPAD], ['computer', COMPUTER]]
   ok('Drawings off: a page with only a drawing needs no screenshot', !off.shots.includes('Page 1') && off.shots.includes('Page 2'), off);
   ok('Drawings on: it does', on.shots.includes('Page 1') && on.shots.includes('Page 2'), on);
   await tap(page, '#hdr [data-a="send-open"]'); await W(page, 400);
+  ok('Page art starts off', await page.locator('#send [data-a="send-part"][data-v="pics"]').getAttribute('aria-checked') === 'false' && /Public: turn this on to show the art for this page/.test(await page.locator('#send').textContent()));
+  await page.locator('#send [data-a="send-part"][data-v="pics"]').click(); await W(page, 200);
   const sw = page.locator('#send [data-a="send-part"][data-v="drw"]');
   ok('Send has a Drawings switch under Screenshots, off to start', await sw.count() === 1 && await sw.getAttribute('aria-checked') === 'false');
   ok('the Page art line starts with Public', /Public: this page art shows on your progress page/.test(await page.locator('#send').textContent()));

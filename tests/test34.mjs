@@ -87,7 +87,7 @@ let savedFile = null;
   ok('Art has the versions button, Sketch & Edit and Add page art', await page.locator('#bar .verpick select[data-f="ver-pick"]').count() === 1 && await page.locator('#bar [data-a="draw"]').count() === 1 && await page.locator('#bar [data-a="pic-new"]').count() === 1 && await page.locator('#bar [data-a="move"]').count() === 0);
   await tab(page, 'outlines');
   const keyText = (await page.locator('#bar .outkey').allTextContents()).join(' ');
-  ok('Marks is the key, with all thirteen', await page.locator('#bar .outkey [data-a="mark"]').count() === 13 && ['Perfect, don\'t move', 'Needs work', 'Move it', 'Cut it', 'Split it up', 'Make it a spread', 'Squeeze it', 'Check the script', 'Too crowded', 'Hard to follow', 'Check the continuity', 'Redraw it', 'Show someone'].every(t => keyText.includes(t)));
+  ok('Marks is the key, with all thirteen', await page.locator('#bar .outkey [data-a="mark"]').count() === 13 && ['Perfect', 'Needs work', 'Move it', 'Cut it', 'Split it up', 'Make it a spread', 'Squeeze it', 'Check the script', 'Too crowded', 'Hard to follow', 'Check the continuity', 'Redraw it', 'Show someone'].every(t => keyText.includes(t)));
   await page.locator('#bar [data-a="mark"][data-v="split"]').click(); await W(page);
   ok('tapping one outlines the page, and the tab shows its color', (await B(page)).items[1].st === 'split' && await page.locator('#board .tile.story.marked[data-k="1"]').count() === 1 && await page.locator('#bar .bartab[data-v="outlines"] .tabdot').count() === 1);
   await pick(page, 2);

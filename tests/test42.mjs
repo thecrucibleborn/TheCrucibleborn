@@ -55,7 +55,7 @@ async function hold(page, sel, ms) {
   await page.reload(); await W(page, 900);
   const st2 = (await page.locator('.status').textContent()).replace(/\s+/g, ' ');
   ok('when the counts differ, the line says so, and Off the board shows', /7 pages · the tracker has 8/.test(st2) && /1 off the board/.test(st2), st2);
-  ok('Send counts the pages with changes the tracker does not have', /^\d+$/.test((await page.locator('#hdr .sendbtn .sdot').textContent()).trim()) && /changes the tracker doesn't have yet/.test(await page.locator('#hdr .sendbtn .sdot').getAttribute('title')));
+  ok('Send counts the pages with changes the tracker does not have', /^\d+$/.test((await page.locator('#hdr .sendbtn .sdot').textContent()).trim()) && /pages? ha(s|ve) changes to send/.test(await page.locator('#hdr .sendbtn .sdot').getAttribute('title')));
   ok('with sync off, Settings has no dot', await page.locator('#hdr .setbtn .syncdot').count() === 0);
   // the Marks tab: no Big moment, the side explains reveals and cliffhangers
   await page.locator(`#board .tile.story[data-id="${b.items[1].id}"]`).click(); await W(page, 300);
@@ -138,7 +138,7 @@ async function hold(page, sel, ms) {
   await page.goto(SITE + '#/p/crucibleborn/i/1'); await W(page, 900);
   await page.locator('.pg[data-p="1"]').click(); await W(page, 400);
   const sheet = await page.locator('#sheet').textContent();
-  ok("the tracker's page card has no Big moment switch and points to ThumbThumb for sides", !/Big moment/.test(sheet) && await page.locator('#sheet [data-a="big-toggle"]').count() === 0 && /ThumbThumb's Marks tab/.test(sheet));
+  ok("the tracker's page card has no Big moment switch and no Page turn", !/Big moment|Page turn/.test(sheet) && await page.locator('#sheet [data-a="big-toggle"]').count() === 0);
   ok('the tracker has the same hold-to-explain', await page.evaluate(() => [...document.scripts].some(sc => sc.textContent.includes("bubble.className = 'holdtip'"))));
   await ctx.close();
 }
